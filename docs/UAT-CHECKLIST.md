@@ -92,6 +92,17 @@ Centang tiap item setelah lolos uji.
 - [ ] Reaktivasi tenant → user bisa login lagi
 - [ ] Super admin mencoba buka /platform → 403
 - [ ] Tenant A tidak melihat data tenant B (isolasi)
+- [ ] **Safe reset dari platform**: buka detail tenant → Reset Data → ketik nama tenant salah → ditolak; ketik benar + isi kredensial admin baru → data ter-reset, backup JSON tercatat, admin baru bisa login
+- [ ] **Daftar backup**: halaman Backups tenant menampilkan file backup + tombol Unduh berfungsi
+- [ ] **Reset tenant lain tidak terpengaruh**: data tenant B tetap utuh setelah reset tenant A
+
+## H2. Manajemen Data (Super Admin tenant)
+
+- [ ] Buka Manajemen Data → statistik jumlah akun/jurnal/baris/aset/vendor/user tampil
+- [ ] Admin/operator membuka /data-management → 403
+- [ ] **Self-reset**: ketik nama tenant + kredensial admin baru → semua data ter-wipe, re-seed default, super admin baru bisa login, session lama di-logout paksa (diarahkan ke login)
+- [ ] Backup otomatis dibuat sebelum wipe (cek file di halaman backup / storage)
+- [ ] Jika disk penuh / backup gagal → reset dibatalkan total, data masih utuh
 
 ## I. API Mobile (opsional — smoke test)
 

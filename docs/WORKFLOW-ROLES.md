@@ -60,6 +60,7 @@ Sumber utama: PRD §3. ✅ = boleh, ❌ = ditolak (403), 👁 = lihat saja.
 | 18 | Audit log — lihat | ✅ semua | ✅ semua | ✅ terbatas transaksi | ❌ |
 | 19 | Setting sistem | ✅ | ✅ | ❌ | ❌ |
 | 20 | Backup / restore database | ✅ | ✅ | ❌ | ❌ |
+| 20b | **Safe reset tenant** (backup wajib → wipe → re-seed) | ✅ (platform) | ✅ (tenant sendiri) | ❌ | ❌ |
 | 21 | API mobile (Sanctum token) | ✅ | ✅ | ✅ | ✅ *(draft saja; approve 403)* |
 | 22 | Platform SaaS: kelola tenant, plan, suspend, switch | ✅ | ❌ | ❌ | ❌ |
 
@@ -132,7 +133,8 @@ Sumber utama: PRD §3. ✅ = boleh, ❌ = ditolak (403), 👁 = lihat saja.
 3. **Rate pajak**: set rate ber-effective-date (PPN 11%, BHP USO 0,0175, USO 0,005).
 4. **Periode**: open periode baru, **eksekusi tutup buku** (wizard; admin mengusulkan), archived.
 5. **Backup database** rutin (`pg_dump`); saat deployment bisa `migrate:fresh --seed` atau restore.
-6. Bisa melakukan semua yang admin & operator lakukan (termasuk input & approve jurnal — self-approval diperbolehkan, tim keuangan 3 orang, hierarki approval tetap).
+6. **Safe reset tenant** (Manajemen Data): backup JSON otomatis dibuat **wajib sebelum wipe** (reset dibatalkan jika backup gagal) → semua data tenant dihapus (jurnal, aset, CoA, periode, template, user) → re-seed default (CoA, pajak, template, periode) → **super admin baru** dibuat (kredensial diisi saat konfirmasi) → session lama di-logout paksa. Konfirmasi: ketik nama tenant persis. Semua backup tersimpan di `storage/app/backups/tenant-{id}/` dan bisa diunduh kapan saja.
+7. Bisa melakukan semua yang admin & operator lakukan (termasuk input & approve jurnal — self-approval diperbolehkan, tim keuangan 3 orang, hierarki approval tetap).
 
 ---
 

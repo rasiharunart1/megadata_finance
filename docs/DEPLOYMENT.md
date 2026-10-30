@@ -118,9 +118,20 @@ Jadwal backup harian via cron:
 0 2 * * * pg_dump -U fm_user fm_megadata | gzip > /var/backups/fm_$(date +\%Y\%m\%d).sql.gz
 ```
 
-## 7. Reset Total Data (migrate fresh)
+## 7. Reset Data
 
-**HATI-HATI: menghapus SEMUA data transaksi.** Dilakukan hanya oleh admin saat reset:
+### 7a. Safe Reset per Tenant (in-app — direkomendasikan)
+
+Tersedia dua pintu, keduanya dengan **backup wajib otomatis sebelum wipe**:
+
+- **Master admin** (platform): Tenants → detail tenant → **Reset Data**
+- **Super admin** (tenant): sidebar **Manajemen Data** → Danger Zone → Reset
+
+Mekanisme: konfirmasi ketik nama tenant persis + isi kredensial super admin baru → sistem buat backup JSON (`storage/app/backups/tenant-{id}/backup-*.json`) → jika backup gagal, reset **dibatalkan total** → wipe semua data tenant (jurnal, aset, CoA, periode, template, user) → re-seed default → super admin baru dibuat → session di-logout paksa. Backup bisa diunduh dari halaman Backups (platform) atau Manajemen Data (tenant).
+
+### 7b. Reset Total Platform (CLI — hanya saat development)
+
+**HATI-HATI: menghapus SEMUA data SEMUA tenant.** Dilakukan hanya oleh admin server saat reset total:
 
 ```bash
 php artisan migrate:fresh --force

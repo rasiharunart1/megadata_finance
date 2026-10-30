@@ -7,6 +7,8 @@
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('platform.tenants.edit', $tenant) }}" class="btn-secondary !py-2 !px-4 text-[13px]">Edit</a>
+                <a href="{{ route('platform.tenants.backups', $tenant) }}" class="btn-secondary !py-2 !px-4 text-[13px]">Backup</a>
+                <button type="button" x-data @click="$dispatch('open-modal', 'reset-tenant')" class="btn-secondary !py-2 !px-4 text-[13px] text-rose-600">Reset Data</button>
                 <form method="POST" action="{{ route('platform.tenants.switch', $tenant) }}">
                     @csrf
                     <button type="submit" class="btn-primary !py-2 !px-4 text-[13px]">Kelola Tenant Ini</button>
@@ -67,4 +69,53 @@
             </div>
         </div>
     </div>
+
+    <x-form-modal name="reset-tenant" title="Reset Data Tenant" maxWidth="2xl">
+        <form method="POST" action="{{ route('platform.tenants.reset', $tenant) }}" class="space-y-4" onsubmit="return confirm('PERINGATAN: Semua data tenant akan dihapus dan di-reset ke kondisi awal. Backup JSON otomatis dibuat lebih dulu. Lanjutkan?')">
+            @csrf
+
+            <div class="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 p-3.5 text-[13px] text-rose-700 dark:text-rose-300 space-y-1.5">
+                <p class="font-semibold">Tindakan ini menghapus SEMUA data tenant:</p>
+                <ul class="list-disc pl-5 space-y-0.5">
+                    <li>Seluruh jurnal, aset, vendor, rekonsiliasi, dan penyesuaian</li>
+                    <li>Semua user tenant (termasuk super admin saat ini)</li>
+                    <li>Chart of Accounts, tarif pajak, template jurnal, dan periode</li>
+                </ul>
+                <p class="pt-1">Backup JSON dibuat <span class="font-semibold">otomatis sebelum reset</span> dan bisa diunduh kapan saja. Data di-reset tidak bisa dikembalikan kecuali dari backup.</p>
+            </div>
+
+            <div>
+                <label for="reset-confirm-name" class="form-label">Ketik nama tenant untuk konfirmasi</label>
+                <input id="reset-confirm-name" name="confirm_name" type="text" placeholder="{{ $tenant->name }}" class="form-input @error('confirm_name') input-error @enderror" required autocomplete="off">
+                @error('confirm_name')<p class="form-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="soft-divider"></div>
+
+            <p class="text-[13px] text-[#6B7A90]">Karena semua user tenant ikut terhapus, tentukan kredensial <span class="font-semibold">super admin baru</span> untuk login setelah reset:</p>
+
+            <div>
+                <label for="reset-admin-name" class="form-label">Nama Super Admin Baru</label>
+                <input id="reset-admin-name" name="admin_name" type="text" value="{{ old('admin_name') }}" class="form-input @error('admin_name') input-error @enderror" required>
+                @error('admin_name')<p class="form-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="reset-admin-email" class="form-label">Email Super Admin Baru</label>
+                <input id="reset-admin-email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="form-input @error('admin_email') input-error @enderror" required autocomplete="off">
+                @error('admin_email')<p class="form-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="reset-admin-password" class="form-label">Password Super Admin Baru</label>
+                <input id="reset-admin-password" name="admin_password" type="password" class="form-input @error('admin_password') input-error @enderror" required autocomplete="new-password">
+                @error('admin_password')<p class="form-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" x-data @click="$dispatch('close-modal', 'reset-tenant')" class="btn-secondary !py-2 !px-4 text-[13px]">Batal</button>
+                <button type="submit" class="btn-primary !py-2 !px-4 text-[13px] !bg-rose-600 hover:!bg-rose-700">Reset Sekarang</button>
+            </div>
+        </form>
+    </x-form-modal>
 </x-platform-layout>

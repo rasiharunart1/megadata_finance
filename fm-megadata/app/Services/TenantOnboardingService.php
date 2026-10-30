@@ -35,19 +35,33 @@ class TenantOnboardingService
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            // Set context agar semua create di bawah auto-assign tenant_id
-            TenantContext::set($tenant->id);
+            $this->seedDefaults($tenant, $data);
 
+            return $tenant;
+        });
+    }
+
+    /**
+     * Seed data default tenant: super admin + CoA + tarif pajak
+     * + template jurnal + periode bulan berjalan.
+     *
+     * Dipakai saat onboarding tenant baru dan saat reset tenant
+     * (TenantResetService) supaya tidak ada duplikasi logika seed.
+     */
+    public function seedDefaults(Tenant $tenant, array $data): void
+    {
+        // Set context agar semua create di bawah auto-assign tenant_id
+        TenantContext::set($tenant->id);
+
+        try {
             $this->createSuperAdmin($tenant, $data);
             $this->seedChartOfAccounts();
             $this->seedTaxRates();
             $this->seedJournalTemplates();
             $this->seedInitialPeriod();
-
+        } finally {
             TenantContext::forget();
-
-            return $tenant;
-        });
+        }
     }
 
     protected function createSuperAdmin(Tenant $tenant, array $data): User

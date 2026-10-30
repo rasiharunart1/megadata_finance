@@ -21,6 +21,7 @@ use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\PlatformDashboardController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\PlanController;
+use App\Http\Controllers\DataManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -45,6 +46,10 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
     Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);
     Route::post('/signatories/bulk', [SignatoryController::class, 'bulk'])->name('signatories.bulk');
+
+    Route::get('/data-management', [DataManagementController::class, 'index'])->name('data-management.index');
+    Route::post('/data-management/reset', [DataManagementController::class, 'reset'])->name('data-management.reset');
+    Route::get('/data-management/backups/{filename}/download', [DataManagementController::class, 'downloadBackup'])->name('data-management.backups.download');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -127,6 +132,9 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('platform')->name('plat
     Route::post('/tenants/{tenant}/switch', [TenantController::class, 'switch'])->name('tenants.switch');
     Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
     Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
+    Route::post('/tenants/{tenant}/reset', [TenantController::class, 'reset'])->name('tenants.reset');
+    Route::get('/tenants/{tenant}/backups', [TenantController::class, 'backups'])->name('tenants.backups');
+    Route::get('/tenants/{tenant}/backups/{filename}/download', [TenantController::class, 'downloadBackup'])->name('tenants.backups.download');
     Route::post('/exit', [TenantController::class, 'exit'])->name('exit');
 
     Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');

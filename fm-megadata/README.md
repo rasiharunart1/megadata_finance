@@ -12,6 +12,7 @@ Aplikasi web manajemen keuangan ISP berbasis **Laravel** — konversi penuh dari
 - **Aset & penyusutan** — register aset, jurnal penyusutan bulanan otomatis (garis lurus), nilai buku real-time.
 - **Tutup buku** — wizard jurnal penutup P&L → ekuitas, penguncian periode (`open` → `adjustment` → `closed` → `archived`).
 - **SaaS multi-tenant** — platform master admin (kelola tenant, plan, trial 14 hari, limit per plan), data tenant terisolasi.
+- **Safe reset & backup tenant** — reset data tenant dengan backup JSON otomatis wajib sebelum wipe (reset dibatalkan jika backup gagal), re-seed default, kredensial admin baru; daftar & unduh backup.
 - **Audit log** — semua mutasi data tercatat (spatie/laravel-activitylog): siapa, apa, kapan.
 - **API mobile** — REST `/api/v1` (Sanctum token) untuk jurnal & laporan ringkas.
 

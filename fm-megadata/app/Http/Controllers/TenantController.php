@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Plan;
 use App\Models\Tenant;
 use App\Services\TenantOnboardingService;
+use App\Services\TenantBackupService;
+use App\Services\TenantResetService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -152,5 +154,53 @@ class TenantController extends Controller
         activity('platform')->log('Tenant dihapus: '.$name);
 
         return redirect()->route('platform.tenants.index')->with('success', "Tenant {$name} dan seluruh datanya telah dihapus.");
+    }
+
+    /**
+     * Safe reset: backup wajib dulu, lalu wipe semua data tenant
+     * dan re-seed CoA + pajak + template + periode + super admin baru.
+     */
+    public function reset(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $name = $tenant->name;
+
+        $validated = $request->validate([
+            'confirm_name' => ['required', 'string', function ($attribute, $value, $fail) use ($name) {
+                if (trim($value) !== $name) {
+                    $fail('Ketik nama tenant persis untuk konfirmasi reset.');
+                }
+            }],
+            'admin_name' => ['required', 'string', 'max:255'],
+            'admin_email' => ['required', 'email', 'max:255'],
+            'admin_password' => ['required', 'string', 'min:8'],
+        ]);
+
+        $result = app(TenantResetService::class)->reset(
+            $tenant,
+            [
+                'admin_name' => $validated['admin_name'],
+                'admin_email' => $validated['admin_email'],
+                'admin_password' => $validated['admin_password'],
+            ],
+            $request->user()
+        );
+
+        return redirect()
+            ->route('platform.tenants.show', $tenant)
+            ->with('success', "Tenant {$name} berhasil direset. Backup tersimpan: {$result['backup']['filename']}. Login super admin baru: {$validated['admin_email']}");
+    }
+
+    public function backups(Tenant $tenant): View
+    {
+        $backups = app(TenantBackupService::class)->list($tenant);
+
+        return view('platform.tenants.backups', compact('tenant', 'backups'));
+    }
+
+    public function downloadBackup(Tenant $tenant, string $filename)
+    {
+        $path = app(TenantBackupService::class)->path($tenant, $filename);
+
+        return response()->download($path, "backup-{$tenant->slug}-{$filename}");
     }
 }

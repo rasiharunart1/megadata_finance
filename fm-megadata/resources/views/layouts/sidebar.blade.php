@@ -134,6 +134,12 @@
             Pejabat TTD
         </a>
         @endif
+        @if (Route::has('data-management.index') && ! Auth::user()->isMasterAdmin())
+        <a href="{{ route('data-management.index') }}" class="nav-item {{ request()->routeIs('data-management.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H6a2 2 0 00-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2 2 4-4"/></svg>
+            Manajemen Data
+        </a>
+        @endif
         @endif
         @if (Route::has('audit-logs.index') && Auth::user()->isAdmin())
         <a href="{{ route('audit-logs.index') }}" class="nav-item {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
