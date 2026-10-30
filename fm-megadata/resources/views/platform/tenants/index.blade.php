@@ -16,6 +16,7 @@
                 <table class="table-spread w-full text-[13px]">
                     <thead>
                         <tr>
+                            <th class="w-8"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua tenant"></th>
                             <th class="text-left">Tenant</th>
                             <th class="text-left">Paket</th>
                             <th class="text-left">Status</th>
@@ -28,6 +29,7 @@
                     <tbody>
                         @forelse ($tenants as $t)
                         <tr>
+                            <td><input type="checkbox" name="ids[]" value="{{ $t->id }}" form="bulk-form"></td>
                             <td>
                                 <a href="{{ route('platform.tenants.show', $t) }}" class="font-medium text-brand-800 hover:underline">{{ $t->name }}</a>
                                 <div class="text-[11px] text-[#8B99AC] font-mono">{{ $t->slug }}</div>
@@ -61,7 +63,7 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-[#8B99AC] py-6">Belum ada tenant.</td></tr>
+                        <tr><td colspan="8" class="text-center text-[#8B99AC] py-6">Belum ada tenant.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -72,4 +74,10 @@
             </div>
         </div>
     </div>
+    @include('partials.bulk-bar', [
+        'slot' => new Illuminate\Support\HtmlString(
+            '<button type="button" onclick="bulkSubmit(\''.route('platform.tenants.bulk-update').'?action=activate\', \'Aktifkan semua tenant yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+            .'<button type="button" onclick="bulkSubmit(\''.route('platform.tenants.bulk-update').'?action=suspend\', \'Suspend semua tenant yang dipilih? User tenant tidak bisa login.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Suspend</button>'
+        ),
+    ])
 </x-platform-layout>

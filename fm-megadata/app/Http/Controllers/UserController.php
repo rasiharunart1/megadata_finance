@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\User;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    use HandlesBulkActions;
+
     public function index(Request $request): View
     {
         $users = User::query()
@@ -254,5 +257,114 @@ class UserController extends Controller
             ->where('is_active', true)
             ->where('id', '!=', $user->id)
             ->count();
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk activate/deactivate user dengan guard yang sama dengan update
+     * tunggal: tidak boleh menonaktifkan diri sendiri, user yang tidak
+     * bisa dikelola, atau super admin aktif terakhir di tenant.
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $users = User::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($users as $user) {
+                if (! $activate) {
+                    if ($user->id === $request->user()->id) {
+                        $skipped++;
+                        continue;
+                    }
+                    if (! $request->user()->canManage($user)) {
+                        $skipped++;
+                        continue;
+                    }
+                    if ($user->role === 'super_admin' && $user->is_active && $this->activeSuperAdminCount($user) === 0) {
+                        $skipped++;
+                        continue;
+                    }
+                }
+
+                $user->update(['is_active' => $activate]);
+
+                activity('user')
+                    ->performedOn($user)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $user->name, 'is_active' => $activate])
+                    ->log($activate ? "Mengaktifkan user {$user->name}" : "Menonaktifkan user {$user->name}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} user {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (akun sendiri / tidak berwenang / super admin terakhir).";
+        }
+
+        return redirect()->route('users.index')->with('success', $message);
+    }
+
+    /**
+     * Bulk hapus user dengan guard destroy tunggal: akun sendiri,
+     * canManage, dan super admin aktif terakhir.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        [$deleted, $skipped] = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $skipped = 0;
+            $users = User::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($users as $user) {
+                if ($user->id === $request->user()->id) {
+                    $skipped++;
+                    continue;
+                }
+                if (! $request->user()->canManage($user)) {
+                    $skipped++;
+                    continue;
+                }
+                if ($user->role === 'super_admin' && $user->is_active && $this->activeSuperAdminCount($user) === 0) {
+                    $skipped++;
+                    continue;
+                }
+
+                activity('user')
+                    ->performedOn($user)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $user->name])
+                    ->log("Menghapus user {$user->name}");
+
+                $user->delete();
+                $deleted++;
+            }
+
+            return [$deleted, $skipped];
+        });
+
+        $message = "Bulk hapus: {$deleted} user dihapus.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (akun sendiri / tidak berwenang / super admin terakhir).";
+        }
+
+        return redirect()->route('users.index')->with('success', $message);
     }
 }

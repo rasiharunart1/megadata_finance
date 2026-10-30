@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\Asset;
 use App\Models\Period;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class AssetController extends Controller
 {
+    use HandlesBulkActions;
+
     public function index(Request $request): View
     {
         $assets = Asset::query()
@@ -274,7 +277,7 @@ class AssetController extends Controller
         return redirect()->route('assets.index')->with('success', "Aset {$asset->code} berhasil diperbarui.");
     }
 
-    public function destroy(Asset $asset): RedirectResponse
+    public function destroy(Request $request, Asset $asset): RedirectResponse
     {
         $asset->update(['is_active' => false]);
 
@@ -285,6 +288,55 @@ class AssetController extends Controller
             ->log("Menonaktifkan aset {$asset->code}");
 
         return redirect()->route('assets.index')->with('success', "Aset {$asset->code} dinonaktifkan.");
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk activate/deactivate aset (soft delete semantics sama dengan destroy tunggal).
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $assets = Asset::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($assets as $asset) {
+                if ($asset->is_active === $activate) {
+                    $skipped++;
+                    continue;
+                }
+
+                $asset->update(['is_active' => $activate]);
+
+                activity('aset')
+                    ->performedOn($asset)
+                    ->causedBy($request->user())
+                    ->withProperties(['code' => $asset->code, 'is_active' => $activate])
+                    ->log($activate ? "Mengaktifkan aset {$asset->code}" : "Menonaktifkan aset {$asset->code}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} aset {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (status sudah sesuai).";
+        }
+
+        return redirect()->route('assets.index')->with('success', $message);
     }
 
     /**

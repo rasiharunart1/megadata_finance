@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\TaxRate;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +13,8 @@ use Illuminate\View\View;
 
 class TaxRateController extends Controller
 {
+    use HandlesBulkActions;
+
     public function index(): View
     {
         $taxRates = TaxRate::orderByDesc('effective_from')->paginate(20);
@@ -151,5 +154,54 @@ class TaxRateController extends Controller
             ->log("Menonaktifkan tarif pajak {$taxRate->name}");
 
         return redirect()->route('tax-rates.index')->with('success', 'Tarif pajak dinonaktifkan.');
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk activate/deactivate tarif pajak (semantics sama dengan destroy tunggal).
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $taxRates = TaxRate::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($taxRates as $taxRate) {
+                if ($taxRate->is_active === $activate) {
+                    $skipped++;
+                    continue;
+                }
+
+                $taxRate->update(['is_active' => $activate]);
+
+                activity('pajak')
+                    ->performedOn($taxRate)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $taxRate->name, 'is_active' => $activate])
+                    ->log($activate ? "Mengaktifkan tarif pajak {$taxRate->name}" : "Menonaktifkan tarif pajak {$taxRate->name}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} tarif pajak {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (status sudah sesuai).";
+        }
+
+        return redirect()->route('tax-rates.index')->with('success', $message);
     }
 }

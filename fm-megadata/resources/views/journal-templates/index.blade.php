@@ -19,6 +19,7 @@
             <table class="table-fin">
                 <thead>
                     <tr>
+                        <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua template"></th>
                         <th class="rownum">#</th>
                         <th>Nama Template</th>
                         <th>Deskripsi</th>
@@ -30,6 +31,7 @@
                 <tbody>
                     @forelse ($templates as $template)
                         <tr>
+                            <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $template->id }}" form="bulk-form"></td>
                             <td class="rownum">{{ $templates->firstItem() + $loop->index }}</td>
                             <td class="font-medium">{{ $template->name }}</td>
                             <td class="max-w-md truncate text-slate-500">{{ $template->description ?? '-' }}</td>
@@ -49,7 +51,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-slate-400 py-8">Belum ada template. Buat template untuk transaksi yang sering diulang.</td></tr>
+                        <tr><td colspan="7" class="text-center text-slate-400 py-8">Belum ada template. Buat template untuk transaksi yang sering diulang.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -61,6 +63,15 @@
             {{ $templates->links() }}
         </div>
     </div>
+
+    @if (auth()->user()->isAdmin())
+        @include('partials.bulk-bar', [
+            'slot' => new Illuminate\Support\HtmlString(
+                '<button type="button" onclick="bulkSubmit(\''.route('journal-templates.bulk-update').'?action=activate\', \'Aktifkan semua template yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('journal-templates.bulk-update').'?action=deactivate\', \'Nonaktifkan semua template yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+            ),
+        ])
+    @endif
 
     @if (auth()->user()->isAdmin())
         <x-form-modal name="create-template" title="Template Jurnal Baru" maxWidth="4xl">

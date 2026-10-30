@@ -104,14 +104,27 @@ Centang tiap item setelah lolos uji.
 - [ ] Backup otomatis dibuat sebelum wipe (cek file di halaman backup / storage)
 - [ ] Jika disk penuh / backup gagal → reset dibatalkan total, data masih utuh
 
-## I. API Mobile (opsional — smoke test)
+## I. Bulk CRUD (semua role)
+
+- [ ] Setiap halaman index (jurnal, CoA, user, aset, vendor, rate pajak, template, signatory, bumdes adjustment, platform tenants) punya checkbox per baris + select-all di header
+- [ ] Floating bulk bar muncul saat ≥1 baris tercentang; tombol sesuai resource (aktifkan/nonaktifkan/hapus/approve/reject)
+- [ ] Bulk destroy jurnal hanya menghapus draft; jurnal approved di-skip
+- [ ] Bulk destroy CoA: parent dengan children di-skip; akun dengan transaksi di-deactivate saja (tidak terhapus)
+- [ ] Bulk user: akun sendiri di-skip; super admin terakhir tidak bisa dinonaktifkan
+- [ ] Operator mencoba bulk approve/destroy → 403
+- [ ] Admin mencoba bulk destroy signatory → 403 (super admin only)
+- [ ] Super admin mencoba bulk update platform tenants → 403 (master admin only)
+- [ ] Kirim >500 id → validasi error
+- [ ] Bulk action tercatat di audit log
+
+## J. API Mobile (opsional — smoke test)
 
 - [ ] POST /api/v1/auth/token dengan kredensial valid → token
 - [ ] GET /api/v1/journals dengan token → data jurnal
 - [ ] Token salah → 401
 - [ ] Operator token approve → 403; admin token approve → 200
 
-## J. Keamanan & Operasional
+## K. Keamanan & Operasional
 
 - [ ] Logout → tombol back browser tidak menampilkan halaman internal
 - [ ] Rate limit login API aktif (429 setelah percobaan berlebih)

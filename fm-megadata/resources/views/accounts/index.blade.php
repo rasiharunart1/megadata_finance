@@ -30,6 +30,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua akun"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Kode</th>
                             <th class="text-left">Nama Akun</th>
@@ -46,6 +47,7 @@
                                 $account = $node['account'];
                                 $rowIndex++;
                                 echo '<tr>';
+                                echo '<td class="rownum"><input type="checkbox" name="ids[]" value="' . $account->id . '" form="bulk-form"></td>';
                                 echo '<td class="rownum">' . $rowIndex . '</td>';
                                 echo '<td class="font-mono font-medium">' . str_repeat('&nbsp;&nbsp;&nbsp;', $depth) . $account->code . '</td>';
                                 echo '<td>' . str_repeat('&nbsp;&nbsp;&nbsp;', $depth) . ($depth > 0 ? '? ' : '') . e($account->name) . '</td>';
@@ -68,7 +70,7 @@
                             @php $renderNode($node, 0); @endphp
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-[#64748B] py-8">
+                                <td colspan="8" class="text-center text-[#64748B] py-8">
                                     Belum ada akun. Mulai dengan membuat akun induk per kategori (1=Aset, 2=Hutang, 3=Ekuitas, 4=Pendapatan, 5-6=Biaya, 7-8=Lain-lain, 9=BHP USO).
                                 </td>
                             </tr>
@@ -82,6 +84,16 @@
             </div>
         </div>
     </div>
+
+    @if (auth()->user()->isAdmin())
+        @include('partials.bulk-bar', [
+            'slot' => new Illuminate\Support\HtmlString(
+                '<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-update').'?action=activate\', \'Aktifkan semua akun yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-update').'?action=deactivate\', \'Nonaktifkan semua akun yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-destroy').'\', \'Hapus akun yang dipilih? Akun dengan histori jurnal hanya akan dinonaktifkan.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+            ),
+        ])
+    @endif
 
     @if (auth()->user()->isAdmin())
         <x-form-modal name="create-account" title="Akun Baru" maxWidth="2xl">

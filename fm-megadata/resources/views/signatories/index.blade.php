@@ -13,6 +13,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua pejabat"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Nama</th>
                             <th class="text-left">Jabatan</th>
@@ -24,6 +25,7 @@
                     <tbody>
                         @forelse ($signatories as $signatory)
                             <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $signatory->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $loop->index + 1 }}</td>
                                 <td class="font-medium">{{ $signatory->name }}</td>
                                 <td>{{ $signatory->position }}</td>
@@ -53,7 +55,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-[#64748B] py-8">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
+                                <td colspan="7" class="text-center text-[#64748B] py-8">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -65,6 +67,12 @@
             </div>
         </div>
     </div>
+
+    @include('partials.bulk-bar', [
+        'slot' => new Illuminate\Support\HtmlString(
+            '<button type="button" onclick="bulkSubmit(\''.route('signatories.bulk-destroy').'\', \'Hapus semua pejabat TTD yang dipilih?\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+        ),
+    ])
 
     <x-form-modal name="create-signatory" title="Pejabat TTD Baru" maxWidth="lg">
         <div class="flex justify-end mb-2">

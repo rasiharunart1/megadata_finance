@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\BumdesAdjustment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BumdesAdjustmentController extends Controller
 {
+    use HandlesBulkActions;
+
     public function index(Request $request)
     {
         abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
@@ -134,5 +138,36 @@ class BumdesAdjustmentController extends Controller
             ->log('Menghapus penyesuaian BUMDes');
 
         return back()->with('success', 'Penyesuaian dihapus.');
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk hapus penyesuaian BUMDes (hard delete, semantics sama dengan destroy tunggal).
+     */
+    public function bulkDestroy(Request $request)
+    {
+        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+
+        $ids = $this->validateBulkIds($request);
+
+        $deleted = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $adjustments = BumdesAdjustment::whereIn('id', $ids)->get();
+
+            foreach ($adjustments as $adjustment) {
+                activity('bumdes_adjustments')
+                    ->performedOn($adjustment)
+                    ->causedBy($request->user())
+                    ->log('Menghapus penyesuaian BUMDes');
+
+                $adjustment->delete();
+                $deleted++;
+            }
+
+            return $deleted;
+        });
+
+        return back()->with('success', "Bulk hapus: {$deleted} penyesuaian dihapus.");
     }
 }

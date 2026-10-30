@@ -28,6 +28,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua aset"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Kode</th>
                             <th class="text-left">Nama</th>
@@ -45,6 +46,7 @@
                     <tbody>
                         @forelse ($assets as $asset)
                             <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $asset->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $assets->firstItem() + $loop->index }}</td>
                                 <td class="font-mono text-xs font-medium">{{ $asset->code }}</td>
                                 <td class="font-medium">{{ $asset->name }}</td>
@@ -76,7 +78,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11" class="text-center text-[#64748B] py-8">Belum ada aset. Klik "+ Aset Baru" untuk menambah.</td>
+                                <td colspan="13" class="text-center text-[#64748B] py-8">Belum ada aset. Klik "+ Aset Baru" untuk menambah.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -122,6 +124,15 @@
         </div>
         @endif
     </div>
+
+    @if (auth()->user()->isAdmin())
+        @include('partials.bulk-bar', [
+            'slot' => new Illuminate\Support\HtmlString(
+                '<button type="button" onclick="bulkSubmit(\''.route('assets.bulk-update').'?action=activate\', \'Aktifkan semua aset yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('assets.bulk-update').'?action=deactivate\', \'Nonaktifkan semua aset yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+            ),
+        ])
+    @endif
 
     @if (auth()->user()->isAdmin())
         <x-form-modal name="create-asset" title="Aset Baru" maxWidth="3xl">

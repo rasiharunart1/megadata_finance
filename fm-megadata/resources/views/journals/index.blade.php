@@ -58,6 +58,7 @@
             <table class="table-fin">
                 <thead>
                     <tr>
+                        <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua jurnal"></th>
                         <th class="rownum">#</th>
                         <th>No. Jurnal</th>
                         <th>Tanggal</th>
@@ -73,6 +74,7 @@
                 <tbody>
                     @forelse ($journals as $journal)
                         <tr>
+                            <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $journal->id }}" form="bulk-form"></td>
                             <td class="rownum">{{ $journals->firstItem() + $loop->index }}</td>
                             <td class="font-mono font-medium text-brand-700">{{ $journal->journal_no }}</td>
                             <td class="whitespace-nowrap">{{ $journal->transaction_date->format('d/m/Y') }}</td>
@@ -87,7 +89,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="10" class="text-center text-slate-400 py-8">Belum ada jurnal. {{ Route::has('journals.create') ? 'Klik "+ Jurnal Baru" untuk input transaksi pertama.' : '' }}</td></tr>
+                        <tr><td colspan="11" class="text-center text-slate-400 py-8">Belum ada jurnal. {{ Route::has('journals.create') ? 'Klik "+ Jurnal Baru" untuk input transaksi pertama.' : '' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -101,6 +103,31 @@
             {{ $journals->links() }}
         </div>
     </div>
+
+    @include('partials.bulk-bar', [
+        'slot' => new Illuminate\Support\HtmlString(
+            (auth()->user()->isAdmin()
+                ? '<button type="button" onclick="bulkSubmit(\''.route('journals.bulk-approve').'\', \'Setujui semua jurnal draft yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Setujui</button>'
+                  .'<button type="button" x-data @click="$dispatch(\'open-modal\', \'bulk-reject\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Tolak</button>'
+                : '')
+            .'<button type="button" onclick="bulkSubmit(\''.route('journals.bulk-destroy').'\', \'Hapus semua jurnal draft yang dipilih? Tindakan ini permanen.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+        ),
+    ])
+
+    @if (auth()->user()->isAdmin())
+        <x-form-modal name="bulk-reject" title="Tolak Jurnal Terpilih" maxWidth="lg">
+            <form onsubmit="bulkRejectSubmit('{{ route('journals.bulk-reject') }}'); return false;" class="space-y-4">
+                <div>
+                    <label class="label" for="bulk-reject-reason">Alasan Penolakan</label>
+                    <textarea id="bulk-reject-reason" rows="3" maxlength="1000" class="input w-full" placeholder="Contoh: bukti transaksi belum lengkap" required></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn-secondary" x-data @click="$dispatch('close-modal', 'bulk-reject')">Batal</button>
+                    <button type="submit" class="btn-danger">Tolak Jurnal</button>
+                </div>
+            </form>
+        </x-form-modal>
+    @endif
 
     @if (Route::has('journals.create'))
         @php unset($journal); @endphp

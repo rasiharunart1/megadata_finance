@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +13,7 @@ use Illuminate\View\View;
 
 class AccountController extends Controller
 {
+    use HandlesBulkActions;
     /** Prefix kode akun per kategori (dari struktur Excel). */
     public const CATEGORY_PREFIX = [
         'aset' => '1',
@@ -290,6 +292,111 @@ class AccountController extends Controller
         $account->delete();
 
         return redirect()->route('accounts.index')->with('success', 'Akun berhasil dihapus.');
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk activate/deactivate akun. Akun dengan sub-akun aktif tidak
+     * dinonaktifkan (dilewati) agar struktur pohon tetap konsisten.
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $accounts = Account::whereIn('id', $ids)->with('children')->get();
+
+            foreach ($accounts as $account) {
+                if (! $activate && $account->children->contains(fn ($c) => $c->is_active)) {
+                    $skipped++;
+                    continue;
+                }
+
+                $account->update(['is_active' => $activate]);
+
+                activity('akun')
+                    ->performedOn($account)
+                    ->causedBy($request->user())
+                    ->withProperties(['code' => $account->code, 'is_active' => $activate])
+                    ->log($activate ? "Mengaktifkan akun {$account->code}" : "Menonaktifkan akun {$account->code}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} akun {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (memiliki sub-akun aktif).";
+        }
+
+        return redirect()->route('accounts.index')->with('success', $message);
+    }
+
+    /**
+     * Bulk hapus akun mengikuti semantics destroy tunggal:
+     * punya sub-akun → dilewati; punya histori jurnal → dinonaktifkan;
+     * sisanya dihapus permanen.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        [$deleted, $deactivated, $skipped] = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $deactivated = 0;
+            $skipped = 0;
+            $accounts = Account::whereIn('id', $ids)->with(['children', 'journalLines'])->get();
+
+            foreach ($accounts as $account) {
+                if ($account->children->isNotEmpty()) {
+                    $skipped++;
+                    continue;
+                }
+
+                if ($account->journalLines->isNotEmpty()) {
+                    $account->update(['is_active' => false]);
+                    $deactivated++;
+
+                    activity('akun')
+                        ->performedOn($account)
+                        ->causedBy($request->user())
+                        ->withProperties(['code' => $account->code])
+                        ->log("Menonaktifkan akun {$account->code} (memiliki histori jurnal)");
+
+                    continue;
+                }
+
+                activity('akun')
+                    ->performedOn($account)
+                    ->causedBy($request->user())
+                    ->withProperties(['code' => $account->code])
+                    ->log("Menghapus akun {$account->code}");
+
+                $account->delete();
+                $deleted++;
+            }
+
+            return [$deleted, $deactivated, $skipped];
+        });
+
+        $message = "Bulk hapus: {$deleted} akun dihapus, {$deactivated} dinonaktifkan (histori jurnal terjaga).";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (memiliki sub-akun).";
+        }
+
+        return redirect()->route('accounts.index')->with('success', $message);
     }
 
     private function validatePrefix(string $code, string $category): void

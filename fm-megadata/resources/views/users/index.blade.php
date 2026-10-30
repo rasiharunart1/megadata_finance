@@ -26,6 +26,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua user"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Nama</th>
                             <th class="text-left">Email</th>
@@ -37,6 +38,7 @@
                     <tbody>
                         @forelse ($users as $user)
                             <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $user->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $users->firstItem() + $loop->index }}</td>
                                 <td class="font-medium">{{ $user->name }}</td>
                                 <td class="text-[#64748B]">{{ $user->email }}</td>
@@ -60,7 +62,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-[#64748B] py-8">Tidak ada user ditemukan.</td>
+                                <td colspan="7" class="text-center text-[#64748B] py-8">Tidak ada user ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -76,6 +78,16 @@
             </div>
         </div>
     </div>
+
+    @if (auth()->user()->role === 'super_admin')
+        @include('partials.bulk-bar', [
+            'slot' => new Illuminate\Support\HtmlString(
+                '<button type="button" onclick="bulkSubmit(\''.route('users.bulk-update').'?action=activate\', \'Aktifkan semua user yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('users.bulk-update').'?action=deactivate\', \'Nonaktifkan semua user yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('users.bulk-destroy').'\', \'Hapus user yang dipilih? Tindakan ini tidak dapat dibatalkan.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+            ),
+        ])
+    @endif
 
     @if (auth()->user()->role === 'super_admin')
         <x-form-modal name="create-user" title="User Baru" maxWidth="2xl">

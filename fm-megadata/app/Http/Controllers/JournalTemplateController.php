@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\JournalTemplate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class JournalTemplateController extends Controller
 {
+    use HandlesBulkActions;
+
     public function index(): View
     {
         $templates = JournalTemplate::with('lines.account')
@@ -104,6 +108,55 @@ class JournalTemplateController extends Controller
 
         return redirect()->route('journal-templates.index')
             ->with('success', "Template {$journalTemplate->name} dinonaktifkan.");
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk activate/deactivate template jurnal (semantics sama dengan destroy tunggal).
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $templates = JournalTemplate::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($templates as $template) {
+                if ($template->is_active === $activate) {
+                    $skipped++;
+                    continue;
+                }
+
+                $template->update(['is_active' => $activate]);
+
+                activity('template')
+                    ->performedOn($template)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $template->name, 'is_active' => $activate])
+                    ->log($activate ? "Mengaktifkan template {$template->name}" : "Menonaktifkan template {$template->name}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} template {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (status sudah sesuai).";
+        }
+
+        return redirect()->route('journal-templates.index')->with('success', $message);
     }
 
     private function validateTemplate(Request $request): array

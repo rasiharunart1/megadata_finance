@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Signatory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SignatoryController extends Controller
 {
+    use HandlesBulkActions;
+
     public function index(Request $request)
     {
         abort_unless($request->user()->isSuperAdmin(), 403);
@@ -120,5 +124,37 @@ class SignatoryController extends Controller
         }
 
         return response()->json(['ok' => $created > 0, 'message' => $msg]);
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk hapus pejabat TTD (hard delete, semantics sama dengan destroy tunggal).
+     */
+    public function bulkDestroy(Request $request)
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403);
+
+        $ids = $this->validateBulkIds($request);
+
+        $deleted = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $signatories = Signatory::whereIn('id', $ids)->get();
+
+            foreach ($signatories as $signatory) {
+                activity('signatories')
+                    ->performedOn($signatory)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $signatory->name])
+                    ->log('Hapus pejabat TTD');
+
+                $signatory->delete();
+                $deleted++;
+            }
+
+            return $deleted;
+        });
+
+        return redirect()->route('signatories.index')->with('success', "Bulk hapus: {$deleted} pejabat TTD dihapus.");
     }
 }

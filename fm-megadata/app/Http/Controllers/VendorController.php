@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\Vendor;
 use App\Support\BulkParser;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class VendorController extends Controller
 {
+    use HandlesBulkActions;
+
     public const TYPES = [
         'upstream' => 'Upstream (Pemasok Bandwidth)',
         'downstream' => 'Downstream (Pelanggan)',
@@ -210,5 +213,54 @@ class VendorController extends Controller
             ->log("Menonaktifkan vendor {$vendor->name}");
 
         return redirect()->route('vendors.index')->with('success', 'Vendor dinonaktifkan (histori jurnal tetap terjaga).');
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk activate/deactivate vendor (semantics sama dengan destroy tunggal).
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $vendors = Vendor::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($vendors as $vendor) {
+                if ($vendor->is_active === $activate) {
+                    $skipped++;
+                    continue;
+                }
+
+                $vendor->update(['is_active' => $activate]);
+
+                activity('vendor')
+                    ->performedOn($vendor)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $vendor->name, 'is_active' => $activate])
+                    ->log($activate ? "Mengaktifkan vendor {$vendor->name}" : "Menonaktifkan vendor {$vendor->name}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} vendor {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (status sudah sesuai).";
+        }
+
+        return redirect()->route('vendors.index')->with('success', $message);
     }
 }

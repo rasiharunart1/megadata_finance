@@ -30,6 +30,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua vendor"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Nama</th>
                             <th class="text-left">Tipe</th>
@@ -41,6 +42,7 @@
                     <tbody>
                         @forelse ($vendors as $vendor)
                             <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $vendor->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $vendors->firstItem() + $loop->index }}</td>
                                 <td class="font-medium">{{ $vendor->name }}</td>
                                 <td><span class="badge-adjustment">{{ \App\Http\Controllers\VendorController::TYPES[$vendor->type] ?? $vendor->type }}</span></td>
@@ -66,7 +68,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-[#64748B] py-8">Belum ada vendor.</td>
+                                <td colspan="7" class="text-center text-[#64748B] py-8">Belum ada vendor.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -80,6 +82,15 @@
             <div class="mt-4">{{ $vendors->links() }}</div>
         </div>
     </div>
+
+    @if (auth()->user()->isAdmin())
+        @include('partials.bulk-bar', [
+            'slot' => new Illuminate\Support\HtmlString(
+                '<button type="button" onclick="bulkSubmit(\''.route('vendors.bulk-update').'?action=activate\', \'Aktifkan semua vendor yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('vendors.bulk-update').'?action=deactivate\', \'Nonaktifkan semua vendor yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+            ),
+        ])
+    @endif
 
     @if (auth()->user()->isAdmin())
         <x-form-modal name="create-vendor" title="Vendor Baru" maxWidth="2xl">

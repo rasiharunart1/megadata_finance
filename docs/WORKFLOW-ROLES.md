@@ -63,6 +63,25 @@ Sumber utama: PRD §3. ✅ = boleh, ❌ = ditolak (403), 👁 = lihat saja.
 | 20b | **Safe reset tenant** (backup wajib → wipe → re-seed) | ✅ (platform) | ✅ (tenant sendiri) | ❌ | ❌ |
 | 21 | API mobile (Sanctum token) | ✅ | ✅ | ✅ | ✅ *(draft saja; approve 403)* |
 | 22 | Platform SaaS: kelola tenant, plan, suspend, switch | ✅ | ❌ | ❌ | ❌ |
+| 23 | **Bulk CRUD** (select & select-all, max 500 baris) | ✅ | ✅ | ✅ | ❌ |
+
+### 2.1 Bulk Actions per Resource (30 Okt 2026)
+
+Semua halaman index memiliki checkbox per baris + select-all + floating bulk bar.
+Guard mengikuti aksi tunggal yang setara. `ids[]` divalidasi: required, array, min 1, max 500, integer.
+
+| Resource | Bulk Update | Bulk Destroy | Guard tambahan |
+|---|---|---|---|
+| Jurnal | — | ✅ (draft saja) | bulk approve/reject: admin+ (operator 403) |
+| CoA (accounts) | ✅ aktif/nonaktif | ✅ | parent dengan children di-skip; akun dengan journal lines di-deactivate saja |
+| User | ✅ aktif/nonaktif/role | ✅ | self di-skip; super admin terakhir tidak bisa dinonaktifkan |
+| Aset | ✅ aktif/nonaktif | ✅ | — |
+| Vendor | ✅ aktif/nonaktif | ✅ | — |
+| Rate pajak | ✅ aktif/nonaktif | ✅ | — |
+| Template jurnal | ✅ aktif/nonaktif | ✅ | — |
+| Signatory | ✅ aktif/nonaktif | ✅ | super admin only (admin 403) |
+| Bumdes adjustment | — | ✅ | admin+ (operator 403) |
+| Platform tenants | ✅ aktif/suspend | — | master admin only (super admin 403) |
 
 ---
 

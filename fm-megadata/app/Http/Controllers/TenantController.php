@@ -135,6 +135,54 @@ class TenantController extends Controller
         return redirect()->route('platform.tenants.show', $tenant)->with('success', "Tenant {$tenant->name} {$status}.");
     }
 
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    /**
+     * Bulk suspend/activate tenant (semantics sama dengan suspend tunggal).
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'in:suspend,activate'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $activate = $validated['action'] === 'activate';
+
+        [$updated, $skipped] = \DB::transaction(function () use ($ids, $activate, $request) {
+            $updated = 0;
+            $skipped = 0;
+            $tenants = Tenant::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($tenants as $tenant) {
+                if ($tenant->is_active === $activate) {
+                    $skipped++;
+                    continue;
+                }
+
+                $tenant->update(['is_active' => $activate]);
+
+                $status = $activate ? 'diaktifkan kembali' : 'dinonaktifkan';
+                activity('platform')
+                    ->performedOn($tenant)
+                    ->log("Tenant {$status}: {$tenant->name}");
+
+                $updated++;
+            }
+
+            return [$updated, $skipped];
+        });
+
+        $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
+        $message = "Bulk update: {$updated} tenant {$verb}.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (status sudah sesuai).";
+        }
+
+        return redirect()->route('platform.tenants.index')->with('success', $message);
+    }
+
     public function destroy(Request $request, Tenant $tenant): RedirectResponse
     {
         $name = $tenant->name;

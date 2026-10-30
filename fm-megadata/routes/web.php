@@ -41,11 +41,14 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'role:super_admin'])->group(function () {
-    Route::resource('users', UserController::class)->except(['show']);
     Route::post('/users/bulk', [UserController::class, 'bulkStore'])->name('users.bulk');
+    Route::post('/users/bulk-update', [UserController::class, 'bulkUpdate'])->name('users.bulk-update');
+    Route::delete('/users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
+    Route::resource('users', UserController::class)->except(['show']);
 
-    Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);
     Route::post('/signatories/bulk', [SignatoryController::class, 'bulk'])->name('signatories.bulk');
+    Route::delete('/signatories/bulk-destroy', [SignatoryController::class, 'bulkDestroy'])->name('signatories.bulk-destroy');
+    Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);
 
     Route::get('/data-management', [DataManagementController::class, 'index'])->name('data-management.index');
     Route::post('/data-management/reset', [DataManagementController::class, 'reset'])->name('data-management.reset');
@@ -55,12 +58,14 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
     // (routes akun lainnya di bawah)
+    Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin,super_admin');
+    Route::post('/accounts/bulk-update', [AccountController::class, 'bulkUpdate'])->name('accounts.bulk-update')->middleware('role:admin,super_admin');
+    Route::delete('/accounts/bulk-destroy', [AccountController::class, 'bulkDestroy'])->name('accounts.bulk-destroy')->middleware('role:admin,super_admin');
     Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create')->middleware('role:admin,super_admin');
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store')->middleware('role:admin,super_admin');
     Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit')->middleware('role:admin,super_admin');
     Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update')->middleware('role:admin,super_admin');
     Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy')->middleware('role:admin,super_admin');
-    Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin,super_admin');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -77,6 +82,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/ledger/accounts/{account}', [LedgerController::class, 'accountLedger'])->name('ledger.account');
     Route::get('/ledger/trial-balance', [LedgerController::class, 'trialBalance'])->name('ledger.trial-balance');
 
+    Route::post('/journals/bulk-approve', [JournalController::class, 'bulkApprove'])->name('journals.bulk-approve');
+    Route::post('/journals/bulk-reject', [JournalController::class, 'bulkReject'])->name('journals.bulk-reject');
+    Route::delete('/journals/bulk-destroy', [JournalController::class, 'bulkDestroy'])->name('journals.bulk-destroy');
     Route::resource('journals', JournalController::class)->except(['show']);
     Route::get('/journals/tax-config', [JournalController::class, 'taxConfig'])->name('journals.tax-config');
     Route::post('/journals/calculate', [JournalController::class, 'calculate'])->name('journals.calculate');
@@ -92,12 +100,16 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/audit-logs/{activity}', [AuditLogController::class, 'show'])->name('audit-logs.show');
 
     Route::resource('journal-templates', JournalTemplateController::class)->except(['show']);
+    Route::post('/journal-templates/bulk-update', [JournalTemplateController::class, 'bulkUpdate'])->name('journal-templates.bulk-update');
     Route::resource('vendors', VendorController::class)->except(['show']);
     Route::post('/vendors/bulk', [VendorController::class, 'bulkStore'])->name('vendors.bulk');
+    Route::post('/vendors/bulk-update', [VendorController::class, 'bulkUpdate'])->name('vendors.bulk-update');
     Route::resource('tax-rates', TaxRateController::class)->except(['show']);
     Route::post('/tax-rates/bulk', [TaxRateController::class, 'bulkStore'])->name('tax-rates.bulk');
+    Route::post('/tax-rates/bulk-update', [TaxRateController::class, 'bulkUpdate'])->name('tax-rates.bulk-update');
     Route::resource('assets', AssetController::class)->except(['show']);
     Route::post('/assets/bulk', [AssetController::class, 'bulkStore'])->name('assets.bulk');
+    Route::post('/assets/bulk-update', [AssetController::class, 'bulkUpdate'])->name('assets.bulk-update');
     Route::post('/assets/generate-depreciation', [AssetController::class, 'generateDepreciation'])->name('assets.generate-depreciation');
 
     Route::get('/reconciliations', [ReconciliationController::class, 'index'])->name('reconciliations.index');
@@ -108,6 +120,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/bumdes-adjustments', [BumdesAdjustmentController::class, 'index'])->name('bumdes-adjustments.index');
     Route::post('/bumdes-adjustments', [BumdesAdjustmentController::class, 'store'])->name('bumdes-adjustments.store');
     Route::post('/bumdes-adjustments/bulk', [BumdesAdjustmentController::class, 'bulk'])->name('bumdes-adjustments.bulk');
+    Route::delete('/bumdes-adjustments/bulk-destroy', [BumdesAdjustmentController::class, 'bulkDestroy'])->name('bumdes-adjustments.bulk-destroy');
     Route::put('/bumdes-adjustments/{bumdesAdjustment}', [BumdesAdjustmentController::class, 'update'])->name('bumdes-adjustments.update');
     Route::delete('/bumdes-adjustments/{bumdesAdjustment}', [BumdesAdjustmentController::class, 'destroy'])->name('bumdes-adjustments.destroy');
 
@@ -131,6 +144,7 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('platform')->name('plat
     Route::put('/tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
     Route::post('/tenants/{tenant}/switch', [TenantController::class, 'switch'])->name('tenants.switch');
     Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
+    Route::post('/tenants/bulk-update', [TenantController::class, 'bulkUpdate'])->name('tenants.bulk-update');
     Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
     Route::post('/tenants/{tenant}/reset', [TenantController::class, 'reset'])->name('tenants.reset');
     Route::get('/tenants/{tenant}/backups', [TenantController::class, 'backups'])->name('tenants.backups');

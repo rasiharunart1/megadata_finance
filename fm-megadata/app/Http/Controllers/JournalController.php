@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
@@ -11,10 +12,13 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class JournalController extends Controller
 {
+    use HandlesBulkActions;
+
     public function __construct(private JournalService $journalService)
     {
     }
@@ -357,5 +361,140 @@ class JournalController extends Controller
 
         return redirect()->route('journals.edit', $journal)
             ->with('success', "Jurnal {$journal->journal_no} kembali ke draft. Silakan revisi.");
+    }
+
+    // ===== BULK ACTIONS (select / select-all di halaman index) =====
+
+    public function bulkApprove(Request $request): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin atau Super Admin yang dapat menyetujui jurnal.');
+        }
+
+        $ids = $this->validateBulkIds($request);
+
+        [$approved, $skipped] = DB::transaction(function () use ($ids, $request) {
+            $approved = 0;
+            $skipped = 0;
+            $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($journals as $journal) {
+                if ($journal->status !== 'draft' || ! $journal->isBalanced()) {
+                    $skipped++;
+                    continue;
+                }
+
+                $journal->update([
+                    'status' => 'approved',
+                    'approved_by' => $request->user()->id,
+                    'approved_at' => now(),
+                ]);
+
+                activity('jurnal')
+                    ->performedOn($journal)
+                    ->causedBy($request->user())
+                    ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'approved'])
+                    ->log("Menyetujui jurnal {$journal->journal_no}");
+
+                $approved++;
+            }
+
+            return [$approved, $skipped];
+        });
+
+        $message = "Bulk approve: {$approved} jurnal disetujui.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (bukan draft / tidak balance).";
+        }
+
+        return redirect()->route('journals.index')->with('success', $message);
+    }
+
+    public function bulkReject(Request $request): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin atau Super Admin yang dapat menolak jurnal.');
+        }
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer'],
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+
+        [$rejected, $skipped] = DB::transaction(function () use ($ids, $request, $validated) {
+            $rejected = 0;
+            $skipped = 0;
+            $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($journals as $journal) {
+                if ($journal->status !== 'draft') {
+                    $skipped++;
+                    continue;
+                }
+
+                $journal->update([
+                    'status' => 'rejected',
+                    'rejection_reason' => $validated['rejection_reason'],
+                    'approved_by' => $request->user()->id,
+                    'approved_at' => now(),
+                ]);
+
+                activity('jurnal')
+                    ->performedOn($journal)
+                    ->causedBy($request->user())
+                    ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'rejected', 'alasan' => $validated['rejection_reason']])
+                    ->log("Menolak jurnal {$journal->journal_no}");
+
+                $rejected++;
+            }
+
+            return [$rejected, $skipped];
+        });
+
+        $message = "Bulk reject: {$rejected} jurnal ditolak.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (bukan draft).";
+        }
+
+        return redirect()->route('journals.index')->with('success', $message);
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        [$deleted, $skipped] = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $skipped = 0;
+            $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($journals as $journal) {
+                if ($journal->status !== 'draft') {
+                    $skipped++;
+                    continue;
+                }
+
+                activity('jurnal')
+                    ->performedOn($journal)
+                    ->causedBy($request->user())
+                    ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit])
+                    ->log("Menghapus jurnal draft {$journal->journal_no}");
+
+                $journal->lines()->delete();
+                $journal->delete();
+                $deleted++;
+            }
+
+            return [$deleted, $skipped];
+        });
+
+        $message = "Bulk hapus: {$deleted} jurnal draft dihapus.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} dilewati (hanya draft yang bisa dihapus).";
+        }
+
+        return redirect()->route('journals.index')->with('success', $message);
     }
 }

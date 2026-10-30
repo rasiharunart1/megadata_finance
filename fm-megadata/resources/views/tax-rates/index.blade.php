@@ -15,6 +15,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua tarif"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Nama</th>
                             <th class="num">Tarif (%)</th>
@@ -26,6 +27,7 @@
                     <tbody>
                         @forelse ($taxRates as $taxRate)
                             <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $taxRate->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $taxRates->firstItem() + $loop->index }}</td>
                                 <td class="font-medium">{{ $taxRate->name }}</td>
                                 <td class="num font-mono">{{ number_format((float) $taxRate->rate, 2) }}%</td>
@@ -51,7 +53,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-[#64748B] py-8">Belum ada tarif pajak.</td>
+                                <td colspan="7" class="text-center text-[#64748B] py-8">Belum ada tarif pajak.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -65,6 +67,15 @@
             <div class="mt-4">{{ $taxRates->links() }}</div>
         </div>
     </div>
+
+    @if (auth()->user()->isAdmin())
+        @include('partials.bulk-bar', [
+            'slot' => new Illuminate\Support\HtmlString(
+                '<button type="button" onclick="bulkSubmit(\''.route('tax-rates.bulk-update').'?action=activate\', \'Aktifkan semua tarif yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('tax-rates.bulk-update').'?action=deactivate\', \'Nonaktifkan semua tarif yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+            ),
+        ])
+    @endif
 
     @if (auth()->user()->isAdmin())
         <x-form-modal name="create-tax-rate" title="Tarif Pajak Baru" maxWidth="2xl">

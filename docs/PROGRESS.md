@@ -1,25 +1,39 @@
-# 2026-10-28 — Dark / Light Mode (neumorphism theme-aware)
+﻿# 2026-10-28 â€” Dark / Light Mode (neumorphism theme-aware)
 
 - `resources/css/app.css` di-rewrite penuh ke design system berbasis CSS variables: token `:root` (light) & `.dark` (dark) untuk surface, shadow neumorphic, teks, border tabel, badge, chip, flash, overlay.
 - `tailwind.config.js`: `darkMode: 'class'` + surface diubah ke pola `rgb(var(--surface-rgb) / <alpha-value>)` agar `bg-surface` / `bg-surface-light/60` otomatis mengikuti tema.
 - Toggle tema: tombol sun/moon di topbar (app layout) & fixed kanan-atas (guest layout); `window.toggleTheme` di `app.js` (toggle class `.dark` + simpan `localStorage.theme`).
 - Anti-FOUC: inline script di `<head>` kedua layout memasang class `.dark` sebelum paint (localStorage > prefers-color-scheme).
-- Logo swap: `logo-light.png` (wordmark putih) tampil di dark mode — sidebar, guest, `application-logo` component.
-- Chart.js theme-aware: `applyChartTheme()` + `MutationObserver` di `dashboard.js` — warna bar/doughnut/grid/border chart berganti real-time saat tema berubah.
+- Logo swap: `logo-light.png` (wordmark putih) tampil di dark mode â€” sidebar, guest, `application-logo` component.
+- Chart.js theme-aware: `applyChartTheme()` + `MutationObserver` di `dashboard.js` â€” warna bar/doughnut/grid/border chart berganti real-time saat tema berubah.
 - Override `.dark .<utility>` untuk utility Tailwind & arbitrary hex yang dipakai views (text/bg/border) tanpa menyentuh puluhan file blade.
 - Class baru menggantikan inline style: `.topbar`, `.chip`, `.flash-success`, `.flash-error`, `.user-chip`, `.dropdown-panel`, `.modal-panel`, `.backdrop`.
 - Verifikasi: build Vite OK; browser (dashboard + audit-logs + login) dark/light toggle, persist localStorage, chart re-theme via pixel check; Pest 173/173 hijau.
 
-# PROGRESS — FM Megadata
+# PROGRESS â€” FM Megadata
 
-## 2026-10-28 — Visualisasi realtime dashboard (selesai)
+# 2026-10-30 - Bulk CRUD select & select-all (selesai)
+
+**Fitur:** Semua halaman index (10 resource) kini punya bulk actions: checkbox per baris, select-all header, floating bulk bar, dan endpoint bulk update/destroy/approve/reject.
+
+- Resource: journals (approve/reject/destroy draft), accounts (update/destroy), users (update/destroy), assets, vendors, tax-rates, journal-templates, signatories, bumdes-adjustments (destroy), platform tenants (update aktif/suspend).
+- Trait HandlesBulkActions::validateBulkIds - required, array, min 1, max 500, integer.
+- Guard mengikuti aksi tunggal: signatory & platform tenants super/master admin only; journal approve/reject admin+; user self-skip & last-super-admin guard; CoA parent-with-children skip & journal-lines jadi deactivate.
+- Partial partials/bulk-bar.blade.php + fungsi JS global bulkToggleAll/updateBulkBar/bulkSubmit/bulkClear di app.js; checkbox per-row pakai attribute form=bulk-form.
+- Fix route ordering: bulk routes wajib terdaftar SEBELUM resource/parameterized routes - DELETE /resource/bulk-destroy akan match DELETE /resource/{model} jika resource route terdaftar duluan (binding gagal, 404). Dipindah di grup users, signatories, accounts, journals, bumdes-adjustments.
+- 29 feature tests baru (BulkActionTest.php) - total suite 286/286 hijau (785 assertions).
+
+**File:** routes/web.php, app/Http/Controllers/Concerns/HandlesBulkActions.php, 10 controller, resources/views/partials/bulk-bar.blade.php, resources/js/app.js, 10 view index, tests/Feature/BulkActionTest.php, docs/WORKFLOW-ROLES.md (2.1), docs/UAT-CHECKLIST.md (I).
+
+
+## 2026-10-28 â€” Visualisasi realtime dashboard (selesai)
 
 **Fitur:** Dashboard kini punya 3 chart Chart.js + live update polling 30 detik.
 
-- Endpoint JSON `/dashboard/data` (auth+verified) — dipakai render awal (embed `window.dashboardData`) dan polling.
-- Chart tren: bar Pendapatan vs Beban, 12 periode terakhir yang ADA jurnal di DB (bukan window kalender — data historis 2023/2025 tetap tampil). Label header pakai `scopeLabel` ("4 periode terakhir").
-- Chart status: doughnut Draft/Approved/Rejected/Reversed — window tren (align dengan antrian approval all-period).
-- Chart Top 5 Beban: horizontal bar — periode berjalan, fallback ke periode tren terakhir bila kosong (label `expensePeriodLabel` menunjukkan periode data, mis. "Oktober 2025").
+- Endpoint JSON `/dashboard/data` (auth+verified) â€” dipakai render awal (embed `window.dashboardData`) dan polling.
+- Chart tren: bar Pendapatan vs Beban, 12 periode terakhir yang ADA jurnal di DB (bukan window kalender â€” data historis 2023/2025 tetap tampil). Label header pakai `scopeLabel` ("4 periode terakhir").
+- Chart status: doughnut Draft/Approved/Rejected/Reversed â€” window tren (align dengan antrian approval all-period).
+- Chart Top 5 Beban: horizontal bar â€” periode berjalan, fallback ke periode tren terakhir bila kosong (label `expensePeriodLabel` menunjukkan periode data, mis. "Oktober 2025").
 - KPI tetap periode berjalan (jurnal approved saja).
 - LIVE indicator: dot hijau/abu + timestamp update tiap poll.
 - Antrian approval card selalu dirender untuk admin (hidden bila kosong) agar polling bisa unhide.
@@ -37,123 +51,123 @@
 
 | Fase | Status | Tanggal |
 |---|---|---|
-| Brainstorming + analisis Excel (8 sheet) | ✅ Selesai | — |
-| Ekstraksi Excel -> 7 JSON (tools/extract_excel.py) | ✅ Selesai | — |
-| Laravel scaffold + 7 migration + 7 model | ✅ Selesai | — |
-| 8 Seeder + validasi NERACA eksak (SQLite) | ✅ Selesai | — |
-| PRD/SPEC/PLAN/TODO (fase persiapan ini) | ✅ Selesai | 27 Okt 2026 |
-| **Rombak planning -> 2 minggu (10 hari kerja)** | ✅ Selesai | 27 Okt 2026 (malam) |
-| Hari 1: Setup & Fondasi | ⬜ Belum | target 28 Okt |
-| Hari 2: Auth, Role & Layout | ⬜ Belum | target 29 Okt |
-| Hari 3: Master Data | ⬜ Belum | target 30 Okt |
-| Hari 4: Jurnal Core | ⬜ Belum | target 31 Okt |
-| Hari 5: Reversal, Template & PPN — **CP M1** | ⬜ Belum | target 2 Nov |
-| Hari 6: Buku Besar & Dashboard | ⬜ Belum | target 3 Nov |
-| Hari 7: Laporan Keuangan | ⬜ Belum | target 4 Nov |
-| Hari 8: Export Excel & PDF — **CP M2** | ⬜ Belum | target 5 Nov |
-| Hari 9: Tutup Buku, Penyusutan & Audit | ⬜ Belum | target 6 Nov |
-| Hari 10: API, Hardening & UAT | ⬜ Belum | target 10 Nov |
+| Brainstorming + analisis Excel (8 sheet) | âœ… Selesai | â€” |
+| Ekstraksi Excel -> 7 JSON (tools/extract_excel.py) | âœ… Selesai | â€” |
+| Laravel scaffold + 7 migration + 7 model | âœ… Selesai | â€” |
+| 8 Seeder + validasi NERACA eksak (SQLite) | âœ… Selesai | â€” |
+| PRD/SPEC/PLAN/TODO (fase persiapan ini) | âœ… Selesai | 27 Okt 2026 |
+| **Rombak planning -> 2 minggu (10 hari kerja)** | âœ… Selesai | 27 Okt 2026 (malam) |
+| Hari 1: Setup & Fondasi | â¬œ Belum | target 28 Okt |
+| Hari 2: Auth, Role & Layout | â¬œ Belum | target 29 Okt |
+| Hari 3: Master Data | â¬œ Belum | target 30 Okt |
+| Hari 4: Jurnal Core | â¬œ Belum | target 31 Okt |
+| Hari 5: Reversal, Template & PPN â€” **CP M1** | â¬œ Belum | target 2 Nov |
+| Hari 6: Buku Besar & Dashboard | â¬œ Belum | target 3 Nov |
+| Hari 7: Laporan Keuangan | â¬œ Belum | target 4 Nov |
+| Hari 8: Export Excel & PDF â€” **CP M2** | â¬œ Belum | target 5 Nov |
+| Hari 9: Tutup Buku, Penyusutan & Audit | â¬œ Belum | target 6 Nov |
+| Hari 10: API, Hardening & UAT | â¬œ Belum | target 10 Nov |
 
 ## Keputusan Penting (log)
 
 | Tanggal | Keputusan | Alasan |
 |---|---|---|
-| — | Scope keuangan saja; payment gateway ditunda | User |
-| — | Data Excel -> seeder (bukan fitur import) | User |
+| â€” | Scope keuangan saja; payment gateway ditunda | User |
+| â€” | Data Excel -> seeder (bukan fitur import) | User |
 | 27 Okt 2026 | Database production: **PostgreSQL 18** | User |
 | 27 Okt 2026 | Frontend: **Blade + Breeze** | User |
 | 27 Okt 2026 | Scope 1 minggu: **semua fitur** (minus payment gateway & tagihan) | User |
 | 27 Okt 2026 | API v1 scope: **full** (termasuk approve/reject/reverse) | User |
 | 27 Okt 2026 | Hosting: **cloud (VPS cloud)** | User |
 | 27 Okt 2026 | Template awal: **5+ template lengkap** dari pola jurnal Excel | User |
-| 27 Okt 2026 | Penyusutan: **historis penuh** — ⚠️ gap data perolehan aset, lihat SPEC §9 | User |
+| 27 Okt 2026 | Penyusutan: **historis penuh** â€” âš ï¸ gap data perolehan aset, lihat SPEC Â§9 | User |
 | 27 Okt 2026 | Role: enum users + Gate native (bukan spatie/permission) | Hemat waktu, 3 role statis |
 | 27 Okt 2026 | Audit log: spatie/laravel-activitylog | Cepat implement |
-| 28 Okt 2026 | **Import Excel DIHAPUS dari scope** — input transaksi 100% via form aplikasi; seeder = satu-satunya jalur migrasi data historis; export laporan xlsx+PDF tetap | User: karyawan tidak membuka Excel lagi |
+| 28 Okt 2026 | **Import Excel DIHAPUS dari scope** â€” input transaksi 100% via form aplikasi; seeder = satu-satunya jalur migrasi data historis; export laporan xlsx+PDF tetap | User: karyawan tidak membuka Excel lagi |
 | 28 Okt 2026 | **Audit log mencatat SEMUA mutasi data oleh SEMUA role** (jurnal create/update/submit/approve/reject/reverse, CoA/vendor/rate/template CRUD, periode open/close/tutup buku, user CRUD, pengaturan) | User: setiap perubahan tercatat |
 | 28 Okt 2026 | **Approval by role dipertegas**: operator hanya draft; approve/reject/reversal = admin+ | User: sistem approval eksplisit |
 | 27 Okt 2026 | Saldo selalu hitung dari journal_lines (SUM) | Single source of truth |
 | 27 Okt 2026 (malam) | **Durasi: 2 minggu (10 hari kerja) TANPA cut fitur**; akhir pekan = buffer | User |
-| 27 Okt 2026 (malam) | ~~Import/export Excel + PDF semua laporan WAJIB~~ — **import dicabut 28 Okt**; export xlsx+PDF semua laporan tetap WAJIB | User |
-| 27 Okt 2026 (malam) | **Penyusutan: data dari file Excel yang ada — "anggap aja file excel tersebut adalah seeder"** (opsi B agregat, SPEC §9 RESOLVED) | User |
+| 27 Okt 2026 (malam) | ~~Import/export Excel + PDF semua laporan WAJIB~~ â€” **import dicabut 28 Okt**; export xlsx+PDF semua laporan tetap WAJIB | User |
+| 27 Okt 2026 (malam) | **Penyusutan: data dari file Excel yang ada â€” "anggap aja file excel tersebut adalah seeder"** (opsi B agregat, SPEC Â§9 RESOLVED) | User |
 
 ## Angka Validasi Kunci (jangan berubah saat development)
 
 | Item | Nilai | Sumber |
 |---|---|---|
 | Total Aktiva NERACA 2025-10 | 6.987.132.220,40 | Excel r40 |
-| Total Hutang (r51) | −7.128.673.339,24 | Excel r51 |
-| P&L net (−r55) | +140.882.129,75 | Excel r55 |
+| Total Hutang (r51) | âˆ’7.128.673.339,24 | Excel r51 |
+| P&L net (âˆ’r55) | +140.882.129,75 | Excel r55 |
 | Jurnal 2023 total D=K | 1.952.139.040,00 | journals_2023.json |
 | Penyesuaian 2025 D=K | 2.544.208.065,82 | adjustments_2025.json |
 | Jumlah jurnal / baris / akun | 145 / 1.289 / 154 | Seeder |
-| Persamaan akuntansi Σ kategori 2025-10 | 0,00 | Tinker |
+| Persamaan akuntansi Î£ kategori 2025-10 | 0,00 | Tinker |
 
 ## Catatan Teknis Penting
 
-- **Laravel 13 attribute style**: `#[Fillable([...])]`, `casts()` method — ikuti User.php.
+- **Laravel 13 attribute style**: `#[Fillable([...])]`, `casts()` method â€” ikuti User.php.
 - **PostgreSQL**: service `postgresql-x64-18` running; `pdo_pgsql` aktif. Buat DB `fm_megadata` + user di Hari 1.
-- **6 bug Excel** didokumentasikan di [MVP-BRAINSTORMING.md §13.4](MVP-BRAINSTORMING.md) — jangan "perbaiki" angka Excel di seeder; angka sudah dikoreksi di ekstraksi.
-- **Plug account 3-31999** menyerap residu float (−0,51 / +0,09) — jangan dihapus.
-- **System movements** (kolom C/D JURNAL PUSKO) tidak di-seed — informasional.
-- **Periode 2025-10 = Oktober 2025** (label "Desember" di Excel salah — bug #6).
+- **6 bug Excel** didokumentasikan di [MVP-BRAINSTORMING.md Â§13.4](MVP-BRAINSTORMING.md) â€” jangan "perbaiki" angka Excel di seeder; angka sudah dikoreksi di ekstraksi.
+- **Plug account 3-31999** menyerap residu float (âˆ’0,51 / +0,09) â€” jangan dihapus.
+- **System movements** (kolom C/D JURNAL PUSKO) tidak di-seed â€” informasional.
+- **Periode 2025-10 = Oktober 2025** (label "Desember" di Excel salah â€” bug #6).
 - **Password seeder wajib diganti** sebelum production.
 - Windows PowerShell: tanpa `&&`/`||`; pakai `;` dan `if ($?) { }`.
 
 ## Log Harian
 
-### 27 Okt 2026 — Persiapan
+### 27 Okt 2026 â€” Persiapan
 - PRD/SPEC ([../tasks/SPEC.md](../tasks/SPEC.md)), capability map, plan 7 hari, task list 23 task dibuat.
 - PostgreSQL 18 terdeteksi running + pdo_pgsql aktif.
 - [UI-PROMPT.md](UI-PROMPT.md) dibuat: prompt master generate UI (19 halaman, design system, contoh data realistis).
 - Keputusan user: matangkan planning dulu sebelum Hari 1; password PostgreSQL dikosongkan (trust/default); user = postgres.
 - Next: kickoff Hari 1 (T1-T5) setelah planning dianggap matang.
 
-### 27 Okt 2026 (16:54) — Review dokumen (fase pematangan planning)
+### 27 Okt 2026 (16:54) â€” Review dokumen (fase pematangan planning)
 - **3 ketidaksesuaian diperbaiki**:
   1. plan.md jadwal disinkronkan dengan todo.md/PRD.md: buku besar -> Hari 3, laporan+export -> Hari 4, penyesuaian+tutup buku -> Hari 5, penyusutan+audit -> Hari 6 (tutup buku pindah dari Hari 6).
-  2. SPEC §8 no.7 audit log ditandai diputuskan (spatie/activitylog).
-  3. SPEC §1 success criteria #1 dipresisikan: angka validasi eksak seeder (Σ kategori = 0,00), menghapus klaim "Pasiva 6.987.132.220,49" yang tidak terbukti.
+  2. SPEC Â§8 no.7 audit log ditandai diputuskan (spatie/activitylog).
+  3. SPEC Â§1 success criteria #1 dipresisikan: angka validasi eksak seeder (Î£ kategori = 0,00), menghapus klaim "Pasiva 6.987.132.220,49" yang tidak terbukti.
 - plan.md Hari 1 dianotasi kredensial PostgreSQL (postgres, password kosong).
 - Open questions tersisa yang butuh jawaban user sebelum/di Hari 1: template awal (default 3), titik awal penyusutan (default saldo saat ini), hosting (tidak memblokir).
 
-### 27 Okt 2026 (17:00) — Keputusan open questions final
+### 27 Okt 2026 (17:00) â€” Keputusan open questions final
 - User menjawab 4 open questions terakhir: template = 5+ lengkap; penyusutan = **historis penuh**; API = **full (termasuk approve)**; hosting = **cloud VPS**.
-- ⚠️ Temuan: "historis penuh" tidak didukung data Excel (tidak ada daftar perolehan aset — hanya saldo akumulasi 1-10751…1-10760 + rate 602.083/bln di coretan). SPEC §9 dibuka: opsi A (user sediakan data) vs B (rekonstruksi agregat back-calculation, default).
-- plan.md §2 diupdate (template 5+, penyusutan historis + gap, API full, hosting cloud).
-- **Semua open questions SPEC §8 kini terjawab.** Planning menunggu 1 keputusan: opsi A/B penyusutan (SPEC §9).
+- âš ï¸ Temuan: "historis penuh" tidak didukung data Excel (tidak ada daftar perolehan aset â€” hanya saldo akumulasi 1-10751â€¦1-10760 + rate 602.083/bln di coretan). SPEC Â§9 dibuka: opsi A (user sediakan data) vs B (rekonstruksi agregat back-calculation, default).
+- plan.md Â§2 diupdate (template 5+, penyusutan historis + gap, API full, hosting cloud).
+- **Semua open questions SPEC Â§8 kini terjawab.** Planning menunggu 1 keputusan: opsi A/B penyusutan (SPEC Â§9).
 
-### 27 Okt 2026 (22:02) — PIVOT: rencana 2 minggu (10 hari kerja)
-- User memutuskan: **durasi 2 minggu tanpa cut fitur** (28 Okt - 10 Nov 2026; akhir pekan 31 Okt-1 Nov & 7-8 Nov = buffer), **import/export Excel + PDF semua laporan wajib**, **penyusutan dari data Excel yang ada** ("anggap aja file excel tersebut adalah seeder" -> opsi B agregat, SPEC §9 RESOLVED).
-- [plan.md](../tasks/plan.md) dirombak penuh: judul, mermaid 10 hari (CP M1 Hari 5, CP M2 Hari 8, Final Hari 10), §2 keputusan (import Excel baru, penyusutan dari Excel, export semua laporan), §3 jadwal 10 hari, §4 "Prioritas jika molor" menggantikan cut lines (geser/sederhanakan, bukan buang), §5 risiko diperbarui.
-- [todo.md](../tasks/todo.md) dirombak: 24 task (T1-T23 + T16b import Excel) dalam struktur 10 hari; T19 = aset di-seed dari Excel (agregat per kategori, saldo akumulasi ÷ rate).
-- [SPEC.md](../tasks/SPEC.md) diupdate: judul 2 minggu, success criteria #5 (export semua laporan xlsx+PDF) & #6 (import Excel) baru, #11 durasi 10 hari; §2a asumsi #3 & #6 direvisi (import Excel dibangun; template & penyusutan penuh); §9 ditandai RESOLVED.
+### 27 Okt 2026 (22:02) â€” PIVOT: rencana 2 minggu (10 hari kerja)
+- User memutuskan: **durasi 2 minggu tanpa cut fitur** (28 Okt - 10 Nov 2026; akhir pekan 31 Okt-1 Nov & 7-8 Nov = buffer), **import/export Excel + PDF semua laporan wajib**, **penyusutan dari data Excel yang ada** ("anggap aja file excel tersebut adalah seeder" -> opsi B agregat, SPEC Â§9 RESOLVED).
+- [plan.md](../tasks/plan.md) dirombak penuh: judul, mermaid 10 hari (CP M1 Hari 5, CP M2 Hari 8, Final Hari 10), Â§2 keputusan (import Excel baru, penyusutan dari Excel, export semua laporan), Â§3 jadwal 10 hari, Â§4 "Prioritas jika molor" menggantikan cut lines (geser/sederhanakan, bukan buang), Â§5 risiko diperbarui.
+- [todo.md](../tasks/todo.md) dirombak: 24 task (T1-T23 + T16b import Excel) dalam struktur 10 hari; T19 = aset di-seed dari Excel (agregat per kategori, saldo akumulasi Ã· rate).
+- [SPEC.md](../tasks/SPEC.md) diupdate: judul 2 minggu, success criteria #5 (export semua laporan xlsx+PDF) & #6 (import Excel) baru, #11 durasi 10 hari; Â§2a asumsi #3 & #6 direvisi (import Excel dibangun; template & penyusutan penuh); Â§9 ditandai RESOLVED.
 - Status: semua dokumen planning sinkron dengan keputusan 2 minggu. SPEC.md di-approve user 27 Okt (malam): "setuju, implementasi menunggu aba-aba dariku". **Kickoff Hari 1 menunggu go signal user.**
 
-### 27 Okt 2026 (23:30) � REBRAND: MEGADATA ISP Finance Management
-- User memutuskan: aplikasi **rebrand jadi "MEGADATA ISP Finance Management"** � sudah lepas dari PT Puskomedia Indonesia.
+### 27 Okt 2026 (23:30) ï¿½ REBRAND: MEGADATA ISP Finance Management
+- User memutuskan: aplikasi **rebrand jadi "MEGADATA ISP Finance Management"** ï¿½ sudah lepas dari PT Puskomedia Indonesia.
 - **Aturan rebrand**: identitas aplikasi BERUBAH (nama app, judul dokumen, wordmark logo PUSKOMEDIA->MEGADATA, email/nama/password user seeder @megadata.local, slug file HTML); data historis/fakta sumber TETAP (nama file Excel, sheet "JURNAL PUSKO", 21 deskripsi transaksi journals_2023.json, komentar seeder, extract_excel.py).
 - Palet cyan-biru (#2080C0 -> #48B8E8) TETAP dipakai untuk brand Megadata (tidak ada logo baru diberikan; wordmark SVG berubah teks saja).
 - Diubah: [UI-ONE-PROMPT.md](UI-ONE-PROMPT.md) (nama app, wordmark, judul login, @megadata.local, slug megadata-finance-ui.html, + perbaikan akun contoh fiktif 1-10100 dll -> akun real seeder 1-10001/1-10004/4-40101/5-50202.6/2-20103/3-30001), [UsersSeeder.php](../fm-megadata/database/seeders/UsersSeeder.php) (email/nama/password Megadata#2025!...), [PRD.md](PRD.md) v2.1 (judul + owner Megadata), [SPEC.md](../tasks/SPEC.md) (judul, objective, pg_dump -U megadata), [CAPABILITY-MAP.md](../tasks/CAPABILITY-MAP.md) (judul), [MVP-BRAINSTORMING.md](MVP-BRAINSTORMING.md) (baris perusahaan -> Megadata + anotasi historis), [UI-PROMPT.md](UI-PROMPT.md) (judul + anotasi SUPERSEDED + akun contoh real), .env & .env.example (APP_NAME).
 - Kredensial seeder baru: superadmin@megadata.local / Megadata#2025!SuperAdmin, admin@megadata.local / Megadata#2025!Admin, operator@megadata.local / Megadata#2025!Operator.
 - Open: nama badan usaha resmi Megadata (PRD pakai "Megadata" generik dulu) & logo baru jika ada.
 
-### 28 Okt 2026 — SCOPE CHANGE: import Excel dihapus, input via form
-- User mengklarifikasi: tujuan aplikasi = **mengubah cara kerja karyawan dari input via Excel menjadi via form aplikasi** — bukan import file Excel. Karyawan tidak lagi membuka file Excel. Setiap perubahan data oleh semua role tercatat di activity log; sistem approval by role.
+### 28 Okt 2026 â€” SCOPE CHANGE: import Excel dihapus, input via form
+- User mengklarifikasi: tujuan aplikasi = **mengubah cara kerja karyawan dari input via Excel menjadi via form aplikasi** â€” bukan import file Excel. Karyawan tidak lagi membuka file Excel. Setiap perubahan data oleh semua role tercatat di activity log; sistem approval by role.
 - **Import Excel DIHAPUS dari seluruh planning**: SPEC.md (objective, user story operator, SC#6 lama dihapus -> renumber 10 SC, asumsi #3 seeder = satu-satunya jalur migrasi), PRD.md (ringkasan, F16 dihapus, jadwal Hari 8, prioritas molor, risiko), plan.md (scope, mermaid, keputusan teknis, Hari 8 = export-only + waktu sisa untuk perkuat export & polish form, prioritas, risiko), todo.md (T16b dihapus -> 23 task; T20 audit log diperluas), CAPABILITY-MAP.md (module excel-import dihapus, build order), UI-ONE-PROMPT.md (H17 Import Excel dihapus -> 19 halaman, H17-H19 renumber, role matrix operator, menu Transaksi 2 item, tabel perbandingan), MVP-BRAINSTORMING.md (anotasi baris 271/365/34/111/202/672: import historis via seeder, fitur import dihapus).
-- **Audit log diperluas**: SEMUA mutasi data oleh SEMUA role wajib tercatat (jurnal create/update/submit/approve/reject/reverse, CoA/vendor/rate/template CRUD, periode open/close/tutup buku, user CRUD, pengaturan) — SPEC SC#8, PRD F15, todo T20.
+- **Audit log diperluas**: SEMUA mutasi data oleh SEMUA role wajib tercatat (jurnal create/update/submit/approve/reject/reverse, CoA/vendor/rate/template CRUD, periode open/close/tutup buku, user CRUD, pengaturan) â€” SPEC SC#8, PRD F15, todo T20.
 - **Approval by role dipertegas** di SPEC user story: operator hanya draft; approve/reject/reversal = admin+.
 - Export laporan xlsx+PDF TETAP (output, bukan input).
 - Status: semua dokumen sinkron. Kickoff Hari 1 tetap menunggu go signal user.
 
-### 27 Okt 2026 (23:41) — DOKUMEN BARU: WORKFLOW-ROLES.md (validasi logika bisnis)
+### 27 Okt 2026 (23:41) â€” DOKUMEN BARU: WORKFLOW-ROLES.md (validasi logika bisnis)
 - User minta dokumen flow kerja & jobdesk per role untuk memastikan logika bisnis sudah sesuai.
-- Dibuat [WORKFLOW-ROLES.md](WORKFLOW-ROLES.md): ringkasan 3 role + prinsip segregation of duties, matriks permission 21 baris (sumber PRD §3), jobdesk & rutinitas harian/bulanan per role, state machine jurnal (draft->approved/rejected/reversed) & periode (open->adjustment->closed->archived) dalam mermaid, flow tutup buku end-to-end, cakupan audit log SC#8, contoh skenario pembayaran upstream + PPN.
+- Dibuat [WORKFLOW-ROLES.md](WORKFLOW-ROLES.md): ringkasan 3 role + prinsip segregation of duties, matriks permission 21 baris (sumber PRD Â§3), jobdesk & rutinitas harian/bulanan per role, state machine jurnal (draft->approved/rejected/reversed) & periode (open->adjustment->closed->archived) dalam mermaid, flow tutup buku end-to-end, cakupan audit log SC#8, contoh skenario pembayaran upstream + PPN.
 - **Ditemukan 2 KONFLIK antar-dokumen** (belum pernah terlihat sebelumnya):
-  1. Tutup buku / open-close periode: SPEC user story admin = "tutup buku bulanan" (admin eksekusi), PRD §3 matriks = super admin eksekusi, admin "usul saja".
+  1. Tutup buku / open-close periode: SPEC user story admin = "tutup buku bulanan" (admin eksekusi), PRD Â§3 matriks = super admin eksekusi, admin "usul saja".
   2. Rate pajak: PRD baris "Vendor & rate pajak CRUD" = admin boleh, PRD baris "Rate pajak setting" = admin tidak boleh.
-- **7 poin validasi user** di §9 dokumen: 2 konflik + 5 keputusan desain belum ditetapkan (rejected->draft revisi atau buat baru; edit draft hanya pembuat?; self-approval admin dilarang?; draft menggantung saat tutup buku; siapa input jurnal adjustment).
-- Status: menunggu jawaban §9 WORKFLOW-ROLES.md -> sinkronkan SPEC/PRD -> go signal kickoff.
+- **7 poin validasi user** di Â§9 dokumen: 2 konflik + 5 keputusan desain belum ditetapkan (rejected->draft revisi atau buat baru; edit draft hanya pembuat?; self-approval admin dilarang?; draft menggantung saat tutup buku; siapa input jurnal adjustment).
+- Status: menunggu jawaban Â§9 WORKFLOW-ROLES.md -> sinkronkan SPEC/PRD -> go signal kickoff.
 
 ### 27 Okt 2026 (malam) - VALIDASI WORKFLOW: 7 keputusan final
 
@@ -424,7 +438,7 @@ Fitur bulk adding (paste dari Excel) di tiap form input master data + jurnal.
 - Operator: form jurnal hanya 2 tipe, /periods 403, /audit-logs 403, sidebar bersih
 - Super admin: tombol periode muncul (Gate fix terverifikasi)
 
-## 2026-10-28 — Integrasi Data Excel + Fix Double-Count Neraca (SELESAI)
+## 2026-10-28 â€” Integrasi Data Excel + Fix Double-Count Neraca (SELESAI)
 
 ### Integrasi Data Excel
 - Data Excel ter-seed ke DB production sebagai historis: 154 akun, 145 jurnal, 4 periode.
@@ -433,17 +447,17 @@ Fitur bulk adding (paste dari Excel) di tiap form input master data + jurnal.
 - Periode kerja aktif: 2026-10 (open, kosong) untuk input manual baru.
 
 ### Fix Double-Count Neraca (bug kritis)
-- **Akar masalah**: dua buku Excel terputus (2023 archived + 2025 closed) dijumlahkan kumulatif oleh query `transaction_date < nextMonth` → neraca app 12,4 M vs seharusnya 6,99 M.
-- **Solusi**: `Journal::applyBookBoundary($query, $period)` — mengecualikan jurnal dari periode archived saat menghitung saldo berjalan. Buku archived tetap bisa dilihat eksplisit (request periode archived itu sendiri tidak di-boundary).
+- **Akar masalah**: dua buku Excel terputus (2023 archived + 2025 closed) dijumlahkan kumulatif oleh query `transaction_date < nextMonth` â†’ neraca app 12,4 M vs seharusnya 6,99 M.
+- **Solusi**: `Journal::applyBookBoundary($query, $period)` â€” mengecualikan jurnal dari periode archived saat menghitung saldo berjalan. Buku archived tetap bisa dilihat eksplisit (request periode archived itu sendiri tidak di-boundary).
 - Diterapkan di: ReportController (neraca + laba rugi), ReportApiController (API mobile), LedgerController (buku besar + neraca saldo), WorksheetController (kertas kerja), ClosingService (tutup buku), TrialBalanceExport.
 
 ### Fix pendukung lainnya
-- **Retained earnings neraca**: diganti dari YTD raw sums → NET nominal balances kumulatif dari awal buku (immune terhadap jurnal closing; otomatis benar pre/post closing).
-- **LedgerController::trialBalance**: bug string date `'<', $until . ' + 1 month'` (crash PostgreSQL) → Carbon addMonth; zero-pad month.
+- **Retained earnings neraca**: diganti dari YTD raw sums â†’ NET nominal balances kumulatif dari awal buku (immune terhadap jurnal closing; otomatis benar pre/post closing).
+- **LedgerController::trialBalance**: bug string date `'<', $until . ' + 1 month'` (crash PostgreSQL) â†’ Carbon addMonth; zero-pad month.
 - **LedgerController::accountLedger**: opening balance zero-pad month (bug month < 10) + boundary.
 - **WorksheetController**: TB kini EXCLUDE jurnal adjustment/depreciation periode berjalan (sebelumnya adj terhitung dobel di saldo disesuaikan; final = TB + adj).
-- **ClosingService**: empty-lines path kini `return null` + status closed (sebelumnya throw dalam transaction → rollback status); closing journal transaction_date = endOfMonth (sebelumnya tanggal 1); return type `?Journal`.
-- **JournalService::nextJournalNumber**: regex fix — `substr(-4)` rusak oleh suffix `-ADJ` (J-2025-0002-ADJ → seq 0 → duplikat).
+- **ClosingService**: empty-lines path kini `return null` + status closed (sebelumnya throw dalam transaction â†’ rollback status); closing journal transaction_date = endOfMonth (sebelumnya tanggal 1); return type `?Journal`.
+- **JournalService::nextJournalNumber**: regex fix â€” `substr(-4)` rusak oleh suffix `-ADJ` (J-2025-0002-ADJ â†’ seq 0 â†’ duplikat).
 - **PeriodController::closeBook**: handle `?Journal` null (activity log + flash tanpa journal_no).
 - **Account::balance()**: dihapus (0 call sites, raw sums tanpa boundary).
 
@@ -455,15 +469,15 @@ Fitur bulk adding (paste dari Excel) di tiap form input master data + jurnal.
 - Kertas kerja 2025-10: TB seimbang 18.557.935.539,57; ADJ seimbang 791.631.770,82; FINAL konsisten neraca saldo; net profit -140.882.129,75.
 - UI browser (superadmin, port 8010): neraca, neraca saldo, kertas kerja semua tampil benar.
 
-## 2026-10-28 — UI Redesign: Spreadsheet Style + Hamburger Sidebar
+## 2026-10-28 â€” UI Redesign: Spreadsheet Style + Hamburger Sidebar
 
-**Status: SELESAI** — Semua halaman di-redesign gaya spreadsheet (bukan AI slop), 173 test hijau, angka laporan terverifikasi tidak berubah.
+**Status: SELESAI** â€” Semua halaman di-redesign gaya spreadsheet (bukan AI slop), 173 test hijau, angka laporan terverifikasi tidak berubah.
 
 ### Perubahan
-- `resources/css/app.css` — rewrite total: card flat (rounded-sm, border tegas #CBD5E1, tanpa shadow), `.table-fin` grid border penuh (border-separate), `.rownum` kolom nomor baris, `.sticky-col`, `.sheet-scroll` (max-h-70vh + sticky thead), `.sheet-toolbar`, `.sheet-statusbar`, `.total-row` (double border), `.subtotal-row`, badge kotak bordered, tombol/input rounded-sm, `[x-cloak]`.
-- `layouts/app.blade.php` — hamburger button selalu visible (semua ukuran layar) toggle sidebar; Alpine state `sidebarOpen` di wrapper; backdrop mobile; topbar sticky h-12.
-- `layouts/sidebar.blade.php` — selalu fixed, translate-x conditional, tanpa x-data sendiri.
-- `layouts/guest.blade.php` — login page flat (bg #F1F5F9, logo kotak, tanpa gradient).
+- `resources/css/app.css` â€” rewrite total: card flat (rounded-sm, border tegas #CBD5E1, tanpa shadow), `.table-fin` grid border penuh (border-separate), `.rownum` kolom nomor baris, `.sticky-col`, `.sheet-scroll` (max-h-70vh + sticky thead), `.sheet-toolbar`, `.sheet-statusbar`, `.total-row` (double border), `.subtotal-row`, badge kotak bordered, tombol/input rounded-sm, `[x-cloak]`.
+- `layouts/app.blade.php` â€” hamburger button selalu visible (semua ukuran layar) toggle sidebar; Alpine state `sidebarOpen` di wrapper; backdrop mobile; topbar sticky h-12.
+- `layouts/sidebar.blade.php` â€” selalu fixed, translate-x conditional, tanpa x-data sendiri.
+- `layouts/guest.blade.php` â€” login page flat (bg #F1F5F9, logo kotak, tanpa gradient).
 - Halaman dengan chrome spreadsheet (toolbar + rownum + statusbar): dashboard, journals/index, ledger/trial-balance, ledger/account, reports/worksheet (sticky-col), reports/balance-sheet, reports/income-statement, accounts/index (tree CoA + rownum), vendors/index, tax-rates/index, users/index, periods/index, assets/index, audit-logs/index, journal-templates/index.
 
 ### Verifikasi
@@ -471,7 +485,7 @@ Fitur bulk adding (paste dari Excel) di tiap form input master data + jurnal.
 - Browser: hamburger toggle hide/unhide bekerja; worksheet 2025-10 TB 18.557.935.539,57 / ADJ 791.631.770,82 / net -140.882.129,75; neraca BALANCE (Aset 6.987.132.220,40); trial-balance D 11.777.900.732,95 / K 11.918.782.862,70.
 - Pest: 173 passed, 465 assertions.
 
-## 2026-10-28 — Modal Add-Form + Fix Bug Kritis
+## 2026-10-28 â€” Modal Add-Form + Fix Bug Kritis
 
 ### Fitur: Modal Add-Form (seamless input tanpa navigasi)
 - Semua action "+ Baru" di 7 halaman index (vendors, accounts, tax-rates, users, assets, journal-templates, journals) kini membuka modal popup form, bukan navigasi ke halaman create terpisah.
@@ -539,9 +553,9 @@ AST-TEST-001, akun 6-60599 ? periode 2026-10 terpisah dari data Excel (2023/2025
 
 **Outframe aset:** seluruh test otomatis (7 viewport + modal create + halaman edit, light & dark) bersih ? kemungkinan cache browser; user disarankan hard refresh (Ctrl+Shift+R).
 
-## 2026-10-29 — Kalkulator otomatis PPN & BHP USO (by system)
+## 2026-10-29 â€” Kalkulator otomatis PPN & BHP USO (by system)
 
-**Fitur:** Operator cukup memasukkan nilai nota — sistem menghitung sendiri DPP/PPN/BHP/USO dan meng-generate baris jurnal seimbang. Padanan formula Excel: `L59=F59/1.11` (pecah nota inklusif), `M21=L21*1.11` (gross-up eksklusif), `K59=I58*0.0175` + `K60=I58*0.005` (BHP+USO).
+**Fitur:** Operator cukup memasukkan nilai nota â€” sistem menghitung sendiri DPP/PPN/BHP/USO dan meng-generate baris jurnal seimbang. Padanan formula Excel: `L59=F59/1.11` (pecah nota inklusif), `M21=L21*1.11` (gross-up eksklusif), `K59=I58*0.0175` + `K60=I58*0.005` (BHP+USO).
 
 **Backend:**
 - `app/Services/TaxCalculationService.php` (baru): `rateFor()` date-aware dari tabel tax_rates (normalisasi defensif rate>1 -> /100), `splitInclusive()`, `addExclusive()`, `bhpUso()`, `activeRates()`, `accountIdByCode()`, `calculate()` 3 mode.
@@ -554,7 +568,7 @@ AST-TEST-001, akun 6-60599 ? periode 2026-10 terpisah dari data Excel (2023/2025
 
 **UI:** panel `<details>` "Kalkulator Otomatis (Nota PPN / BHP USO)" di form jurnal (create & edit): pilih mode, arah, nilai nota, akun utama & akun pembayaran; preview live (debounce 250ms, client-side pakai rates dari tax-config); tombol "Tambahkan ke Jurnal" -> POST calculate -> addLine per baris + recalc. Mode bhp_uso menyembunyikan arah & akun pembayaran.
 
-**Test:** TaxCalculationTest (11 unit) + TaxCalculationEndpointTest (6 feature) — 17/17 lulus. Full suite 190/190 (522 assertions).
+**Test:** TaxCalculationTest (11 unit) + TaxCalculationEndpointTest (6 feature) â€” 17/17 lulus. Full suite 190/190 (522 assertions).
 
 **Verifikasi browser (Playwright, superadmin):**
 - POST calculate ppn_inclusive 1.110.000 -> DPP 1.000.000 + PPN 110.000, 3 lines balanced.
@@ -606,29 +620,29 @@ AST-TEST-001, akun 6-60599 ? periode 2026-10 terpisah dari data Excel (2023/2025
 - **Self-edit profil**: route `PUT /profile` + `ProfileController::update` (pakai `ProfileUpdateRequest` yang sudah ada). View profil kini form editable nama/email; role/status tetap read-only. Semua role bisa update data diri sendiri.
 - **Guard super admin terakhir**: `UserController::update/destroy` memblokir demote/nonaktifkan/hapus super admin aktif terakhir di tenant (hitung super admin aktif LAIN di tenant yang sama = 0).
 - **Hirarki role**: `EnsureRole` kini level-based (master_admin 0 > super_admin 1 > admin 2 > operator 3). Route menetapkan level minimum; role di atasnya otomatis lolos. Master admin tetap bypass.
-- **Guard manajemen user**: `User::canManage()` (siapa boleh edit/hapus siapa) + `User::canAssignRole()` (role apa yang boleh ditetapkan) — defense-in-depth di controller selain middleware.
+- **Guard manajemen user**: `User::canManage()` (siapa boleh edit/hapus siapa) + `User::canAssignRole()` (role apa yang boleh ditetapkan) â€” defense-in-depth di controller selain middleware.
 - **Test**: `ProfileTest` +3 (self-edit, email duplikat, role/status tak bisa diubah via self-edit), `RoleHierarchyTest` +14 (guard super admin terakhir, matriks hirarki, master bypass). Full suite 248/248 hijau.
 
 ## 2026-10-30: Master admin masuk UsersSeeder
 
 - `UsersSeeder` kini membuat 4 user: master_admin (`master@megadata.local`, tenant_id NULL) + 3 user tenant. Environment baru (fresh migrate + seed) langsung punya akun platform SaaS.
-- Seeder dijalankan ke production DB (idempotent via updateOrCreate) — terverifikasi: id=4, role=master_admin, tenant NULL, password match.
+- Seeder dijalankan ke production DB (idempotent via updateOrCreate) â€” terverifikasi: id=4, role=master_admin, tenant NULL, password match.
 
 ---
 
-## 30 Okt 2026 (malam) — DOKUMENTASI DIPERBAIKI + PUSH GITHUB
+## 30 Okt 2026 (malam) â€” DOKUMENTASI DIPERBAIKI + PUSH GITHUB
 
 ### Dokumentasi (4 file)
-- **fm-megadata/README.md**: rewrite total dari boilerplate Laravel → project-specific (fitur, role & hirarki, tech stack, instalasi, akun default 4 user, testing, struktur repo, pointer DEPLOYMENT.md).
-- **docs/DEPLOYMENT.md**: fix `UserSeeder` → `UsersSeeder` + `db:seed --force` (DatabaseSeeder: users + tax rates + templates); tabel user 4 akun termasuk master admin; section baru §0 struktur repo (docroot = fm-megadata/public) & §4 SaaS multi-tenant (onboarding, trial 14 hari, plan limit, suspend, switch); pgsql wajib di .env; troubleshooting + blank page (asset build) & tenant suspended.
-- **docs/WORKFLOW-ROLES.md**: 3 → 4 role (master_admin level 0); §1.1 hirarki level-based (route role:X = level minimum, master bypass, canManage/canAssignRole, guard super admin terakhir); matriks permission + kolom Master Admin + baris 22 platform SaaS; §3.0 jobdesk master admin; audit log + platform SaaS; §10 tambahan SaaS 30 Okt.
-- **docs/UAT-CHECKLIST.md**: 3 → 4 akun; section A + self-edit profil (nama/email, role read-only, email duplikat) + guard super admin terakhir; section H baru Platform SaaS (master admin: buat tenant, trial, plan, switch, suspend, isolasi); sign-off 4 role; go-live A–H.
+- **fm-megadata/README.md**: rewrite total dari boilerplate Laravel â†’ project-specific (fitur, role & hirarki, tech stack, instalasi, akun default 4 user, testing, struktur repo, pointer DEPLOYMENT.md).
+- **docs/DEPLOYMENT.md**: fix `UserSeeder` â†’ `UsersSeeder` + `db:seed --force` (DatabaseSeeder: users + tax rates + templates); tabel user 4 akun termasuk master admin; section baru Â§0 struktur repo (docroot = fm-megadata/public) & Â§4 SaaS multi-tenant (onboarding, trial 14 hari, plan limit, suspend, switch); pgsql wajib di .env; troubleshooting + blank page (asset build) & tenant suspended.
+- **docs/WORKFLOW-ROLES.md**: 3 â†’ 4 role (master_admin level 0); Â§1.1 hirarki level-based (route role:X = level minimum, master bypass, canManage/canAssignRole, guard super admin terakhir); matriks permission + kolom Master Admin + baris 22 platform SaaS; Â§3.0 jobdesk master admin; audit log + platform SaaS; Â§10 tambahan SaaS 30 Okt.
+- **docs/UAT-CHECKLIST.md**: 3 â†’ 4 akun; section A + self-edit profil (nama/email, role read-only, email duplikat) + guard super admin terakhir; section H baru Platform SaaS (master admin: buat tenant, trial, plan, switch, suspend, isolasi); sign-off 4 role; go-live Aâ€“H.
 
 ### Git & GitHub
-- Root `.gitignore` baru: exclude `*.xlsx`/`*.xls` (data keuangan nyata BUMDes — PRIVASI), `images.jfif` (logo sudah di public/images/), Thumbs.db/.DS_Store.
-- `git init` di project root → 378 file staged (fm-megadata/.gitignore otomatis exclude .env, vendor, node_modules, database.sqlite, .codex, .zed) → commit `4320549` "Initial commit: MEGADATA ISP Finance Management (SaaS multi-tenant)".
-- Remote `origin` = https://github.com/rasiharunart1/megadata_finance.git; branch rename master → main; force-push (remote sebelumnya hanya stub README 18 byte).
-- **Repo diubah ke PRIVATE** (keputusan user) karena commit berisi JSON seeder data historis BUMDes (journals_2023.json dst.) — diverifikasi 404 dari akses anonim.
-- Verifikasi push via GitHub API: root repo berisi .gitignore, docs/, fm-megadata/, tasks/, ui-reference/ — sesuai lokal.
+- Root `.gitignore` baru: exclude `*.xlsx`/`*.xls` (data keuangan nyata BUMDes â€” PRIVASI), `images.jfif` (logo sudah di public/images/), Thumbs.db/.DS_Store.
+- `git init` di project root â†’ 378 file staged (fm-megadata/.gitignore otomatis exclude .env, vendor, node_modules, database.sqlite, .codex, .zed) â†’ commit `4320549` "Initial commit: MEGADATA ISP Finance Management (SaaS multi-tenant)".
+- Remote `origin` = https://github.com/rasiharunart1/megadata_finance.git; branch rename master â†’ main; force-push (remote sebelumnya hanya stub README 18 byte).
+- **Repo diubah ke PRIVATE** (keputusan user) karena commit berisi JSON seeder data historis BUMDes (journals_2023.json dst.) â€” diverifikasi 404 dari akses anonim.
+- Verifikasi push via GitHub API: root repo berisi .gitignore, docs/, fm-megadata/, tasks/, ui-reference/ â€” sesuai lokal.
 
-**Status: siap deploy.** Langkah berikutnya: siapkan server (VPS/shared hosting), ikuti docs/DEPLOYMENT.md §0–§3.
+**Status: siap deploy.** Langkah berikutnya: siapkan server (VPS/shared hosting), ikuti docs/DEPLOYMENT.md Â§0â€“Â§3.

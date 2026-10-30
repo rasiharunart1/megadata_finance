@@ -15,6 +15,7 @@
                 <table class="table-fin">
                     <thead>
                         <tr>
+                            <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua penyesuaian"></th>
                             <th class="rownum">#</th>
                             <th class="text-left">Kode Akun</th>
                             <th class="text-left">Nama Akun</th>
@@ -27,6 +28,7 @@
                     <tbody>
                         @forelse ($adjustments as $adjustment)
                             <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $adjustment->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $loop->index + 1 }}</td>
                                 <td class="font-mono text-xs">{{ $adjustment->account?->code }}</td>
                                 <td>{{ $adjustment->account?->name }}</td>
@@ -51,7 +53,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-[#64748B] py-8">
+                                <td colspan="8" class="text-center text-[#64748B] py-8">
                                     Belum ada penyesuaian BUMDes. Tambahkan untuk melihat laporan versi BUMDes.
                                 </td>
                             </tr>
@@ -65,6 +67,12 @@
             </div>
         </div>
     </div>
+
+    @include('partials.bulk-bar', [
+        'slot' => new Illuminate\Support\HtmlString(
+            '<button type="button" onclick="bulkSubmit(\''.route('bumdes-adjustments.bulk-destroy').'\', \'Hapus semua penyesuaian yang dipilih?\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+        ),
+    ])
 
     <x-form-modal name="create-bumdes" title="Penyesuaian BUMDes Baru" maxWidth="lg">
         <div class="flex justify-end mb-2">
