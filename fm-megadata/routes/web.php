@@ -1,0 +1,140 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JournalController;
+use App\Http\Controllers\JournalTemplateController;
+use App\Http\Controllers\LedgerController;
+use App\Http\Controllers\PeriodController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\WorksheetController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\TaxRateController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VendorController;
+use App\Http\Controllers\AssetController;
+use App\Http\Controllers\ReconciliationController;
+use App\Http\Controllers\BumdesAdjustmentController;
+use App\Http\Controllers\SignatoryController;
+use App\Http\Controllers\PlatformDashboardController;
+use App\Http\Controllers\TenantController;
+use App\Http\Controllers\PlanController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return redirect()->route('dashboard');
+});
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/dashboard/data', [DashboardController::class, 'data'])
+    ->middleware(['auth', 'verified'])->name('dashboard.data');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('user-password.update');
+});
+
+Route::middleware(['auth', 'role:super_admin'])->group(function () {
+    Route::resource('users', UserController::class)->except(['show']);
+    Route::post('/users/bulk', [UserController::class, 'bulkStore'])->name('users.bulk');
+
+    Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);
+    Route::post('/signatories/bulk', [SignatoryController::class, 'bulk'])->name('signatories.bulk');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+    // (routes akun lainnya di bawah)
+    Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create')->middleware('role:admin,super_admin');
+    Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store')->middleware('role:admin,super_admin');
+    Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit')->middleware('role:admin,super_admin');
+    Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update')->middleware('role:admin,super_admin');
+    Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy')->middleware('role:admin,super_admin');
+    Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin,super_admin');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/income-statement', [ReportController::class, 'incomeStatement'])->name('reports.income-statement');
+    Route::get('/reports/balance-sheet', [ReportController::class, 'balanceSheet'])->name('reports.balance-sheet');
+    Route::get('/exports/journals.xlsx', [ExportController::class, 'journalsExcel'])->name('exports.journals');
+    Route::get('/exports/trial-balance.xlsx', [ExportController::class, 'trialBalanceExcel'])->name('exports.trial-balance');
+    Route::get('/exports/income-statement.pdf', [ExportController::class, 'incomeStatementPdf'])->name('exports.income-statement');
+    Route::get('/exports/balance-sheet.pdf', [ExportController::class, 'balanceSheetPdf'])->name('exports.balance-sheet');
+    Route::get('/reports/worksheet', [WorksheetController::class, 'index'])->name('reports.worksheet');
+    Route::get('/exports/worksheet.xlsx', [ExportController::class, 'worksheetExcel'])->name('exports.worksheet');
+
+    Route::get('/ledger/accounts/{account}', [LedgerController::class, 'accountLedger'])->name('ledger.account');
+    Route::get('/ledger/trial-balance', [LedgerController::class, 'trialBalance'])->name('ledger.trial-balance');
+
+    Route::resource('journals', JournalController::class)->except(['show']);
+    Route::get('/journals/tax-config', [JournalController::class, 'taxConfig'])->name('journals.tax-config');
+    Route::post('/journals/calculate', [JournalController::class, 'calculate'])->name('journals.calculate');
+    Route::get('/journals/{journal}', [JournalController::class, 'show'])->name('journals.show');
+    Route::post('/journals/{journal}/approve', [JournalController::class, 'approve'])->name('journals.approve');
+    Route::post('/journals/{journal}/reject', [JournalController::class, 'reject'])->name('journals.reject');
+    Route::post('/journals/{journal}/revise', [JournalController::class, 'revise'])->name('journals.revise');
+    Route::post('/journals/{journal}/reverse', [JournalController::class, 'reverse'])->name('journals.reverse');
+});
+
+Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::get('/audit-logs/{activity}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+
+    Route::resource('journal-templates', JournalTemplateController::class)->except(['show']);
+    Route::resource('vendors', VendorController::class)->except(['show']);
+    Route::post('/vendors/bulk', [VendorController::class, 'bulkStore'])->name('vendors.bulk');
+    Route::resource('tax-rates', TaxRateController::class)->except(['show']);
+    Route::post('/tax-rates/bulk', [TaxRateController::class, 'bulkStore'])->name('tax-rates.bulk');
+    Route::resource('assets', AssetController::class)->except(['show']);
+    Route::post('/assets/bulk', [AssetController::class, 'bulkStore'])->name('assets.bulk');
+    Route::post('/assets/generate-depreciation', [AssetController::class, 'generateDepreciation'])->name('assets.generate-depreciation');
+
+    Route::get('/reconciliations', [ReconciliationController::class, 'index'])->name('reconciliations.index');
+    Route::post('/reconciliations', [ReconciliationController::class, 'store'])->name('reconciliations.store');
+    Route::post('/reconciliations/{reconciliation}/confirm', [ReconciliationController::class, 'confirm'])->name('reconciliations.confirm');
+    Route::post('/reconciliations/{reconciliation}/cancel', [ReconciliationController::class, 'cancel'])->name('reconciliations.cancel');
+
+    Route::get('/bumdes-adjustments', [BumdesAdjustmentController::class, 'index'])->name('bumdes-adjustments.index');
+    Route::post('/bumdes-adjustments', [BumdesAdjustmentController::class, 'store'])->name('bumdes-adjustments.store');
+    Route::post('/bumdes-adjustments/bulk', [BumdesAdjustmentController::class, 'bulk'])->name('bumdes-adjustments.bulk');
+    Route::put('/bumdes-adjustments/{bumdesAdjustment}', [BumdesAdjustmentController::class, 'update'])->name('bumdes-adjustments.update');
+    Route::delete('/bumdes-adjustments/{bumdesAdjustment}', [BumdesAdjustmentController::class, 'destroy'])->name('bumdes-adjustments.destroy');
+
+    Route::get('/periods', [PeriodController::class, 'index'])->name('periods.index');
+    Route::post('/periods', [PeriodController::class, 'store'])->name('periods.store');
+    Route::post('/periods/{period}/adjustment', [PeriodController::class, 'setAdjustment'])->name('periods.adjustment');
+    Route::post('/periods/{period}/close', [PeriodController::class, 'close'])->name('periods.close');
+    Route::post('/periods/{period}/close-book', [PeriodController::class, 'closeBook'])->name('periods.close-book');
+    Route::post('/periods/{period}/archive', [PeriodController::class, 'archive'])->name('periods.archive');
+    Route::post('/periods/{period}/reopen', [PeriodController::class, 'reopen'])->name('periods.reopen');
+});
+
+// Platform SaaS: khusus master admin
+Route::middleware(['auth', 'role:master_admin'])->prefix('platform')->name('platform.')->group(function () {
+    Route::get('/', [PlatformDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/tenants', [TenantController::class, 'index'])->name('tenants.index');
+    Route::get('/tenants/create', [TenantController::class, 'create'])->name('tenants.create');
+    Route::post('/tenants', [TenantController::class, 'store'])->name('tenants.store');
+    Route::get('/tenants/{tenant}', [TenantController::class, 'show'])->name('tenants.show');
+    Route::get('/tenants/{tenant}/edit', [TenantController::class, 'edit'])->name('tenants.edit');
+    Route::put('/tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
+    Route::post('/tenants/{tenant}/switch', [TenantController::class, 'switch'])->name('tenants.switch');
+    Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
+    Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
+    Route::post('/exit', [TenantController::class, 'exit'])->name('exit');
+
+    Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+    Route::get('/plans/create', [PlanController::class, 'create'])->name('plans.create');
+    Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
+    Route::get('/plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
+    Route::put('/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
+    Route::post('/plans/{plan}/toggle', [PlanController::class, 'toggle'])->name('plans.toggle');
+});
+
+require __DIR__.'/auth.php';

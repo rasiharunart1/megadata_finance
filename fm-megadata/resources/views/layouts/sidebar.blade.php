@@ -1,0 +1,152 @@
+<aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+       class="fixed inset-y-0 left-0 z-40 w-64 bg-surface flex flex-col transition-transform duration-200 shrink-0">
+    <!-- Logo -->
+    <div class="h-14 flex items-center gap-2.5 px-4 shrink-0">
+        <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none dark:hidden" draggable="false">
+        <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none hidden dark:block" draggable="false">
+    </div>
+    <div class="mx-4 mb-2 soft-divider shrink-0"></div>
+
+    <!-- Menu -->
+    <nav class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-0.5">
+        @if (Auth::user()->isMasterAdmin() && ! session('tenant_context_id'))
+        <div class="pt-1 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Platform</div>
+        <a href="{{ route('platform.dashboard') }}" class="nav-item {{ request()->routeIs('platform.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></svg>
+            Dashboard Platform
+        </a>
+        <a href="{{ route('platform.tenants.index') }}" class="nav-item {{ request()->routeIs('platform.tenants.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Tenant
+        </a>
+        <a href="{{ route('platform.plans.index') }}" class="nav-item {{ request()->routeIs('platform.plans.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            Paket Langganan
+        </a>
+        @endif
+
+        @if (Auth::user()->isMasterAdmin() && session('tenant_context_id'))
+        <div class="mx-1 mb-2 rounded-xl px-3 py-2.5 soft-inset">
+            <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider">Mengelola tenant</div>
+            <div class="text-[13px] font-semibold text-[#2D3A4E] truncate">{{ \App\Models\Tenant::find(session('tenant_context_id'))?->name ?? '-' }}</div>
+            <form method="POST" action="{{ route('platform.exit') }}" class="mt-2">
+                @csrf
+                <button type="submit" class="btn-secondary w-full !py-1.5 text-[12px]">Kembali ke Platform</button>
+            </form>
+        </div>
+        @endif
+
+        <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></svg>
+            Dashboard
+        </a>
+
+        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Transaksi</div>
+        @if (Route::has('journals.index'))
+        <a href="{{ route('journals.index') }}" class="nav-item {{ request()->routeIs('journals.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            Jurnal
+        </a>
+        @endif
+        @if (Route::has('journal-templates.index'))
+        <a href="{{ route('journal-templates.index') }}" class="nav-item {{ request()->routeIs('journal-templates.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            Template Jurnal
+        </a>
+        @endif
+
+        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Laporan</div>
+        @if (Route::has('ledger.trial-balance'))
+        <a href="{{ route('ledger.trial-balance') }}" class="nav-item {{ request()->routeIs('ledger.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Buku Besar
+        </a>
+        @endif
+        @if (Route::has('reports.index'))
+        <a href="{{ route('reports.index') }}" class="nav-item {{ request()->routeIs('reports.index') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6h13M9 11V5h13M4 7h.01M4 12h.01M4 17h.01"/></svg>
+            Laporan Keuangan
+        </a>
+        @endif
+        @if (Route::has('reports.worksheet'))
+        <a href="{{ route('reports.worksheet') }}" class="nav-item {{ request()->routeIs('reports.worksheet') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>
+            Kertas Kerja
+        </a>
+        @endif
+        @if (Route::has('reconciliations.index') && auth()->user()->isAdmin())
+        <a href="{{ route('reconciliations.index') }}" class="nav-item {{ request()->routeIs('reconciliations.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            Rekonsiliasi Dana
+        </a>
+        @endif
+
+        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Master Data</div>
+        @if (Route::has('accounts.index'))
+        <a href="{{ route('accounts.index') }}" class="nav-item {{ request()->routeIs('accounts.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>
+            Chart of Accounts
+        </a>
+        @endif
+        @if (Route::has('vendors.index'))
+        <a href="{{ route('vendors.index') }}" class="nav-item {{ request()->routeIs('vendors.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3"/></svg>
+            Vendor
+        </a>
+        @endif
+        @if (Route::has('tax-rates.index'))
+        <a href="{{ route('tax-rates.index') }}" class="nav-item {{ request()->routeIs('tax-rates.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2z"/></svg>
+            Tarif Pajak
+        </a>
+        @endif
+        @if (Route::has('periods.index'))
+        <a href="{{ route('periods.index') }}" class="nav-item {{ request()->routeIs('periods.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Periode
+        </a>
+        @endif
+        @if (Route::has('bumdes-adjustments.index') && auth()->user()->isAdmin())
+        <a href="{{ route('bumdes-adjustments.index') }}" class="nav-item {{ request()->routeIs('bumdes-adjustments.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Penyesuaian BUMDes
+        </a>
+        @endif
+
+        @if (Route::has('assets.index') && auth()->user()->isAdmin())
+        <a href="{{ route('assets.index') }}" class="nav-item {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            Aset &amp; Penyusutan
+        </a>
+        @endif
+        @if (Auth::user()->isAdmin())
+        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Administrasi</div>
+        @if (Auth::user()->isSuperAdmin())
+        @if (Route::has('users.index'))
+        <a href="{{ route('users.index') }}" class="nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Manajemen User
+        </a>
+        @endif
+        @if (Route::has('signatories.index'))
+        <a href="{{ route('signatories.index') }}" class="nav-item {{ request()->routeIs('signatories.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            Pejabat TTD
+        </a>
+        @endif
+        @endif
+        @if (Route::has('audit-logs.index') && Auth::user()->isAdmin())
+        <a href="{{ route('audit-logs.index') }}" class="nav-item {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            Log Aktivitas
+        </a>
+        @endif
+        @endif
+    </nav>
+
+    <!-- User info bottom -->
+    <div class="user-chip mx-3 mb-3 px-3.5 py-2.5 shrink-0">
+        <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider">Login sebagai</div>
+        <div class="text-[13px] font-semibold text-[#2D3A4E] truncate">{{ Auth::user()->name }}</div>
+    </div>
+</aside>

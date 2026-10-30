@@ -1,0 +1,571 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+@layer base {
+    /* ====== NEUMORPHISM TOKENS ======
+       Light: base #E3EAF4 (soft blue-grey, tinted dari logo #2683C6)
+       Dark : base #2C3542 (dark blue-grey) — class .dark di <html>
+       Raised = muncul keluar · Inset = tertekan masuk */
+
+    :root {
+        --surface-rgb: 227 234 244;        /* #E3EAF4 */
+        --surface-light-rgb: 237 242 249;  /* #EDF2F9 */
+        --surface-dark-rgb: 201 212 228;   /* #C9D4E4 */
+
+        --neu-dark: rgba(163, 177, 198, 0.55);
+        --neu-dark-soft: rgba(163, 177, 198, 0.45);
+        --neu-light: rgba(255, 255, 255, 0.9);
+        --neu-light-soft: rgba(255, 255, 255, 0.85);
+
+        --text-main: #2D3A4E;
+        --text-muted: #4A5A70;
+        --text-label: #5A6A80;
+        --text-faint: #6B7A90;
+        --text-faintest: #8B99AC;
+
+        --shadow-raised: 9px 9px 18px rgba(163, 177, 198, 0.55), -9px -9px 18px rgba(255, 255, 255, 0.9);
+        --shadow-raised-sm: 4px 4px 8px rgba(163, 177, 198, 0.5), -4px -4px 8px rgba(255, 255, 255, 0.9);
+        --shadow-raised-xs: 3px 3px 6px rgba(163, 177, 198, 0.45), -3px -3px 6px rgba(255, 255, 255, 0.85);
+        --shadow-bar: 6px 6px 12px rgba(163, 177, 198, 0.5), -6px -6px 12px rgba(255, 255, 255, 0.9);
+        --shadow-panel: 8px 8px 16px rgba(163, 177, 198, 0.55), -8px -8px 16px rgba(255, 255, 255, 0.9);
+        --shadow-modal: 12px 12px 24px rgba(163, 177, 198, 0.6), -12px -12px 24px rgba(255, 255, 255, 0.9);
+        --shadow-inset: inset 4px 4px 8px rgba(163, 177, 198, 0.5), inset -4px -4px 8px rgba(255, 255, 255, 0.9);
+        --shadow-inset-sm: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+        --shadow-inset-xs: inset 3px 3px 6px rgba(163, 177, 198, 0.45), inset -3px -3px 6px rgba(255, 255, 255, 0.85);
+        --shadow-brand: 5px 5px 10px rgba(30, 100, 150, 0.4), -5px -5px 10px rgba(255, 255, 255, 0.85);
+        --shadow-danger: 5px 5px 10px rgba(150, 40, 60, 0.35), -5px -5px 10px rgba(255, 255, 255, 0.85);
+        --shadow-success: 5px 5px 10px rgba(20, 100, 70, 0.35), -5px -5px 10px rgba(255, 255, 255, 0.85);
+
+        --raised-bg: linear-gradient(145deg, #EDF2F9, #DDE5F0);
+        --raised-bg-hover: linear-gradient(145deg, #F2F6FB, #E2EAF4);
+        --panel-bg: #E9EFF7;
+        --nav-active-bg: rgba(38, 131, 198, 0.08);
+
+        --table-border: rgba(211, 220, 233, 0.6);
+        --total-border: #4A5A70;
+        --subtotal-border: #B8C4D6;
+        --row-hover: rgba(38, 131, 198, 0.07);
+        --sticky-hover: #E9EFF7;
+        --th-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.35));
+        --total-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5));
+        --subtotal-bg: rgba(255, 255, 255, 0.45);
+        --rownum-bg: rgba(255, 255, 255, 0.4);
+        /* Varian opaque: wajib untuk elemen sticky agar konten tidak tembus saat scroll */
+        --th-solid: #E9EFF7;
+        --total-solid: #EDF2F9;
+        --subtotal-solid: #E9EFF7;
+        --sticky-shadow: rgba(74, 90, 112, 0.18);
+        --divider: rgba(163, 177, 198, 0.5);
+        --overlay: rgba(14, 42, 66, 0.3);
+        --scroll-thumb: #B8C4D6;
+
+        --chip-bg: linear-gradient(145deg, #D9EDF8, #C3E0F4);
+        --chip-fg: #1B6FA8;
+        --flash-ok-bg: linear-gradient(145deg, #D4F1E3, #C0E9D5);
+        --flash-ok-fg: #0B6B4F;
+        --flash-err-bg: linear-gradient(145deg, #F8D8DF, #F0C2CC);
+        --flash-err-fg: #9B1C3C;
+
+        --badge-draft-bg: linear-gradient(145deg, #F3E3B5, #E8D096);
+        --badge-draft-fg: #9A6B0A;
+        --badge-approved-bg: linear-gradient(145deg, #BCE8D2, #A3DEC1);
+        --badge-approved-fg: #0B6B4F;
+        --badge-rejected-bg: linear-gradient(145deg, #F3C6D0, #E8AAB9);
+        --badge-rejected-fg: #9B1C3C;
+        --badge-reversed-bg: linear-gradient(145deg, #DCE4F0, #CBD6E6);
+        --badge-reversed-fg: #4A5A70;
+        --badge-adjustment-bg: linear-gradient(145deg, #BEE0F5, #A6D3F0);
+        --badge-adjustment-fg: #0B5E86;
+        --badge-archived-bg: linear-gradient(145deg, #E2E8F2, #D5DDEA);
+        --badge-archived-fg: #6B7A90;
+    }
+
+    .dark {
+        color-scheme: dark;
+
+        --surface-rgb: 44 53 66;        /* #2C3542 */
+        --surface-light-rgb: 53 64 80;  /* #354050 */
+        --surface-dark-rgb: 35 43 54;   /* #232B36 */
+
+        --neu-dark: rgba(0, 0, 0, 0.45);
+        --neu-dark-soft: rgba(0, 0, 0, 0.35);
+        --neu-light: rgba(255, 255, 255, 0.07);
+        --neu-light-soft: rgba(255, 255, 255, 0.05);
+
+        --text-main: #E6ECF5;
+        --text-muted: #B8C4D6;
+        --text-label: #A6B4C8;
+        --text-faint: #8B99AC;
+        --text-faintest: #6B7A90;
+
+        --shadow-raised: 9px 9px 18px rgba(0, 0, 0, 0.45), -9px -9px 18px rgba(255, 255, 255, 0.06);
+        --shadow-raised-sm: 4px 4px 8px rgba(0, 0, 0, 0.4), -4px -4px 8px rgba(255, 255, 255, 0.05);
+        --shadow-raised-xs: 3px 3px 6px rgba(0, 0, 0, 0.4), -3px -3px 6px rgba(255, 255, 255, 0.05);
+        --shadow-bar: 6px 6px 12px rgba(0, 0, 0, 0.45), -6px -6px 12px rgba(255, 255, 255, 0.05);
+        --shadow-panel: 8px 8px 16px rgba(0, 0, 0, 0.5), -8px -8px 16px rgba(255, 255, 255, 0.06);
+        --shadow-modal: 12px 12px 24px rgba(0, 0, 0, 0.55), -12px -12px 24px rgba(255, 255, 255, 0.06);
+        --shadow-inset: inset 4px 4px 8px rgba(0, 0, 0, 0.4), inset -4px -4px 8px rgba(255, 255, 255, 0.05);
+        --shadow-inset-sm: inset 2px 2px 5px rgba(0, 0, 0, 0.35), inset -2px -2px 5px rgba(255, 255, 255, 0.04);
+        --shadow-inset-xs: inset 3px 3px 6px rgba(0, 0, 0, 0.4), inset -3px -3px 6px rgba(255, 255, 255, 0.05);
+        --shadow-brand: 5px 5px 10px rgba(0, 0, 0, 0.5), -5px -5px 10px rgba(255, 255, 255, 0.1);
+        --shadow-danger: 5px 5px 10px rgba(0, 0, 0, 0.5), -5px -5px 10px rgba(255, 255, 255, 0.08);
+        --shadow-success: 5px 5px 10px rgba(0, 0, 0, 0.5), -5px -5px 10px rgba(255, 255, 255, 0.08);
+
+        --raised-bg: linear-gradient(145deg, #354050, #2A3340);
+        --raised-bg-hover: linear-gradient(145deg, #3B4758, #2E3844);
+        --panel-bg: #354050;
+        --nav-active-bg: rgba(56, 160, 216, 0.15);
+
+        --table-border: rgba(255, 255, 255, 0.08);
+        --total-border: #B8C4D6;
+        --subtotal-border: rgba(255, 255, 255, 0.15);
+        --row-hover: rgba(56, 160, 216, 0.12);
+        --sticky-hover: #354050;
+        --th-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+        --total-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+        --subtotal-bg: rgba(255, 255, 255, 0.05);
+        --rownum-bg: rgba(255, 255, 255, 0.04);
+        /* Varian opaque: wajib untuk elemen sticky agar konten tidak tembus saat scroll */
+        --th-solid: #354050;
+        --total-solid: #3B4758;
+        --subtotal-solid: #354050;
+        --sticky-shadow: rgba(0, 0, 0, 0.4);
+        --divider: rgba(255, 255, 255, 0.1);
+        --overlay: rgba(0, 0, 0, 0.5);
+        --scroll-thumb: #4A5A70;
+
+        --chip-bg: linear-gradient(145deg, #1E3D5E, #17334F);
+        --chip-fg: #7FBCE4;
+        --flash-ok-bg: linear-gradient(145deg, #123B2C, #0D2F23);
+        --flash-ok-fg: #A3DEC1;
+        --flash-err-bg: linear-gradient(145deg, #4A1B28, #3B1520);
+        --flash-err-fg: #F3C6D0;
+
+        --badge-draft-bg: linear-gradient(145deg, #4A3B15, #3B2F10);
+        --badge-draft-fg: #F3E3B5;
+        --badge-approved-bg: linear-gradient(145deg, #123B2C, #0D2F23);
+        --badge-approved-fg: #A3DEC1;
+        --badge-rejected-bg: linear-gradient(145deg, #4A1B28, #3B1520);
+        --badge-rejected-fg: #F3C6D0;
+        --badge-reversed-bg: linear-gradient(145deg, #2A3340, #232B36);
+        --badge-reversed-fg: #B8C4D6;
+        --badge-adjustment-bg: linear-gradient(145deg, #17334F, #122840);
+        --badge-adjustment-fg: #A6D3F0;
+        --badge-archived-bg: linear-gradient(145deg, #2E3844, #262E3A);
+        --badge-archived-fg: #8B99AC;
+    }
+
+    body {
+        @apply bg-surface;
+        color: var(--text-main);
+    }
+
+    /* Heading: Space Grotesk — karakter teknis, bukan font default AI */
+    h1, h2, h3, h4 {
+        @apply font-display;
+        letter-spacing: -0.01em;
+    }
+}
+
+@layer components {
+    /* ====== SHADOW HELPERS ====== */
+
+    .neo-raised { box-shadow: var(--shadow-raised); }
+    .neo-raised-sm { box-shadow: var(--shadow-raised-sm); }
+    .neo-inset { box-shadow: var(--shadow-inset); }
+    .neo-inset-sm { box-shadow: var(--shadow-inset-sm); }
+
+    /* ====== SHELL ====== */
+
+    /* Kartu/sheet: lembut keluar dari permukaan, tanpa border */
+    .card {
+        @apply bg-surface rounded-2xl;
+        box-shadow: var(--shadow-raised);
+    }
+
+    /* Topbar: bar neumorphic floating */
+    .topbar {
+        @apply bg-surface rounded-2xl flex items-center;
+        box-shadow: var(--shadow-bar);
+    }
+
+    /* Panel dropdown / popup */
+    .dropdown-panel {
+        border-radius: 0.75rem;
+        background: var(--panel-bg);
+        box-shadow: var(--shadow-panel);
+    }
+
+    /* Panel modal */
+    .modal-panel {
+        @apply bg-surface rounded-2xl overflow-hidden;
+        box-shadow: var(--shadow-modal);
+    }
+
+    /* Backdrop gelap (sidebar mobile / modal) */
+    .backdrop {
+        background: var(--overlay);
+        @apply backdrop-blur-[2px];
+    }
+
+    /* Kotak info user di sidebar (inset) */
+    .user-chip {
+        @apply rounded-xl;
+        box-shadow: var(--shadow-inset-xs);
+    }
+
+    /* Pill brand: role badge, indikator LIVE */
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1;
+        background: var(--chip-bg);
+        color: var(--chip-fg);
+        box-shadow: var(--shadow-raised-xs);
+    }
+
+    /* Flash message */
+    .flash-success {
+        @apply rounded-xl;
+        background: var(--flash-ok-bg);
+        color: var(--flash-ok-fg);
+        box-shadow: var(--shadow-raised-sm);
+    }
+    .flash-error {
+        @apply rounded-xl;
+        background: var(--flash-err-bg);
+        color: var(--flash-err-fg);
+        box-shadow: var(--shadow-raised-sm);
+    }
+
+    /* ====== SPREADSHEET TABLE (neumorphic well) ====== */
+
+    .table-fin {
+        @apply w-full text-[13px] border-separate border-spacing-0;
+        color: var(--text-main);
+    }
+    .table-fin th {
+        @apply px-2.5 py-2 text-left font-semibold text-[11px] uppercase tracking-wide whitespace-nowrap;
+        color: var(--text-muted);
+        background: var(--th-bg);
+    }
+    .table-fin th.num, .table-fin td.num {
+        @apply text-right tabular-nums;
+    }
+    .table-fin td {
+        @apply px-2.5 py-1.5;
+        border-bottom: 1px solid var(--table-border);
+    }
+    .table-fin tbody tr:hover td {
+        background: var(--row-hover);
+    }
+    /* Baris total: gaya akuntansi — border atas single, bawah double */
+    .table-fin tr.total-row td {
+        @apply font-semibold;
+        border-top: 1px solid var(--total-border);
+        border-bottom: 2px solid var(--total-border);
+        background: var(--total-bg);
+    }
+    .table-fin tr.subtotal-row td {
+        @apply font-semibold;
+        border-top: 1px solid var(--subtotal-border);
+        background: var(--subtotal-bg);
+    }
+
+    /* Kolom nomor baris */
+    .rownum {
+        @apply w-10 text-center font-mono text-[11px] select-none;
+        color: var(--text-faint);
+        background: var(--rownum-bg);
+    }
+
+    /* Kolom sticky kiri (worksheet / buku besar)
+       Specificity .table-fin .sticky-col (0,2,0) harus mengalahkan
+       .table-fin th (0,1,1) dan tr.total-row td (0,2,1) — semua varian
+       pakai warna OPAQUE agar konten yang di-scroll tidak tembus. */
+    .table-fin .sticky-col {
+        @apply sticky left-0 z-[1];
+        background: rgb(var(--surface-rgb));
+        box-shadow: inset -6px 0 8px -6px var(--sticky-shadow);
+    }
+    .table-fin th.sticky-col {
+        background: var(--th-solid);
+    }
+    .table-fin tbody tr:hover .sticky-col {
+        background: var(--sticky-hover);
+    }
+    .table-fin tr.total-row .sticky-col {
+        background: var(--total-solid);
+    }
+    .table-fin tr.subtotal-row .sticky-col {
+        background: var(--subtotal-solid);
+    }
+
+    /* Container scroll: sumur inset — sheet "tertekan" ke dalam permukaan */
+    .sheet-scroll {
+        @apply overflow-auto max-h-[70vh] rounded-xl;
+        box-shadow: var(--shadow-inset);
+    }
+    .sheet-scroll .table-fin thead th {
+        @apply sticky top-0 z-[2];
+        background: var(--th-solid);
+    }
+    .sheet-scroll .table-fin thead th.sticky-col {
+        z-index: 3;
+    }
+    .sheet-scroll::-webkit-scrollbar { height: 10px; width: 10px; }
+    .sheet-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sheet-scroll::-webkit-scrollbar-thumb {
+        background: var(--scroll-thumb);
+        border-radius: 8px;
+    }
+
+    /* Toolbar filter di atas sheet */
+    .sheet-toolbar {
+        @apply flex flex-wrap items-end gap-2 px-3 py-2.5;
+    }
+
+    /* Status bar bawah sheet */
+    .sheet-statusbar {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-[11px] font-medium rounded-xl;
+        color: var(--text-muted);
+        box-shadow: var(--shadow-inset-sm);
+    }
+
+    /* ====== ANGKA ====== */
+
+    .num-debit {
+        @apply text-debit tabular-nums;
+    }
+    .num-credit {
+        @apply text-credit tabular-nums;
+    }
+
+    /* ====== BADGE: pill lembut ====== */
+
+    .badge {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap;
+        box-shadow: var(--shadow-raised-xs);
+    }
+    .badge-draft {
+        @apply badge;
+        background: var(--badge-draft-bg);
+        color: var(--badge-draft-fg);
+    }
+    .badge-approved {
+        @apply badge;
+        background: var(--badge-approved-bg);
+        color: var(--badge-approved-fg);
+    }
+    .badge-rejected {
+        @apply badge;
+        background: var(--badge-rejected-bg);
+        color: var(--badge-rejected-fg);
+    }
+    .badge-reversed {
+        @apply badge;
+        background: var(--badge-reversed-bg);
+        color: var(--badge-reversed-fg);
+    }
+    .badge-adjustment {
+        @apply badge;
+        background: var(--badge-adjustment-bg);
+        color: var(--badge-adjustment-fg);
+    }
+    .badge-open {
+        @apply badge;
+        background: var(--badge-approved-bg);
+        color: var(--badge-approved-fg);
+    }
+    .badge-closed {
+        @apply badge;
+        background: var(--badge-reversed-bg);
+        color: var(--badge-reversed-fg);
+    }
+    .badge-archived {
+        @apply badge;
+        background: var(--badge-archived-bg);
+        color: var(--badge-archived-fg);
+    }
+
+    /* ====== TOMBOL ====== */
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-400/60 focus:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+    .btn:active:not(:disabled) {
+        box-shadow: var(--shadow-inset-xs);
+        transform: translateY(1px);
+    }
+    .btn-primary {
+        @apply btn text-white;
+        background: linear-gradient(145deg, #2E8FCE, #2177B8);
+        box-shadow: var(--shadow-brand);
+    }
+    .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(145deg, #3499D6, #2683C6);
+    }
+    .btn-secondary {
+        @apply btn;
+        color: var(--text-main);
+        background: var(--raised-bg);
+        box-shadow: var(--shadow-raised-sm);
+    }
+    .btn-secondary:hover:not(:disabled) {
+        background: var(--raised-bg-hover);
+    }
+    .btn-danger {
+        @apply btn text-white;
+        background: linear-gradient(145deg, #C9405C, #A82840);
+        box-shadow: var(--shadow-danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+        background: linear-gradient(145deg, #D14A66, #B23048);
+    }
+    .btn-success {
+        @apply btn text-white;
+        background: linear-gradient(145deg, #12996C, #0B6B4F);
+        box-shadow: var(--shadow-success);
+    }
+    .btn-success:hover:not(:disabled) {
+        background: linear-gradient(145deg, #17A577, #0F7557);
+    }
+
+    /* ====== FORM ====== */
+
+    .input {
+        @apply block w-full rounded-xl text-[13px] border-0;
+        color: var(--text-main);
+        background: rgb(var(--surface-light-rgb) / 0.6);
+        box-shadow: var(--shadow-inset-xs);
+        transition: box-shadow 0.15s ease;
+    }
+    .input:focus {
+        @apply ring-2 ring-brand-400/50 border-0;
+        box-shadow: var(--shadow-inset-xs), 0 0 0 2px rgba(38, 131, 198, 0.35);
+    }
+    .input::placeholder {
+        color: var(--text-faintest);
+    }
+    select.input {
+        @apply appearance-none;
+        background-color: rgb(var(--surface-light-rgb) / 0.6);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7A90' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.6rem center;
+        background-size: 1em;
+        padding-right: 2rem;
+    }
+    .dark select.input {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238B99AC' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    }
+    .label {
+        @apply block text-[11px] font-semibold uppercase tracking-wide mb-1;
+        color: var(--text-label);
+    }
+
+    /* Checkbox & radio: lingkaran lembut */
+    input[type="checkbox"], input[type="radio"] {
+        @apply accent-brand-500;
+    }
+
+    /* ====== NAV ====== */
+
+    .nav-item {
+        @apply flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-150;
+        color: var(--text-muted);
+    }
+    .nav-item:hover {
+        background: var(--raised-bg);
+        box-shadow: var(--shadow-raised-sm);
+        color: #48A6DC;
+    }
+    .dark .nav-item:hover {
+        color: #7FBCE4;
+    }
+    .nav-item.active {
+        @apply font-semibold;
+        color: #2177B8;
+        box-shadow: var(--shadow-inset);
+        background: var(--nav-active-bg);
+    }
+    .dark .nav-item.active {
+        color: #7FBCE4;
+    }
+
+    /* ====== ELEMEN BANTU ====== */
+
+    /* Avatar bulat lembut */
+    .avatar {
+        @apply rounded-full flex items-center justify-center font-semibold text-white;
+        background: linear-gradient(145deg, #2E8FCE, #2177B8);
+        box-shadow: var(--shadow-raised-xs);
+    }
+
+    /* Divider lembut */
+    .soft-divider {
+        @apply border-0 h-px;
+        background: linear-gradient(90deg, transparent, var(--divider), transparent);
+    }
+}
+
+/* ====== DARK MODE: override utility Tailwind yang dipakai views ======
+   Specificity .dark .x (0,2,0) mengalahkan utility asli (0,1,0). */
+
+.dark .text-slate-500 { color: var(--text-faint); }
+.dark .text-slate-400 { color: var(--text-faintest); }
+.dark .text-gray-500 { color: var(--text-faint); }
+.dark .text-gray-600 { color: var(--text-muted); }
+.dark .text-gray-700 { color: var(--text-muted); }
+.dark .text-gray-800 { color: var(--text-main); }
+.dark .text-gray-900 { color: var(--text-main); }
+.dark .hover\:text-gray-700:hover { color: var(--text-main); }
+.dark .hover\:text-gray-800:hover { color: var(--text-main); }
+
+.dark .text-brand-950 { color: #D9EDF8; }
+.dark .text-brand-900 { color: #B3D8F0; }
+.dark .text-brand-800 { color: #7FBCE4; }
+.dark .text-brand-700 { color: #7FBCE4; }
+.dark .text-brand-600 { color: #48A6DC; }
+
+.dark .text-emerald-600 { color: #34D399; }
+.dark .text-emerald-700 { color: #34D399; }
+.dark .text-rose-600 { color: #FB7185; }
+.dark .text-rose-700 { color: #FB7185; }
+.dark .text-rose-800 { color: #FDA4AF; }
+.dark .text-amber-600 { color: #FBBF24; }
+.dark .text-amber-700 { color: #FBBF24; }
+.dark .text-amber-800 { color: #FCD34D; }
+.dark .text-red-600 { color: #FB7185; }
+
+.dark .bg-rose-50 { background-color: rgba(190, 18, 60, 0.18); }
+.dark .bg-gray-50 { background-color: rgb(var(--surface-light-rgb) / 0.6); }
+.dark .hover\:bg-gray-50:hover { background-color: rgb(var(--surface-light-rgb) / 0.6); }
+.dark .bg-white { background-color: rgb(var(--surface-rgb)); }
+.dark .bg-white\/50 { background-color: rgb(var(--surface-rgb) / 0.5); }
+.dark .hover\:bg-white\/60:hover { background-color: rgb(var(--surface-light-rgb) / 0.6); }
+
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--table-border); }
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--table-border); }
+.dark .border-gray-300 { border-color: #4A5A70; }
+.dark .hover\:border-gray-300:hover { border-color: #4A5A70; }
+.dark .border-slate-200 { border-color: var(--table-border); }
+.dark .border-rose-500 { border-color: #F43F5E; }
+.dark .border-emerald-500 { border-color: #10B981; }
+.dark .border-amber-500 { border-color: #F59E0B; }
+
+/* Arbitrary color utilities (hardcoded hex di views) */
+.dark .text-\[\#1E293B\] { color: var(--text-main); }
+.dark .text-\[\#2D3A4E\] { color: var(--text-main); }
+.dark .text-\[\#64748B\] { color: var(--text-faint); }
+.dark .text-\[\#6B7A90\] { color: var(--text-faint); }
+.dark .text-\[\#8B99AC\] { color: var(--text-faintest); }
+.dark .text-\[\#5A6A80\] { color: var(--text-label); }
+.dark .text-\[\#BE123C\] { color: #FB7185; }
+.dark .text-\[\#9B1C3C\] { color: #FDA4AF; }
+.dark .text-\[\#047857\] { color: #34D399; }
+.dark .text-\[\#0B6B4F\] { color: #34D399; }
+.dark .border-\[\#BE123C\] { border-color: #F43F5E; }
+.dark .border-\[\#E2E8F0\] { border-color: #4A5A70; }
+.dark .bg-\[\#D1FAE5\] { background-color: rgba(16, 185, 129, 0.16); }

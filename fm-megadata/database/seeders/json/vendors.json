@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Metro",
+    "type": "upstream",
+    "payable_account": "2-20102"
+  },
+  {
+    "name": "Upstream",
+    "type": "upstream",
+    "payable_account": "2-20103"
+  },
+  {
+    "name": "NAP",
+    "type": "upstream",
+    "payable_account": "2-20101"
+  },
+  {
+    "name": "IFORTE",
+    "type": "upstream",
+    "payable_account": null
+  },
+  {
+    "name": "NTT",
+    "type": "upstream",
+    "payable_account": null
+  },
+  {
+    "name": "Barista",
+    "type": "lainnya",
+    "payable_account": null
+  }
+]

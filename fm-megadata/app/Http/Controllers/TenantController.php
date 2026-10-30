@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Plan;
+use App\Models\Tenant;
+use App\Services\TenantOnboardingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class TenantController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $tenants = Tenant::with('plan')
+            ->when($request->input('search'), fn ($q, $search) => $q->where(fn ($w) => $w
+                ->where('name', 'ilike', "%{$search}%")
+                ->orWhere('slug', 'ilike', "%{$search}%")))
+            ->when($request->input('status') === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($request->input('status') === 'suspended', fn ($q) => $q->where('is_active', false))
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
+        $plans = Plan::where('is_active', true)->orderBy('price_monthly')->get();
+
+        return view('platform.tenants.index', compact('tenants', 'plans'));
+    }
+
+    public function create(): View
+    {
+        $plans = Plan::where('is_active', true)->orderBy('price_monthly')->get();
+
+        return view('platform.tenants.create', compact('plans'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:tenants,slug'],
+            'plan_id' => ['nullable', 'exists:plans,id'],
+            'trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'admin_name' => ['required', 'string', 'max:255'],
+            'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'admin_password' => ['required', 'string', 'min:8'],
+        ]);
+
+        $tenant = app(TenantOnboardingService::class)->createTenant($validated);
+
+        activity('platform')
+            ->performedOn($tenant)
+            ->withProperties(['tenant_name' => $tenant->name, 'plan' => $tenant->plan?->name])
+            ->log('Tenant dibuat: '.$tenant->name);
+
+        return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan super admin, CoA, dan periode awal.");
+    }
+
+    public function show(Tenant $tenant): View
+    {
+        $tenant->load('plan', 'users');
+
+        $limitService = app(\App\Services\PlanLimitService::class);
+
+        $usage = [
+            'users' => $limitService->userUsage($tenant),
+            'journals' => $limitService->journalUsage($tenant),
+        ];
+
+        return view('platform.tenants.show', compact('tenant', 'usage'));
+    }
+
+    public function edit(Tenant $tenant): View
+    {
+        $plans = Plan::where('is_active', true)->orderBy('price_monthly')->get();
+
+        return view('platform.tenants.edit', compact('tenant', 'plans'));
+    }
+
+    public function update(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:tenants,slug,'.$tenant->id],
+            'plan_id' => ['nullable', 'exists:plans,id'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $tenant->update($validated);
+
+        activity('platform')
+            ->performedOn($tenant)
+            ->withProperties(['changes' => $tenant->getChanges()])
+            ->log('Tenant diperbarui: '.$tenant->name);
+
+        return redirect()->route('platform.tenants.show', $tenant)->with('success', 'Tenant berhasil diperbarui.');
+    }
+
+    public function switch(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $request->session()->put('tenant_context_id', $tenant->id);
+
+        activity('platform')
+            ->performedOn($tenant)
+            ->log('Master admin masuk ke tenant: '.$tenant->name);
+
+        return redirect()->route('dashboard')->with('success', "Anda sekarang mengelola {$tenant->name}.");
+    }
+
+    public function exit(Request $request): RedirectResponse
+    {
+        $request->session()->forget('tenant_context_id');
+
+        return redirect()->route('platform.dashboard')->with('success', 'Kembali ke mode platform.');
+    }
+
+    public function suspend(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $tenant->update(['is_active' => ! $tenant->is_active]);
+
+        $status = $tenant->is_active ? 'diaktifkan kembali' : 'dinonaktifkan';
+
+        activity('platform')
+            ->performedOn($tenant)
+            ->log("Tenant {$status}: {$tenant->name}");
+
+        return redirect()->route('platform.tenants.show', $tenant)->with('success', "Tenant {$tenant->name} {$status}.");
+    }
+
+    public function destroy(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $name = $tenant->name;
+
+        $request->validate([
+            'confirm_name' => ['required', 'string', function ($attribute, $value, $fail) use ($name) {
+                if (trim($value) !== $name) {
+                    $fail('Ketik nama tenant persis untuk konfirmasi penghapusan.');
+                }
+            }],
+        ]);
+
+        \DB::transaction(function () use ($tenant) {
+            $tenant->delete();
+        });
+
+        activity('platform')->log('Tenant dihapus: '.$name);
+
+        return redirect()->route('platform.tenants.index')->with('success', "Tenant {$name} dan seluruh datanya telah dihapus.");
+    }
+}

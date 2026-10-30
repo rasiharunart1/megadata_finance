@@ -1,0 +1,108 @@
+(function () {
+    'use strict';
+
+    var tbody = document.getElementById('lines-body');
+    if (!tbody) return;
+
+    var addBtn = document.getElementById('add-line');
+    var accounts = window.templateAccounts || {};
+    var existingLines = window.templateExistingLines || [];
+
+    function addLine(line) {
+        line = line || {};
+        var row = document.createElement('tr');
+
+        var tdNo = document.createElement('td');
+        tdNo.className = 'text-slate-400';
+        tdNo.textContent = tbody.children.length + 1;
+
+        var tdAccount = document.createElement('td');
+        var sel = document.createElement('select');
+        sel.className = 'input';
+        sel.name = 'lines[][account_id]';
+        sel.required = true;
+        var ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = '-- Pilih akun --';
+        sel.appendChild(ph);
+        Object.keys(accounts).forEach(function (id) {
+            var opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = accounts[id];
+            if (parseInt(id, 10) === parseInt(line.account_id, 10)) opt.selected = true;
+            sel.appendChild(opt);
+        });
+        tdAccount.appendChild(sel);
+
+        var tdSide = document.createElement('td');
+        var sideSel = document.createElement('select');
+        sideSel.className = 'input';
+        sideSel.name = 'lines[][side]';
+        ['debit', 'credit'].forEach(function (s) {
+            var opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s === 'debit' ? 'Debit' : 'Kredit';
+            if (s === (line.side || 'debit')) opt.selected = true;
+            sideSel.appendChild(opt);
+        });
+        tdSide.appendChild(sideSel);
+
+        var tdType = document.createElement('td');
+        var typeSel = document.createElement('select');
+        typeSel.className = 'input';
+        typeSel.name = 'lines[][amount_type]';
+        [['fixed', 'Fixed (Rp)'], ['ratio', 'Ratio (%)']].forEach(function (t) {
+            var opt = document.createElement('option');
+            opt.value = t[0];
+            opt.textContent = t[1];
+            if (t[0] === (line.amount_type || 'fixed')) opt.selected = true;
+            typeSel.appendChild(opt);
+        });
+        tdType.appendChild(typeSel);
+
+        var tdAmount = document.createElement('td');
+        var amountInput = document.createElement('input');
+        amountInput.type = 'number';
+        amountInput.step = '0.01';
+        amountInput.min = '0';
+        amountInput.name = 'lines[][amount]';
+        amountInput.className = 'input text-right font-mono';
+        amountInput.required = true;
+        amountInput.value = line.amount || '';
+        tdAmount.appendChild(amountInput);
+
+        var tdDel = document.createElement('td');
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-rose-500 hover:text-rose-700 text-sm font-bold';
+        delBtn.textContent = 'x';
+        delBtn.addEventListener('click', function () {
+            row.remove();
+            renumber();
+        });
+        tdDel.appendChild(delBtn);
+
+        row.appendChild(tdNo);
+        row.appendChild(tdAccount);
+        row.appendChild(tdSide);
+        row.appendChild(tdType);
+        row.appendChild(tdAmount);
+        row.appendChild(tdDel);
+        tbody.appendChild(row);
+    }
+
+    function renumber() {
+        Array.prototype.forEach.call(tbody.children, function (row, i) {
+            row.children[0].textContent = i + 1;
+        });
+    }
+
+    addBtn.addEventListener('click', function () { addLine(); });
+
+    if (existingLines.length > 0) {
+        existingLines.forEach(function (l) { addLine(l); });
+    } else {
+        addLine();
+        addLine();
+    }
+})();

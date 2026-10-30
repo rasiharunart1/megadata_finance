@@ -1,0 +1,11 @@
+﻿# Source Excel (real BUMDes financial data - PRIVATE, never commit)
+*.xlsx
+*.xls
+
+# Logo source image (already processed into fm-megadata/public/images/)
+images.jfif
+*.jfif
+
+# OS / editor
+Thumbs.db
+.DS_Store

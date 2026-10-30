@@ -1,0 +1,7218 @@
+[
+  {
+    "journal_no": "J-2023-0001",
+    "date": "2023-09-01",
+    "description": "PEND BROADBAND VIA BKD TGL 1/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 1/9/2023",
+        "debit": 527250.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SETOR BKD KEKURANGAN TGL 23/8/2023",
+        "debit": 832500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 1/9/2023",
+        "debit": 0,
+        "credit": 475000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 1/9/2023",
+        "debit": 0,
+        "credit": 52250.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SETOR BKD KEKURANGAN TGL 23/8/2023",
+        "debit": 0,
+        "credit": 832500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0002",
+    "date": "2023-09-01",
+    "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 466200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SETOR TGL 14/8/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SETOR TGL 31/8/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI TGL 1/9/2023",
+        "debit": 3095600.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI LEBIH BAYAR PELANGGAN AN JOKO P TGL 1/9/2023",
+        "debit": 100.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 420000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 46200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 14/8/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 14/8/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 3095600.0
+      },
+      {
+        "code": "7-70099",
+        "description": "BRI LEBIH BAYAR PELANGGAN AN JOKO P TGL 1/9/2023",
+        "debit": 0,
+        "credit": 100.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0003",
+    "date": "2023-09-01",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 1/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 1/9/2023",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 1/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 1/9/2023",
+        "debit": 0,
+        "credit": 33000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0004",
+    "date": "2023-09-01",
+    "description": "PRMBRLIAN KABEL 3 ROLL 1 CORE 1 SLING",
+    "lines": [
+      {
+        "code": "5-50204",
+        "description": "PRMBRLIAN KABEL 3 ROLL 1 CORE 1 SLING",
+        "debit": 2100000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PRMBRLIAN KABEL 3 ROLL 1 CORE 1 SLING",
+        "debit": 0,
+        "credit": 2100000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0005",
+    "date": "2023-09-02",
+    "description": "PEND BROADBAND VIA BRI TGL 2/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2023",
+        "debit": 666000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILING TGL 1/9/2023",
+        "debit": 721500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI RESELLER KHANIF SUDAH INPUT BILING TGL 1/9/2023",
+        "debit": 1600000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI TGL 2/9/2023",
+        "debit": 654900.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "BRI KURANG BAYAR AN LISA NUGRAHAENI TGL 1/9/2023",
+        "debit": 500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2023",
+        "debit": 0,
+        "credit": 600000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2023",
+        "debit": 0,
+        "credit": 66000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 71500.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 1441441.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 158559.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI TGL 2/9/2023",
+        "debit": 0,
+        "credit": 654900.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI KURANG BAYAR AN LISA NUGRAHAENI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0006",
+    "date": "2023-09-02",
+    "description": "PEND BROADBAND VIA BCA TGL 2/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 2/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 2/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 2/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0007",
+    "date": "2023-09-03",
+    "description": "BRI BELUM INPUT BILLING TGL 3/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILLING TGL 3/9/2023",
+        "debit": 777000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILLING TGL 3/9/2023",
+        "debit": 0,
+        "credit": 777000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0008",
+    "date": "2023-09-04",
+    "description": "PEND BROADBAND VIA BKD TGL 4/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 4/9/2023",
+        "debit": 1221000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 31/8/2023",
+        "debit": 133200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR PEMASANGAN TRANSAKSI TGL 31/8/2023",
+        "debit": 600000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND AKTIVASI VIA BKD TGL 4/9/2023",
+        "debit": 50000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND RESELLER SMK MA'ARIF VIA BKD TGL 4/9/2023",
+        "debit": 28072500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 4/9/2023",
+        "debit": 0,
+        "credit": 1100000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 4/9/2023",
+        "debit": 0,
+        "credit": 121000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 133200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR PEMASANGAN TRANSAKSI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 600000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND AKTIVASI VIA BKD TGL 4/9/2023",
+        "debit": 0,
+        "credit": 50000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER SMK MA'ARIF VIA BKD TGL 4/9/2023",
+        "debit": 0,
+        "credit": 25290541.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER SMK MA'ARIF VIA BKD TGL 4/9/2023",
+        "debit": 0,
+        "credit": 2781959.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0009",
+    "date": "2023-09-04",
+    "description": "PEND BROADBAND VIA BRI TGL 4/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 4/9/2023",
+        "debit": 943500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI TGL 2/9/2023",
+        "debit": 432900.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI TGL 3/9/2023",
+        "debit": 777000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI TGL 4/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI SALAH TRANSFER PELANGGAN PUSKO TGL 4/9/2023",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 4/9/2023",
+        "debit": 0,
+        "credit": 850000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 4/9/2023",
+        "debit": 0,
+        "credit": 93500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2023",
+        "debit": 0,
+        "credit": 390000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2023",
+        "debit": 0,
+        "credit": 42900.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 3/9/2023",
+        "debit": 0,
+        "credit": 700000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 3/9/2023",
+        "debit": 0,
+        "credit": 77000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI TGL 4/9/2023",
+        "debit": 0,
+        "credit": 166500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "PELANGGAN PUSKO TGL 4/9/2023",
+        "debit": 0,
+        "credit": 500000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0010",
+    "date": "2023-09-04",
+    "description": "PEND BROADBAND VIA BCA TGL 4/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 4/9/2023",
+        "debit": 638250.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 4/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "KURANG BAYAR PELANGGAN AN SRI LESTARI TGL 4/9/2023",
+        "debit": 250.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 4/9/2023",
+        "debit": 0,
+        "credit": 575000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 4/9/2023",
+        "debit": 0,
+        "credit": 63250.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 4/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 4/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10003",
+        "description": "KURANG BAYAR PELANGGAN AN SRI LESTARI TGL 4/9/2023",
+        "debit": 0,
+        "credit": 250.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0011",
+    "date": "2023-09-05",
+    "description": "PEND BROADBAND VIA BKD TGL 5/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023",
+        "debit": 2930400.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 5/9/2023 CASH",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 5/9/2023 CASH PEMASANGAN BARU",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023 NON PPN",
+        "debit": 200000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023",
+        "debit": 0,
+        "credit": 2640000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023",
+        "debit": 0,
+        "credit": 290400.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 5/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 5/9/2023 NON PPN",
+        "debit": 0,
+        "credit": 200000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0012",
+    "date": "2023-08-31",
+    "description": "BRI SUDAH INPUT BILLING RESELLER AGUS DWI TGL 31/8/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING RESELLER AGUS DWI TGL 31/8/2023",
+        "debit": 4175820.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING RESELLER KHANIF TGL 31/8/2023",
+        "debit": 350000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING RESELLER KHANIF TGL 1/9/2023",
+        "debit": 275000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 1/9/2023",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "KELEBIHAN BAYAR VIA BRI AN IMAM FATONI TGL 1/9/2023",
+        "debit": 100.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 2/9/2022",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 4/9/2022",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 5/9/2022",
+        "debit": 1581750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 5/9/2023 BELUM KONFIRMASI",
+        "debit": 10505200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER AGUS DWI VIA BRI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 3762000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER AGUS DWI VIA BRI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 413820.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 315315.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 31/8/2023",
+        "debit": 0,
+        "credit": 34685.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 247748.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 27252.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 33000.0
+      },
+      {
+        "code": "7-70099",
+        "description": "KELEBIHAN BAYAR VIA BRI AN IMAM FATONI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 100.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2022",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 2/9/2022",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 4/9/2022",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 4/9/2022",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 5/9/2022",
+        "debit": 0,
+        "credit": 1425000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 5/9/2022",
+        "debit": 0,
+        "credit": 156750.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 5/9/2023 BELUM KONFIRMASI",
+        "debit": 0,
+        "credit": 10505200.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0013",
+    "date": "2023-09-05",
+    "description": "PEND BROADBVAND VIA TRIPAY TGL 5/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBVAND VIA TRIPAY TGL 5/9/2023",
+        "debit": 777000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBVAND VIA TRIPAY TGL 5/9/2023",
+        "debit": 0,
+        "credit": 700000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBVAND VIA TRIPAY TGL 5/9/2023",
+        "debit": 0,
+        "credit": 77000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0014",
+    "date": "2023-09-04",
+    "description": "PINBUK BRI KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 12000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PENGEMBALIAN SALAH TRANSFER PELANGGAN KARANGKEDAWUNG TGL 4/9/2023",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 12000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PENGEMBALIAN SALAH TRANSFER PELANGGAN KARANGKEDAWUNG TGL 4/9/2023",
+        "debit": 0,
+        "credit": 500000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0015",
+    "date": "2023-09-04",
+    "description": "BAYAR HUTANG IFORTE BULAN MEI 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG IFORTE BULAN MEI 2023",
+        "debit": 28860000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG IFORTE BULAN MEI 2023",
+        "debit": 0,
+        "credit": 28860000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0016",
+    "date": "2023-09-04",
+    "description": "MAINTENANCE & COLOCATION SERVER BKD AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "MAINTENANCE & COLOCATION SERVER BKD AGUSTUS 2023",
+        "debit": 6000000.0,
+        "credit": 0
+      },
+      {
+        "code": "4-40000",
+        "description": "MAINTENANCE & COLOCATION SERVER BKD AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0017",
+    "date": "2023-09-06",
+    "description": "PEND BROADBAND VIA BKD TGL 6/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 6/9/2023",
+        "debit": 3696300.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 6/9/2023",
+        "debit": 0,
+        "credit": 3330000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 6/9/2023",
+        "debit": 0,
+        "credit": 366300.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0018",
+    "date": "2023-09-06",
+    "description": "PEND BROADBAND VIA BRI TGL 6/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 6/9/2023",
+        "debit": 1609500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH SETOR TRANSAKSI TGL 5/9/2023",
+        "debit": 505200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI TGL 6/9/2023",
+        "debit": 2666500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 1450000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 159500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 5/9/2023",
+        "debit": 0,
+        "credit": 455135.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 5/9/2023",
+        "debit": 0,
+        "credit": 50065.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 2666500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0019",
+    "date": "2023-09-06",
+    "description": "PEND BROADBAND VIA BCA TGL 6/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 6/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PEND PEMASANGAN VIA BCA TGL 6/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BCA BELUM KONFIRMASI TGL 6/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 6/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 6/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BCA TGL 6/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BCA BELUM KONFIRMASI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 222000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0020",
+    "date": "2023-09-06",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 6/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 6/9/2023",
+        "debit": 721500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 6/9/2023",
+        "debit": 0,
+        "credit": 650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 6/9/2023",
+        "debit": 0,
+        "credit": 71500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0021",
+    "date": "2023-09-06",
+    "description": "PINBUK BRI KE BKD",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 10000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 1000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 10000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 2500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 1000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0022",
+    "date": "2023-09-06",
+    "description": "KASBON REK.001760 UTK GAJI AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "KASBON REK.001760 UTK GAJI AGUSTUS 2023",
+        "debit": 24000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20200",
+        "description": "KASBON REK.001760 UTK GAJI AGUSTUS 2023",
+        "debit": 0,
+        "credit": 24000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0023",
+    "date": "2023-09-06",
+    "description": "PINBUK BKD KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BKD KE BCA",
+        "debit": 16000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PINBUK BKD KE BCA",
+        "debit": 0,
+        "credit": 16000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0024",
+    "date": "2023-09-06",
+    "description": "GAJI KARYAWAN BULAN AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "6-60101",
+        "description": "GAJI KARYAWAN BULAN AGUSTUS 2023",
+        "debit": 27019353.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60102",
+        "description": "TUNJANGAN JABATAN BULAN AGUSTUS 2023",
+        "debit": 12900000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60103",
+        "description": "TUNJANGAN MAKAN BULAN AGUSTUS 2023",
+        "debit": 10036539.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60105",
+        "description": "TUNJANGAN KOMUNIKASI BULAN AGUSTUS 2023",
+        "debit": 7441346.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60224",
+        "description": "BPJS KESEHATAN BULAN AGUSTUS 2023",
+        "debit": 931975.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60225",
+        "description": "BPJS KETENAGAKERJAAN BULAN AGUSTUS 2023",
+        "debit": 1453870.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60002",
+        "description": "REMUNERASI KOMISARIS AGUSTUS 2023",
+        "debit": 2500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60104",
+        "description": "LEMBUR EVENT",
+        "debit": 650000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BTK KARYAWAN BULAN AGUSTUS 2023",
+        "debit": 0,
+        "credit": 62933083.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0025",
+    "date": "2023-09-05",
+    "description": "BRI SUDAH INPUT BILLING TGL 5/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 5/9/2023",
+        "debit": 10000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 6/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 1054500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 7/9/2023 BELUM KONFIRMASI",
+        "debit": 774500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND PEMASANGAN VIA BRI TGL 7/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI TGL 5/9/2023",
+        "debit": 0,
+        "credit": 9009009.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI TGL 5/9/2023",
+        "debit": 0,
+        "credit": 990991.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 950000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 104500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 7/9/2023 BELUM KONFIRMASI",
+        "debit": 0,
+        "credit": 774500.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0026",
+    "date": "2023-09-06",
+    "description": "BCA SUDAH INPUT BILLING TGL 6/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BCA SUDAH INPUT BILLING TGL 6/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 6/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 6/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0027",
+    "date": "2023-09-07",
+    "description": "PEND BROADBAND VIA BKD TGL 7/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 7/9/2023",
+        "debit": 3169100.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TGL 30/8/2023",
+        "debit": 672000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TGL 29/8/2023",
+        "debit": 300000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TGL 5/9/2023",
+        "debit": 516500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND PEMASANGAN VIA BKD TGL 7/9/2023",
+        "debit": 1050000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 7/9/2023",
+        "debit": 0,
+        "credit": 2855045.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 7/9/2023",
+        "debit": 0,
+        "credit": 314055.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TGL 30/8/2023",
+        "debit": 0,
+        "credit": 672000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TGL 29/8/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TGL 5/9/2023",
+        "debit": 0,
+        "credit": 516500.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 7/9/2023",
+        "debit": 0,
+        "credit": 1050000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0028",
+    "date": "2023-09-07",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 7/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 7/9/2023",
+        "debit": 555000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 7/9/2023",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 7/9/2023",
+        "debit": 0,
+        "credit": 55000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0029",
+    "date": "2023-08-18",
+    "description": "PENGEMBALIAN TRANSAKSI DI BRI 15/8/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PENGEMBALIAN TRANSAKSI DI BRI 15/8/2023",
+        "debit": 350000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BIAYA ADMIN PENGEMBALIAN TRANSAKSI DI BRI 15/8/2023",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PINBUK BCA TGL 18/8/2023 KET: PENGEMBALIAN TRANSAKSI BELI MUG",
+        "debit": 2000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PENGEMBALIAN TRANSAKSI BCA TGL 22/8/2023",
+        "debit": 3000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PENGEMBALIAN TRANSAKSI DI BRI 15/8/2023",
+        "debit": 0,
+        "credit": 350000.0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PENGEMBALIAN TRANSAKSI DI BRI 15/8/2023",
+        "debit": 0,
+        "credit": 2500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "PINBUK BCA TGL 18/8/2023 KET: PENGEMBALIAN TRANSAKSI BELI MUG",
+        "debit": 0,
+        "credit": 2000000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "PENGEMBALIAN TRANSAKSI BCA TGL 22/8/2023",
+        "debit": 0,
+        "credit": 3000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0030",
+    "date": "2023-09-07",
+    "description": "BRI SUDAH INPUT BILLIG TGL 7/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLIG TGL 7/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 8/9/2023",
+        "debit": 1021200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI 8/9/2023",
+        "debit": 527250.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 8/9/2023",
+        "debit": 0,
+        "credit": 920000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 8/9/2023",
+        "debit": 0,
+        "credit": 101200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI 8/9/2023",
+        "debit": 0,
+        "credit": 527250.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0031",
+    "date": "2023-09-08",
+    "description": "PEND BROADBAND VIA BCA TGL 8/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 8/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 8/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 8/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0032",
+    "date": "2023-09-08",
+    "description": "PEND BROADBAND VIA BKD TGL 8/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 8/9/2023",
+        "debit": 1199000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 8/9/2023",
+        "debit": 627200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 8/9/2023",
+        "debit": 0,
+        "credit": 1080180.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 8/9/2023",
+        "debit": 0,
+        "credit": 118820.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 8/9/2023",
+        "debit": 0,
+        "credit": 565045.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 8/9/2023",
+        "debit": 0,
+        "credit": 62155.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0033",
+    "date": "2023-09-08",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 8/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 8/9/2023",
+        "debit": 1110000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 8/9/2023",
+        "debit": 0,
+        "credit": 1000000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 8/9/2023",
+        "debit": 0,
+        "credit": 110000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0034",
+    "date": "2023-09-08",
+    "description": "PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET AGUSTUS A.N MA`MUN ISNAENI",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET AGUSTUS A.N MA`MUN ISNAENI",
+        "debit": 250000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET A.N PUJI",
+        "debit": 120000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET A.N PUJI",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "KASBON REK OPERASIONAL",
+        "debit": 53000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET AGUSTUS A.N MA`MUN ISNAENI",
+        "debit": 0,
+        "credit": 250000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET A.N PUJI",
+        "debit": 0,
+        "credit": 120000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PENGEMBALIAN TRANSAKSI BRI 8/9/23 FEE PUSKONET A.N PUJI",
+        "debit": 0,
+        "credit": 2500.0
+      },
+      {
+        "code": "2-20200",
+        "description": "KASBON REK OPERASIONAL",
+        "debit": 0,
+        "credit": 53000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0035",
+    "date": "2023-09-08",
+    "description": "PINBUK BKD KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BKD KE BCA",
+        "debit": 60000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PINBUK BKD KE BCA",
+        "debit": 0,
+        "credit": 60000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0036",
+    "date": "2023-09-08",
+    "description": "BAYAR HUTANG FIBERSTAR MEI 2023 LUNAS",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG FIBERSTAR MEI 2023 LUNAS",
+        "debit": 20000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN TF BAYAR HUTANG FIBERSTAR MEI 2023 LUNAS",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG FIBERSTAR JUNI 2023",
+        "debit": 33310000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN TF BAYAR HUTANG FIBERSTAR JUNI 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG FIBERSTAR MEI 2023 LUNAS",
+        "debit": 0,
+        "credit": 20000000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN TF BAYAR HUTANG FIBERSTAR MEI 2023 LUNAS",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG FIBERSTAR JUNI 2023",
+        "debit": 0,
+        "credit": 33310000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN TF BAYAR HUTANG FIBERSTAR JUNI 2023",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0037",
+    "date": "2023-09-08",
+    "description": "BAYAR PELATIHAN 2 ORANG",
+    "lines": [
+      {
+        "code": "6-60204",
+        "description": "BAYAR PELATIHAN 2 ORANG",
+        "debit": 1000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR PELATIHAN 2 ORANG",
+        "debit": 0,
+        "credit": 1000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0038",
+    "date": "2023-09-06",
+    "description": "BRI SUDAH INPUT BILLING TGL 6/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 6/9/2023",
+        "debit": 2500000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 9/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM TRANSAKSI BILLING TGL 9/9/2023",
+        "debit": 871500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 2252252.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI TGL 6/9/2023",
+        "debit": 0,
+        "credit": 247748.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 9/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 9/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM TRANSAKSI BILLING TGL 9/9/2023",
+        "debit": 0,
+        "credit": 871500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0039",
+    "date": "2023-09-06",
+    "description": "PEMBELIAN 10 PAC SLEEVE PROTECTION BESAR",
+    "lines": [
+      {
+        "code": "6-60221",
+        "description": "PEMBELIAN 10 PAC SLEEVE PROTECTION BESAR",
+        "debit": 354300.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEMBELIAN 10 PAC SLEEVE PROTECTION BESAR",
+        "debit": 0,
+        "credit": 354300.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0040",
+    "date": "2023-09-10",
+    "description": "BRI BELUM INPUT BILLING TGL 10/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILLING TGL 10/9/2023",
+        "debit": 1053000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILLING TGL 10/9/2023",
+        "debit": 0,
+        "credit": 1053000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0041",
+    "date": "2023-09-07",
+    "description": "BRI SUDAH INPUT BILLING TGL 7/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 7/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 7/9/2023",
+        "debit": 275000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 8/9/2023",
+        "debit": 527250.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 9/9/2023",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 9/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 10/9/2023",
+        "debit": 721500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 11/9/2023",
+        "debit": 1343500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 11/9/2023 BELUM KONFIRMASI",
+        "debit": 271000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "4-40103",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 247748.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 7/9/2023",
+        "debit": 0,
+        "credit": 27252.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 8/9/2023",
+        "debit": 0,
+        "credit": 475000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 8/9/2023",
+        "debit": 0,
+        "credit": 52250.0
+      },
+      {
+        "code": "4-40101",
+        "description": "PEND BROADBAND VIA BRI TGL 9/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 9/9/2023",
+        "debit": 0,
+        "credit": 33000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 9/9/2023",
+        "debit": 0,
+        "credit": 135135.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 9/9/2023",
+        "debit": 0,
+        "credit": 14865.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 10/9/2023",
+        "debit": 0,
+        "credit": 650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 10/9/2023",
+        "debit": 0,
+        "credit": 71500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 11/9/2023",
+        "debit": 0,
+        "credit": 1210360.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 11/9/2023",
+        "debit": 0,
+        "credit": 133140.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 11/9/2023 BELUM KONFIRMASI",
+        "debit": 0,
+        "credit": 271000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0042",
+    "date": "2023-09-08",
+    "description": "BKD SUDAH SETOR TRANSAKSI TGL 8/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 8/9/2023",
+        "debit": 627200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 9/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 11/9/2023",
+        "debit": 2531200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 11/9/2023 BELUM SETOR",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 8/9/2023",
+        "debit": 0,
+        "credit": 627200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 9/9/2023",
+        "debit": 0,
+        "credit": 222000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 11/9/2023",
+        "debit": 0,
+        "credit": 2280360.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 11/9/2023",
+        "debit": 0,
+        "credit": 250840.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 11/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 11/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0043",
+    "date": "2023-09-11",
+    "description": "PEND BROADBAND VIA BCA TGL 11/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 11/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 11/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 11/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0044",
+    "date": "2023-09-11",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 11/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 11/9/2023",
+        "debit": 710500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 11/9/2023",
+        "debit": 0,
+        "credit": 640090.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 11/9/2023",
+        "debit": 0,
+        "credit": 70410.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0045",
+    "date": "2023-09-11",
+    "description": "LISTRIK SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60217",
+        "description": "LISTRIK SEPTEMBER 2023",
+        "debit": 300000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "LISTRIK SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 300000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0046",
+    "date": "2023-09-11",
+    "description": "BAYAR BUANA SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60220",
+        "description": "BAYAR BUANA SEPTEMBER 2023",
+        "debit": 145000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR BUANA SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 145000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0047",
+    "date": "2023-09-12",
+    "description": "PEND BROADBAND VIA BRI TGL 12/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 12/9/2023",
+        "debit": 910200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 11/9/2023 SUDAH TRANSAKSI BILKING",
+        "debit": 111000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 12/9/2023 BELUM TRANSAKSI BILLING",
+        "debit": 8817900.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 820000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 90200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 11/9/2023",
+        "debit": 0,
+        "credit": 100000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 11/9/2023",
+        "debit": 0,
+        "credit": 11000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 12/9/2023 BELUM TRANSAKSI BILLING",
+        "debit": 0,
+        "credit": 8817900.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0048",
+    "date": "2023-09-12",
+    "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 1276500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 12/9/2023 BELUM SETOR",
+        "debit": 721500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 12/9/2023 BELUM SETOR NON PPN",
+        "debit": 200000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND PEMASANGAN VIA BKD TGL 12/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD TGL 11/9/2023 SUDAH SETOR",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 12/9/2023 BELUM SETOR KARANGNANAS",
+        "debit": 499500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 1150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 126500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 71500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023 NON PPN",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 11/9/2023 SUDAH SETOR",
+        "debit": 0,
+        "credit": 222000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 450000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 12/9/2023",
+        "debit": 0,
+        "credit": 49500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0049",
+    "date": "2023-09-12",
+    "description": "PEND BROADBAND VIA BCA TGL 12/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 12/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 12/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 12/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0050",
+    "date": "2023-09-12",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 12/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 12/9/2023",
+        "debit": 455499.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 12/9/2023",
+        "debit": 0,
+        "credit": 410359.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 12/9/2023",
+        "debit": 0,
+        "credit": 45140.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0051",
+    "date": "2023-09-12",
+    "description": "BKD SUDAH SETOR TRANSAKSI TGL 12/9/2023 KARANGNANAS",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 12/9/2023 KARANGNANAS",
+        "debit": 499500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 13/9/2023",
+        "debit": 3530400.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 13/9/2023",
+        "debit": 994000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR PEMASANGAN TGL 13/9/2023",
+        "debit": 300000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 12/9/2023 KARANGNANAS",
+        "debit": 0,
+        "credit": 499500.0
+      },
+      {
+        "code": "4-40101",
+        "description": "PEND BROADBAND VIA BKD TGL 13/9/2023",
+        "debit": 0,
+        "credit": 3180541.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 13/9/2023",
+        "debit": 0,
+        "credit": 349859.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 13/9/2023",
+        "debit": 0,
+        "credit": 895495.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 13/9/2023",
+        "debit": 0,
+        "credit": 98505.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 13/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0052",
+    "date": "2023-09-10",
+    "description": "BRI SUDAH TRANSAKSI BILLING TGL 10/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 10/9/2023",
+        "debit": 165000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 12/9/2023",
+        "debit": 275000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 12/9/2023",
+        "debit": 7000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 12/9/2023",
+        "debit": 1243200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 1359750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI TGL 13/9/2023",
+        "debit": 1416000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 10/9/2023",
+        "debit": 0,
+        "credit": 148649.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 10/9/2023",
+        "debit": 0,
+        "credit": 16351.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 247748.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 27252.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER BENI WIJAYA VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 6306306.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER BENI WIJAYA VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 693694.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 1120000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 12/9/2023",
+        "debit": 0,
+        "credit": 123200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 1225000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 134750.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 1416000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0053",
+    "date": "2023-09-13",
+    "description": "PEND BROADBAND VIA BCA TGL 13/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 13/9/2023",
+        "debit": 555000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 13/9/2023",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 13/9/2023",
+        "debit": 0,
+        "credit": 55000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0054",
+    "date": "2023-09-13",
+    "description": "PINBUK BRI KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 15000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 15000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0055",
+    "date": "2023-09-13",
+    "description": "BRI SUDAH TRANSAKSI BILLING TGL 13/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 13/9/2023",
+        "debit": 916000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 14/9/2023",
+        "debit": 1110000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 14/9/2023 BELUM KONFIRMASI",
+        "debit": 1737000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 825225.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 90775.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 1000000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 110000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 14/9/2023 BELUM KONFIRMASI",
+        "debit": 0,
+        "credit": 1737000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0056",
+    "date": "2023-09-12",
+    "description": "BKD TGL 12/9/2023 SUDAH SETOR",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "BKD TGL 12/9/2023 SUDAH SETOR",
+        "debit": 1071500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD TGL 13/9/2023 SUDAH SETOR",
+        "debit": 1294000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 14/9/2023 BELUM SETOR",
+        "debit": 777000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 14/9/2023 BELUM SETOR",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 14/9/2023",
+        "debit": 2649500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 14/9/2023 BELUM SETOR BKD PUSAT",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 12/9/2023 SUDAH SETOR",
+        "debit": 0,
+        "credit": 1071500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 13/9/2023 SUDAH SETOR",
+        "debit": 0,
+        "credit": 1294000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 14/9/2023",
+        "debit": 0,
+        "credit": 700000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 14/9/2023",
+        "debit": 0,
+        "credit": 77000.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 14/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 14/9/2023",
+        "debit": 0,
+        "credit": 2386937.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 14/9/2023",
+        "debit": 0,
+        "credit": 262563.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 14/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0057",
+    "date": "2023-09-12",
+    "description": "KOREKSI SALAH INPUT BKD KARANGKEDAWUNG",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "KOREKSI SALAH INPUT BKD KARANGKEDAWUNG",
+        "debit": 499500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "KOREKSI SALAH INPUT BKD KARANGKEDAWUNG",
+        "debit": 0,
+        "credit": 499500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0058",
+    "date": "2023-09-12",
+    "description": "PEMBELIAN 2R KABEL 1C1S",
+    "lines": [
+      {
+        "code": "5-50204",
+        "description": "PEMBELIAN 2R KABEL 1C1S",
+        "debit": 1326501.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204",
+        "description": "5 BTG TIANG T7 PUSKONET",
+        "debit": 3500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA TF 5 BTG TIANG T7 PUSKONET",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEMBELIAN 2R KABEL 1C1S",
+        "debit": 0,
+        "credit": 1326501.0
+      },
+      {
+        "code": "1-10004",
+        "description": "5 BTG TIANG T7 PUSKONET",
+        "debit": 0,
+        "credit": 3500000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA TF 5 BTG TIANG T7 PUSKONET",
+        "debit": 0,
+        "credit": 2500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0059",
+    "date": "2023-09-12",
+    "description": "PINBUK BRI KE BKD",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 5000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 5000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0060",
+    "date": "2023-09-12",
+    "description": "PINBUK BKD KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BKD KE BCA",
+        "debit": 10000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PINBUK BKD KE BCA",
+        "debit": 0,
+        "credit": 10000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0061",
+    "date": "2023-09-12",
+    "description": "BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 35000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 0,
+        "credit": 35000000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0062",
+    "date": "2023-09-14",
+    "description": "BKD SUDAH SETOR TRANSAKSI TGL 14/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 14/9/2023",
+        "debit": 927000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 15/9/2023",
+        "debit": 4018200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 927000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 15/9/2023",
+        "debit": 0,
+        "credit": 3620000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 15/9/2023",
+        "debit": 0,
+        "credit": 398200.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0063",
+    "date": "2023-09-13",
+    "description": "BRI SUDAH KONFIRMASI TGL 13/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH KONFIRMASI TGL 13/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH KONFIRMASI TGL 14/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH KONFIRMASI TGL 14/9/2023",
+        "debit": 1350000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 15/9/2023",
+        "debit": 1470750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI SUDAH KONFIRMASI TGL 15/9/2023",
+        "debit": 8000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI SUDAH KONFIRMASI TGL 15/9/2023",
+        "debit": 9240750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM KONFIRMASI TGL 15/9/2023",
+        "debit": 22383000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI KELEBIHAN TF PELANGGAN PUSKO AN LASIM TGL 15/9/2023",
+        "debit": 1500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 13/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 1216216.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 14/9/2023",
+        "debit": 0,
+        "credit": 133784.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 1325000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 145750.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER BENI WIJAYA VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 7207207.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER BENI WIJAYA VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 792793.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER YUSUF FATONI VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 8325000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER YUSUF FATONI VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 915750.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM KONFIRMASI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 22383000.0
+      },
+      {
+        "code": "7-70099",
+        "description": "BRI KELEBIHAN TF PELANGGAN PUSKO AN LASIM TGL 15/9/2023",
+        "debit": 0,
+        "credit": 1500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0064",
+    "date": "2023-09-15",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 15/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 15/9/2023",
+        "debit": 943500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 15/9/2023",
+        "debit": 0,
+        "credit": 850000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 15/9/2023",
+        "debit": 0,
+        "credit": 93500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0065",
+    "date": "2023-09-15",
+    "description": "BRI TGL 15/9/2023 SUDAH TRANSAKSI BILLING",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 15/9/2023 SUDAH TRANSAKSI BILLING",
+        "debit": 777000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 16/9/2023",
+        "debit": 721500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 16/9/2023 BELUM TRANSAKSI BILLING",
+        "debit": 17259500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 700000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 77000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 71500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 16/9/2023 BELUM TRANSAKSI BILLING",
+        "debit": 0,
+        "credit": 17259500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0066",
+    "date": "2023-09-16",
+    "description": "BKD BELUM SETOR TGL 16/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 16/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 16/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 16/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 16/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 16/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0067",
+    "date": "2023-09-16",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 16/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 16/9/2023",
+        "debit": 966500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 16/9/2023",
+        "debit": 0,
+        "credit": 870721.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 16/9/2023",
+        "debit": 0,
+        "credit": 95779.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0068",
+    "date": "2023-09-16",
+    "description": "PINBUK BRI KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 30000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA TF PINBUK BRI KE BCA",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 30000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA TF PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0069",
+    "date": "2023-09-16",
+    "description": "BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 18072323.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADIN BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 0,
+        "credit": 18072323.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADIN BAYAR HUTANG TELKOM BULAN AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0070",
+    "date": "2023-09-17",
+    "description": "BRI TGL 17/9/2023 BELUM KONFIRMASI",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 17/9/2023 BELUM KONFIRMASI",
+        "debit": 1786500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 17/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 17/9/2023 BELUM KONFIRMASI",
+        "debit": 0,
+        "credit": 1786500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 17/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 17/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0071",
+    "date": "2023-09-17",
+    "description": "PINBUK BRI KE BKD",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 2000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 2000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0072",
+    "date": "2023-09-15",
+    "description": "BRI SUDAH INPUT BILLING TGL 15/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 15/9/2023",
+        "debit": 330000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 16/9/2023",
+        "debit": 165000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 16/9/2023",
+        "debit": 8325000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 17/9/2023",
+        "debit": 165000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 16/9/2023",
+        "debit": 721500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 17/9/2023",
+        "debit": 111000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 18/9/2023",
+        "debit": 2109000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 18/9/2023 BELUM INPUT BILLING",
+        "debit": 11492700.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "BRI KURANG BAYAR PELANGGAN AN RSDK TGL 18/9/2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 297297.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 15/9/2023",
+        "debit": 0,
+        "credit": 32703.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 148649.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 16351.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER MUCCH IBNU VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 7500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER MUCCH IBNU VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 825000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 17/9/2023",
+        "debit": 0,
+        "credit": 148649.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 17/9/2023",
+        "debit": 0,
+        "credit": 16351.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 71500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 17/9/2023",
+        "debit": 0,
+        "credit": 100000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 17/9/2023",
+        "debit": 0,
+        "credit": 11000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 1900000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 209000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 18/9/2023 BELUM INPUT BILLING",
+        "debit": 0,
+        "credit": 11492700.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI KURANG BAYAR PELANGGAN AN RSDK TGL 18/9/2023",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0073",
+    "date": "2023-09-18",
+    "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+        "debit": 7615100.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+        "debit": 1187700.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND PEMASANGAN VIA BKD TGL 18/9/2023",
+        "debit": 577000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD TGL 16/9/2023 SUDAH SETOR",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD TGL 16/9/2023 SUDAH SETOR PEMASANGAN BARU",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+        "debit": 0,
+        "credit": 6860450.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+        "debit": 0,
+        "credit": 754650.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+        "debit": 0,
+        "credit": 1070000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 18/9/2023",
+        "debit": 0,
+        "credit": 117700.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 18/9/2023",
+        "debit": 0,
+        "credit": 577000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 16/9/2023 SUDAH SETOR",
+        "debit": 0,
+        "credit": 222000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD TGL 16/9/2023 SUDAH SETOR PEMASANGAN BARU",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0074",
+    "date": "2023-09-18",
+    "description": "PEND BROADBAND VIA BCA TGL 18/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 18/9/2023",
+        "debit": 521700.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BCA TGL 18/9/2023 BELUM TRANSAKSI BILLING",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 18/9/2023",
+        "debit": 2437700.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "BCA TGL 18/9/2023 KURANG BAYAR AN TANGGUH CIPTA",
+        "debit": 2000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 18/9/2023",
+        "debit": 0,
+        "credit": 470000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 18/9/2023",
+        "debit": 0,
+        "credit": 51700.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BCA TGL 18/9/2023 BELUM TRANSAKSI BILLING",
+        "debit": 0,
+        "credit": 333000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 18/9/2023",
+        "debit": 0,
+        "credit": 2196126.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 18/9/2023",
+        "debit": 0,
+        "credit": 241574.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BCA TGL 18/9/2023 KURANG BAYAR AN TANGGUH CIPTA",
+        "debit": 0,
+        "credit": 2000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0075",
+    "date": "2023-08-19",
+    "description": "BRI 18/9/2023 SUDAH TRANSAKSI BILLING",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI 18/9/2023 SUDAH TRANSAKSI BILLING",
+        "debit": 4500000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI 18/9/2023 SUDAH TRANSAKSI BILLING",
+        "debit": 5000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI 18/9/2023 SUDAH TRANSAKSI BILLING",
+        "debit": 1243200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM TRANSAKSI BILLING TGL 19/8/2023",
+        "debit": 12309200.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "BRI KURANG BAYAR PELANGGAN AN PURYONO",
+        "debit": 1000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER BUMDES VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 4054054.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER BUMDES VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 445946.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER ANDI SETIANTO VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 4504505.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER ANDI SETIANTO VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 495495.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 1120000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 18/9/2023",
+        "debit": 0,
+        "credit": 123200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM TRANSAKSI BILLING TGL 19/8/2023",
+        "debit": 0,
+        "credit": 12309200.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI KURANG BAYAR PELANGGAN AN PURYONO",
+        "debit": 0,
+        "credit": 1000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0076",
+    "date": "2023-09-19",
+    "description": "PEND BROADBAND VIA BKD TGL 19/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 19/9/2023",
+        "debit": 10479750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND PEMASANGAN VIA BKD TGL 19/9/2023",
+        "debit": 427000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 16/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 19/9/2023",
+        "debit": 200000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEMASANGAN BELUM INPUT BILLING KARANGNANAS AN SIAM ROH SETIANA",
+        "debit": 127000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 19/9/2023",
+        "debit": 0,
+        "credit": 9441216.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 19/9/2023",
+        "debit": 0,
+        "credit": 1038534.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 19/9/2023",
+        "debit": 0,
+        "credit": 427000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TRANSAKSI TGL 16/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 19/9/2023",
+        "debit": 0,
+        "credit": 180180.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 19/9/2023",
+        "debit": 0,
+        "credit": 19820.0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEMASANGAN BELUM INPUT BILLING KARANGNANAS AN SIAM ROH SETIANA",
+        "debit": 0,
+        "credit": 127000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0077",
+    "date": "2023-09-19",
+    "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+        "debit": 688200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PEND AKTIVASI VIA BCA TGL 19/9/2023",
+        "debit": 50000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+        "debit": 0,
+        "credit": 620000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+        "debit": 0,
+        "credit": 68200.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND AKTIVASI VIA BCA TGL 19/9/2023",
+        "debit": 0,
+        "credit": 50000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0078",
+    "date": "2023-09-19",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 19/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 19/9/2023",
+        "debit": 3060117.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 19/9/2023",
+        "debit": 0,
+        "credit": 2756862.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 19/9/2023",
+        "debit": 0,
+        "credit": 303255.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0079",
+    "date": "2023-09-19",
+    "description": "BAYAR MNC BULAN SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60403",
+        "description": "BAYAR MNC BULAN SEPTEMBER 2023",
+        "debit": 888000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR MNC BULAN SEPTEMBER 2023",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BAYAR MNC BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 888000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN BAYAR MNC BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 2500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0080",
+    "date": "2023-09-19",
+    "description": "PEND BROADBAND VIA BRI TGL 19/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 19/9/2023",
+        "debit": 2530900.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 2280090.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 250810.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0081",
+    "date": "2023-09-19",
+    "description": "PINBUK BCA KE BKD",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PINBUK BCA KE BKD",
+        "debit": 2000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PINBUK BCA KE BKD",
+        "debit": 0,
+        "credit": 2000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0082",
+    "date": "2023-09-19",
+    "description": "PEMBELIAN 2 ROLL KABEL 1 CORE 1 SLIM",
+    "lines": [
+      {
+        "code": "5-50202.2",
+        "description": "PEMBELIAN 2 ROLL KABEL 1 CORE 1 SLIM",
+        "debit": 1550000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PEMBELIAN 2 ROLL KABEL 1 CORE 1 SLIM",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50202.2",
+        "description": "PEMBELIAN 4 ROLL KABEL 1 CORE 3 SLIM",
+        "debit": 2748501.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEMBELIAN 2 ROLL KABEL 1 CORE 1 SLIM",
+        "debit": 0,
+        "credit": 1550000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PEMBELIAN 2 ROLL KABEL 1 CORE 1 SLIM",
+        "debit": 0,
+        "credit": 2500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEMBELIAN 4 ROLL KABEL 1 CORE 3 SLIM",
+        "debit": 0,
+        "credit": 2748501.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0083",
+    "date": "2023-09-19",
+    "description": "BKD SUDAH SETOR TGL 19/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR TGL 19/9/2023",
+        "debit": 745800.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR TGL 19/9/2023",
+        "debit": 0,
+        "credit": 745800.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0084",
+    "date": "2023-09-20",
+    "description": "PEND RESELLER KHANIF VIA BRI TGL 20/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 20/9/2023",
+        "debit": 1000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "TRANSAKSI BILLING TGL 19/9/2023 VIA BRI RESELLER ALI PURWONO",
+        "debit": 9300000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "TRANSAKSI BILLING TGL 19/9/2023",
+        "debit": 1443000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BELUM KONFIRMASI TGL 20/9/2023",
+        "debit": 34589000.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "KURANG BAYAR BRI TGL 20/9/2023",
+        "debit": 6000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "LEBIH BAYAR PELANGGAN PUSKO VIA BRI TGL 20/9/2023",
+        "debit": 750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 8219950.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 900901.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 99099.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER ALI PURWONO VIA BRI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 8378378.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER ALI PURWONO VIA BRI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 921622.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 1300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 143000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BELUM KONFIRMASI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 34589000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "KURANG BAYAR BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 6000.0
+      },
+      {
+        "code": "7-70099",
+        "description": "LEBIH BAYAR PELANGGAN PUSKO VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 750.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 7405360.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 814590.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0085",
+    "date": "2023-09-19",
+    "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+        "debit": 277500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 20/9/2023",
+        "debit": 2053500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "LEBIH BAYAR PELANGGAN VIA BCA TGL 20/9/2023",
+        "debit": 500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+        "debit": 0,
+        "credit": 250000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 19/9/2023",
+        "debit": 0,
+        "credit": 27500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 20/9/2023",
+        "debit": 0,
+        "credit": 1850000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 20/9/2023",
+        "debit": 0,
+        "credit": 203500.0
+      },
+      {
+        "code": "7-70099",
+        "description": "LEBIH BAYAR PELANGGAN VIA BCA TGL 20/9/2023",
+        "debit": 0,
+        "credit": 500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0086",
+    "date": "2023-09-20",
+    "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 11461350.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEMASANGAN VIA BKD TGL 20/9/2023",
+        "debit": 427000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 3885000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 19/9/2023",
+        "debit": 200000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BELUM SETOR BKD TGL 20/9/2023",
+        "debit": 1021200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BELUM SETOR BKD TGL 20/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "4-40101",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 10325541.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 1135809.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEMASANGAN VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 427000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 3500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 385000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 19/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 920000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 101200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 20/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0087",
+    "date": "2023-09-20",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 20/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 20/9/2023",
+        "debit": 3119899.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 20/9/2023",
+        "debit": 0,
+        "credit": 2810720.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 20/9/2023",
+        "debit": 0,
+        "credit": 309179.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0088",
+    "date": "2023-09-20",
+    "description": "PEND RESELLER VIA BRI TGL 20/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "PEND RESELLER VIA BRI TGL 20/9/2023",
+        "debit": 6937500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 21/9/2023",
+        "debit": 1714950.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND RESELLER BUDI RAHMADI VIA BRI TGL 21/9/2023",
+        "debit": 4955040.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILING TGL 21/9/2023",
+        "debit": 16674610.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "KURANG BAYAR PELANGGAN PUSKO VIA BRI TGL 21/9/2023",
+        "debit": 40.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 6250000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 687500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 1545000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 169950.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER BUDI RAHMADI VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 4464000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER BUDI RAHMADI VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 491040.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILING TGL 21/9/2023",
+        "debit": 0,
+        "credit": 16674610.0
+      },
+      {
+        "code": "1-10004",
+        "description": "KURANG BAYAR PELANGGAN PUSKO VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 40.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0089",
+    "date": "2023-09-21",
+    "description": "PEND BROADBAND VIA BCA TGL 21/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 21/9/2023",
+        "debit": 233200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 21/9/2023",
+        "debit": 0,
+        "credit": 210090.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 21/9/2023",
+        "debit": 0,
+        "credit": 23110.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0090",
+    "date": "2023-09-21",
+    "description": "PEND BROADBAND VIA BKD TGL 21/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 21/9/2023",
+        "debit": 13742000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 20/9/2023",
+        "debit": 1021200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 20/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 21/9/2023",
+        "debit": 0,
+        "credit": 12380180.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 21/9/2023",
+        "debit": 0,
+        "credit": 1361820.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 1021200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 222000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0091",
+    "date": "2023-09-21",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 21/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 21/9/2023",
+        "debit": 1054500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 21/9/2023",
+        "debit": 0,
+        "credit": 950000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 21/9/2023",
+        "debit": 0,
+        "credit": 104500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0092",
+    "date": "2023-09-21",
+    "description": "BAYAR HUTANG IFORTE JUNI 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG IFORTE JUNI 2023",
+        "debit": 51060000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG IFORTE JUNI 2023",
+        "debit": 0,
+        "credit": 51060000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0093",
+    "date": "2023-09-21",
+    "description": "LISTRIK SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60217",
+        "description": "LISTRIK SEPTEMBER 2023",
+        "debit": 3720000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60219",
+        "description": "TELEPON DAN PULSA SEPTEMBER 2023",
+        "debit": 378392.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60218",
+        "description": "PAM / AIR SEPTEMBER 2023",
+        "debit": 41250.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60001",
+        "description": "SPONSORSHIP KEGIATAN JERSEY FOOTBALL CLUB 2023 GTB FC GRIYA TELUK BARU",
+        "debit": 1500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60001",
+        "description": "SPONSORSHIP KEGIATAN TURNAMEN BOLA VOLI PUTRA ANTAR RUKUN WARGA DESA KARANGNANAS KEC. SOKARAJA",
+        "debit": 1000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60001",
+        "description": "SPONSORSHIP KEGIATAN JAMAS PUSAKA DESA DAWUHAN, KEC. BANYUMAS",
+        "debit": 1500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60001",
+        "description": "SPONSORSHIP KEGIATAN PANITIA TURNAMEN BOLA VOLI OPEN HABANERO CUP DESA SUDAGARAN KEC. BANYUMAS",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "LISTRIK SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 3720000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "TELEPON DAN PULSA SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 378392.0
+      },
+      {
+        "code": "1-10002",
+        "description": "PAM / AIR SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 41250.0
+      },
+      {
+        "code": "1-10002",
+        "description": "SPONSORSHIP KEGIATAN JERSEY FOOTBALL CLUB 2023 GTB FC GRIYA TELUK BARU",
+        "debit": 0,
+        "credit": 1500000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "SPONSORSHIP KEGIATAN TURNAMEN BOLA VOLI PUTRA ANTAR RUKUN WARGA DESA KARANGNANAS KEC. SOKARAJA",
+        "debit": 0,
+        "credit": 1000000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "SPONSORSHIP KEGIATAN JAMAS PUSAKA DESA DAWUHAN, KEC. BANYUMAS",
+        "debit": 0,
+        "credit": 1500000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "SPONSORSHIP KEGIATAN PANITIA TURNAMEN BOLA VOLI OPEN HABANERO CUP DESA SUDAGARAN KEC. BANYUMAS",
+        "debit": 0,
+        "credit": 500000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0094",
+    "date": "2023-09-21",
+    "description": "PINBUK BRI KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 50000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 50000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0095",
+    "date": "2023-09-21",
+    "description": "LEBIH BAYAR PELANGGAN VIA BCA TGL 21/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "LEBIH BAYAR PELANGGAN VIA BCA TGL 21/9/2023",
+        "debit": 800.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "LEBIH BAYAR PELANGGAN VIA BCA TGL 21/9/2023",
+        "debit": 0,
+        "credit": 800.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0096",
+    "date": "2023-09-21",
+    "description": "SUDAH INPUT BILLING TGL 21/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "SUDAH INPUT BILLING TGL 21/9/2023",
+        "debit": 8161150.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 22/9/2023",
+        "debit": 1110000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH INPUT BILLING TGL 21/9/2023",
+        "debit": 7459200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BELUM INPUT BILLING TGL 22/9/2023",
+        "debit": 644200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH INPUT BILLING TGL 20/9/2023",
+        "debit": 111000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 7352387.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 808763.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 22/9/2023",
+        "debit": 0,
+        "credit": 1000000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 22/9/2023",
+        "debit": 0,
+        "credit": 110000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 6720000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 739200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BELUM INPUT BILLING TGL 22/9/2023",
+        "debit": 0,
+        "credit": 644200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 100000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 11000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0097",
+    "date": "2023-09-22",
+    "description": "PEND BROADBAND VIA BCA TGL 22/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 22/9/2023",
+        "debit": 932400.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 22/9/2023",
+        "debit": 0,
+        "credit": 840000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 22/9/2023",
+        "debit": 0,
+        "credit": 92400.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0098",
+    "date": "2023-09-22",
+    "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+        "debit": 6726600.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 21/9/2023",
+        "debit": 244200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND PEMASANGAN VIA BKD TGL 22/9/2023",
+        "debit": 754000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND PEMASANGAN VIA BKD TGL 19/9/2023",
+        "debit": 127000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+        "debit": 0,
+        "credit": 6060000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+        "debit": 0,
+        "credit": 666600.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 22/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 244200.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 22/9/2023",
+        "debit": 0,
+        "credit": 754000.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 19/9/2023",
+        "debit": 0,
+        "credit": 127000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0099",
+    "date": "2023-09-22",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 22/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 22/9/2023",
+        "debit": 1899500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 22/9/2023",
+        "debit": 0,
+        "credit": 1711261.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 22/9/2023",
+        "debit": 0,
+        "credit": 188239.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0100",
+    "date": "2023-09-22",
+    "description": "BAYAR HUTANG RBN JUNI 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG RBN JUNI 2023",
+        "debit": 27760000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR HUTANG RBN JUNI 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50202",
+        "description": "BAYAR DETELNET SEPTEMBER 2023",
+        "debit": 5000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG APIK AGUSTUS 2023",
+        "debit": 18093000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR HUTANG APIK AGUSTUS 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR HUTANG APIK AGUSTUS 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN DETELNET SEPTEMBER 2023",
+        "debit": 550000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG RBN JUNI 2023",
+        "debit": 0,
+        "credit": 27760000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BAYAR HUTANG RBN JUNI 2023",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR DETELNET SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 5550000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG APIK AGUSTUS 2023",
+        "debit": 0,
+        "credit": 18093000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BAYAR HUTANG APIK AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BAYAR HUTANG APIK AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0101",
+    "date": "2023-09-22",
+    "description": "PINBUK BRI KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 50000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 50000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0102",
+    "date": "2023-09-23",
+    "description": "PEND BROADBAND VIA BRI TGL 23/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 23/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH INPUT DIBILLING TF TGL 22/9/2023",
+        "debit": 133200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI TGL 23/9/2023 BELUM INPUT BILLING",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 23/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 23/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "4-40101",
+        "description": "PEND BROADBAND VIA BRI TGL 22/9/2023",
+        "debit": 0,
+        "credit": 120000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 22/9/2023",
+        "debit": 0,
+        "credit": 13200.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI TGL 23/9/2023 BELUM INPUT BILLING",
+        "debit": 0,
+        "credit": 222000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0103",
+    "date": "2023-09-23",
+    "description": "BKD BELUM SETOR TGL 23/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 23/9/2023",
+        "debit": 527250.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 23/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 23/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 23/9/2023",
+        "debit": 0,
+        "credit": 475000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 23/9/2023",
+        "debit": 0,
+        "credit": 52250.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 23/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 23/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 23/9/2023",
+        "debit": 0,
+        "credit": 222000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0104",
+    "date": "2023-09-23",
+    "description": "BELUM PINBUK",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BELUM PINBUK",
+        "debit": 12000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BELUM PINBUK",
+        "debit": 0,
+        "credit": 12000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0105",
+    "date": "2023-09-24",
+    "description": "SUDAH TRANSAKSI BILLING TF TGL 22,23/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "SUDAH TRANSAKSI BILLING TF TGL 22,23/9/2023",
+        "debit": 388500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND PEMASANGAN BARU TGL 24/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 24/9/2023",
+        "debit": 444000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 22,23/9/2023",
+        "debit": 0,
+        "credit": 350000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 22,23/9/2023",
+        "debit": 0,
+        "credit": 38500.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN BARU TGL 24/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 24/9/2023",
+        "debit": 0,
+        "credit": 400000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 24/9/2023",
+        "debit": 0,
+        "credit": 44000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0106",
+    "date": "2023-09-24",
+    "description": "BRI BELUM INPUT BILLING TGL 24/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILLING TGL 24/9/2023",
+        "debit": 6165000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILLING TGL 24/9/2023",
+        "debit": 0,
+        "credit": 6165000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0107",
+    "date": "2023-09-25",
+    "description": "BRI SUDAH INPUT BILLING TGL 20,24/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 20,24/9/2023",
+        "debit": 388500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 25/9/2023",
+        "debit": 1831500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT DIBILLING TGL 25/9/2023",
+        "debit": 2499000.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "KURANG BAYAR PELANGGAN VIA BRI TGL 25/9/2023",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 20,24/9/2023",
+        "debit": 0,
+        "credit": 350000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 20,24/9/2023",
+        "debit": 0,
+        "credit": 38500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 25/9/2023",
+        "debit": 0,
+        "credit": 1650000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 25/9/2023",
+        "debit": 0,
+        "credit": 181500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT DIBILLING TGL 25/9/2023",
+        "debit": 0,
+        "credit": 2499000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "KURANG BAYAR PELANGGAN VIA BRI TGL 25/9/2023",
+        "debit": 0,
+        "credit": 2500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0108",
+    "date": "2023-09-25",
+    "description": "PEND BROADBAND VIA BKD TGL 25/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 25/9/2023",
+        "debit": 3285600.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD BELUM SETOR TGL 25/9/2023",
+        "debit": 1677700.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BKD SUDAH SETOR INPUTAN TGL 23/9/2023",
+        "debit": 527250.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND PEMASANGAN VIA BKD TGL 25/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 25/9/2023",
+        "debit": 0,
+        "credit": 2960000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 25/9/2023",
+        "debit": 0,
+        "credit": 325600.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 25/9/2023",
+        "debit": 0,
+        "credit": 1511441.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 25/9/2023",
+        "debit": 0,
+        "credit": 166259.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BKD SUDAH SETOR INPUTAN TGL 23/9/2023",
+        "debit": 0,
+        "credit": 527250.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 25/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0109",
+    "date": "2023-09-25",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 25/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 25/9/2023",
+        "debit": 388500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 25/9/2023",
+        "debit": 0,
+        "credit": 350000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 25/9/2023",
+        "debit": 0,
+        "credit": 38500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0110",
+    "date": "2023-09-25",
+    "description": "PENARIKAN TRIPAY",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PENARIKAN TRIPAY",
+        "debit": 27203739.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BUNGA TABUNGAN BANK BRI BULAN SEPTEMBER 2023",
+        "debit": 4223.0,
+        "credit": 0
+      },
+      {
+        "code": "9-90000",
+        "description": "PAJAK BUNGA BANK BRI BULAN SEPTEMBER 2023",
+        "debit": 845.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BANK BRI BULAN SEPTEMBER 2023",
+        "debit": 1500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10007",
+        "description": "PENARIKAN TRIPAY",
+        "debit": 0,
+        "credit": 27203739.0
+      },
+      {
+        "code": "7-70000",
+        "description": "PEND BUNGA TABUNGAN BANK BRI BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 4223.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PAJAK BUNGA BANK BRI BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 845.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN BANK BRI BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 1500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0111",
+    "date": "2023-09-20",
+    "description": "SUDAH TRANSAKSI BILLING TGL 16 SD 25/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "SUDAH TRANSAKSI BILLING TGL 16 SD 25/9/2023",
+        "debit": 3641200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH TRANSAKSI BILLING TGL 20/9/2023",
+        "debit": 1000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH TRANSAKSI BILLING TGL 24/9/2023",
+        "debit": 6000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH TRANSAKSI BILLING TGL 21/9/2023",
+        "debit": 2271060.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND RESELLER NGIZUL FAOZI VIA BRI TGL 26/9/2023",
+        "debit": 7437000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND RESELLER TOFIK STUDIO VIA BRI TGL 26/9/2023",
+        "debit": 7499160.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 26/9/2023",
+        "debit": 1137750.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT DI BILLING TGL 26/9/2023",
+        "debit": 388500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "LEBIH BAYAR BRI TGL 26/9/2023",
+        "debit": 1500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 16 SD 25/9/2023",
+        "debit": 0,
+        "credit": 3280360.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 16 SD 25/9/2023",
+        "debit": 0,
+        "credit": 360840.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER ANDI SETIANTO VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 900900.9
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER ANDI SETIANTO VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 99099.1
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER ALI PURWONO VIA BRI TGL 24/9/2023",
+        "debit": 0,
+        "credit": 5405405.41
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER ALI PURWONO VIA BRI TGL 24/9/2023",
+        "debit": 0,
+        "credit": 594594.59
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER ADE PRABOWO VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 2046000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER ADE PRABOWO VIA BRI TGL 21/9/2023",
+        "debit": 0,
+        "credit": 225060.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER NGIZUL FAOZI VIA BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 6700000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER NGIZUL FAOZI VIA BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 737000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER TOFIK STUDIO VIA BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 6756000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER TOFIK STUDIO VIA BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 743160.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 1025000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 112750.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT DI BILLING TGL 26/9/2023",
+        "debit": 0,
+        "credit": 388500.0
+      },
+      {
+        "code": "7-70099",
+        "description": "LEBIH BAYAR BRI TGL 26/9/2023",
+        "debit": 0,
+        "credit": 1500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0112",
+    "date": "2023-09-26",
+    "description": "PEND BROADBAND VIA BKD TGL 26/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 26/9/2023",
+        "debit": 2953000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 25/9/2023",
+        "debit": 1631700.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 25/9/2023 PEMASANGAN",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 26/9/2023",
+        "debit": 0,
+        "credit": 2660360.36
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 26/9/2023",
+        "debit": 0,
+        "credit": 292639.64
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 25/9/2023",
+        "debit": 0,
+        "credit": 1631700.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TRANSAKSI TGL 25/9/2023 PEMASANGAN",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0113",
+    "date": "2023-09-26",
+    "description": "PEND BROADBAND VIA BCA TGL 26/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 26/9/2023",
+        "debit": 555000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 26/9/2023",
+        "debit": 178000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 26/9/2023",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 26/9/2023",
+        "debit": 0,
+        "credit": 55000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 26/9/2023",
+        "debit": 0,
+        "credit": 160360.36
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 26/9/2023",
+        "debit": 0,
+        "credit": 17639.64
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0114",
+    "date": "2023-09-26",
+    "description": "PINBUK BRI KE BCA",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 50000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50202.2",
+        "description": "PEMBELIAN 1 ROLL KABEL 2 CORE FIG 8 FIBER TEKNO",
+        "debit": 1697500.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50202.2",
+        "description": "PEMBELIAN 6 PCS BOX ODP 24 CORE FIBER TEKNO",
+        "debit": 1239400.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 50000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BCA",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEMBELIAN 1 ROLL KABEL 2 CORE FIG 8 FIBER TEKNO",
+        "debit": 0,
+        "credit": 1697500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEMBELIAN 6 PCS BOX ODP 24 CORE FIBER TEKNO",
+        "debit": 0,
+        "credit": 1239400.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0115",
+    "date": "2023-09-26",
+    "description": "BAYAR HUTANG RBK BULAN JULI 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG RBK BULAN JULI 2023",
+        "debit": 27760000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR HUTANG RBK BULAN JULI 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20101",
+        "description": "BAYAR HUTANG FIBERSTAR BULAN JULI 2023",
+        "debit": 33310000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BAYAR HUTANG FIBERSTAR BULAN JUNI 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG RBK BULAN JULI 2023",
+        "debit": 0,
+        "credit": 27760000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BAYAR HUTANG RBK BULAN JULI 2023",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BAYAR HUTANG FIBERSTAR BULAN JULI 2023",
+        "debit": 0,
+        "credit": 33310000.0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BAYAR HUTANG FIBERSTAR BULAN JUNI 2023",
+        "debit": 0,
+        "credit": 6500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0116",
+    "date": "2023-09-27",
+    "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 1382200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 583000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILLING TGL 27/9/2023",
+        "debit": 12064700.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 0,
+        "credit": 1245225.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 0,
+        "credit": 136975.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 0,
+        "credit": 525225.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 0,
+        "credit": 57775.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILLING TGL 27/9/2023",
+        "debit": 0,
+        "credit": 12064700.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0117",
+    "date": "2023-09-27",
+    "description": "PEND BROADBAND VIA BCA TGL 27/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 27/9/2023",
+        "debit": 483000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BCA SUDAH TRANSAKSI BILLING TGL 18/9/2023",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 27/9/2023",
+        "debit": 0,
+        "credit": 435135.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 27/9/2023",
+        "debit": 0,
+        "credit": 47865.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 18/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 18/9/2023",
+        "debit": 0,
+        "credit": 33000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0118",
+    "date": "2023-09-27",
+    "description": "PEND BROADBAND VIA BKD TGL 27/9/2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 27/9/2023",
+        "debit": 1631700.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BELUM SETOR BKD TGL 27/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND PEMASANGAN VIA BKD TGL 27/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 27/9/2023",
+        "debit": 0,
+        "credit": 1470000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 27/9/2023",
+        "debit": 0,
+        "credit": 161700.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 27/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 27/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEND PEMASANGAN VIA BKD TGL 27/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0119",
+    "date": "2023-09-27",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 27/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 27/9/2023",
+        "debit": 799200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 27/9/2023",
+        "debit": 0,
+        "credit": 720000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 27/9/2023",
+        "debit": 0,
+        "credit": 79200.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0120",
+    "date": "2023-09-27",
+    "description": "PEMBELIAN 4Q TASTOOLKIT",
+    "lines": [
+      {
+        "code": "1-10705",
+        "description": "PEMBELIAN 4Q TASTOOLKIT",
+        "debit": 380000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "PEMBELIAN 4Q TASTOOLKIT",
+        "debit": 0,
+        "credit": 380000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0121",
+    "date": "2023-09-27",
+    "description": "KOREKSI PEMASANGAN BARU TGL 27/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "KOREKSI PEMASANGAN BARU TGL 27/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "KOREKSI PEMASANGAN BARU TGL 27/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0122",
+    "date": "2023-09-28",
+    "description": "PEND BROADBAND VIA BRI TGL 28/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "PEND BROADBAND VIA BRI TGL 28/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM TRANSAKSI BILLING TGL 28/9/2023",
+        "debit": 1865500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 28/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 28/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM TRANSAKSI BILLING TGL 28/9/2023",
+        "debit": 0,
+        "credit": 1865500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0123",
+    "date": "2023-09-29",
+    "description": "PEND RESELLER MAKINDO LINK VIA BRI TGL 29/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND RESELLER MAKINDO LINK VIA BRI TGL 29/9/2023",
+        "debit": 18315000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND RESELLER EDWIN WIJANTO VIA BRI TGL 20/9/2023",
+        "debit": 25530000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER MAKINDO LINK VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 16500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER MAKINDO LINK VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 1815000.0
+      },
+      {
+        "code": "4-40103",
+        "description": "PEND RESELLER EDWIN WIJANTO VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 23000000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER EDWIN WIJANTO VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 2530000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0124",
+    "date": "2023-09-29",
+    "description": "PEND BROADBAND VIA BRI TGL 29/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 29/9/2023",
+        "debit": 555000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 28/9/2023",
+        "debit": 1538000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 27/9/2023",
+        "debit": 466200.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 20/9/2023",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 1/9/2023",
+        "debit": 166500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TGL 28/9/2023",
+        "debit": 222000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 55000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 28/9/2023",
+        "debit": 0,
+        "credit": 1385585.59
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 28/9/2023",
+        "debit": 0,
+        "credit": 152414.41
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 0,
+        "credit": 420000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 27/9/2023",
+        "debit": 0,
+        "credit": 46200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 20/9/2023",
+        "debit": 0,
+        "credit": 33000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 1/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 28/9/2023",
+        "debit": 0,
+        "credit": 200000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 28/9/2023",
+        "debit": 0,
+        "credit": 22000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0125",
+    "date": "2023-09-29",
+    "description": "PEND BROADBAND VIA BCA TGL 29/9/2023",
+    "lines": [
+      {
+        "code": "1-10003",
+        "description": "PEND BROADBAND VIA BCA TGL 29/9/2023",
+        "debit": 799200.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEND BROADBAND VIA BKD TGL 29/9/2023",
+        "debit": 2924900.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SUDAH SETOR PEMASANGAN TGL 27/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEMBAYARAN RESELLER ERI TGL 29/9/2023 SUDAH SETOR BKD BELUM INPUT BILLING",
+        "debit": 27152000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BCA TGL 29/9/2023",
+        "debit": 0,
+        "credit": 720000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BCA TGL 29/9/2023",
+        "debit": 0,
+        "credit": 79200.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 29/9/2023",
+        "debit": 0,
+        "credit": 2635045.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 29/9/2023",
+        "debit": 0,
+        "credit": 289855.0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR PEMASANGAN TGL 27/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEMBAYARAN RESELLER ERI TGL 29/9/2023 SUDAH SETOR BKD BELUM INPUT BILLING",
+        "debit": 0,
+        "credit": 27152000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0126",
+    "date": "2023-09-29",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 29/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 29/9/2023",
+        "debit": 388500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 29/9/2023",
+        "debit": 0,
+        "credit": 350000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 29/9/2023",
+        "debit": 0,
+        "credit": 38500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0127",
+    "date": "2023-09-29",
+    "description": "BAYAR TERABIT BULAN SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "2-20101",
+        "description": "BAYAR TERABIT BULAN SEPTEMBER 2023",
+        "debit": 34870000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BAYAR TERABIT BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 34870000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0128",
+    "date": "2023-09-29",
+    "description": "BAYAR BUNGA BKD SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "8-80000",
+        "description": "BAYAR BUNGA BKD SEPTEMBER 2023",
+        "debit": 77000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BIAYA COLOCATION SERVER DAN MAINTANCE SEPTEMBER 2023",
+        "debit": 6000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 2500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "BAYAR BUNGA BKD SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 77000000.0
+      },
+      {
+        "code": "4-40000",
+        "description": "BIAYA COLOCATION SERVER DAN MAINTANCE SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 6000000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 2500000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 2500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0129",
+    "date": "2023-09-29",
+    "description": "FEE MARKETING AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "6-60002",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 13844149.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60202",
+        "description": "TRANSPORTASION -GASOLINE a BBM MOBIL KANTOR SEPTEMBER 2023",
+        "debit": 1000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60202",
+        "description": "TRANSPORTASI-GASOLINE b BBM MOBIL TEKNISI SEPTEMBER 2023",
+        "debit": 300000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60202",
+        "description": "TRANSPORTASION- GASOLINE c BBM MOTOR TEKNISI SEPTEMBER 2023",
+        "debit": 491960.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60005",
+        "description": "KOMUNIKASI PENJUALAN/INTERNET SEPTEMBER 2023",
+        "debit": 58000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60204",
+        "description": "PERJALANAN DINAS SEPTEMBER 2023",
+        "debit": 6675000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60001",
+        "description": "MARKETING SUPPORT KEGIATAN HUT RI 78 DESA WLAHAR WETAN SEPTEMBER 2023",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60301",
+        "description": "ATK DAN PRINTING SEPTEMBER 2023",
+        "debit": 481500.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60205",
+        "description": "AKOMODASI-KANTOR MAKAN MINUM SEPTEMBER 2023",
+        "debit": 128000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60205",
+        "description": "AKOMODASI-RTK SEPTEMBER 2023",
+        "debit": 85350.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60205",
+        "description": "AKOMODASI-ACARA SEPTEMBER 2023",
+        "debit": 350000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60205",
+        "description": "AKOMODASI-RAPAT SEPTEMBER 2023",
+        "debit": 129500.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60303",
+        "description": "KEAMANAN DAN KEBERSIHAN SEPTEMBER 2023",
+        "debit": 570000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60212",
+        "description": "VEHICLE/PERAWATAN KENDARAAN SEPTEMBER 2023",
+        "debit": 50000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60221",
+        "description": "ENGINER SUPPLIES SEPTEMBER 2023",
+        "debit": 486500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20200",
+        "description": "HUTANG USAHA-SEWA GEDUNG/KANTOR SEPTEMBER 2023",
+        "debit": 25000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 0,
+        "credit": 13844149.0
+      },
+      {
+        "code": "1-10002",
+        "description": "TRANSPORTASION -GASOLINE a BBM MOBIL KANTOR SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 1000000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "TRANSPORTASI-GASOLINE BBM MOBIL TEKNISI SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "TRANSPORTASION- GASOLINE c BBM MOTOR TEKNISI SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 491960.0
+      },
+      {
+        "code": "1-10002",
+        "description": "KOMUNIKASI PENJUALAN/INTERNET SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 58000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "PERJALANAN DINAS SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 6675000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "MARKETING SUPPORT KEGIATAN HUT RI 78 DESA WLAHAR WETAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "ATK DAN PRINTING SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 481500.0
+      },
+      {
+        "code": "1-10002",
+        "description": "AKOMODASI-KANTOR MAKAN MINUM SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 128000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "AKOMODASI-RTK SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 85350.0
+      },
+      {
+        "code": "1-10002",
+        "description": "AKOMODASI-ACARA SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 350000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "AKOMODASI-RAPAT SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 129500.0
+      },
+      {
+        "code": "1-10002",
+        "description": "KEAMANAN DAN KEBERSIHAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 570000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "VEHICLE/PERAWATAN KENDARAAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 50000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "ENGINER SUPPLIES SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 486500.0
+      },
+      {
+        "code": "1-10002",
+        "description": "HUTANG USAHA-SEWA GEDUNG/KANTOR SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 25000000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0130",
+    "date": "2023-09-29",
+    "description": "HUTANG NAP TELKOM SARTEL BULAN SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP TELKOM SARTEL BULAN SEPTEMBER 2023",
+        "debit": 44800000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP TELKOM SARTEL BULAN SEPTEMBER 2023",
+        "debit": 4928000.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP TELKOM SARPEN BULAN SEPTEMBER 2023",
+        "debit": 6500000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP TELKOM SARPEN BULAN SEPTEMBER 2023",
+        "debit": 715000.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP IFORTE BULAN SEPTEMBER 2023",
+        "debit": 53939427.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP IFORTE BULAN SEPTEMBER 2023",
+        "debit": 5933336.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP TERABIT BULAN SEPTEMBER 2023",
+        "debit": 31414414.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP TERABIT BULAN SEPTEMBER 2023",
+        "debit": 3455586.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP RBN BULAN SEPTEMBER 2023",
+        "debit": 25000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP RBN BULAN SEPTEMBER 2023",
+        "debit": 2750000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60302",
+        "description": "BEA MATERAI NAP RBN BULAN SEPTEMBER 2023",
+        "debit": 10000.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP FIBERSTAR BULAN SEPTEMBER 2023",
+        "debit": 43000000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP FIBERSTAR BULAN SEPTEMBER 2023",
+        "debit": 4730000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60302",
+        "description": "BEA MATERAI NAP FIBERSTAR BULAN SEPTEMBER 2023",
+        "debit": 10000.0,
+        "credit": 0
+      },
+      {
+        "code": "5-50204.1",
+        "description": "HUTANG NAP APIK BULAN SEPTEMBER 2023",
+        "debit": 16300000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10500",
+        "description": "PPN NAP APIK BULAN SEPTEMBER 2023",
+        "debit": 1793000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP TELKOM SARTEL BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 49728000.0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP TELKOM SARPEN BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 7215000.0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP IFORTE BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 59872763.0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP TERABIT BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 34870000.0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP RBN BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 27760000.0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP FIBERSTAR BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 47740000.0
+      },
+      {
+        "code": "2-20101",
+        "description": "HUTANG NAP APIK BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 18093000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0131",
+    "date": "2023-09-29",
+    "description": "BRI BELUM INPUT BILLING TGL 29/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILLING TGL 29/9/2023",
+        "debit": 10830000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILLING TGL 29/9/2023",
+        "debit": 0,
+        "credit": 10830000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0132",
+    "date": "2023-09-29",
+    "description": "FEEE MANAGEMEN SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60002",
+        "description": "FEEE MANAGEMEN SEPTEMBER 2023",
+        "debit": 3000000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60401",
+        "description": "BIAYA SEWA KENDARAAN TEKNISI SEPTEMBER 2023",
+        "debit": 3000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20200",
+        "description": "BAYAR HUTANG KE KOPERASI KUMINI 4 CORE FIG 8",
+        "debit": 4452000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "FEEE MANAGEMEN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 3000000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "BIAYA SEWA KENDARAAN TEKNISI SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 3000000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "BAYAR HUTANG KE KOPERASI KUMINI 4 CORE FIG 8",
+        "debit": 0,
+        "credit": 4452000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0133",
+    "date": "2023-09-29",
+    "description": "SEWA INVENTARIS KURSI STAINLESS SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60403",
+        "description": "SEWA INVENTARIS KURSI STAINLESS SEPTEMBER 2023",
+        "debit": 130000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10705",
+        "description": "KURSI STAINLESS KANTOR GUDANG TEKNISI",
+        "debit": 600000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60006",
+        "description": "PEMBELIAN JAM DINDING LOGO PUSKO",
+        "debit": 1140000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10002",
+        "description": "SEWA INVENTARIS KURSI STAINLESS SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 130000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEMBELIAN KURSI STAINLESS KANTOR GUDANG TEKNISI",
+        "debit": 0,
+        "credit": 600000.0
+      },
+      {
+        "code": "1-10002",
+        "description": "PEMBELIAN JAM DINDING LOGO PUSKO",
+        "debit": 0,
+        "credit": 1140000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0134",
+    "date": "2023-09-29",
+    "description": "PINBUK BRI KE BKD",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 17500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 17500000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN PINBUK BRI KE BKD",
+        "debit": 0,
+        "credit": 2500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0135",
+    "date": "2023-09-29",
+    "description": "PEND BUNGA TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "1-10002",
+        "description": "PEND BUNGA TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+        "debit": 722.0,
+        "credit": 0
+      },
+      {
+        "code": "9-90000",
+        "description": "PAJAK BUNGA TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+        "debit": 144.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+        "debit": 1000.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70000",
+        "description": "PEND BUNGA TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 722.0
+      },
+      {
+        "code": "1-10002",
+        "description": "PAJAK BUNGA TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 144.0
+      },
+      {
+        "code": "1-10002",
+        "description": "BIAYA ADMIN TABUNGAN BANK BKD BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 1000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0136",
+    "date": "2023-09-30",
+    "description": "PEND BROADBAND VIA BRI TGL 30/9/2023",
+    "lines": [
+      {
+        "code": "1-10004",
+        "description": "PEND BROADBAND VIA BRI TGL 30/9/2023",
+        "debit": 499500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH INPUT BILLING TF TGL 20,29/9/2023",
+        "debit": 622000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 15,21/9/2023",
+        "debit": 1194650.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TGL 29/9/2023",
+        "debit": 5830500.0,
+        "credit": 0
+      },
+      {
+        "code": "7-70099",
+        "description": "KURANG BAYAR PELANGGAN MUHAMMAD MUJAHIDIN VIA BRI TGL 29/9/2023",
+        "debit": 500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "PEND RESELLER VIA BRI ERI FEBRIANT TGL 30/9/2023",
+        "debit": 3548000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "BRI BELUM INPUT BILLING TGL 30/9/2023",
+        "debit": 499500.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI SUDAH TRANSAKSI BILLING TF TGL 29/9/2023",
+        "debit": 5000000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PEND RESELLER VIA BRI YOGI PRAYITNO TGL 27/9/2023",
+        "debit": 11315000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 30/9/2023",
+        "debit": 0,
+        "credit": 450000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 30/9/2023",
+        "debit": 0,
+        "credit": 49500.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BRI TGL 20,29/9/2023",
+        "debit": 0,
+        "credit": 560360.36
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BRI TGL 20,29/9/2023",
+        "debit": 0,
+        "credit": 61639.64
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 15,21/9/2023",
+        "debit": 0,
+        "credit": 1076261.26
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER KHANIF VIA BRI TGL 15,21/9/2023",
+        "debit": 0,
+        "credit": 118388.74
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER MUHAMMAD MUJAHIDIN VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 5252702.7
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER MUHAMMAD MUJAHIDIN VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 577797.3
+      },
+      {
+        "code": "1-10004",
+        "description": "KURANG BAYAR PELANGGAN MUHAMMAD MUJAHIDIN VIA BRI TGL 29/9/2023",
+        "debit": 0,
+        "credit": 500.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI ERI FEBRIANT TGL 30/9/2023",
+        "debit": 0,
+        "credit": 3196396.4
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI ERI FEBRIANT TGL 30/9/2023",
+        "debit": 0,
+        "credit": 351603.6
+      },
+      {
+        "code": "2-20601",
+        "description": "BRI BELUM INPUT BILLING TGL 30/9/2023",
+        "debit": 0,
+        "credit": 499500.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI TAUFIQ NURROHM TGL 29/9/2023",
+        "debit": 0,
+        "credit": 4504504.5
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI TAUFIQ NURROHM TGL 29/9/2023",
+        "debit": 0,
+        "credit": 495495.5
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER VIA BRI YOGI PRAYITNO TGL 27/9/2023",
+        "debit": 0,
+        "credit": 10193693.69
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER VIA BRI YOGI PRAYITNO TGL 27/9/2023",
+        "debit": 0,
+        "credit": 1121306.31
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0137",
+    "date": "2023-09-30",
+    "description": "PEMASANGAN BARU TGL 30/9/2023 BELUM SETOR BKD",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "PEMASANGAN BARU TGL 30/9/2023 BELUM SETOR BKD",
+        "debit": 877000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "BELUM SETOR BKD TGL 30/9/2023",
+        "debit": 333000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "SUDAH SETOR BKD TGL 29/9/2023",
+        "debit": 27152000.0,
+        "credit": 0
+      },
+      {
+        "code": "4-40104",
+        "description": "PEMASANGAN BARU TGL 30/9/2023 BELUM SETOR BKD",
+        "debit": 0,
+        "credit": 877000.0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA BKD TGL 30/9/2023",
+        "debit": 0,
+        "credit": 300000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA BKD TGL 30/9/2023",
+        "debit": 0,
+        "credit": 33000.0
+      },
+      {
+        "code": "1-10201",
+        "description": "PEND RESELLER ERI FEBRIANT VIA BKD TGL 29/9/2023",
+        "debit": 0,
+        "credit": 24461261.26
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND RESELLER ERI FEBRIANT VIA BKD TGL 29/9/2023",
+        "debit": 0,
+        "credit": 2690738.74
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0138",
+    "date": "2023-09-30",
+    "description": "PEND BROADBAND VIA TRIPAY TGL 30/9/2023",
+    "lines": [
+      {
+        "code": "1-10007",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 30/9/2023",
+        "debit": 216500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10202",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 30/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "2-20500",
+        "description": "PEND BROADBAND VIA TRIPAY TGL 30/9/2023",
+        "debit": 0,
+        "credit": 16500.0
+      },
+      {
+        "code": "4-40104",
+        "description": "AKTIVASI ULANG ADITYA VIA TRIPAY TGL 30/9/2023",
+        "debit": 0,
+        "credit": 50000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0139",
+    "date": "2023-09-30",
+    "description": "BKD PEMASANAGN BARU TGL 30/9/2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BKD PEMASANAGN BARU TGL 30/9/2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "4-40104",
+        "description": "BKD PEMASANAGN BARU TGL 30/9/2023",
+        "debit": 0,
+        "credit": 150000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0140",
+    "date": "2023-09-30",
+    "description": "FEE MARKETING AGUSTUS 2023",
+    "lines": [
+      {
+        "code": "6-60002",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 150000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN FEE MARKETING AGUSTUS 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60002",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 120000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN FEE MARKETING AGUSTUS 2023",
+        "debit": 6500.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60002",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 250000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60203",
+        "description": "MAINTENANCE KARANGANYAR-KARANGPUCUNG 4 SEP 2023 EDWIN",
+        "debit": 400000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60203",
+        "description": "MAINTENANCE KAWUNGANTEN 10 AEP 2023 YUSUF FATONI",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN MAINTENANCE KAWUNGANTEN 10 AEP 2023 YUSUF FATONI",
+        "debit": 2500.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10004",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 0,
+        "credit": 150000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN FEE MARKETING AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 0,
+        "credit": 120000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN FEE MARKETING AGUSTUS 2023",
+        "debit": 0,
+        "credit": 6500.0
+      },
+      {
+        "code": "1-10004",
+        "description": "FEE MARKETING AGUSTUS 2023",
+        "debit": 0,
+        "credit": 250000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "MAINTENANCE KARANGANYAR-KARANGPUCUNG 4 SEP 2023 EDWIN",
+        "debit": 0,
+        "credit": 400000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "MAINTENANCE KAWUNGANTEN 10 AEP 2023 YUSUF FATONI",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "1-10004",
+        "description": "BIAYA ADMIN MAINTENANCE KAWUNGANTEN 10 AEP 2023 YUSUF FATONI",
+        "debit": 0,
+        "credit": 2500.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0141",
+    "date": "2023-09-30",
+    "description": "BIAYA ADMIN BANK BCA BULAN SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "6-60222",
+        "description": "BIAYA ADMIN BANK BCA BULAN SEPTEMBER 2023",
+        "debit": 30000.0,
+        "credit": 0
+      },
+      {
+        "code": "1-10003",
+        "description": "BIAYA ADMIN BANK BCA BULAN SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 30000.0
+      }
+    ]
+  },
+  {
+    "journal_no": "J-2023-0142",
+    "date": "2023-09-30",
+    "description": "BRI PERPANJANGAN YOGI PRAYITNO SEPTEMBER 2023",
+    "lines": [
+      {
+        "code": "2-20601",
+        "description": "BRI PERPANJANGAN YOGI PRAYITNO SEPTEMBER 2023",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "2-20601",
+        "description": "PERPANJANGAN PKS ADI PURWONO VIA NET KARANGMONCOL",
+        "debit": 500000.0,
+        "credit": 0
+      },
+      {
+        "code": "4-40105",
+        "description": "BRI PERPANJANGAN YOGI PRAYITNO SEPTEMBER 2023",
+        "debit": 0,
+        "credit": 500000.0
+      },
+      {
+        "code": "4-40105",
+        "description": "PERPANJANGAN PKS ADI PURWONO VIA NET KARANGMONCOL",
+        "debit": 0,
+        "credit": 500000.0
+      }
+    ]
+  }
+]

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Asset;
+use App\Models\Journal;
+use App\Models\Period;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Jurnal penyusutan bulanan per aset:
+ *   Debit: akun beban penyusutan aset tsb
+ *   Kredit: akun akumulasi penyusutan aset tsb
+ * Deskripsi jurnal memuat [KODE-ASET] agar bisa dicek duplikasi per aset per bulan.
+ */
+class DepreciationService
+{
+    public function __construct(private readonly JournalService $journalService)
+    {
+    }
+
+    /**
+     * Buat jurnal penyusutan untuk satu aset pada periode tertentu.
+     *
+     * @param  int  $userId  pembuat jurnal
+     */
+    public function createMonthlyJournal(Asset $asset, Period $period, int $userId): Journal
+    {
+        return DB::transaction(function () use ($asset, $period, $userId) {
+            if (! $asset->is_active) {
+                throw ValidationException::withMessages([
+                    'asset' => "Aset {$asset->code} tidak aktif.",
+                ]);
+            }
+
+            if (! in_array($period->status, ['open', 'adjustment'])) {
+                throw ValidationException::withMessages([
+                    'period' => 'Periode sudah ' . $period->status . '. Jurnal tidak bisa dibuat.',
+                ]);
+            }
+
+            $monthly = (float) ($asset->monthly_depreciation ?? $asset->straightLineMonthly());
+            if ($monthly <= 0) {
+                throw ValidationException::withMessages([
+                    'asset' => "Penyusutan bulanan aset {$asset->code} nol. Periksa cost/salvage/umur.",
+                ]);
+            }
+
+            // Cek aset sudah disusutkan penuh
+            $accumulated = $asset->accumulatedDepreciation();
+            $depreciable = (float) $asset->acquisition_cost - (float) $asset->salvage_value;
+            $remaining = round($depreciable - $accumulated, 2);
+            if ($remaining <= 0) {
+                throw ValidationException::withMessages([
+                    'asset' => "Aset {$asset->code} sudah disusutkan penuh (akumulasi {$accumulated}).",
+                ]);
+            }
+
+            $amount = min($monthly, $remaining);
+
+            // Duplikasi: jurnal penyusutan aset ini pada periode ini sudah ada?
+            $exists = Journal::where('period_id', $period->id)
+                ->where('type', 'depreciation')
+                ->where('description', 'like', '%[' . $asset->code . ']%')
+                ->whereIn('status', ['draft', 'approved'])
+                ->exists();
+            if ($exists) {
+                throw ValidationException::withMessages([
+                    'asset' => "Penyusutan aset {$asset->code} untuk periode ini sudah ada.",
+                ]);
+            }
+
+            $transactionDate = sprintf('%04d-%02d-01', $period->year, $period->month);
+            $lastDay = \Carbon\Carbon::parse($transactionDate)->endOfMonth()->toDateString();
+
+            $journal = $this->journalService->create([
+                'transaction_date' => $lastDay,
+                'type' => 'depreciation',
+                'description' => "Penyusutan aset [{$asset->code}] {$asset->name} periode " . sprintf('%04d-%02d', $period->year, $period->month),
+                'year' => $period->year,
+                'month' => $period->month,
+                'lines' => [
+                    ['account_id' => $asset->expense_account_id, 'debit' => $amount, 'credit' => 0],
+                    ['account_id' => $asset->accumulated_depreciation_account_id, 'debit' => 0, 'credit' => $amount],
+                ],
+            ], $userId);
+
+            return $journal;
+        });
+    }
+
+    /**
+     * Buat jurnal penyusutan untuk semua aset aktif pada periode (satu jurnal per aset).
+     *
+     * @return array{created: Journal[], skipped: string[]}
+     */
+    public function createMonthlyJournals(Period $period, int $userId): array
+    {
+        $created = [];
+        $skipped = [];
+
+        $assets = Asset::where('is_active', true)->orderBy('code')->get();
+        foreach ($assets as $asset) {
+            try {
+                $created[] = $this->createMonthlyJournal($asset, $period, $userId);
+            } catch (ValidationException $e) {
+                $skipped[] = $asset->code . ': ' . collect($e->errors())->flatten()->first();
+            }
+        }
+
+        return ['created' => $created, 'skipped' => $skipped];
+    }
+}

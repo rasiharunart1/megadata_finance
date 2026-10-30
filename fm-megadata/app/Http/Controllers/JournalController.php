@@ -1,0 +1,361 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Account;
+use App\Models\Journal;
+use App\Models\Period;
+use App\Services\JournalService;
+use App\Services\TaxCalculationService;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class JournalController extends Controller
+{
+    public function __construct(private JournalService $journalService)
+    {
+    }
+
+    public function index(Request $request): View
+    {
+        $query = Journal::with(['period', 'creator', 'approver'])
+            ->withCount('lines');
+
+        if ($request->filled('search')) {
+            $s = $request->string('search');
+            $query->where(fn ($q) => $q
+                ->where('journal_no', 'like', "%{$s}%")
+                ->orWhere('description', 'like', "%{$s}%"));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('period')) {
+            [$year, $month] = explode('-', $request->period);
+            $query->whereHas('period', fn ($q) => $q->where('year', $year)->where('month', $month));
+        }
+
+        $journals = $query->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        $accounts = Account::where('is_active', true)
+            ->whereNull('parent_id')
+            ->with('children.children')
+            ->orderBy('code')
+            ->get();
+
+        $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
+            ->orderByDesc('year')
+            ->orderByDesc('month')
+            ->get();
+
+        return view('journals.index', compact('journals', 'accounts', 'openPeriods'));
+    }
+
+    public function create(): View
+    {
+        $accounts = Account::where('is_active', true)
+            ->whereNull('parent_id')
+            ->with('children.children')
+            ->orderBy('code')
+            ->get();
+
+        $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
+            ->orderByDesc('year')
+            ->orderByDesc('month')
+            ->get();
+
+        return view('journals.create', compact('accounts', 'openPeriods'));
+    }
+
+    /**
+     * Rate pajak aktif untuk preview live kalkulator di form jurnal.
+     */
+    public function taxConfig(TaxCalculationService $service): JsonResponse
+    {
+        return response()->json([
+            'ok' => true,
+            'rates' => $service->activeRates(),
+        ]);
+    }
+
+    /**
+     * Kalkulasi otomatis by system (PPN / BHP USO) + baris jurnal yang disarankan.
+     */
+    public function calculate(Request $request, TaxCalculationService $service): JsonResponse
+    {
+        $validated = $request->validate([
+            'mode' => ['required', 'in:ppn_inclusive,ppn_exclusive,bhp_uso'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'date' => ['nullable', 'date'],
+            'direction' => ['required', 'in:masukan,keluaran'],
+            'main_account_id' => ['required', 'integer', 'exists:accounts,id'],
+            'payment_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+        ]);
+
+        try {
+            $result = $service->calculate(
+                $validated['mode'],
+                (float) $validated['amount'],
+                isset($validated['date']) ? Carbon::parse($validated['date']) : null,
+                $validated['direction'],
+                (int) $validated['main_account_id'],
+                isset($validated['payment_account_id']) ? (int) $validated['payment_account_id'] : null,
+            );
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['ok' => false, 'errors' => $e->errors()], 422);
+        }
+
+        return response()->json(['ok' => true] + $result);
+    }
+
+    public function store(Request $request, JournalService $service): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'transaction_date' => ['required', 'date'],
+            'type' => ['required', 'in:opening,transaction,adjustment,closing,depreciation'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'year' => ['required', 'integer'],
+            'month' => ['required', 'integer', 'min:1', 'max:12'],
+            'lines' => ['required', 'array'],
+            'lines.*.account_id' => ['required', 'integer'],
+            'lines.*.debit' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.ref' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        if (! $request->user()->isAdmin() && in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true)) {
+            abort(403, 'Jurnal penyesuaian/penutup/penyusutan hanya dapat dibuat oleh Admin atau Super Admin.');
+        }
+
+        try {
+            $journal = $service->create($validated, $request->user()->id);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->expectsJson()) {
+                throw $e;
+            }
+
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        }
+
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy($request->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'type' => $journal->type, 'total' => $journal->total_debit, 'status' => 'draft'])
+            ->log('Membuat jurnal draft');
+
+        $redirect = redirect()->route('journals.show', $journal)
+            ->with('success', "Jurnal {$journal->journal_no} berhasil dibuat sebagai draft.");
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => "Jurnal {$journal->journal_no} berhasil dibuat sebagai draft.", 'redirect' => route('journals.show', $journal)]);
+        }
+
+        return $redirect;
+    }
+
+    public function show(Journal $journal): View
+    {
+        $journal->load(['lines.account', 'period', 'creator', 'approver', 'reversedJournal', 'reversals']);
+
+        return view('journals.show', compact('journal'));
+    }
+
+    public function edit(Journal $journal): View
+    {
+        if ($journal->status !== 'draft') {
+            abort(403, 'Hanya jurnal draft yang bisa diedit.');
+        }
+
+        $journal->load('lines.account');
+
+        $accounts = Account::where('is_active', true)
+            ->whereNull('parent_id')
+            ->with('children.children')
+            ->orderBy('code')
+            ->get();
+
+        $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
+            ->orderByDesc('year')
+            ->orderByDesc('month')
+            ->get();
+
+        return view('journals.edit', compact('journal', 'accounts', 'openPeriods'));
+    }
+
+    public function update(Request $request, Journal $journal, JournalService $service): RedirectResponse
+    {
+        if ($journal->status !== 'draft') {
+            abort(403, 'Hanya jurnal draft yang bisa diedit.');
+        }
+
+        $validated = $request->validate([
+            'transaction_date' => ['required', 'date'],
+            'type' => ['required', 'in:opening,transaction,adjustment,closing,depreciation'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'lines' => ['required', 'array'],
+            'lines.*.account_id' => ['required', 'integer'],
+            'lines.*.debit' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.ref' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || in_array($journal->type, ['adjustment', 'closing', 'depreciation'], true))) {
+            abort(403, 'Jurnal penyesuaian/penutup/penyusutan hanya dapat dikelola oleh Admin atau Super Admin.');
+        }
+
+        try {
+            $service->updateDraft($journal, $validated);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        }
+
+        return redirect()->route('journals.show', $journal)
+            ->with('success', "Jurnal {$journal->journal_no} berhasil diperbarui.");
+    }
+
+    public function destroy(Journal $journal): RedirectResponse
+    {
+        if ($journal->status !== 'draft') {
+            abort(403, 'Hanya jurnal draft yang bisa dihapus.');
+        }
+
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy(auth()->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit])
+            ->log("Menghapus jurnal draft {$journal->journal_no}");
+
+        $journal->lines()->delete();
+        $journal->delete();
+
+        return redirect()->route('journals.index')
+            ->with('success', "Jurnal {$journal->journal_no} dihapus.");
+    }
+
+    public function approve(Request $request, Journal $journal): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin atau Super Admin yang dapat menyetujui jurnal.');
+        }
+
+        if ($journal->status !== 'draft') {
+            return redirect()->route('journals.show', $journal)
+                ->with('error', 'Hanya jurnal draft yang bisa disetujui.');
+        }
+
+        if (! $journal->isBalanced()) {
+            return redirect()->route('journals.show', $journal)
+                ->with('error', 'Jurnal tidak balance, tidak bisa disetujui.');
+        }
+
+        $journal->update([
+            'status' => 'approved',
+            'approved_by' => $request->user()->id,
+            'approved_at' => now(),
+        ]);
+
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy($request->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'approved'])
+            ->log("Menyetujui jurnal {$journal->journal_no}");
+
+        return redirect()->route('journals.show', $journal)
+            ->with('success', "Jurnal {$journal->journal_no} disetujui.");
+    }
+
+    public function reject(Request $request, Journal $journal): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin atau Super Admin yang dapat menolak jurnal.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        if ($journal->status !== 'draft') {
+            return redirect()->route('journals.show', $journal)
+                ->with('error', 'Hanya jurnal draft yang bisa ditolak.');
+        }
+
+        $journal->update([
+            'status' => 'rejected',
+            'rejection_reason' => $validated['rejection_reason'],
+            'approved_by' => $request->user()->id,
+            'approved_at' => now(),
+        ]);
+
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy($request->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'rejected', 'alasan' => $validated['rejection_reason']])
+            ->log("Menolak jurnal {$journal->journal_no}");
+
+        return redirect()->route('journals.show', $journal)
+            ->with('success', "Jurnal {$journal->journal_no} ditolak.");
+    }
+
+    public function reverse(Request $request, Journal $journal, JournalService $service): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin atau Super Admin yang dapat membuat reversal.');
+        }
+
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $reversal = $service->reverse($journal, $request->user()->id, $validated['reason'] ?? null);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->route('journals.show', $journal)->withErrors($e->errors());
+        }
+
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy($request->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'reversal_no' => $reversal->journal_no])
+            ->log("Membuat reversal {$reversal->journal_no} untuk jurnal {$journal->journal_no}");
+
+        return redirect()->route('journals.show', $reversal)
+            ->with('success', "Reversal {$reversal->journal_no} dibuat sebagai draft. Jurnal asli ditandai reversed.");
+    }
+
+    /**
+     * Jurnal rejected kembali ke draft untuk direvisi (keputusan 9.3).
+     */
+    public function revise(Journal $journal): RedirectResponse
+    {
+        if ($journal->status !== 'rejected') {
+            return redirect()->route('journals.show', $journal)
+                ->with('error', 'Hanya jurnal rejected yang bisa direvisi.');
+        }
+
+        $journal->update([
+            'status' => 'draft',
+            'rejection_reason' => null,
+        ]);
+
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy(auth()->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'draft'])
+            ->log("Revisi jurnal {$journal->journal_no} kembali ke draft");
+
+        return redirect()->route('journals.edit', $journal)
+            ->with('success', "Jurnal {$journal->journal_no} kembali ke draft. Silakan revisi.");
+    }
+}

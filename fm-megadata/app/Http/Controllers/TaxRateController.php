@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\TaxRate;
+use App\Support\BulkParser;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class TaxRateController extends Controller
+{
+    public function index(): View
+    {
+        $taxRates = TaxRate::orderByDesc('effective_from')->paginate(20);
+
+        return view('tax-rates.index', compact('taxRates'));
+    }
+
+    public function create(): View
+    {
+        return view('tax-rates.create');
+    }
+
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'rate' => ['required', 'numeric', 'between:0,100'],
+            'effective_from' => ['required', 'date'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $taxRate = TaxRate::create($validated + ['is_active' => $validated['is_active'] ?? false]);
+
+        activity('pajak')
+            ->performedOn($taxRate)
+            ->causedBy($request->user())
+            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate])
+            ->log("Membuat tarif pajak {$taxRate->name} {$taxRate->rate}%");
+
+        $redirect = redirect()->route('tax-rates.index')->with('success', 'Tarif pajak berhasil dibuat.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => 'Tarif pajak berhasil dibuat.', 'redirect' => route('tax-rates.index')]);
+        }
+
+        return $redirect;
+    }
+
+    /**
+     * Bulk create tarif pajak dari teks paste Excel.
+     * Format kolom: nama \t rate \t berlaku_dari
+     */
+    public function bulkStore(Request $request): JsonResponse
+    {
+        $rows = BulkParser::skipHeader(BulkParser::parse((string) $request->input('data', '')));
+
+        if (count($rows) === 0) {
+            return response()->json(['ok' => false, 'errors' => [['row' => 0, 'message' => 'Tidak ada baris data yang terbaca.']]], 422);
+        }
+
+        $errors = [];
+        $valid = [];
+
+        foreach ($rows as $i => $cols) {
+            $row = $i + 1;
+            $name = $cols[0] ?? '';
+            $rateRaw = $cols[1] ?? '';
+            $dateRaw = $cols[2] ?? '';
+
+            if ($name === '') {
+                $errors[] = ['row' => $row, 'message' => 'Nama tarif wajib diisi.'];
+                continue;
+            }
+
+            $rate = BulkParser::normalizeNumber($rateRaw);
+            if ($rate === null || $rate < 0 || $rate > 100) {
+                $errors[] = ['row' => $row, 'message' => "Tarif '{$rateRaw}' tidak valid (harus angka 0-100)."];
+                continue;
+            }
+
+            $date = BulkParser::normalizeDate($dateRaw);
+            if ($date === null) {
+                $errors[] = ['row' => $row, 'message' => "Tanggal '{$dateRaw}' tidak valid. Gunakan YYYY-MM-DD atau DD/MM/YYYY."];
+                continue;
+            }
+
+            $valid[] = ['name' => $name, 'rate' => $rate, 'effective_from' => $date];
+        }
+
+        if (count($errors) > 0) {
+            return response()->json(['ok' => false, 'errors' => $errors], 422);
+        }
+
+        $created = DB::transaction(function () use ($valid, $request) {
+            $count = 0;
+            foreach ($valid as $v) {
+                TaxRate::create($v + ['is_active' => true]);
+                $count++;
+            }
+
+            activity('pajak')
+                ->causedBy($request->user())
+                ->withProperties(['jumlah' => $count])
+                ->log("Bulk input {$count} tarif pajak");
+
+            return $count;
+        });
+
+        redirect()->route('tax-rates.index')->with('success', "Bulk input {$created} tarif pajak berhasil.");
+
+        return response()->json(['ok' => true, 'created' => $created, 'redirect' => route('tax-rates.index')]);
+    }
+
+    public function edit(TaxRate $taxRate): View
+    {
+        return view('tax-rates.edit', compact('taxRate'));
+    }
+
+    public function update(Request $request, TaxRate $taxRate): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'rate' => ['required', 'numeric', 'between:0,100'],
+            'effective_from' => ['required', 'date'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $taxRate->update($validated + ['is_active' => $validated['is_active'] ?? false]);
+
+        activity('pajak')
+            ->performedOn($taxRate)
+            ->causedBy($request->user())
+            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate, 'perubahan' => $taxRate->getChanges()])
+            ->log("Mengubah tarif pajak {$taxRate->name}");
+
+        return redirect()->route('tax-rates.index')->with('success', 'Tarif pajak berhasil diperbarui.');
+    }
+
+    public function destroy(TaxRate $taxRate): RedirectResponse
+    {
+        $taxRate->update(['is_active' => false]);
+
+        activity('pajak')
+            ->performedOn($taxRate)
+            ->causedBy(auth()->user())
+            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate])
+            ->log("Menonaktifkan tarif pajak {$taxRate->name}");
+
+        return redirect()->route('tax-rates.index')->with('success', 'Tarif pajak dinonaktifkan.');
+    }
+}

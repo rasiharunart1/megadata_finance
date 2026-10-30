@@ -1,0 +1,17 @@
+[
+  {
+    "name": "PPN",
+    "rate": 0.11,
+    "effective_from": "2022-04-01"
+  },
+  {
+    "name": "BHP USO",
+    "rate": 0.0175,
+    "effective_from": "2023-01-01"
+  },
+  {
+    "name": "USO",
+    "rate": 0.005,
+    "effective_from": "2023-01-01"
+  }
+]

@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Account;
+use App\Models\JournalTemplate;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class JournalTemplateController extends Controller
+{
+    public function index(): View
+    {
+        $templates = JournalTemplate::with('lines.account')
+            ->withCount('lines')
+            ->orderBy('name')
+            ->paginate(20);
+
+        $accounts = Account::where('is_active', true)->orderBy('code')->get();
+
+        return view('journal-templates.index', compact('templates', 'accounts'));
+    }
+
+    public function create(): View
+    {
+        $accounts = Account::where('is_active', true)->orderBy('code')->get();
+
+        return view('journal-templates.create', compact('accounts'));
+    }
+
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $this->validateTemplate($request);
+
+        $template = \DB::transaction(function () use ($validated) {
+            $template = JournalTemplate::create([
+                'name' => $validated['name'],
+                'description' => $validated['description'] ?? null,
+                'is_active' => true,
+            ]);
+
+            foreach ($validated['lines'] as $i => $line) {
+                $template->lines()->create([
+                    'account_id' => $line['account_id'],
+                    'side' => $line['side'],
+                    'amount_type' => $line['amount_type'],
+                    'amount' => $line['amount'],
+                    'line_order' => $i + 1,
+                ]);
+            }
+
+            return $template;
+        });
+
+        $redirect = redirect()->route('journal-templates.index')
+            ->with('success', "Template {$template->name} berhasil dibuat.");
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => "Template {$template->name} berhasil dibuat.", 'redirect' => route('journal-templates.index')]);
+        }
+
+        return $redirect;
+    }
+
+    public function edit(JournalTemplate $journalTemplate): View
+    {
+        $journalTemplate->load('lines.account');
+        $accounts = Account::where('is_active', true)->orderBy('code')->get();
+
+        return view('journal-templates.edit', compact('journalTemplate', 'accounts'));
+    }
+
+    public function update(Request $request, JournalTemplate $journalTemplate): RedirectResponse
+    {
+        $validated = $this->validateTemplate($request);
+
+        \DB::transaction(function () use ($validated, $journalTemplate) {
+            $journalTemplate->update([
+                'name' => $validated['name'],
+                'description' => $validated['description'] ?? null,
+            ]);
+
+            $journalTemplate->lines()->delete();
+            foreach ($validated['lines'] as $i => $line) {
+                $journalTemplate->lines()->create([
+                    'account_id' => $line['account_id'],
+                    'side' => $line['side'],
+                    'amount_type' => $line['amount_type'],
+                    'amount' => $line['amount'],
+                    'line_order' => $i + 1,
+                ]);
+            }
+        });
+
+        return redirect()->route('journal-templates.index')
+            ->with('success', "Template {$journalTemplate->name} berhasil diperbarui.");
+    }
+
+    public function destroy(JournalTemplate $journalTemplate): RedirectResponse
+    {
+        $journalTemplate->update(['is_active' => false]);
+
+        return redirect()->route('journal-templates.index')
+            ->with('success', "Template {$journalTemplate->name} dinonaktifkan.");
+    }
+
+    private function validateTemplate(Request $request): array
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'lines' => ['required', 'array', 'min:2'],
+            'lines.*.account_id' => ['required', 'integer', 'exists:accounts,id'],
+            'lines.*.side' => ['required', 'in:debit,credit'],
+            'lines.*.amount_type' => ['required', 'in:fixed,ratio'],
+            'lines.*.amount' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        // Validasi: minimal 1 debit + 1 kredit
+        $sides = collect($validated['lines'])->pluck('side')->unique()->values()->all();
+        if (count($sides) < 2) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'lines' => 'Template harus punya minimal satu baris debit dan satu baris kredit.',
+            ]);
+        }
+
+        // Validasi: jika semua baris ratio, total rasio debit harus = kredit (balance)
+        $allRatio = collect($validated['lines'])->every(fn ($l) => $l['amount_type'] === 'ratio');
+        if ($allRatio) {
+            $debitRatio = collect($validated['lines'])->where('side', 'debit')->sum('amount');
+            $creditRatio = collect($validated['lines'])->where('side', 'credit')->sum('amount');
+            if (abs($debitRatio - $creditRatio) > 0.0001) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'lines' => sprintf('Total rasio tidak balance: debit %s%% vs kredit %s%%.', $debitRatio, $creditRatio),
+                ]);
+            }
+        }
+
+        return $validated;
+    }
+}

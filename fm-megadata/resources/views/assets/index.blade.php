@@ -1,0 +1,265 @@
+@php
+    $months = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
+    $openPeriods = \App\Models\Period::whereIn('status', ['open', 'adjustment'])->orderByDesc('year')->orderByDesc('month')->get();
+@endphp
+<x-app-layout title="Aset & Penyusutan">
+    <div class="space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+                <h2 class="text-lg font-bold text-[#1E293B]">Aset & Penyusutan</h2>
+                <p class="text-sm text-[#64748B]">Daftar aset tetap dan jadwal penyusutan bulanan.</p>
+            </div>
+            @if (auth()->user()->isAdmin())
+                <button type="button" x-data @click="$dispatch('open-modal', 'create-asset')" class="btn-primary">+ Aset Baru</button>
+            @endif
+        </div>
+
+        <div class="card">
+            <form method="GET" action="{{ route('assets.index') }}" class="sheet-toolbar">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode/nama aset..." class="input !w-64">
+                <label class="flex items-center gap-2 text-sm text-[#64748B]">
+                    <input type="checkbox" name="include_inactive" value="1" @checked(request('include_inactive')) class="rounded border-[#E2E8F0] text-brand-600">
+                    Tampilkan nonaktif
+                </label>
+                <button type="submit" class="btn-secondary">Filter</button>
+            </form>
+
+            <div class="sheet-scroll">
+                <table class="table-fin">
+                    <thead>
+                        <tr>
+                            <th class="rownum">#</th>
+                            <th class="text-left">Kode</th>
+                            <th class="text-left">Nama</th>
+                            <th class="text-left">Akun Aset</th>
+                            <th class="num">Cost</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-center">Umur (bln)</th>
+                            <th class="num">Penyusutan/bln</th>
+                            <th class="num">Akumulasi</th>
+                            <th class="num">Nilai Buku</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($assets as $asset)
+                            <tr>
+                                <td class="rownum">{{ $assets->firstItem() + $loop->index }}</td>
+                                <td class="font-mono text-xs font-medium">{{ $asset->code }}</td>
+                                <td class="font-medium">{{ $asset->name }}</td>
+                                <td class="text-[#64748B] font-mono text-xs">{{ $asset->assetAccount?->code ?? '?' }}</td>
+                                <td class="num font-mono text-xs">{{ number_format($asset->acquisition_cost, 2, ',', '.') }}</td>
+                                <td class="text-center text-xs">{{ rtrim(rtrim(number_format((float) ($asset->quantity ?? 1), 2, '.', ''), '0'), '.') ?: '0' }}{{ $asset->unit ? ' ' . $asset->unit : '' }}</td>
+                                <td class="text-center">{{ $asset->useful_life_months }}</td>
+                                <td class="num font-mono text-xs">{{ number_format($asset->monthly_depreciation ?? $asset->straightLineMonthly(), 2, ',', '.') }}</td>
+                                <td class="num font-mono text-xs">{{ number_format($asset->accumulatedDepreciation(), 2, ',', '.') }}</td>
+                                <td class="num font-mono text-xs font-medium">{{ number_format($asset->bookValue(), 2, ',', '.') }}</td>
+                                <td class="text-center">
+                                    @if ($asset->is_active)
+                                        <span class="badge-approved">Aktif</span>
+                                    @else
+                                        <span class="badge-rejected">Nonaktif</span>
+                                    @endif
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <a href="{{ route('assets.edit', $asset) }}" class="btn-secondary !px-2 !py-1 text-xs">Edit</a>
+                                    @if ($asset->is_active)
+                                    <form method="POST" action="{{ route('assets.destroy', $asset) }}" class="inline"
+                                          onsubmit="return confirm('Nonaktifkan aset {{ $asset->code }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Nonaktifkan</button>
+                                    </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="11" class="text-center text-[#64748B] py-8">Belum ada aset. Klik "+ Aset Baru" untuk menambah.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sheet-statusbar">
+                <span>{{ $assets->total() }} aset</span>
+                <span>Halaman {{ $assets->currentPage() }} dari {{ $assets->lastPage() }}</span>
+            </div>
+            <div class="mt-4">{{ $assets->links() }}</div>
+        </div>
+
+        @if (auth()->user()->isAdmin())
+        <div class="card">
+            <h3 class="font-bold text-[#1E293B] mb-1">Generate Jurnal Penyusutan Bulanan</h3>
+            <p class="text-sm text-[#64748B] mb-3">Membuat jurnal draft (tipe Penyusutan) untuk semua aset aktif pada periode terpilih. Debit akun beban penyusutan, kredit akun akumulasi penyusutan. Jurnal tetap butuh approval.</p>
+            @if ($openPeriods->isEmpty())
+                <p class="text-sm text-[#BE123C]">Belum ada periode open. Buat periode dulu di menu Periode.</p>
+            @else
+                <form method="POST" action="{{ route('assets.generate-depreciation') }}" class="flex flex-wrap items-end gap-2"
+                      onsubmit="return confirm('Buat jurnal penyusutan untuk semua aset aktif pada periode terpilih?');">
+                    @csrf
+                    <div>
+                        <label for="dep-year" class="label">Tahun</label>
+                        <select id="dep-year" name="year" class="input !w-28">
+                            @foreach ($openPeriods->pluck('year')->unique()->sortDesc() as $y)
+                                <option value="{{ $y }}" @selected($y == now()->year)>{{ $y }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="dep-month" class="label">Bulan</label>
+                        <select id="dep-month" name="month" class="input !w-36">
+                            @foreach ($months as $num => $label)
+                                <option value="{{ $num }}" @selected($num == now()->month)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Generate Penyusutan</button>
+                </form>
+            @endif
+        </div>
+        @endif
+    </div>
+
+    @if (auth()->user()->isAdmin())
+        <x-form-modal name="create-asset" title="Aset Baru" maxWidth="3xl">
+            <div class="flex justify-end mb-2">
+                <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
+            </div>
+            <div id="single-form" class="card">
+                <form method="POST" action="{{ route('assets.store') }}" data-ajax class="space-y-4">
+                    @csrf
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="code" class="label">Kode Aset</label>
+                            <input id="code" type="text" name="code" value="{{ old('code') }}" required class="input" placeholder="AST-001">
+                        </div>
+                        <div>
+                            <label for="name" class="label">Nama Aset</label>
+                            <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input" placeholder="Router Core">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="asset_account_id" class="label">Akun Aset (Debit saat perolehan)</label>
+                        <select id="asset_account_id" name="asset_account_id" required class="input">
+                            <option value="">-- Pilih akun aset --</option>
+                            @foreach ($assetAccounts as $account)
+                                <option value="{{ $account->id }}" @selected(old('asset_account_id') == $account->id)>{{ $account->code }} ? {{ $account->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="accumulated_depreciation_account_id" class="label">Akun Akumulasi Penyusutan (Kredit saat penyusutan)</label>
+                        <select id="accumulated_depreciation_account_id" name="accumulated_depreciation_account_id" required class="input">
+                            <option value="">-- Pilih akun kontra aset --</option>
+                            @foreach ($contraAccounts as $account)
+                                <option value="{{ $account->id }}" @selected(old('accumulated_depreciation_account_id') == $account->id)>{{ $account->code }} ? {{ $account->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="expense_account_id" class="label">Akun Beban Penyusutan (Debit saat penyusutan)</label>
+                        <select id="expense_account_id" name="expense_account_id" required class="input">
+                            <option value="">-- Pilih akun beban --</option>
+                            @foreach ($expenseAccounts as $account)
+                                <option value="{{ $account->id }}" @selected(old('expense_account_id') == $account->id)>{{ $account->code }} ? {{ $account->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="acquisition_cost" class="label">Harga Perolehan</label>
+                            <input id="acquisition_cost" type="number" step="0.01" min="0" name="acquisition_cost" value="{{ old('acquisition_cost') }}" required class="input">
+                            <div class="grid grid-cols-3 gap-3 mt-3">
+                                <div>
+                                    <label for="quantity" class="label">Kuantitas</label>
+                                    <input id="quantity" type="number" step="0.01" min="0" name="quantity" value="{{ old('quantity') }}" class="input" placeholder="1">
+                                </div>
+                                <div>
+                                    <label for="unit" class="label">Satuan</label>
+                                    <input id="unit" type="text" name="unit" value="{{ old('unit') }}" class="input" placeholder="km / unit / pcs">
+                                </div>
+                                <div>
+                                    <label for="unit_price" class="label">Harga Satuan</label>
+                                    <input id="unit_price" type="number" step="0.01" min="0" name="unit_price" value="{{ old('unit_price') }}" class="input">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="acquisition_date" class="label">Tanggal Perolehan</label>
+                            <input id="acquisition_date" type="date" name="acquisition_date" value="{{ old('acquisition_date') }}" required class="input">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="useful_life_months" class="label">Umur Ekonomis (bulan)</label>
+                            <input id="useful_life_months" type="number" min="1" max="600" name="useful_life_months" value="{{ old('useful_life_months') }}" required class="input">
+                        </div>
+                        <div>
+                            <label for="salvage_value" class="label">Nilai Residu <span class="text-[#64748B] font-normal">(opsional)</span></label>
+                            <input id="salvage_value" type="number" step="0.01" min="0" name="salvage_value" value="{{ old('salvage_value', 0) }}" class="input">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="monthly_depreciation" class="label">Penyusutan per Bulan <span class="text-[#64748B] font-normal">(opsional ? default: (cost ? residu) / umur)</span></label>
+                        <input id="monthly_depreciation" type="number" step="0.01" min="0" name="monthly_depreciation" value="{{ old('monthly_depreciation') }}" class="input" placeholder="Otomatis jika kosong">
+                    </div>
+
+                    <div>
+                        <label for="notes" class="label">Catatan <span class="text-[#64748B] font-normal">(opsional)</span></label>
+                        <textarea id="notes" name="notes" rows="2" class="input">{{ old('notes') }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                            Aset aktif
+                        </label>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="submit" class="btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+
+            @include('partials.bulk-panel', [
+                'bulkColumns' => ['Kode', 'Nama', 'Kode Akun Aset', 'Kode Akun Akum.', 'Kode Akun Beban', 'Harga', 'Kuantitas (ops.)', 'Satuan (ops.)', 'Harga Satuan (ops.)', 'Tanggal', 'Umur (bln)', 'Residu (ops.)', 'Penyusutan/bln (ops.)', 'Mulai Penyusutan (ops.)', 'Catatan (ops.)'],
+                'bulkExample' => "AST-001	Router Core	1-13100	1-13900	6-11100	15000000	1	unit	15000000	2025-01-15	60	500000",
+                'bulkHint' => 'Paste baris dari Excel: kode, nama, kode akun aset, kode akun akumulasi, kode akun beban, harga, tanggal (YYYY-MM-DD / DD/MM/YYYY), umur bulan, lalu opsional: residu, penyusutan per bulan, tanggal mulai penyusutan, catatan. Kolom dipisah TAB.',
+            ])
+        </x-form-modal>
+
+        <script>
+            window.bulkConfig = {
+                url: '{{ route('assets.bulk') }}',
+                example: "AST-001\tRouter Core\t1-13100\t1-13900\t6-11100\t15000000\t2025-01-15\t60\t500000",
+                columns: [
+                    { label: 'Kode', type: 'text', required: true },
+                    { label: 'Nama', type: 'text', required: true },
+                    { label: 'Kode Akun Aset', type: 'text', required: true },
+                    { label: 'Kode Akun Akum.', type: 'text', required: true },
+                    { label: 'Kode Akun Beban', type: 'text', required: true },
+                    { label: 'Harga', type: 'number', required: true, min: 0 },
+                    { label: 'Tanggal', type: 'date', required: true },
+                    { label: 'Umur (bln)', type: 'number', required: true, min: 1, max: 600 },
+                    { label: 'Residu', type: 'number', required: false, min: 0 },
+                    { label: 'Penyusutan/bln', type: 'number', required: false, min: 0 },
+                    { label: 'Mulai Penyusutan', type: 'date', required: false },
+                    { label: 'Catatan', type: 'text', required: false }
+                ]
+            };
+        </script>
+        <script src="{{ asset('js/bulk-form.js') }}" defer></script>
+        <script src="{{ asset('js/modal-form.js') }}" defer></script>
+    @endif
+</x-app-layout>

@@ -1,0 +1,1080 @@
+[
+  {
+    "code": "1-10001",
+    "name": "Kas",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10002",
+    "name": "BKD 001.10.08.00019",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10003",
+    "name": "BCA 0464001626",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10004",
+    "name": "BRI 007701001869305",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10005",
+    "name": "Kas Customer Service",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10006",
+    "name": "Muamalat",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10007",
+    "name": "Tripay",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10100",
+    "name": "Piutang Usaha",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10200",
+    "name": "Persediaan Barang",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10201",
+    "name": "Piutang Pelanggan Bisnis",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10202",
+    "name": "Piutang Pelanggan Boardband",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10402",
+    "name": "Biaya Dibayar Dimuka",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10500",
+    "name": "PPN Masukan",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10700",
+    "name": "Aset Tetap - Data Center Dan POP",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10702",
+    "name": "Aset Tetap - Jaringan",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10704",
+    "name": "Aset Tetap - Homepas",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10705",
+    "name": "Aset Tetap - Perlengkapan Kantor",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10707",
+    "name": "Aset Tak Berwujud",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10709",
+    "name": "Mobil",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10710",
+    "name": "Pendirian",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10751",
+    "name": "Akumulasi Penyusutan - Data Center Dan POP",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "1-10752",
+    "name": "Akumulasi Penyusutan - Jaringan",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "1-10754",
+    "name": "Akumulasi Penyusutan - Homepas",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "1-10755",
+    "name": "Akumulasi Penyusutan - Peralatan Kantor",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "1-10757",
+    "name": "Akumulasi Amortisasi - Aset Tak Berwujud",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "1-10759",
+    "name": "Akumulasi Amortisasi : Mobil",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "1-10760",
+    "name": "Akumulasi Amortisasi : Pendirian",
+    "category": "aset",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20100",
+    "name": "Hutang Usaha",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20101",
+    "name": "Hutang Usaha NAP",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20102",
+    "name": "Hutang Metro",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20103",
+    "name": "Hutang Upstream",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20200",
+    "name": "Hutang Lain Lain",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20201",
+    "name": "Hutang Kas Bon",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20400",
+    "name": "Hutang BHP USO",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20500",
+    "name": "PPN Keluaran",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20599",
+    "name": "Hutang Pajak Lainnya",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "2-20601",
+    "name": "Kewajiban Lancar Lainnya",
+    "category": "hutang",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "3-30001",
+    "name": "Tambahan Modal Disetor",
+    "category": "ekuitas",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "3-30999",
+    "name": "Ekuitas Saldo Awal",
+    "category": "ekuitas",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "3-31000",
+    "name": "Pendapatan sampai tahun ini",
+    "category": "ekuitas",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40000",
+    "name": "Pendapatan Jasa",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40000.1",
+    "name": "Instalasi Jaringan Backbon",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40000"
+  },
+  {
+    "code": "4-40000.2",
+    "name": "Instalasi Jaringan Homepas",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40000"
+  },
+  {
+    "code": "4-40000.3",
+    "name": "Service Jaringan Pelanggan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40000"
+  },
+  {
+    "code": "4-40000.4",
+    "name": "Pendapatan Jasa lainnya",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40000"
+  },
+  {
+    "code": "4-40000.5",
+    "name": "Diskon Pembelian",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40000"
+  },
+  {
+    "code": "4-40101",
+    "name": "Pendapatan Broadband",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40101.1",
+    "name": "Paket langganan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40101"
+  },
+  {
+    "code": "4-40101.2",
+    "name": "Pajak Masukan Paket Langganan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40101"
+  },
+  {
+    "code": "4-40101.3",
+    "name": "Pemasangan Paket Langganan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40101"
+  },
+  {
+    "code": "4-40102",
+    "name": "Pendapatan Web Domin dan Aplikasi",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40102.1",
+    "name": "Domain Dan Hosting",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40102"
+  },
+  {
+    "code": "4-40102.2",
+    "name": "Aplikasi",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40102"
+  },
+  {
+    "code": "4-40102.3",
+    "name": "Pajak Masukan DIV",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40102"
+  },
+  {
+    "code": "4-40103",
+    "name": "Pendapatan Reseller",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40103.1",
+    "name": "Paket langganan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40103"
+  },
+  {
+    "code": "4-40103.2",
+    "name": "Pajak Masukan Paket Langganan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40103"
+  },
+  {
+    "code": "4-40103.3",
+    "name": "SPK",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40103"
+  },
+  {
+    "code": "4-40103.4",
+    "name": "Instalasi Jaringan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40103"
+  },
+  {
+    "code": "4-40103.5",
+    "name": "Pendapatan Lainnya",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40103"
+  },
+  {
+    "code": "4-40103.6",
+    "name": "Pemasangan Paket Langganan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40103"
+  },
+  {
+    "code": "4-40104",
+    "name": "Pendapatan Pemasangan",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40105",
+    "name": "Pendapatan Perpanjangan PKS",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "5-50201",
+    "name": "Biaya Produksi Web Domain",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "5-50202",
+    "name": "Biaya Produksi ISP",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "5-50202.1",
+    "name": "Biaya Jasa",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50202.2",
+    "name": "Bahan Baku Instalasi Jaringan Backbon",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50202.3",
+    "name": "Bahan Baku Instalasi Jaringan Homepas",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50202.4",
+    "name": "BTK Jaringan Backbond & Pelanggan",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50202.5",
+    "name": "Biaya Metro",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50202.6",
+    "name": "Biaya Upstream",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50202.7",
+    "name": "Biaya Jasa Lainnya",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50203",
+    "name": "Biaya Broadband",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "5-50203.1",
+    "name": "Paket Bandwhite Boardband",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  },
+  {
+    "code": "5-50203.2",
+    "name": "Jasa Paket alat Homepas",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  },
+  {
+    "code": "5-50203.3",
+    "name": "Jasa paket Alat Jaringan Homepas",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  },
+  {
+    "code": "5-50203.4",
+    "name": "Jasa Paket Alat jaringan Backbond",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  },
+  {
+    "code": "5-50203.5",
+    "name": "Jasa Maintance Homepas",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  },
+  {
+    "code": "5-50203.6",
+    "name": "Jasa Pemasangan",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  },
+  {
+    "code": "5-50204",
+    "name": "Biaya Reseller",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "5-50204.1",
+    "name": "IP Transit",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50204"
+  },
+  {
+    "code": "5-50204.2",
+    "name": "Pajak Pengeluaran Paket Langganan",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50204"
+  },
+  {
+    "code": "5-50204.3",
+    "name": "Sewa Rak Server",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50204"
+  },
+  {
+    "code": "5-50204.4",
+    "name": "Bahan Baku Instalasi Jaringan",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50204"
+  },
+  {
+    "code": "5-50204.5",
+    "name": "Biaya Lainnya",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50204"
+  },
+  {
+    "code": "5-50204.6",
+    "name": "Biaya Pemasangan Paket Langganan",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50204"
+  },
+  {
+    "code": "5-50205",
+    "name": "Biaya Pajak",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60001",
+    "name": "Iklan & Promosi",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60002",
+    "name": "Komisi & Fee",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60003",
+    "name": "Bensin, Tol dan Parkir - Penjualan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60005",
+    "name": "Komunikasi - Penjualan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60006",
+    "name": "Marketing Lainnya",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60101",
+    "name": "Gaji",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60102",
+    "name": "Tunjangan Jabatan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60103",
+    "name": "Tunjangan Makan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60104",
+    "name": "Lembur",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60105",
+    "name": "Tunjangan Komunikasi",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60106",
+    "name": "THR & Bonus",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60107",
+    "name": "Jamsostek",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60200",
+    "name": "Donasi",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60201",
+    "name": "Transportasion - Parkir",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60202",
+    "name": "Transportasion - Gasoline",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60203",
+    "name": "Perbaikan & Pemeliharaan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60204",
+    "name": "Perjalanan Dinas - Umum",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60205",
+    "name": "AKOMODASI",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60206",
+    "name": "Komunikasi - Umum",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60207",
+    "name": "Iuran & Langganan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60208",
+    "name": "Asuransi",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60209",
+    "name": "Legal & Profesional",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60210",
+    "name": "Seragam  Karyawan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60211",
+    "name": "Sarana Kantor",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60212",
+    "name": "VEHICLE / PERAWATAN KENDARAAN",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60213",
+    "name": "Beban Piutang Tak Tertagih",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60214",
+    "name": "Pajak dan Perizinan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60217",
+    "name": "Listrik",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60218",
+    "name": "PDAM/AIR",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60219",
+    "name": "TELPON & PULSA",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60220",
+    "name": "Langganan Software",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60224",
+    "name": "Premi Asuransi BPJS Kesehatan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60225",
+    "name": "Premi Asuransi BPJS Ketenagakerjaan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60300",
+    "name": "Beban Kantor",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60301",
+    "name": "Alat Tulis Kantor & Printing",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60302",
+    "name": "Bea Materai",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60303",
+    "name": "Keamanan dan Kebersihan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60304",
+    "name": "Peralatan Supplies dan Material",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60305",
+    "name": "Ongkir",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60400",
+    "name": "Biaya Sewa - Bangunan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60401",
+    "name": "Biaya Sewa - Kendaraan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60402",
+    "name": "Biaya Sewa - Operasional",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60403",
+    "name": "Biaya Sewa - Lain - lain",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60404",
+    "name": "Biaya Jasa Penggunaan Gedung",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60503",
+    "name": "Penyusutan - Mesin & Peralatan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60504",
+    "name": "Penyusutan - Peralatan Kantor",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60221",
+    "name": "Engineering Supplies",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60222",
+    "name": "BANK Charge",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60223",
+    "name": "Biaya Koordinasi Lapangan",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "7-70000",
+    "name": "Pendapatan Bunga - Bank",
+    "category": "pendapatan_lain",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "7-70001",
+    "name": "Pendapatan Bunga - Deposito",
+    "category": "pendapatan_lain",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "7-70002",
+    "name": "Pendapatan Pajak Masukan",
+    "category": "pendapatan_lain",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "7-70099",
+    "name": "Pendapatan Lain - lain",
+    "category": "pendapatan_lain",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "8-80000",
+    "name": "Beban Bunga",
+    "category": "beban_lain",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "8-80001",
+    "name": "Provisi",
+    "category": "beban_lain",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "8-80002",
+    "name": "Beban Pajak PPH",
+    "category": "beban_lain",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "9-90000",
+    "name": "Beban BHP USO",
+    "category": "beban_bhp_uso",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "9-90001",
+    "name": "Biaya Kerugian",
+    "category": "beban_bhp_uso",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10008",
+    "name": "BSI",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10009",
+    "name": "PERMATA BANK 9857053300",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10010",
+    "name": "BNI",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "1-10101",
+    "name": "Piutang Belum Ditagih",
+    "category": "aset",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "6-60215",
+    "name": "Denda",
+    "category": "biaya_operasional",
+    "normal_balance": "D",
+    "parent_code": null
+  },
+  {
+    "code": "3-31999",
+    "name": "Selisih Migrasi Data Excel",
+    "category": "ekuitas",
+    "normal_balance": "K",
+    "parent_code": null
+  },
+  {
+    "code": "4-40101.4",
+    "name": "Reaktivasi",
+    "category": "pendapatan",
+    "normal_balance": "K",
+    "parent_code": "4-40101"
+  },
+  {
+    "code": "5-50202.8",
+    "name": "Biaya Putus Kontrak",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50202"
+  },
+  {
+    "code": "5-50203.7",
+    "name": "Biaya alat homepas",
+    "category": "biaya_produksi",
+    "normal_balance": "D",
+    "parent_code": "5-50203"
+  }
+]

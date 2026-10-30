@@ -1,0 +1,165 @@
+<?php
+
+use App\Models\Account;
+use App\Models\Asset;
+use App\Models\Journal;
+use App\Models\Period;
+use App\Models\User;
+use App\Services\DepreciationService;
+
+beforeEach(function () {
+    $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
+    $this->admin = User::factory()->create(['role' => 'admin']);
+    $this->operator = User::factory()->create(['role' => 'operator']);
+
+    $this->period = Period::create(['year' => 2026, 'month' => 10, 'status' => 'open']);
+
+    $this->assetAccount = Account::create([
+        'code' => '1100', 'name' => 'Peralatan', 'category' => 'aset',
+        'normal_balance' => 'D', 'is_active' => true,
+    ]);
+    $this->accumAccount = Account::create([
+        'code' => '1200', 'name' => 'Akumulasi Penyusutan Peralatan', 'category' => 'aset',
+        'normal_balance' => 'K', 'is_active' => true,
+    ]);
+    $this->expenseAccount = Account::create([
+        'code' => '6100', 'name' => 'Beban Penyusutan', 'category' => 'biaya_operasional',
+        'normal_balance' => 'D', 'is_active' => true,
+    ]);
+});
+
+function createDepAsset($assetAccount, $accumAccount, $expenseAccount, array $overrides = []): Asset
+{
+    return Asset::create(array_merge([
+        'code' => 'AST-001',
+        'name' => 'Router Core',
+        'asset_account_id' => $assetAccount->id,
+        'accumulated_depreciation_account_id' => $accumAccount->id,
+        'expense_account_id' => $expenseAccount->id,
+        'acquisition_cost' => 12000000,
+        'acquisition_date' => '2026-01-01',
+        'useful_life_months' => 36,
+        'salvage_value' => 0,
+        'is_active' => true,
+    ], $overrides));
+}
+
+test('admin can create asset via form', function () {
+    $response = $this->actingAs($this->admin)->post('/assets', [
+        'code' => 'AST-001',
+        'name' => 'Router Core',
+        'asset_account_id' => $this->assetAccount->id,
+        'accumulated_depreciation_account_id' => $this->accumAccount->id,
+        'expense_account_id' => $this->expenseAccount->id,
+        'acquisition_cost' => 12000000,
+        'acquisition_date' => '2026-01-01',
+        'useful_life_months' => 36,
+        'salvage_value' => 0,
+        'is_active' => '1',
+    ]);
+
+    $response->assertRedirect(route('assets.index'));
+    $this->assertDatabaseHas('assets', ['code' => 'AST-001', 'acquisition_cost' => 12000000]);
+});
+
+test('operator cannot manage assets', function () {
+    $this->actingAs($this->operator)->post('/assets', [
+        'code' => 'AST-X', 'name' => 'X',
+        'asset_account_id' => $this->assetAccount->id,
+        'accumulated_depreciation_account_id' => $this->accumAccount->id,
+        'expense_account_id' => $this->expenseAccount->id,
+        'acquisition_cost' => 100, 'acquisition_date' => '2026-01-01',
+        'useful_life_months' => 12,
+    ])->assertStatus(403);
+
+    $this->actingAs($this->operator)->get('/assets')->assertStatus(403);
+});
+
+test('straight line monthly depreciation is calculated', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount);
+
+    expect($asset->straightLineMonthly())->toBe(333333.33);
+});
+
+test('generate depreciation creates balanced draft journal', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount);
+
+    $service = app(DepreciationService::class);
+    $journal = $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
+
+    expect($journal->type)->toBe('depreciation')
+        ->and($journal->status)->toBe('draft')
+        ->and((float) $journal->total_debit)->toBe(333333.33)
+        ->and($journal->isBalanced())->toBeTrue();
+
+    $this->assertDatabaseHas('journal_lines', [
+        'journal_id' => $journal->id,
+        'account_id' => $this->expenseAccount->id,
+        'debit' => 333333.33,
+    ]);
+    $this->assertDatabaseHas('journal_lines', [
+        'journal_id' => $journal->id,
+        'account_id' => $this->accumAccount->id,
+        'credit' => 333333.33,
+    ]);
+});
+
+test('generate depreciation twice for same period is rejected', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount);
+
+    $service = app(DepreciationService::class);
+    $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
+
+    $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
+})->throws(Illuminate\Validation\ValidationException::class);
+
+test('generate via HTTP for all assets skips fully depreciated', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
+        'acquisition_cost' => 100,
+        'useful_life_months' => 1,
+    ]);
+
+    $response = $this->actingAs($this->admin)->post('/assets/generate-depreciation', [
+        'year' => 2026, 'month' => 10,
+    ]);
+
+    $response->assertRedirect(route('journals.index', ['type' => 'depreciation']));
+    // jurnal dibuat 100 (cost 100, umur 1 bulan)
+    $this->assertDatabaseHas('journals', ['type' => 'depreciation', 'total_debit' => 100]);
+});
+
+test('accumulated depreciation and book value reflect approved journals', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount);
+
+    $service = app(DepreciationService::class);
+    $journal = $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
+
+    // draft: belum terhitung
+    expect($asset->accumulatedDepreciation())->toBe(0.0);
+
+    $journal->update(['status' => 'approved', 'approved_by' => $this->admin->id, 'approved_at' => now()]);
+
+    expect($asset->accumulatedDepreciation())->toBe(333333.33)
+        ->and($asset->bookValue())->toBe(11666666.67);
+});
+
+test('asset activity is logged', function () {
+    $this->actingAs($this->admin)->post('/assets', [
+        'code' => 'AST-001',
+        'name' => 'Router Core',
+        'asset_account_id' => $this->assetAccount->id,
+        'accumulated_depreciation_account_id' => $this->accumAccount->id,
+        'expense_account_id' => $this->expenseAccount->id,
+        'acquisition_cost' => 12000000,
+        'acquisition_date' => '2026-01-01',
+        'useful_life_months' => 36,
+        'is_active' => '1',
+    ]);
+
+    expect(
+        Spatie\Activitylog\Models\Activity::where('log_name', 'aset')
+            ->where('description', 'like', '%AST-001%')
+            ->where('causer_id', $this->admin->id)
+            ->exists()
+    )->toBeTrue();
+});

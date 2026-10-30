@@ -1,0 +1,359 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Account;
+use App\Support\BulkParser;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class AccountController extends Controller
+{
+    /** Prefix kode akun per kategori (dari struktur Excel). */
+    public const CATEGORY_PREFIX = [
+        'aset' => '1',
+        'hutang' => '2',
+        'ekuitas' => '3',
+        'pendapatan' => '4',
+        'biaya_produksi' => '5',
+        'biaya_operasional' => '6',
+        'pendapatan_lain' => '7',
+        'beban_lain' => '8',
+        'beban_bhp_uso' => '9',
+    ];
+
+    public const CATEGORY_LABEL = [
+        'aset' => 'Aset',
+        'hutang' => 'Hutang',
+        'ekuitas' => 'Ekuitas',
+        'pendapatan' => 'Pendapatan',
+        'biaya_produksi' => 'Biaya Produksi',
+        'biaya_operasional' => 'Biaya Operasional',
+        'pendapatan_lain' => 'Pendapatan Lain',
+        'beban_lain' => 'Beban Lain',
+        'beban_bhp_uso' => 'Beban BHP USO',
+    ];
+
+    public function index(Request $request): View
+    {
+        $query = Account::query()
+            ->when($request->filled('category'), fn ($q, $cat) => $q->where('category', $cat))
+            ->when($request->filled('search'), fn ($q, $search) => $q->where(fn ($w) => $w
+                ->where('name', 'ilike', "%{$search}%")
+                ->orWhere('code', 'ilike', "%{$search}%")))
+            ->when($request->boolean('include_inactive') === false, fn ($q) => $q->where('is_active', true))
+            ->orderBy('code');
+
+        $accounts = $query->with('parent')->get();
+
+        // Build tree structure
+        $tree = $this->buildTree($accounts);
+
+        return view('accounts.index', [
+            'tree' => $tree,
+            'flat' => $accounts,
+            'total' => $accounts->count(),
+            'parents' => Account::where('is_active', true)->orderBy('code')->get(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('accounts.create', [
+            'parents' => Account::where('is_active', true)->orderBy('code')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:20', 'regex:/^[0-9-]+$/', 'unique:accounts,code'],
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'in:'.implode(',', array_keys(self::CATEGORY_PREFIX))],
+            'normal_balance' => ['required', 'in:D,K'],
+            'parent_id' => ['nullable', 'exists:accounts,id'],
+            'report_note' => ['nullable', 'string', 'max:500'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $this->validatePrefix($validated['code'], $validated['category']);
+
+        $account = Account::create($validated + ['is_active' => $validated['is_active'] ?? false]);
+
+        activity('akun')
+            ->performedOn($account)
+            ->causedBy($request->user())
+            ->withProperties(['code' => $account->code, 'name' => $account->name, 'category' => $account->category])
+            ->log("Membuat akun {$account->code} {$account->name}");
+
+        $redirect = redirect()->route('accounts.index')->with('success', 'Akun berhasil dibuat.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => 'Akun berhasil dibuat.', 'redirect' => route('accounts.index')]);
+        }
+
+        return $redirect;
+    }
+
+    /**
+     * Bulk create akun dari teks paste Excel.
+     * Format kolom: kode \t nama \t kategori \t normal_balance (D/K, opsional) \t kode_induk (opsional) \t catatan_laporan (opsional)
+     */
+    public function bulkStore(Request $request): JsonResponse
+    {
+        $rows = BulkParser::skipHeader(BulkParser::parse((string) $request->input('data', '')));
+
+        if (count($rows) === 0) {
+            return response()->json(['ok' => false, 'errors' => [['row' => 0, 'message' => 'Tidak ada baris data yang terbaca.']]], 422);
+        }
+
+        $errors = [];
+        $valid = [];
+        $seenCodes = [];
+
+        foreach ($rows as $i => $cols) {
+            $row = $i + 1;
+            $code = $cols[0] ?? '';
+            $name = $cols[1] ?? '';
+            $category = mb_strtolower($cols[2] ?? '');
+            $normalBalance = strtoupper($cols[3] ?? '');
+            $parentCode = $cols[4] ?? '';
+            $reportNote = $cols[5] ?? '';
+
+            if ($code === '' || $name === '') {
+                $errors[] = ['row' => $row, 'message' => 'Kode dan nama akun wajib diisi.'];
+                continue;
+            }
+
+            if (! preg_match('/^[0-9-]+$/', $code)) {
+                $errors[] = ['row' => $row, 'message' => "Kode '{$code}' hanya boleh angka dan tanda hubung."];
+                continue;
+            }
+
+            // Kategori: terima key atau label
+            $categoryKey = $this->resolveCategory($category);
+            if ($categoryKey === null) {
+                $errors[] = ['row' => $row, 'message' => "Kategori '{$category}' tidak dikenal. Gunakan: ".implode(', ', array_keys(self::CATEGORY_PREFIX)).' atau labelnya.'];
+                continue;
+            }
+
+            if (! str_starts_with($code, self::CATEGORY_PREFIX[$categoryKey])) {
+                $errors[] = ['row' => $row, 'message' => "Kode '{$code}' harus diawali '".self::CATEGORY_PREFIX[$categoryKey]."' untuk kategori {$categoryKey}."];
+                continue;
+            }
+
+            // Normal balance: default derive dari kategori
+            if ($normalBalance === '') {
+                $normalBalance = in_array($categoryKey, ['aset', 'biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso']) ? 'D' : 'K';
+            }
+            if (! in_array($normalBalance, ['D', 'K'])) {
+                $errors[] = ['row' => $row, 'message' => "Saldo normal '{$normalBalance}' harus D atau K."];
+                continue;
+            }
+
+            if (isset($seenCodes[$code]) || Account::where('code', $code)->exists()) {
+                $errors[] = ['row' => $row, 'message' => "Kode '{$code}' sudah ada (duplikat)."];
+                continue;
+            }
+            $seenCodes[$code] = true;
+
+            $valid[] = [
+                'code' => $code,
+                'name' => $name,
+                'category' => $categoryKey,
+                'normal_balance' => $normalBalance,
+                'parent_code' => $parentCode,
+                'report_note' => $reportNote !== '' ? $reportNote : null,
+                'row' => $row,
+            ];
+        }
+
+        // Resolve parent codes: parent bisa di DB atau di batch ini.
+        // Insert parent dulu (topological order) supaya child dapat parent_id.
+        $parentIds = [];
+        foreach ($valid as $v) {
+            if ($v['parent_code'] === '') {
+                continue;
+            }
+            $parent = Account::where('code', $v['parent_code'])->first();
+            if ($parent) {
+                $parentIds[$v['code']] = $parent->id;
+            } elseif (isset($seenCodes[$v['parent_code']])) {
+                // Parent ada di batch ini — akan di-resolve saat insert berurutan
+                $parentIds[$v['code']] = null;
+            } else {
+                $errors[] = ['row' => $v['row'], 'message' => "Kode induk '{$v['parent_code']}' tidak ditemukan."];
+                $v['invalid'] = true;
+            }
+        }
+        $valid = array_values(array_filter($valid, fn ($v) => ! ($v['invalid'] ?? false)));
+
+        if (count($errors) > 0) {
+            return response()->json(['ok' => false, 'errors' => $errors], 422);
+        }
+
+        $created = DB::transaction(function () use ($valid, $parentIds, $request) {
+            $count = 0;
+            $batchIds = [];
+            foreach ($valid as $v) {
+                $parentId = $parentIds[$v['code']] ?? null;
+                if ($parentId === null && $v['parent_code'] !== '' && isset($batchIds[$v['parent_code']])) {
+                    $parentId = $batchIds[$v['parent_code']];
+                }
+                $account = Account::create([
+                    'code' => $v['code'],
+                    'name' => $v['name'],
+                    'category' => $v['category'],
+                    'normal_balance' => $v['normal_balance'],
+                    'parent_id' => $parentId,
+                    'report_note' => $v['report_note'],
+                    'is_active' => true,
+                ]);
+                $batchIds[$v['code']] = $account->id;
+                $count++;
+            }
+
+            activity('akun')
+                ->causedBy($request->user())
+                ->withProperties(['jumlah' => $count, 'contoh' => array_slice(array_column($valid, 'code'), 0, 10)])
+                ->log("Bulk input {$count} akun");
+
+            return $count;
+        });
+
+        redirect()->route('accounts.index')->with('success', "Bulk input {$created} akun berhasil.");
+
+        return response()->json(['ok' => true, 'created' => $created, 'redirect' => route('accounts.index')]);
+    }
+
+    public function edit(Account $account): View
+    {
+        return view('accounts.edit', [
+            'account' => $account,
+            'parents' => Account::where('is_active', true)
+                ->where('id', '!=', $account->id)
+                ->orderBy('code')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Account $account): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:20', 'regex:/^[0-9-]+$/', 'unique:accounts,code,'.$account->id],
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'in:'.implode(',', array_keys(self::CATEGORY_PREFIX))],
+            'normal_balance' => ['required', 'in:D,K'],
+            'parent_id' => ['nullable', 'exists:accounts,id'],
+            'report_note' => ['nullable', 'string', 'max:500'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $this->validatePrefix($validated['code'], $validated['category']);
+
+        // Guard: parent cannot be self or descendant
+        if (! empty($validated['parent_id']) && $this->isDescendant($account, (int) $validated['parent_id'])) {
+            return redirect()->route('accounts.edit', $account)
+                ->with('error', 'Parent tidak valid: akun tidak boleh menjadi parent dari dirinya sendiri atau turunannya.');
+        }
+
+        $account->update($validated + ['is_active' => $validated['is_active'] ?? false]);
+
+        activity('akun')
+            ->performedOn($account)
+            ->causedBy($request->user())
+            ->withProperties(['code' => $account->code, 'perubahan' => $account->getChanges()])
+            ->log("Mengubah akun {$account->code}");
+
+        return redirect()->route('accounts.index')->with('success', 'Akun berhasil diperbarui.');
+    }
+
+    /**
+     * Nonaktifkan akun (soft state, tidak hapus agar histori jurnal aman).
+     */
+    public function destroy(Account $account): RedirectResponse
+    {
+        if ($account->children()->exists()) {
+            return redirect()->route('accounts.index')
+                ->with('error', 'Akun memiliki sub-akun. Nonaktifkan sub-akun terlebih dahulu.');
+        }
+
+        if ($account->journalLines()->exists()) {
+            $account->update(['is_active' => false]);
+
+            return redirect()->route('accounts.index')
+                ->with('success', 'Akun memiliki histori jurnal ? dinonaktifkan (bukan dihapus) agar saldo historis tetap terjaga.');
+        }
+
+        $account->delete();
+
+        return redirect()->route('accounts.index')->with('success', 'Akun berhasil dihapus.');
+    }
+
+    private function validatePrefix(string $code, string $category): void
+    {
+        $prefix = self::CATEGORY_PREFIX[$category];
+        if (! str_starts_with($code, $prefix)) {
+            abort(422, "Kode akun untuk kategori {$category} harus diawali '{$prefix}'.");
+        }
+    }
+
+    private function resolveCategory(string $input): ?string
+    {
+        $input = trim(mb_strtolower($input));
+        if ($input === '') {
+            return null;
+        }
+
+        if (array_key_exists($input, self::CATEGORY_PREFIX)) {
+            return $input;
+        }
+
+        foreach (self::CATEGORY_LABEL as $key => $label) {
+            if (mb_strtolower($label) === $input) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    private function isDescendant(Account $account, int $candidateParentId): bool
+    {
+        if ($account->id === $candidateParentId) {
+            return true;
+        }
+
+        $childIds = $account->children()->pluck('id');
+
+        foreach ($childIds as $childId) {
+            if ($childId === $candidateParentId) {
+                return true;
+            }
+            $child = Account::find($childId);
+            if ($child && $this->isDescendant($child, $candidateParentId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function buildTree($accounts, $parentId = null): array
+    {
+        $branch = [];
+        foreach ($accounts as $account) {
+            if ($account->parent_id === $parentId) {
+                $children = $this->buildTree($accounts, $account->id);
+                $branch[] = [
+                    'account' => $account,
+                    'children' => $children,
+                ];
+            }
+        }
+
+        return $branch;
+    }
+}
