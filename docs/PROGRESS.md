@@ -1,4 +1,4 @@
-## 2026-10-28 — Dark / Light Mode (neumorphism theme-aware)
+# 2026-10-28 — Dark / Light Mode (neumorphism theme-aware)
 
 - `resources/css/app.css` di-rewrite penuh ke design system berbasis CSS variables: token `:root` (light) & `.dark` (dark) untuk surface, shadow neumorphic, teks, border tabel, badge, chip, flash, overlay.
 - `tailwind.config.js`: `darkMode: 'class'` + surface diubah ke pola `rgb(var(--surface-rgb) / <alpha-value>)` agar `bg-surface` / `bg-surface-light/60` otomatis mengikuti tema.
@@ -613,3 +613,22 @@ AST-TEST-001, akun 6-60599 ? periode 2026-10 terpisah dari data Excel (2023/2025
 
 - `UsersSeeder` kini membuat 4 user: master_admin (`master@megadata.local`, tenant_id NULL) + 3 user tenant. Environment baru (fresh migrate + seed) langsung punya akun platform SaaS.
 - Seeder dijalankan ke production DB (idempotent via updateOrCreate) — terverifikasi: id=4, role=master_admin, tenant NULL, password match.
+
+---
+
+## 30 Okt 2026 (malam) — DOKUMENTASI DIPERBAIKI + PUSH GITHUB
+
+### Dokumentasi (4 file)
+- **fm-megadata/README.md**: rewrite total dari boilerplate Laravel → project-specific (fitur, role & hirarki, tech stack, instalasi, akun default 4 user, testing, struktur repo, pointer DEPLOYMENT.md).
+- **docs/DEPLOYMENT.md**: fix `UserSeeder` → `UsersSeeder` + `db:seed --force` (DatabaseSeeder: users + tax rates + templates); tabel user 4 akun termasuk master admin; section baru §0 struktur repo (docroot = fm-megadata/public) & §4 SaaS multi-tenant (onboarding, trial 14 hari, plan limit, suspend, switch); pgsql wajib di .env; troubleshooting + blank page (asset build) & tenant suspended.
+- **docs/WORKFLOW-ROLES.md**: 3 → 4 role (master_admin level 0); §1.1 hirarki level-based (route role:X = level minimum, master bypass, canManage/canAssignRole, guard super admin terakhir); matriks permission + kolom Master Admin + baris 22 platform SaaS; §3.0 jobdesk master admin; audit log + platform SaaS; §10 tambahan SaaS 30 Okt.
+- **docs/UAT-CHECKLIST.md**: 3 → 4 akun; section A + self-edit profil (nama/email, role read-only, email duplikat) + guard super admin terakhir; section H baru Platform SaaS (master admin: buat tenant, trial, plan, switch, suspend, isolasi); sign-off 4 role; go-live A–H.
+
+### Git & GitHub
+- Root `.gitignore` baru: exclude `*.xlsx`/`*.xls` (data keuangan nyata BUMDes — PRIVASI), `images.jfif` (logo sudah di public/images/), Thumbs.db/.DS_Store.
+- `git init` di project root → 378 file staged (fm-megadata/.gitignore otomatis exclude .env, vendor, node_modules, database.sqlite, .codex, .zed) → commit `4320549` "Initial commit: MEGADATA ISP Finance Management (SaaS multi-tenant)".
+- Remote `origin` = https://github.com/rasiharunart1/megadata_finance.git; branch rename master → main; force-push (remote sebelumnya hanya stub README 18 byte).
+- **Repo diubah ke PRIVATE** (keputusan user) karena commit berisi JSON seeder data historis BUMDes (journals_2023.json dst.) — diverifikasi 404 dari akses anonim.
+- Verifikasi push via GitHub API: root repo berisi .gitignore, docs/, fm-megadata/, tasks/, ui-reference/ — sesuai lokal.
+
+**Status: siap deploy.** Langkah berikutnya: siapkan server (VPS/shared hosting), ikuti docs/DEPLOYMENT.md §0–§3.
