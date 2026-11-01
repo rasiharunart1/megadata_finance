@@ -38,6 +38,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Security headers untuk semua response (web + api)
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
+        // Trust proxy headers (X-Forwarded-Proto, dll.) dari Cloudflare/nginx.
+        // Tanpa ini Laravel menganggap request http (CF -> origin via http),
+        // sehingga route()/url() menghasilkan http:// -> mixed-content warning
+        // dan body POST hilang saat redirect http -> https (menyebabkan 405).
+        $middleware->trustProxies(at: '*');
+
         // Rate limit global untuk API
         $middleware->throttleApi('60,1');
     })
