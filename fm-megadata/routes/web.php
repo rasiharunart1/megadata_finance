@@ -99,14 +99,18 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('/audit-logs/{activity}', [AuditLogController::class, 'show'])->name('audit-logs.show');
 
+    Route::delete('/journal-templates/bulk-destroy', [JournalTemplateController::class, 'bulkDestroy'])->name('journal-templates.bulk-destroy');
     Route::resource('journal-templates', JournalTemplateController::class)->except(['show']);
     Route::post('/journal-templates/bulk-update', [JournalTemplateController::class, 'bulkUpdate'])->name('journal-templates.bulk-update');
+    Route::delete('/vendors/bulk-destroy', [VendorController::class, 'bulkDestroy'])->name('vendors.bulk-destroy');
     Route::resource('vendors', VendorController::class)->except(['show']);
     Route::post('/vendors/bulk', [VendorController::class, 'bulkStore'])->name('vendors.bulk');
     Route::post('/vendors/bulk-update', [VendorController::class, 'bulkUpdate'])->name('vendors.bulk-update');
+    Route::delete('/tax-rates/bulk-destroy', [TaxRateController::class, 'bulkDestroy'])->name('tax-rates.bulk-destroy');
     Route::resource('tax-rates', TaxRateController::class)->except(['show']);
     Route::post('/tax-rates/bulk', [TaxRateController::class, 'bulkStore'])->name('tax-rates.bulk');
     Route::post('/tax-rates/bulk-update', [TaxRateController::class, 'bulkUpdate'])->name('tax-rates.bulk-update');
+    Route::delete('/assets/bulk-destroy', [AssetController::class, 'bulkDestroy'])->name('assets.bulk-destroy');
     Route::resource('assets', AssetController::class)->except(['show']);
     Route::post('/assets/bulk', [AssetController::class, 'bulkStore'])->name('assets.bulk');
     Route::post('/assets/bulk-update', [AssetController::class, 'bulkUpdate'])->name('assets.bulk-update');

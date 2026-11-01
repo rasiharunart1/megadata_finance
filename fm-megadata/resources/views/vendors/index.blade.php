@@ -58,10 +58,10 @@
                                     <a href="{{ route('vendors.edit', $vendor) }}" class="btn-secondary !px-2 !py-1 text-xs">Edit</a>
                                     @if ($vendor->is_active)
                                     <form method="POST" action="{{ route('vendors.destroy', $vendor) }}" class="inline"
-                                          onsubmit="return confirm('Nonaktifkan vendor {{ $vendor->name }}?');">
+                                          onsubmit="return confirm('Hapus permanen vendor {{ $vendor->name }}? Tindakan ini tidak dapat dibatalkan.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Nonaktifkan</button>
+                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Hapus</button>
                                     </form>
                                     @endif
                                 </td>
@@ -88,6 +88,7 @@
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('vendors.bulk-update').'?action=activate\', \'Aktifkan semua vendor yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
                 .'<button type="button" onclick="bulkSubmit(\''.route('vendors.bulk-update').'?action=deactivate\', \'Nonaktifkan semua vendor yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('vendors.bulk-destroy').'\', \'Hapus permanen semua vendor yang dipilih? Tindakan ini tidak dapat dibatalkan.\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
             ),
         ])
     @endif

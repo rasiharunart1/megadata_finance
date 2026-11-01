@@ -277,17 +277,38 @@ class AssetController extends Controller
         return redirect()->route('assets.index')->with('success', "Aset {$asset->code} berhasil diperbarui.");
     }
 
+    /**
+     * Hapus aset — dinamis: aset dengan histori penyusutan dinonaktifkan
+     * (menjaga integritas jurnal), aset tanpa histori dihapus permanen.
+     */
     public function destroy(Request $request, Asset $asset): RedirectResponse
     {
-        $asset->update(['is_active' => false]);
+        $code = $asset->code;
 
-        activity('aset')
-            ->performedOn($asset)
-            ->causedBy($request->user())
-            ->withProperties(['code' => $asset->code])
-            ->log("Menonaktifkan aset {$asset->code}");
+        if ($asset->accumulatedDepreciation() > 0) {
+            $asset->update(['is_active' => false]);
 
-        return redirect()->route('assets.index')->with('success', "Aset {$asset->code} dinonaktifkan.");
+            activity('aset')
+                ->performedOn($asset)
+                ->causedBy($request->user())
+                ->withProperties(['code' => $code, 'is_active' => false])
+                ->log("Menonaktifkan aset {$code} (memiliki histori penyusutan)");
+
+            return redirect()->route('assets.index')
+                ->with('warning', "Aset {$code} memiliki histori penyusutan — dinonaktifkan, bukan dihapus, agar histori jurnal tetap utuh.");
+        }
+
+        DB::transaction(function () use ($asset, $code, $request) {
+            activity('aset')
+                ->performedOn($asset)
+                ->causedBy($request->user())
+                ->withProperties(['code' => $code])
+                ->log("Menghapus aset {$code} (permanen)");
+
+            $asset->delete();
+        });
+
+        return redirect()->route('assets.index')->with('success', "Aset {$code} berhasil dihapus permanen.");
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====
@@ -334,6 +355,54 @@ class AssetController extends Controller
         $message = "Bulk update: {$updated} aset {$verb}.";
         if ($skipped > 0) {
             $message .= " {$skipped} dilewati (status sudah sesuai).";
+        }
+
+        return redirect()->route('assets.index')->with('success', $message);
+    }
+
+    /**
+     * Bulk hapus aset — dinamis: aset dengan histori penyusutan dinonaktifkan,
+     * aset tanpa histori dihapus permanen.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        [$deleted, $deactivated] = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $deactivated = 0;
+            $assets = Asset::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($assets as $asset) {
+                if ($asset->accumulatedDepreciation() > 0) {
+                    $asset->update(['is_active' => false]);
+
+                    activity('aset')
+                        ->performedOn($asset)
+                        ->causedBy($request->user())
+                        ->withProperties(['code' => $asset->code, 'is_active' => false])
+                        ->log("Menonaktifkan aset {$asset->code} (memiliki histori penyusutan)");
+
+                    $deactivated++;
+                    continue;
+                }
+
+                activity('aset')
+                    ->performedOn($asset)
+                    ->causedBy($request->user())
+                    ->withProperties(['code' => $asset->code])
+                    ->log("Menghapus aset {$asset->code} (permanen)");
+
+                $asset->delete();
+                $deleted++;
+            }
+
+            return [$deleted, $deactivated];
+        });
+
+        $message = "Bulk hapus: {$deleted} aset dihapus permanen.";
+        if ($deactivated > 0) {
+            $message .= " {$deactivated} dinonaktifkan (memiliki histori penyusutan).";
         }
 
         return redirect()->route('assets.index')->with('success', $message);

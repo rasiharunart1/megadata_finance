@@ -565,3 +565,245 @@ test('browser form spoofing reaches bulk destroy routes', function (string $url,
     'signatories' => ['/signatories/bulk-destroy', 'super_admin'],
     'bumdes-adjustments' => ['/bumdes-adjustments/bulk-destroy', 'admin'],
 ]);
+
+// ---------- JOURNAL TEMPLATES DELETE (permanen) ----------
+
+test('delete journal template permanently removes template and lines', function () {
+    $template = JournalTemplate::create(['name' => 'Template Kas', 'description' => 'Uji', 'is_active' => true]);
+    $template->lines()->createMany([
+        ['account_id' => $this->cash->id, 'side' => 'debit', 'amount_type' => 'fixed', 'amount' => 100000, 'line_order' => 1],
+        ['account_id' => $this->revenue->id, 'side' => 'credit', 'amount_type' => 'fixed', 'amount' => 100000, 'line_order' => 2],
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete("/journal-templates/{$template->id}");
+
+    $response->assertRedirect();
+    expect(JournalTemplate::find($template->id))->toBeNull();
+    expect(\App\Models\JournalTemplateLine::where('journal_template_id', $template->id)->count())->toBe(0);
+});
+
+test('bulk destroy journal templates as admin', function () {
+    $t1 = JournalTemplate::create(['name' => 'Template A', 'description' => 'Uji', 'is_active' => true]);
+    $t2 = JournalTemplate::create(['name' => 'Template B', 'description' => 'Uji', 'is_active' => true]);
+
+    $response = $this->actingAs($this->admin)->delete('/journal-templates/bulk-destroy', [
+        'ids' => [$t1->id, $t2->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(JournalTemplate::find($t1->id))->toBeNull();
+    expect(JournalTemplate::find($t2->id))->toBeNull();
+});
+
+test('operator cannot bulk destroy journal templates', function () {
+    $t1 = JournalTemplate::create(['name' => 'Template A', 'description' => 'Uji', 'is_active' => true]);
+
+    $response = $this->actingAs($this->operator)->delete('/journal-templates/bulk-destroy', [
+        'ids' => [$t1->id],
+    ]);
+
+    $response->assertForbidden();
+    expect(JournalTemplate::find($t1->id))->not->toBeNull();
+});
+
+// ---------- TAX RATES DELETE (permanen) ----------
+
+test('delete tax rate permanently', function () {
+    $taxRate = TaxRate::create(['name' => 'PPN', 'rate' => 11, 'effective_from' => '2026-01-01', 'is_active' => true]);
+
+    $response = $this->actingAs($this->admin)->delete("/tax-rates/{$taxRate->id}");
+
+    $response->assertRedirect();
+    expect(TaxRate::find($taxRate->id))->toBeNull();
+});
+
+test('bulk destroy tax rates as admin', function () {
+    $t1 = TaxRate::create(['name' => 'PPN', 'rate' => 11, 'effective_from' => '2026-01-01', 'is_active' => true]);
+    $t2 = TaxRate::create(['name' => 'PPh', 'rate' => 2, 'effective_from' => '2026-01-01', 'is_active' => true]);
+
+    $response = $this->actingAs($this->admin)->delete('/tax-rates/bulk-destroy', [
+        'ids' => [$t1->id, $t2->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(TaxRate::find($t1->id))->toBeNull();
+    expect(TaxRate::find($t2->id))->toBeNull();
+});
+
+test('operator cannot bulk destroy tax rates', function () {
+    $t1 = TaxRate::create(['name' => 'PPN', 'rate' => 11, 'effective_from' => '2026-01-01', 'is_active' => true]);
+
+    $response = $this->actingAs($this->operator)->delete('/tax-rates/bulk-destroy', [
+        'ids' => [$t1->id],
+    ]);
+
+    $response->assertForbidden();
+    expect(TaxRate::find($t1->id))->not->toBeNull();
+});
+
+// ---------- VENDORS DELETE (permanen) ----------
+
+test('delete vendor permanently', function () {
+    $vendor = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
+
+    $response = $this->actingAs($this->admin)->delete("/vendors/{$vendor->id}");
+
+    $response->assertRedirect();
+    expect(Vendor::find($vendor->id))->toBeNull();
+});
+
+test('bulk destroy vendors as admin', function () {
+    $v1 = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
+    $v2 = Vendor::create(['name' => 'Vendor B', 'type' => 'customer', 'is_active' => true]);
+
+    $response = $this->actingAs($this->admin)->delete('/vendors/bulk-destroy', [
+        'ids' => [$v1->id, $v2->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(Vendor::find($v1->id))->toBeNull();
+    expect(Vendor::find($v2->id))->toBeNull();
+});
+
+test('operator cannot bulk destroy vendors', function () {
+    $v1 = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
+
+    $response = $this->actingAs($this->operator)->delete('/vendors/bulk-destroy', [
+        'ids' => [$v1->id],
+    ]);
+
+    $response->assertForbidden();
+    expect(Vendor::find($v1->id))->not->toBeNull();
+});
+
+// ---------- ASSETS DELETE (dinamis: histori penyusutan → nonaktif) ----------
+
+function makeAsset($cash, $revenue, $code = 'AST-001')
+{
+    return Asset::create([
+        'code' => $code,
+        'name' => 'Aset Uji',
+        'quantity' => 1,
+        'unit' => 'unit',
+        'asset_account_id' => $cash->id,
+        'accumulated_depreciation_account_id' => $cash->id,
+        'expense_account_id' => $revenue->id,
+        'unit_price' => 1200000,
+        'acquisition_cost' => 1200000,
+        'acquisition_date' => '2026-01-01',
+        'useful_life_months' => 60,
+        'salvage_value' => 0,
+        'method' => 'straight_line',
+        'monthly_depreciation' => 20000,
+        'is_active' => true,
+    ]);
+}
+
+test('delete asset without depreciation history permanently', function () {
+    $asset = makeAsset($this->cash, $this->revenue);
+
+    $response = $this->actingAs($this->admin)->delete("/assets/{$asset->id}");
+
+    $response->assertRedirect();
+    expect(Asset::find($asset->id))->toBeNull();
+});
+
+test('delete asset with depreciation history deactivates instead', function () {
+    $asset = makeAsset($this->cash, $this->revenue);
+
+    // Jurnal penyusutan approved → aset punya histori.
+    $journal = Journal::create([
+        'journal_no' => 'J-2026-0099',
+        'period_id' => $this->period->id,
+        'transaction_date' => '2026-01-31',
+        'type' => 'depreciation',
+        'status' => 'approved',
+        'description' => "Penyusutan aset [{$asset->code}] Aset Uji periode 2026-01",
+        'total_debit' => 20000,
+        'total_credit' => 20000,
+        'created_by' => $this->operator->id,
+    ]);
+    $journal->lines()->createMany([
+        ['account_id' => $this->revenue->id, 'debit' => 20000, 'credit' => 0, 'line_order' => 1],
+        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 20000, 'line_order' => 2],
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete("/assets/{$asset->id}");
+
+    $response->assertRedirect();
+    expect(Asset::find($asset->id))->not->toBeNull();
+    expect($asset->fresh()->is_active)->toBeFalse();
+});
+
+test('bulk destroy assets as admin', function () {
+    $a1 = makeAsset($this->cash, $this->revenue, 'AST-001');
+    $a2 = makeAsset($this->cash, $this->revenue, 'AST-002');
+
+    $response = $this->actingAs($this->admin)->delete('/assets/bulk-destroy', [
+        'ids' => [$a1->id, $a2->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(Asset::find($a1->id))->toBeNull();
+    expect(Asset::find($a2->id))->toBeNull();
+});
+
+test('bulk destroy assets with depreciation history deactivates instead', function () {
+    $a1 = makeAsset($this->cash, $this->revenue, 'AST-001');
+    $a2 = makeAsset($this->cash, $this->revenue, 'AST-002');
+
+    $journal = Journal::create([
+        'journal_no' => 'J-2026-0098',
+        'period_id' => $this->period->id,
+        'transaction_date' => '2026-01-31',
+        'type' => 'depreciation',
+        'status' => 'approved',
+        'description' => "Penyusutan aset [{$a1->code}] Aset Uji periode 2026-01",
+        'total_debit' => 20000,
+        'total_credit' => 20000,
+        'created_by' => $this->operator->id,
+    ]);
+    $journal->lines()->createMany([
+        ['account_id' => $this->revenue->id, 'debit' => 20000, 'credit' => 0, 'line_order' => 1],
+        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 20000, 'line_order' 	=> 2],
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete('/assets/bulk-destroy', [
+        'ids' => [$a1->id, $a2->id],
+    ]);
+
+    $response->assertRedirect();
+    // a1 punya histori → dinonaktifkan; a2 tanpa histori → dihapus permanen.
+    expect(Asset::find($a1->id))->not->toBeNull();
+    expect($a1->fresh()->is_active)->toBeFalse();
+    expect(Asset::find($a2->id))->toBeNull();
+});
+
+test('operator cannot bulk destroy assets', function () {
+    $a1 = makeAsset($this->cash, $this->revenue);
+
+    $response = $this->actingAs($this->operator)->delete('/assets/bulk-destroy', [
+        'ids' => [$a1->id],
+    ]);
+
+    $response->assertForbidden();
+    expect(Asset::find($a1->id))->not->toBeNull();
+});
+
+// ---------- BROWSER FORM SPOOFING (regression: bulk-destroy 405) — fitur hapus baru ----------
+
+test('browser form spoofing reaches new bulk destroy routes', function (string $url, string $guard) {
+    $user = $guard === 'super_admin' ? $this->superAdmin : $this->admin;
+
+    $response = $this->actingAs($user)->post($url, [
+        '_method' => 'DELETE',
+        'ids' => [999999],
+    ]);
+
+    $response->assertRedirect();
+})->with([
+    'journal-templates' => ['/journal-templates/bulk-destroy', 'admin'],
+    'tax-rates' => ['/tax-rates/bulk-destroy', 'admin'],
+    'vendors' => ['/vendors/bulk-destroy', 'admin'],
+    'assets' => ['/assets/bulk-destroy', 'admin'],
+]);

@@ -68,10 +68,10 @@
                                     <a href="{{ route('assets.edit', $asset) }}" class="btn-secondary !px-2 !py-1 text-xs">Edit</a>
                                     @if ($asset->is_active)
                                     <form method="POST" action="{{ route('assets.destroy', $asset) }}" class="inline"
-                                          onsubmit="return confirm('Nonaktifkan aset {{ $asset->code }}?');">
+                                          onsubmit="return confirm('Hapus aset {{ $asset->code }}? Aset dengan histori penyusutan akan dinonaktifkan, sisanya dihapus permanen.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Nonaktifkan</button>
+                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Hapus</button>
                                     </form>
                                     @endif
                                 </td>
@@ -130,6 +130,7 @@
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('assets.bulk-update').'?action=activate\', \'Aktifkan semua aset yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
                 .'<button type="button" onclick="bulkSubmit(\''.route('assets.bulk-update').'?action=deactivate\', \'Nonaktifkan semua aset yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('assets.bulk-destroy').'\', \'Hapus aset yang dipilih? Aset dengan histori penyusutan akan dinonaktifkan, sisanya dihapus permanen.\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
             ),
         ])
     @endif

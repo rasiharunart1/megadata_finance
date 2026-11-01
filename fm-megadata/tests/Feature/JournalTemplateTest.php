@@ -82,13 +82,14 @@ test('admin can update template', function () {
     expect($template->fresh()->name)->toBe('Template Revisi');
 });
 
-test('deactivate template does not delete', function () {
+test('delete template removes it permanently with its lines', function () {
     $this->actingAs($this->admin)->post('/journal-templates', templatePayload($this->cash, $this->expense, $this->ppn, $this->ap));
     $template = \App\Models\JournalTemplate::first();
 
     $response = $this->actingAs($this->admin)->delete("/journal-templates/{$template->id}");
 
     $response->assertRedirect();
-    expect($template->fresh()->is_active)->toBeFalse();
-    $this->assertDatabaseCount('journal_templates', 1);
+    expect(\App\Models\JournalTemplate::find($template->id))->toBeNull();
+    $this->assertDatabaseCount('journal_templates', 0);
+    $this->assertDatabaseCount('journal_template_lines', 0);
 });

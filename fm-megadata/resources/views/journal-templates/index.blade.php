@@ -42,10 +42,10 @@
                             <td class="text-right space-x-3">
                                 <a href="{{ route('journal-templates.edit', $template) }}" class="text-brand-600 hover:underline text-sm">Edit</a>
                                 @if ($template->is_active)
-                                    <form method="POST" action="{{ route('journal-templates.destroy', $template) }}" class="inline" onsubmit="return confirm('Nonaktifkan template ini?')">
+                                    <form method="POST" action="{{ route('journal-templates.destroy', $template) }}" class="inline" onsubmit="return confirm('Hapus permanen template {{ $template->name }}? Baris template ikut terhapus dan tindakan ini tidak dapat dibatalkan.')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-rose-600 hover:underline text-sm">Nonaktifkan</button>
+                                        <button type="submit" class="text-rose-600 hover:underline text-sm">Hapus</button>
                                     </form>
                                 @endif
                             </td>
@@ -69,6 +69,7 @@
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('journal-templates.bulk-update').'?action=activate\', \'Aktifkan semua template yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
                 .'<button type="button" onclick="bulkSubmit(\''.route('journal-templates.bulk-update').'?action=deactivate\', \'Nonaktifkan semua template yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('journal-templates.bulk-destroy').'\', \'Hapus permanen semua template yang dipilih? Tindakan ini tidak dapat dibatalkan.\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
             ),
         ])
     @endif

@@ -102,12 +102,25 @@ class JournalTemplateController extends Controller
             ->with('success', "Template {$journalTemplate->name} berhasil diperbarui.");
     }
 
+    /**
+     * Hapus permanen template (baris template ikut terhapus via cascade).
+     */
     public function destroy(JournalTemplate $journalTemplate): RedirectResponse
     {
-        $journalTemplate->update(['is_active' => false]);
+        $name = $journalTemplate->name;
+
+        DB::transaction(function () use ($journalTemplate, $name) {
+            activity('template')
+                ->performedOn($journalTemplate)
+                ->causedBy(auth()->user())
+                ->withProperties(['name' => $name, 'jumlah_baris' => $journalTemplate->lines()->count()])
+                ->log("Menghapus template {$name} (permanen)");
+
+            $journalTemplate->delete();
+        });
 
         return redirect()->route('journal-templates.index')
-            ->with('success', "Template {$journalTemplate->name} dinonaktifkan.");
+            ->with('success', "Template {$name} berhasil dihapus permanen.");
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====
@@ -157,6 +170,35 @@ class JournalTemplateController extends Controller
         }
 
         return redirect()->route('journal-templates.index')->with('success', $message);
+    }
+
+    /**
+     * Bulk hapus permanen template (baris template ikut terhapus via cascade).
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        $deleted = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $templates = JournalTemplate::whereIn('id', $ids)->with('lines')->get();
+
+            foreach ($templates as $template) {
+                activity('template')
+                    ->performedOn($template)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $template->name, 'jumlah_baris' => $template->lines->count()])
+                    ->log("Menghapus template {$template->name} (permanen)");
+
+                $template->delete();
+                $deleted++;
+            }
+
+            return $deleted;
+        });
+
+        return redirect()->route('journal-templates.index')
+            ->with('success', "Bulk hapus: {$deleted} template dihapus permanen.");
     }
 
     private function validateTemplate(Request $request): array

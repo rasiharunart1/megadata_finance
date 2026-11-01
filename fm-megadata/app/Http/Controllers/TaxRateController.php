@@ -143,17 +143,24 @@ class TaxRateController extends Controller
         return redirect()->route('tax-rates.index')->with('success', 'Tarif pajak berhasil diperbarui.');
     }
 
+    /**
+     * Hapus permanen tarif pajak.
+     */
     public function destroy(TaxRate $taxRate): RedirectResponse
     {
-        $taxRate->update(['is_active' => false]);
+        $name = $taxRate->name;
 
-        activity('pajak')
-            ->performedOn($taxRate)
-            ->causedBy(auth()->user())
-            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate])
-            ->log("Menonaktifkan tarif pajak {$taxRate->name}");
+        DB::transaction(function () use ($taxRate, $name) {
+            activity('pajak')
+                ->performedOn($taxRate)
+                ->causedBy(auth()->user())
+                ->withProperties(['name' => $name, 'rate' => $taxRate->rate])
+                ->log("Menghapus tarif pajak {$name} (permanen)");
 
-        return redirect()->route('tax-rates.index')->with('success', 'Tarif pajak dinonaktifkan.');
+            $taxRate->delete();
+        });
+
+        return redirect()->route('tax-rates.index')->with('success', "Tarif pajak {$name} berhasil dihapus permanen.");
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====
@@ -203,5 +210,34 @@ class TaxRateController extends Controller
         }
 
         return redirect()->route('tax-rates.index')->with('success', $message);
+    }
+
+    /**
+     * Bulk hapus permanen tarif pajak.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        $deleted = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $taxRates = TaxRate::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($taxRates as $taxRate) {
+                activity('pajak')
+                    ->performedOn($taxRate)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate])
+                    ->log("Menghapus tarif pajak {$taxRate->name} (permanen)");
+
+                $taxRate->delete();
+                $deleted++;
+            }
+
+            return $deleted;
+        });
+
+        return redirect()->route('tax-rates.index')
+            ->with('success', "Bulk hapus: {$deleted} tarif pajak dihapus permanen.");
     }
 }

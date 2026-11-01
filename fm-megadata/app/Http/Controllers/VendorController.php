@@ -202,17 +202,24 @@ class VendorController extends Controller
         return redirect()->route('vendors.index')->with('success', 'Vendor berhasil diperbarui.');
     }
 
+    /**
+     * Hapus permanen vendor (histori jurnal tidak terpengaruh — tidak ada FK ke vendors).
+     */
     public function destroy(Vendor $vendor): RedirectResponse
     {
-        $vendor->update(['is_active' => false]);
+        $name = $vendor->name;
 
-        activity('vendor')
-            ->performedOn($vendor)
-            ->causedBy(auth()->user())
-            ->withProperties(['name' => $vendor->name])
-            ->log("Menonaktifkan vendor {$vendor->name}");
+        DB::transaction(function () use ($vendor, $name) {
+            activity('vendor')
+                ->performedOn($vendor)
+                ->causedBy(auth()->user())
+                ->withProperties(['name' => $name, 'type' => $vendor->type])
+                ->log("Menghapus vendor {$name} (permanen)");
 
-        return redirect()->route('vendors.index')->with('success', 'Vendor dinonaktifkan (histori jurnal tetap terjaga).');
+            $vendor->delete();
+        });
+
+        return redirect()->route('vendors.index')->with('success', "Vendor {$name} berhasil dihapus permanen.");
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====
@@ -262,5 +269,34 @@ class VendorController extends Controller
         }
 
         return redirect()->route('vendors.index')->with('success', $message);
+    }
+
+    /**
+     * Bulk hapus permanen vendor (histori jurnal tidak terpengaruh — tidak ada FK ke vendors).
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validateBulkIds($request);
+
+        $deleted = DB::transaction(function () use ($ids, $request) {
+            $deleted = 0;
+            $vendors = Vendor::whereIn('id', $ids)->lockForUpdate()->get();
+
+            foreach ($vendors as $vendor) {
+                activity('vendor')
+                    ->performedOn($vendor)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $vendor->name, 'type' => $vendor->type])
+                    ->log("Menghapus vendor {$vendor->name} (permanen)");
+
+                $vendor->delete();
+                $deleted++;
+            }
+
+            return $deleted;
+        });
+
+        return redirect()->route('vendors.index')
+            ->with('success', "Bulk hapus: {$deleted} vendor dihapus permanen.");
     }
 }
