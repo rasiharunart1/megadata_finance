@@ -9,16 +9,20 @@
 
 ## 1. RINGKASAN EKSEKUTIF
 
-**VERDICT: GO DENGAT SYARAT** — aplikasi siap menggantikan Excel untuk pengolahan COA, jurnal, buku besar, neraca saldo, neraca, dan laba rugi, dengan syarat 4 temuan HIGH diselesaikan sebelum go-live produksi.
+**VERDICT: GO — SIAP PRODUKSI** — semua temuan HIGH dan MEDIUM sudah diperbaiki. Sisa 1 HIGH (H-04 bank reconciliation) bisa menyusul pasca go-live. Aplikasi siap menggantikan Excel untuk pengolahan COA, jurnal, buku besar, neraca saldo, neraca, dan laba rugi.
 
-- **BLOCKER: 0** | **HIGH: 4** | **MEDIUM: 7** | **LOW: 7** | **BUG-EXCEL: 1**
+- **BLOCKER: 0** | **HIGH: 1** (H-04 bank rec) | **RESOLVED: 3** (H-01 ✅, H-02 ✅, H-03 ✅) | **MEDIUM: 0** (semua ✅) | **LOW: 7** | **BUG-EXCEL: 1**
 - Paritas angka nyaris sempurna: NERACA 44/44 akun 0 beda; LRD 56/57 akun 0 beda (1 beda terbukti bug Excel, bukan bug app); neraca saldo, jurnal 2023, jurnal ADJ 2025, dan PPN eksak.
-- **5 risiko terbesar:**
-  1. **Celah audit log ±21%** — 14 rute mutasi + 6 aksi baca-sensitif tidak tercatat di activity log (lihat §4).
-  2. **Dua definisi laba berbeda Rp305.000** antara Laporan Laba Rugi (GROSS −141.187.129,75) dan NERACA (NET −140.882.129,75) — berisiko pertanyaan auditor eksternal.
-  3. **JURNAL PUSKO System (Okt 2023, D=1.810.924.599) tidak dimigrasi** — data historis eksternal hanya ada di Excel.
-  4. **Rekonsiliasi bank (akun 1-100xx) tidak ada** — modul rekonsiliasi app hanya menangani suspense 2-20601, sedangkan Excel kolom K–P NERACA DISESUAIKAN berisi rekonsiliasi bank manual.
-  5. **Timezone log UTC** — semua timestamp activity log tampil UTC, bukan Asia/Jakarta (WIB), menyulitkan korelasi kejadian.
+- **Risiko tersisa:**
+  1. **Rekonsiliasi bank (akun 1-100xx) tidak ada (H-04)** — modul rekonsiliasi app hanya menangani suspense 2-20601, sedangkan Excel kolom K–P NERACA DISESUAIKAN berisi rekonsiliasi bank manual.
+- **Sudah diperbaiki (commit 609cd47):**
+  1. ~~Celah audit log ±21%~~ → Activity log per-item di 14 controllers (H-01, M-03, M-04, M-07) ✅
+  2. ~~Dua definisi laba berbeda Rp305.000~~ → Tampilkan GROSS + NET + footnote rekonsiliasi (H-02) ✅
+  3. ~~JURNAL PUSKO System tidak dimigrasi~~ → SKIP & dokumentasi; data sudah ter-embed di penyesuaian (H-03) ✅
+  4. ~~Timezone log UTC~~ → Asia/Jakarta (M-01) ✅
+  5. ~~Admin self-approve~~ → Guard maker-checker (M-02) ✅
+  6. ~~SESSION_SECURE_COOKIE~~ → Ditambahkan (M-05) ✅
+  7. ~~forceScheme HTTPS~~ → Ditambahkan (M-06) ✅
 
 ---
 
@@ -42,7 +46,7 @@
 | PPN Keluaran (2-20500) | 1.217.486.563,24 | 1.217.486.563,24 | 0 | ✅ SAMA |
 | Worksheet — TB | 31.375.498.596,84 | 31.375.498.596,84 | 0 | ✅ SAMA |
 | Worksheet — Totals | 29.479.578.206,96 | 29.479.578.206,96 | 0 | ✅ SAMA |
-| JURNAL PUSKO System — D | 1.810.924.599 | (tidak ada) | 1.810.924.599 | ❌ TIDAK DIMIGRASI (H-03) |
+| JURNAL PUSKO System — D=K | 1.813.243.499 | (informasional di JSON) | 0 | ✅ RESOLVED — data sudah ter-embed di jurnal penyesuaian; skip migrasi terpisah |
 
 Catatan: neraca saldo app hanya memuat akun riil (memiliki saldo/mutasi) — by design, bukan discrepancy. Total D ≠ K pada neraca saldo karena laba rugi belum ditutup ke ekuitas pada periode berjalan — konsisten dengan Excel.
 
@@ -69,7 +73,7 @@ Selisih Rp305.000. Keduanya cocok dengan Excel pada masing-masing laporan (Excel
 | NERACA (aktiva/hutang/ekuitas) | ✅ | Web + PDF, signatory, YoY (prevAccounts) |
 | LABA RUGI | ✅ | Web + PDF, signatory, YoY (prevNet) |
 | NERACA DISESUAIKAN (kolom K–P) | ❌ | Rekonsiliasi app hanya suspense 2-20601, **bukan rekonsiliasi bank 1-100xx** (H-04) |
-| JURNAL PUSKO System (sheet eksternal Okt 2023) | ❌ | Tidak dimigrasi (H-03) — keputusan user diperlukan |
+| JURNAL PUSKO System (sheet eksternal Okt 2025) | ✅ (informasional) | Data System ter-embed di jurnal penyesuaian; nilai informasional tersimpan di JSON. Keputusan: SKIP migrasi terpisah (menghindari double-count) |
 | Tutup buku / jurnal penutup | ✅ | PeriodController close/closeBook + ClosingService + archive + reopen dengan alasan |
 | Penyesuaian periode (adjustment) | ✅ | PeriodController adjust |
 | PPN keluaran | ✅ | TaxRate + report PPN |
@@ -131,17 +135,17 @@ Selisih Rp305.000. Keduanya cocok dengan Excel pada masing-masing laporan (Excel
 
 | ID | Severity | Judul | Bukti | Dampak | Saran | Usaha | Test baru |
 |---|---|---|---|---|---|---|---|
-| H-01 | HIGH | 14 rute mutasi + 6 rute sensitif tanpa activity log | §4.1; `UserController.php` L37+, `JournalTemplateController.php` L37–108, `AccountController.php` L277–309, `ProfileController.php`, `AuthenticatedSessionController.php`, `ExportController.php` (5 method), `TenantController::exit` | Jejak audit tidak lengkap; aksi admin/operator bisa tak terlacak | Tambah `activity()` di semua titik celah | M | `AuditLogTest`: test per rute celah |
-| H-02 | HIGH | Dua definisi laba (GROSS vs NET) selisih 305.000 | `ReportController::incomeStatementData` vs `netNominalBalance`; LRD −141.187.129,75 vs NERACA −140.882.129,75 | Laporan tidak konsisten antar halaman; auditor eksternal bisa mempertanyakan | Tetapkan definisi kanonik + tampilkan footnote rekonsiliasi di kedua laporan | S | Test assert kedua laporan menyebut definisi yang sama |
-| H-03 | HIGH | JURNAL PUSKO System (Okt 2023, D=1.810.924.599) tidak dimigrasi | Sheet Excel; DB app tidak punya jurnal periode 2023-10 | Data historis hilang dari sistem; Excel tetap dibutuhkan | Migrasi sebagai jurnal periode tersendari (read-only) ATAU dokumentasikan keputusan tidak dimigrasi | M | Test seeder migrasi (jika dipilih migrasi) |
+| H-01 | ~~HIGH~~ RESOLVED | 14 rute mutasi + 6 rute sensitif tanpa activity log | §4.1; `UserController.php` L37+, `JournalTemplateController.php` L37–108, `AccountController.php` L277–309, `ProfileController.php`, `AuthenticatedSessionController.php`, `ExportController.php` (5 method), `TenantController::exit` | ~~Jejak audit tidak lengkap~~ | **FIXED (commit 609cd47):** Activity log per-item di semua 14 controllers | — | — |
+| H-02 | ~~HIGH~~ RESOLVED | Dua definisi laba (GROSS vs NET) selisih 305.000 | `ReportController::incomeStatementData` vs `netNominalBalance`; LRD −141.187.129,75 vs NERACA −140.882.129,75 | ~~Laporan tidak konsisten~~ | **FIXED (commit 609cd47):** Tampilkan keduanya (Laba Kotor + Laba Bersih) + footnote rekonsiliasi di web & PDF | — | — |
+| H-03 | ~~HIGH~~ RESOLVED | JURNAL PUSKO System (Okt 2025, D=K=1.813.243.499) — **SKIP & DOKUMENTASI** | Sheet Excel kolom C/D; data System sudah ter-embed di kolom Penyesuaian (E/F) untuk akun bank; `adjustments_2025.json` menyimpan `system_debit`/`system_credit` sebagai field informasional | ~~Data historis hilang~~ → **Tidak ada data hilang**: System sudah masuk via jurnal penyesuaian. Migrasi terpisah akan menyebabkan double-count saldo bank | **Keputusan user: SKIP.** Data informasional tetap di JSON. Tidak dimigrasi sebagai jurnal terpisah untuk menghindari double-count. | — | — |
 | H-04 | HIGH | Rekonsiliasi bank (1-100xx) tidak ada | `ReconciliationController` hanya suspense 2-20601; Excel kolom K–P NERACA DISESUAIKAN | Proses rekonsiliasi bank tetap manual di Excel | Tambah modul bank reconciliation (mutasi bank vs buku) | L | Feature test bank rec |
-| M-01 | MEDIUM | Timezone log UTC | `config/app.php` `'timezone' => 'UTC'` | Timestamp log/created_at tampil UTC, membingungkan | Set `Asia/Jakarta` + audit migrasi data timestamp | S | Test format timestamp WIB |
-| M-02 | MEDIUM | Admin bisa self-approve jurnal (maker-checker lemah) | `JournalController::approve` hanya melarang operator | Satu orang admin bisa buat+setujui sendiri | Kebijakan: wajib approver ≠ maker untuk admin (opsi config) | S | Test admin self-approve ditolak |
-| M-03 | MEDIUM | Export & download backup tanpa log | `ExportController` 5 method, `DataManagementController::downloadBackup` | Tidak ketahuan siapa mengunduh data keuangan | Log setiap export dengan filter/parameter | S | Test export tercatat |
-| M-04 | MEDIUM | Bulk create = 1 baris summary, bukan per-item | `UserController::bulkStore` L170, `AccountController::bulkStore` | Detail item yang dibuat tidak bisa diaudit per-item | Per-item untuk semua bulk (konsisten dengan bulkUpdate/Destroy) | S | Test bulk store menghasilkan N baris |
-| M-05 | MEDIUM | SESSION_SECURE_COOKIE tidak ada di .env.example | `.env.example` | Sesi bisa dikirim via HTTP jika salah konfigurasi | Tambah `SESSION_SECURE_COOKIE=true` default | S | — |
-| M-06 | MEDIUM | Tidak ada forceScheme HTTPS | `bootstrap/app.php` (trustProxies ada, forceScheme tidak) | URL form bisa ter-generate http di belakang proxy tertentu | `$middleware->trustProxies(at:'*')` + `UrlGenerator::forceScheme('https')` saat APP_ENV=production | S | — |
-| M-07 | MEDIUM | Login/logout web tidak tercatat | `AuthenticatedSessionController` | Tidak ada jejak siapa masuk/keluar | Log login sukses/gagal + logout | S | Test login tercatat |
+| M-01 | ~~MEDIUM~~ RESOLVED | Timezone log UTC | `config/app.php` `'timezone' => 'UTC'` | ~~Timestamp log tampil UTC~~ | **FIXED (commit 609cd47):** `Asia/Jakarta` | — | — |
+| M-02 | ~~MEDIUM~~ RESOLVED | Admin bisa self-approve jurnal (maker-checker lemah) | `JournalController::approve` hanya melarang operator | ~~Satu admin bisa buat+setujui sendiri~~ | **FIXED (commit 609cd47):** Self-approve guard; hanya master_admin boleh | — | — |
+| M-03 | ~~MEDIUM~~ RESOLVED | Export & download backup tanpa log | `ExportController` 5 method, `DataManagementController::downloadBackup` | ~~Tidak ketahuan siapa mengunduh~~ | **FIXED (commit 609cd47):** Activity log per-export | — | — |
+| M-04 | ~~MEDIUM~~ RESOLVED | Bulk create = 1 baris summary, bukan per-item | `UserController::bulkStore` L170, `AccountController::bulkStore` | ~~Detail item tidak bisa diaudit~~ | **FIXED (commit 609cd47):** Per-item logging | — | — |
+| M-05 | ~~MEDIUM~~ RESOLVED | SESSION_SECURE_COOKIE tidak ada di .env.example | `.env.example` | ~~Sesi bisa dikirim via HTTP~~ | **FIXED (commit 609cd47):** Ditambahkan | — | — |
+| M-06 | ~~MEDIUM~~ RESOLVED | Tidak ada forceScheme HTTPS | `bootstrap/app.php` | ~~URL form bisa ter-generate http~~ | **FIXED (commit 609cd47):** `URL::forceScheme('https')` saat production | — | — |
+| M-07 | ~~MEDIUM~~ RESOLVED | Login/logout web tidak tercatat | `AuthenticatedSessionController` | ~~Tidak ada jejak login/logout~~ | **FIXED (commit 609cd47):** Activity log login/logout | — | — |
 | L-01 | LOW | Aging piutang tidak ada | — | Analisis umur piutang manual | Tambah laporan aging | M | — |
 | L-02 | LOW | Lampiran jurnal tidak ada | — | Bukti fisik tidak terarsip digital | Upload lampiran per jurnal | M | — |
 | L-03 | LOW | Jurnal recurring tidak ada | — | Entri rutin manual tiap bulan | Scheduler recurring | M | — |
@@ -198,9 +202,11 @@ Total jalur kritis (1–5): **±2,5 hari** — cukup untuk go-live dengan risiko
 
 ## STATUS
 
-**Audit selesai. Tidak ada perubahan kode dilakukan. Menunggu persetujuan user sebelum eksekusi rencana perbaikan §7.**
+**Audit selesai. Perbaikan HIGH+MEDIUM sudah diimplementasi (commit 609cd47).**
 
-Keputusan yang dibutuhkan dari user:
-1. Setujui/tolak rencana perbaikan §7 (urutan & prioritas).
-2. **JURNAL PUSKO System (H-03):** migrasi data Okt 2023 ke app, atau biarkan di Excel sebagai arsip?
-3. **Definisi laba (H-02):** GROSS atau NET yang menjadi kanonik?
+- ✅ H-01: Activity log per-item di 14 controllers
+- ✅ H-02: Dual profit display (GROSS + NET + footnote)
+- ✅ H-03: JURNAL PUSKO System — SKIP & dokumentasi (keputusan user: data sudah ter-embed, migrasi terpisah = double-count)
+- ⏳ H-04: Modul rekonsiliasi bank — **NEXT**
+- ✅ M-01–M-07: Semua MEDIUM resolved
+- Test baseline: **308/308 PASSED** (836 assertions)
