@@ -34,25 +34,25 @@
             @include('layouts.sidebar')
 
             <div class="flex-1 flex flex-col min-w-0 transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'">
-                <!-- Topbar: floating neumorphic bar -->
-                <header class="sticky top-0 z-20 px-3 sm:px-4 pt-3">
-                    <div class="topbar h-12 px-3 gap-3">
-                        <button @click="sidebarOpen = !sidebarOpen" class="btn-secondary !px-2 !py-1.5" aria-label="Sembunyikan/tampilkan menu" :title="sidebarOpen ? 'Sembunyikan menu' : 'Tampilkan menu'">
+                <!-- Topbar: bar flat full-width -->
+                <header class="sticky top-0 z-20">
+                    <div class="topbar px-4 sm:px-6 gap-3">
+                        <button @click="sidebarOpen = !sidebarOpen" class="icon-btn" aria-label="Sembunyikan/tampilkan menu" :title="sidebarOpen ? 'Sembunyikan menu' : 'Tampilkan menu'">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
 
                         <div class="flex-1 min-w-0">
-                            <h1 class="text-[15px] font-semibold text-brand-950 truncate">{{ $title ?? 'Dashboard' }}</h1>
+                            <h1 class="text-[16px] font-semibold text-brand-950 truncate">{{ $title ?? 'Dashboard' }}</h1>
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2">
                             @if (Auth::user()->isMasterAdmin() && session('tenant_context_id'))
                             <span class="chip hidden md:inline-flex text-[11px]" title="Tenant yang sedang dikelola">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                                 {{ \App\Models\Tenant::find(session('tenant_context_id'))?->name }}
                             </span>
                             @endif
-                            <button type="button" onclick="toggleTheme()" class="btn-secondary !px-2 !py-1.5" aria-label="Ganti tema gelap/terang" title="Ganti tema gelap/terang">
+                            <button type="button" onclick="toggleTheme()" class="icon-btn" aria-label="Ganti tema gelap/terang" title="Ganti tema gelap/terang">
                                 <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                                 <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                             </button>
@@ -60,7 +60,7 @@
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
                                     <button class="flex items-center gap-2 px-1.5 py-1 rounded-xl transition-all duration-150 focus:outline-none hover:text-brand-800">
-                                        <span class="avatar w-7 h-7 text-[13px]">
+                                        <span class="avatar w-8 h-8 text-[13px]">
                                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                         </span>
                                         <span class="hidden sm:block text-[13px] font-medium text-[#2D3A4E]">{{ Auth::user()->name }}</span>

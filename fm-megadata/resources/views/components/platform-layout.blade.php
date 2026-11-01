@@ -30,9 +30,13 @@
             <!-- Sidebar platform -->
             <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
                    class="fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-[#E8EEF5] dark:border-white/10 flex flex-col transition-transform duration-200 shrink-0">
-                <div class="h-14 flex items-center gap-2.5 px-4 shrink-0">
-                    <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none dark:hidden" draggable="false">
-                    <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none hidden dark:block" draggable="false">
+                <div class="h-16 flex items-center gap-3 px-4 shrink-0">
+                    <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none dark:hidden" draggable="false">
+                    <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none hidden dark:block" draggable="false">
+                    <div class="min-w-0 leading-tight">
+                        <div class="font-display font-bold text-[17px] tracking-tight text-[#1E293B] dark:text-[#E6ECF5]">MEGADATA</div>
+                        <div class="text-[10px] text-[#8B99AC] uppercase tracking-[0.18em] font-semibold">Platform</div>
+                    </div>
                 </div>
                 <div class="mx-4 mb-2 soft-divider shrink-0"></div>
 
@@ -76,18 +80,18 @@
             </aside>
 
             <div class="flex-1 flex flex-col min-w-0 transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'">
-                <header class="sticky top-0 z-20 px-3 sm:px-4 pt-3">
-                    <div class="topbar h-12 px-3 gap-3">
-                        <button @click="sidebarOpen = !sidebarOpen" class="btn-secondary !px-2 !py-1.5" aria-label="Sembunyikan/tampilkan menu" :title="sidebarOpen ? 'Sembunyikan menu' : 'Tampilkan menu'">
+                <header class="sticky top-0 z-20">
+                    <div class="topbar px-4 sm:px-6 gap-3">
+                        <button @click="sidebarOpen = !sidebarOpen" class="icon-btn" aria-label="Sembunyikan/tampilkan menu" :title="sidebarOpen ? 'Sembunyikan menu' : 'Tampilkan menu'">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
 
                         <div class="flex-1 min-w-0">
-                            <h1 class="text-[15px] font-semibold text-brand-950 truncate">{{ $title ?? 'Platform' }}</h1>
+                            <h1 class="text-[16px] font-semibold text-brand-950 truncate">{{ $title ?? 'Platform' }}</h1>
                         </div>
 
-                        <div class="flex items-center gap-3">
-                            <button type="button" onclick="toggleTheme()" class="btn-secondary !px-2 !py-1.5" aria-label="Ganti tema gelap/terang" title="Ganti tema gelap/terang">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleTheme()" class="icon-btn" aria-label="Ganti tema gelap/terang" title="Ganti tema gelap/terang">
                                 <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                                 <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                             </button>
@@ -95,7 +99,7 @@
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
                                     <button class="flex items-center gap-2 px-1.5 py-1 rounded-xl transition-all duration-150 focus:outline-none hover:text-brand-800">
-                                        <span class="avatar w-7 h-7 text-[13px]">
+                                        <span class="avatar w-8 h-8 text-[13px]">
                                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                         </span>
                                         <span class="hidden sm:block text-[13px] font-medium text-[#2D3A4E]">{{ Auth::user()->name }}</span>

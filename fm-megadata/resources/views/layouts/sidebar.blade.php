@@ -1,9 +1,13 @@
 <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
        class="fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-[#E8EEF5] dark:border-white/10 flex flex-col transition-transform duration-200 shrink-0">
     <!-- Logo -->
-    <div class="h-14 flex items-center gap-2.5 px-4 shrink-0">
-        <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none dark:hidden" draggable="false">
-        <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none hidden dark:block" draggable="false">
+    <div class="h-16 flex items-center gap-3 px-4 shrink-0">
+        <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none dark:hidden" draggable="false">
+        <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none hidden dark:block" draggable="false">
+        <div class="min-w-0 leading-tight">
+            <div class="font-display font-bold text-[17px] tracking-tight text-[#1E293B] dark:text-[#E6ECF5]">MEGADATA</div>
+            <div class="text-[10px] text-[#8B99AC] uppercase tracking-[0.18em] font-semibold">Finance</div>
+        </div>
     </div>
     <div class="mx-4 mb-2 soft-divider shrink-0"></div>
 

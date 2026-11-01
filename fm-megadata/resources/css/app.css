@@ -186,12 +186,25 @@
         box-shadow: var(--shadow-raised-sm);
     }
 
-    /* Topbar: bar putih bersih */
+    /* Topbar: bar putih bersih flat, melebar penuh di atas konten */
     .topbar {
-        @apply rounded-2xl flex items-center;
+        @apply flex items-center h-14;
         background: rgb(var(--card-rgb));
-        border: 1px solid var(--card-border);
+        border-bottom: 1px solid var(--card-border);
         box-shadow: var(--shadow-bar);
+    }
+
+    /* Tombol ikon ghost (toggle menu, tema) */
+    .icon-btn {
+        @apply inline-flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-400/60 shrink-0;
+        color: var(--text-muted);
+    }
+    .icon-btn:hover {
+        background: rgb(var(--surface-light-rgb));
+        color: #2177B8;
+    }
+    .dark .icon-btn:hover {
+        color: #7FBCE4;
     }
 
     /* Panel dropdown / popup */
