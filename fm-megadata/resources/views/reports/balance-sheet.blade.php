@@ -1,7 +1,6 @@
 @php
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
     $balanced = abs($totalAssets - ($totalLiabilities + $totalEquity)) < 0.005;
-    $isBumdes = $version === 'bumdes';
     $approver = $signatories['approvers']->first();
     $maker = $signatories['makers']->first();
 @endphp
@@ -11,14 +10,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-brand-950">Neraca (Laporan Posisi Keuangan)</h1>
                 <p class="text-sm text-slate-500 mt-1">Posisi s.d. {{ $months[$month] }} {{ $year }}. Hanya jurnal approved.
-                    @if ($isBumdes)<span class="badge-adjustment">VERSI BUMDes</span>@endif
                 </p>
-            </div>
-            <div class="flex gap-2">
-                <a href="{{ route('reports.balance-sheet', array_filter(['year' => $year, 'month' => $month, 'version' => $isBumdes ? null : 'bumdes'])) }}"
-                   class="{{ $isBumdes ? 'btn-primary' : 'btn-secondary' }}">
-                    {{ $isBumdes ? 'Versi BUMDes' : 'Versi Standar' }} ⇄
-                </a>
             </div>
         </div>
 
@@ -36,16 +28,9 @@
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="label" for="version">Versi</label>
-                    <select id="version" name="version" class="input w-40">
-                        <option value="">Standar</option>
-                        <option value="bumdes" @selected($isBumdes)>BUMDes (penyesuaian)</option>
-                    </select>
-                </div>
                 <div class="flex items-end gap-2">
                     <button type="submit" class="btn-primary">Tampilkan</button>
-                    <a href="{{ route('exports.balance-sheet', array_filter(['year' => $year, 'month' => $month, 'version' => $isBumdes ? 'bumdes' : null])) }}" class="btn-secondary">Export PDF</a>
+                    <a href="{{ route('exports.balance-sheet', array_filter(['year' => $year, 'month' => $month])) }}" class="btn-secondary">Export PDF</a>
                 </div>
             </form>
         </div>
@@ -76,7 +61,7 @@
                                 <td class="num font-mono">{{ number_format($asset->balance, 2, ',', '.') }}</td>
                                 <td class="num font-mono text-slate-500">{{ number_format($asset->prev_balance, 2, ',', '.') }}</td>
                                 <td class="num font-mono {{ $asset->change >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">{{ $asset->change >= 0 ? '+' : '' }}{{ number_format($asset->change, 2, ',', '.') }}</td>
-                                <td class="text-xs text-slate-500">{{ $asset->report_note ?? $asset->bumdes_note }}</td>
+                                <td class="text-xs text-slate-500">{{ $asset->report_note }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="5" class="text-center text-slate-400 py-4">Belum ada data aset.</td></tr>
@@ -112,7 +97,7 @@
                                     <td class="num font-mono">{{ number_format($liability->balance, 2, ',', '.') }}</td>
                                     <td class="num font-mono text-slate-500">{{ number_format($liability->prev_balance, 2, ',', '.') }}</td>
                                     <td class="num font-mono {{ $liability->change >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">{{ $liability->change >= 0 ? '+' : '' }}{{ number_format($liability->change, 2, ',', '.') }}</td>
-                                    <td class="text-xs text-slate-500">{{ $liability->report_note ?? $liability->bumdes_note }}</td>
+                                    <td class="text-xs text-slate-500">{{ $liability->report_note }}</td>
                                 </tr>
                             @empty
                                 <tr><td colspan="5" class="text-center text-slate-400 py-4">Belum ada data hutang.</td></tr>
@@ -147,7 +132,7 @@
                                     <td class="num font-mono">{{ number_format($equity->balance, 2, ',', '.') }}</td>
                                     <td class="num font-mono text-slate-500">{{ number_format($equity->prev_balance, 2, ',', '.') }}</td>
                                     <td class="num font-mono {{ $equity->change >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">{{ $equity->change >= 0 ? '+' : '' }}{{ number_format($equity->change, 2, ',', '.') }}</td>
-                                    <td class="text-xs text-slate-500">{{ $equity->report_note ?? $equity->bumdes_note }}</td>
+                                    <td class="text-xs text-slate-500">{{ $equity->report_note }}</td>
                                 </tr>
                             @empty
                                 <tr><td colspan="5" class="text-slate-400 text-center py-2">-</td></tr>
@@ -168,32 +153,6 @@
                     </table>
                 </div>
             </div>
-
-            @if ($isBumdes && $bumdesAdjustments->isNotEmpty())
-                <div class="card lg:col-span-2">
-                    <h2 class="text-[11px] font-semibold text-brand-900 uppercase tracking-wide px-3 py-2 rounded-t-xl">PENYESUAIAN BUMDes</h2>
-                    <table class="table-fin">
-                        <thead>
-                            <tr>
-                                <th class="text-left">Kode Akun</th>
-                                <th class="text-left">Nama Akun</th>
-                                <th class="num">Nilai Penyesuaian</th>
-                                <th class="text-left">Catatan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($bumdesAdjustments as $adj)
-                                <tr>
-                                    <td class="font-mono">{{ $adj->account?->code }}</td>
-                                    <td>{{ $adj->account?->name }}</td>
-                                    <td class="num font-mono">{{ number_format((float) $adj->adjustment, 2, ',', '.') }}</td>
-                                    <td class="text-xs text-slate-500">{{ $adj->note }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
 
             <div class="card lg:col-span-2">
                 <div class="grid grid-cols-2 gap-8 pt-2">

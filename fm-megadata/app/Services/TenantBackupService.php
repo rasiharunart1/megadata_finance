@@ -32,7 +32,6 @@ class TenantBackupService
         ['assets', 'tenant_id'],
         ['signatories', 'tenant_id'],
         ['reconciliations', 'tenant_id'],
-        ['bumdes_adjustments', 'tenant_id'],
         ['activity_log', 'tenant_id'],
     ];
 

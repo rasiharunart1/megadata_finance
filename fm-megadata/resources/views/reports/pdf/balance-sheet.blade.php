@@ -32,7 +32,7 @@
     <div class="header">
         <h1>FM MEGADATA</h1>
         <p>LAPORAN POSISI KEUANGAN (NERACA)</p>
-        <p>Posisi per {{ $months[$data['month']] }} {{ $data['year'] }}@if($data['version'] === 'bumdes'){{ ' — VERSI BUMDes' }}@endif</p>
+        <p>Posisi per {{ $months[$data['month']] }} {{ $data['year'] }}</p>
     </div>
 
     <div class="two-col">
@@ -46,7 +46,7 @@
                         <td class="amount">{{ number_format($asset->balance, 2, ',', '.') }}</td>
                         <td class="amount">{{ number_format($asset->prev_balance, 2, ',', '.') }}</td>
                         <td class="amount">{{ $asset->change >= 0 ? '+' : '' }}{{ number_format($asset->change, 2, ',', '.') }}</td>
-                        <td class="note">{{ $asset->report_note ?? $asset->bumdes_note }}</td>
+                        <td class="note">{{ $asset->report_note }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" style="color: #94a3b8">Belum ada data.</td></tr>
@@ -64,7 +64,7 @@
                         <td class="amount">{{ number_format($liability->balance, 2, ',', '.') }}</td>
                         <td class="amount">{{ number_format($liability->prev_balance, 2, ',', '.') }}</td>
                         <td class="amount">{{ $liability->change >= 0 ? '+' : '' }}{{ number_format($liability->change, 2, ',', '.') }}</td>
-                        <td class="note">{{ $liability->report_note ?? $liability->bumdes_note }}</td>
+                        <td class="note">{{ $liability->report_note }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" style="color: #94a3b8">-</td></tr>
@@ -79,7 +79,7 @@
                         <td class="amount">{{ number_format($equity->balance, 2, ',', '.') }}</td>
                         <td class="amount">{{ number_format($equity->prev_balance, 2, ',', '.') }}</td>
                         <td class="amount">{{ $equity->change >= 0 ? '+' : '' }}{{ number_format($equity->change, 2, ',', '.') }}</td>
-                        <td class="note">{{ $equity->report_note ?? $equity->bumdes_note }}</td>
+                        <td class="note">{{ $equity->report_note }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" style="color: #94a3b8">-</td></tr>
@@ -89,21 +89,6 @@
             </table>
         </div>
     </div>
-
-    @if ($data['version'] === 'bumdes' && $data['bumdesAdjustments']->isNotEmpty())
-        <table>
-            <tr class="section-title"><td colspan="4">PENYESUAIAN BUMDes</td></tr>
-            <tr><th>Kode</th><th>Nama Akun</th><th class="amount">Nilai Penyesuaian</th><th>Catatan</th></tr>
-            @foreach ($data['bumdesAdjustments'] as $adj)
-                <tr>
-                    <td class="code">{{ $adj->account?->code }}</td>
-                    <td>{{ $adj->account?->name }}</td>
-                    <td class="amount">{{ number_format((float) $adj->adjustment, 2, ',', '.') }}</td>
-                    <td class="note">{{ $adj->note }}</td>
-                </tr>
-            @endforeach
-        </table>
-    @endif
 
     <table class="sign">
         <tr>

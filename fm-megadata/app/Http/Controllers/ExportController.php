@@ -39,18 +39,17 @@ class ExportController extends Controller
         $default = \App\Models\Period::defaultReportPeriod();
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
-        $version = $request->input('version') === 'bumdes' ? 'bumdes' : 'standard';
 
         // Reuse ReportController logic via view data
         $controller = app(ReportController::class);
-        $view = $controller->incomeStatement($request->merge(['year' => $year, 'month' => $month, 'version' => $version]));
+        $view = $controller->incomeStatement($request->merge(['year' => $year, 'month' => $month]));
 
         $data = $view->getData();
         $data['isPdf'] = true;
 
         $pdf = Pdf::loadView('reports.pdf.income-statement', compact('data'));
 
-        return $pdf->download(sprintf('laba-rugi-%04d-%02d%s.pdf', $year, $month, $version === 'bumdes' ? '-bumdes' : ''));
+        return $pdf->download(sprintf('laba-rugi-%04d-%02d.pdf', $year, $month));
     }
 
     public function worksheetExcel(Request $request): BinaryFileResponse
@@ -71,16 +70,15 @@ class ExportController extends Controller
         $default = \App\Models\Period::defaultReportPeriod();
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
-        $version = $request->input('version') === 'bumdes' ? 'bumdes' : 'standard';
 
         $controller = app(ReportController::class);
-        $view = $controller->balanceSheet($request->merge(['year' => $year, 'month' => $month, 'version' => $version]));
+        $view = $controller->balanceSheet($request->merge(['year' => $year, 'month' => $month]));
 
         $data = $view->getData();
         $data['isPdf'] = true;
 
         $pdf = Pdf::loadView('reports.pdf.balance-sheet', compact('data'));
 
-        return $pdf->download(sprintf('neraca-%04d-%02d%s.pdf', $year, $month, $version === 'bumdes' ? '-bumdes' : ''));
+        return $pdf->download(sprintf('neraca-%04d-%02d.pdf', $year, $month));
     }
 }

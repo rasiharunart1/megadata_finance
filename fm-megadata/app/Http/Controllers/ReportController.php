@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
-use App\Models\BumdesAdjustment;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
@@ -45,41 +44,8 @@ class ReportController extends Controller
         $default = Period::defaultReportPeriod();
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
-        $version = $request->input('version') === 'bumdes' ? 'bumdes' : 'standard';
 
         [$revenue, $cogs, $opex, $otherIncome, $otherExpense, $usoExpense] = $this->incomeStatementData($year, $month);
-
-        // Versi BUMDes: kurangi beban sesuai penyesuaian (LABA RUGI kolom G, H = E - G)
-        $bumdesAdjustments = collect();
-        if ($version === 'bumdes') {
-            $bumdesAdjustments = BumdesAdjustment::active()
-                ->where(function ($q) use ($year, $month) {
-                    $q->whereNull('year')->orWhere(function ($q2) use ($year, $month) {
-                        $q2->where('year', $year)->where(function ($q3) use ($month) {
-                            $q3->whereNull('month')->orWhere('month', '>=', $month);
-                        });
-                    });
-                })
-                ->with('account')
-                ->get();
-
-            foreach ($bumdesAdjustments as $adj) {
-                $category = $adj->account?->category;
-                if ($category === 'biaya_operasional') {
-                    $opex -= (float) $adj->adjustment;
-                } elseif ($category === 'biaya_produksi') {
-                    $cogs -= (float) $adj->adjustment;
-                } elseif ($category === 'beban_lain') {
-                    $otherExpense -= (float) $adj->adjustment;
-                } elseif ($category === 'beban_bhp_uso') {
-                    $usoExpense -= (float) $adj->adjustment;
-                } elseif ($category === 'pendapatan') {
-                    $revenue -= (float) $adj->adjustment;
-                } elseif ($category === 'pendapatan_lain') {
-                    $otherIncome -= (float) $adj->adjustment;
-                }
-            }
-        }
 
         $grossProfit = $revenue - $cogs;
         $operatingProfit = $grossProfit - $opex;
@@ -92,12 +58,11 @@ class ReportController extends Controller
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
         return view('reports.income-statement', [
-            'year' => $year, 'month' => $month, 'version' => $version,
+            'year' => $year, 'month' => $month,
             'revenue' => $revenue, 'cogs' => $cogs, 'opex' => $opex,
             'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense, 'usoExpense' => $usoExpense,
             'grossProfit' => $grossProfit, 'operatingProfit' => $operatingProfit, 'netProfit' => $netProfit,
             'prevNet' => $prevNet,
-            'bumdesAdjustments' => $bumdesAdjustments,
             'signatories' => $this->activeSignatories(),
             'periods' => $periods,
         ]);
@@ -111,7 +76,6 @@ class ReportController extends Controller
         $default = Period::defaultReportPeriod();
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
-        $version = $request->input('version') === 'bumdes' ? 'bumdes' : 'standard';
         $until = sprintf('%04d-%02d-01', $year, $month);
         $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
@@ -156,23 +120,7 @@ class ReportController extends Controller
             ->get()
             ->keyBy('code');
 
-        // Versi BUMDes: penyesuaian nilai manual per akun (NERACA kolom N/O)
-        $bumdesAdjustments = collect();
-        if ($version === 'bumdes') {
-            $bumdesAdjustments = BumdesAdjustment::active()
-                ->where(function ($q) use ($year, $month) {
-                    $q->whereNull('year')->orWhere(function ($q2) use ($year, $month) {
-                        $q2->where('year', $year)->where(function ($q3) use ($month) {
-                            $q3->whereNull('month')->orWhere('month', '>=', $month);
-                        });
-                    });
-                })
-                ->with('account')
-                ->get()
-                ->groupBy(fn ($adj) => $adj->account?->code);
-        }
-
-        $mapRow = function ($a, string $sign) use ($prevAccounts, $bumdesAdjustments, $version) {
+        $mapRow = function ($a, string $sign) use ($prevAccounts) {
             $balance = $sign === 'D'
                 ? (float) $a->total_debit - (float) $a->total_credit
                 : (float) $a->total_credit - (float) $a->total_debit;
@@ -187,13 +135,7 @@ class ReportController extends Controller
                 'balance' => $balance,
                 'prev_balance' => $prevBalance,
                 'change' => $balance - $prevBalance,
-                'bumdes_note' => null,
             ];
-
-            if ($version === 'bumdes' && $bumdesAdjustments->has($a->code)) {
-                $adj = $bumdesAdjustments->get($a->code)->first();
-                $row->bumdes_note = $adj->note;
-            }
 
             return $row;
         };
@@ -214,11 +156,10 @@ class ReportController extends Controller
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
         return view('reports.balance-sheet', [
-            'year' => $year, 'month' => $month, 'version' => $version,
+            'year' => $year, 'month' => $month,
             'assets' => $assets, 'liabilities' => $liabilities, 'equityAccounts' => $equityAccounts,
             'retainedEarnings' => $retainedEarnings,
             'totalAssets' => $totalAssets, 'totalLiabilities' => $totalLiabilities, 'totalEquity' => $totalEquity,
-            'bumdesAdjustments' => $bumdesAdjustments->flatten(),
             'signatories' => $this->activeSignatories(),
             'periods' => $periods,
         ]);

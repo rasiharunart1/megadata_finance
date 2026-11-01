@@ -29,7 +29,7 @@
     <div class="header">
         <h1>FM MEGADATA</h1>
         <p>LAPORAN LABA RUGI</p>
-        <p>Untuk periode yang berakhir {{ $months[$data['month']] }} {{ $data['year'] }}@if($data['version'] === 'bumdes'){{ ' — VERSI BUMDes' }}@endif</p>
+        <p>Untuk periode yang berakhir {{ $months[$data['month']] }} {{ $data['year'] }}</p>
     </div>
 
     <table>
@@ -46,25 +46,10 @@
         <tr><td style="padding-left: 24px">Beban Lain-lain</td><td class="amount">({{ number_format($data['otherExpense'], 2, ',', '.') }})</td></tr>
         <tr><td style="padding-left: 24px">Beban BHP USO</td><td class="amount">({{ number_format($data['usoExpense'], 2, ',', '.') }})</td></tr>
         <tr class="grand-total">
-            <td>LABA / RUGI BERSIH{{ $data['version'] === 'bumdes' ? ' (VERSI BUMDes)' : '' }}</td>
+            <td>LABA / RUGI BERSIH</td>
             <td class="amount {{ $data['netProfit'] >= 0 ? 'positive' : 'negative' }}">{{ number_format($data['netProfit'], 2, ',', '.') }}</td>
         </tr>
     </table>
-
-    @if ($data['version'] === 'bumdes' && $data['bumdesAdjustments']->isNotEmpty())
-        <table style="margin-top: 12px">
-            <tr class="section"><td colspan="4">PENYESUAIAN BUMDes (kolom G Excel)</td></tr>
-            <tr><td style="font-size: 9px; color: #64748b">Kode</td><td style="font-size: 9px; color: #64748b">Nama Akun</td><td class="amount" style="font-size: 9px; color: #64748b">Pengurangan Beban</td><td style="font-size: 9px; color: #64748b">Catatan</td></tr>
-            @foreach ($data['bumdesAdjustments'] as $adj)
-                <tr>
-                    <td style="font-family: DejaVu Sans Mono, monospace; font-size: 9px">{{ $adj->account?->code }}</td>
-                    <td>{{ $adj->account?->name }}</td>
-                    <td class="amount">{{ number_format((float) $adj->adjustment, 2, ',', '.') }}</td>
-                    <td style="font-size: 8px; color: #94a3b8">{{ $adj->note }}</td>
-                </tr>
-            @endforeach
-        </table>
-    @endif
 
     <table class="sign">
         <tr>

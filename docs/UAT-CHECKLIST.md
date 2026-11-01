@@ -106,7 +106,7 @@ Centang tiap item setelah lolos uji.
 
 ## I. Bulk CRUD (semua role)
 
-- [ ] Setiap halaman index (jurnal, CoA, user, aset, vendor, rate pajak, template, signatory, bumdes adjustment, platform tenants) punya checkbox per baris + select-all di header
+- [ ] Setiap halaman index (jurnal, CoA, user, aset, vendor, rate pajak, template, signatory, platform tenants) punya checkbox per baris + select-all di header
 - [ ] Floating bulk bar muncul saat ≥1 baris tercentang; tombol sesuai resource (aktifkan/nonaktifkan/hapus/approve/reject)
 - [ ] Bulk destroy jurnal hanya menghapus draft; jurnal approved di-skip
 - [ ] Bulk destroy CoA: parent dengan children di-skip; akun dengan transaksi di-deactivate saja (tidak terhapus)

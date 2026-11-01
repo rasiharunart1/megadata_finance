@@ -1,6 +1,6 @@
 ﻿# MEGADATA ISP Finance Management
 
-Aplikasi web manajemen keuangan ISP berbasis **Laravel** — konversi penuh dari workbook Excel akuntansi BUMDes (neraca, laba rugi, jurnal, penyusutan aset) menjadi aplikasi database dengan workflow approval, audit log, dan **arsitektur SaaS multi-tenant**.
+Aplikasi web manajemen keuangan ISP berbasis **Laravel** — konversi penuh dari workbook Excel akuntansi (neraca, laba rugi, jurnal, penyusutan aset) menjadi aplikasi database dengan workflow approval, audit log, dan **arsitektur SaaS multi-tenant**. Fokus inti: transformasi pengolahan data **COA, Jurnal, Buku Besar, Neraca, dan Laba Rugi**.
 
 > Kode sumber aplikasi berada di folder ini (`fm-megadata/`). Dokumentasi lengkap ada di [`../docs/`](../docs/) — lihat [DEPLOYMENT.md](../docs/DEPLOYMENT.md) untuk panduan deploy.
 

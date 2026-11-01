@@ -47,23 +47,10 @@ return new class extends Migration
             $table->text('note')->nullable();
             $table->timestamps();
         });
-
-        // Penyesuaian versi BUMDes (LABA RUGI kolom G, NERACA kolom N/O)
-        Schema::create('bumdes_adjustments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('account_id')->constrained('accounts')->cascadeOnDelete();
-            $table->decimal('adjustment', 15, 2);
-            $table->string('note')->nullable();
-            $table->unsignedSmallInteger('year')->nullable();
-            $table->unsignedTinyInteger('month')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('bumdes_adjustments');
         Schema::dropIfExists('reconciliations');
         Schema::table('assets', function (Blueprint $table) {
             $table->dropColumn(['quantity', 'unit', 'unit_price']);

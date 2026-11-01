@@ -40,7 +40,7 @@ return new class extends Migration
         $domainTables = [
             'users', 'accounts', 'periods', 'journals', 'journal_lines',
             'tax_rates', 'vendors', 'journal_templates', 'journal_template_lines',
-            'assets', 'signatories', 'bumdes_adjustments', 'reconciliations',
+            'assets', 'signatories', 'reconciliations',
         ];
 
         foreach ($domainTables as $table) {
@@ -115,7 +115,7 @@ return new class extends Migration
         $domainTables = [
             'users', 'accounts', 'periods', 'journals', 'journal_lines',
             'tax_rates', 'vendors', 'journal_templates', 'journal_template_lines',
-            'assets', 'signatories', 'bumdes_adjustments', 'reconciliations',
+            'assets', 'signatories', 'reconciliations',
         ];
         foreach (array_reverse($domainTables) as $table) {
             Schema::table($table, function (Blueprint $table) {

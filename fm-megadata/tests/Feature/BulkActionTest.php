@@ -2,7 +2,6 @@
 
 use App\Models\Account;
 use App\Models\Asset;
-use App\Models\BumdesAdjustment;
 use App\Models\Journal;
 use App\Models\JournalTemplate;
 use App\Models\Period;
@@ -439,32 +438,6 @@ test('admin cannot bulk destroy signatories', function () {
     $response->assertForbidden();
 });
 
-// ---------- BUMDES ADJUSTMENTS BULK ----------
-
-test('bulk destroy bumdes adjustments as super admin', function () {
-    $b1 = BumdesAdjustment::create(['account_id' => $this->cash->id, 'adjustment' => 50000, 'note' => 'Koreksi', 'year' => 2026, 'month' => 1, 'is_active' => true]);
-    $b2 = BumdesAdjustment::create(['account_id' => $this->revenue->id, 'adjustment' => -30000, 'note' => 'Koreksi', 'year' => 2026, 'month' => 1, 'is_active' => true]);
-
-    $response = $this->actingAs($this->superAdmin)->delete('/bumdes-adjustments/bulk-destroy', [
-        'ids' => [$b1->id, $b2->id],
-    ]);
-
-    $response->assertRedirect();
-    expect(BumdesAdjustment::find($b1->id))->toBeNull();
-    expect(BumdesAdjustment::find($b2->id))->toBeNull();
-});
-
-test('operator cannot bulk destroy bumdes adjustments', function () {
-    $b1 = BumdesAdjustment::create(['account_id' => $this->cash->id, 'adjustment' => 50000, 'note' => 'Koreksi', 'year' => 2026, 'month' => 1, 'is_active' => true]);
-
-    $response = $this->actingAs($this->operator)->delete('/bumdes-adjustments/bulk-destroy', [
-        'ids' => [$b1->id],
-    ]);
-
-    $response->assertForbidden();
-    expect(BumdesAdjustment::find($b1->id))->not->toBeNull();
-});
-
 // ---------- PLATFORM TENANTS BULK ----------
 
 test('master admin can bulk suspend tenants', function () {
@@ -563,7 +536,6 @@ test('browser form spoofing reaches bulk destroy routes', function (string $url,
     'journals' => ['/journals/bulk-destroy', 'admin'],
     'users' => ['/users/bulk-destroy', 'super_admin'],
     'signatories' => ['/signatories/bulk-destroy', 'super_admin'],
-    'bumdes-adjustments' => ['/bumdes-adjustments/bulk-destroy', 'admin'],
 ]);
 
 // ---------- JOURNAL TEMPLATES DELETE (permanen) ----------

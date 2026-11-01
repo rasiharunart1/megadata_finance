@@ -16,7 +16,6 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ReconciliationController;
-use App\Http\Controllers\BumdesAdjustmentController;
 use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\PlatformDashboardController;
 use App\Http\Controllers\TenantController;
@@ -120,13 +119,6 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::post('/reconciliations', [ReconciliationController::class, 'store'])->name('reconciliations.store');
     Route::post('/reconciliations/{reconciliation}/confirm', [ReconciliationController::class, 'confirm'])->name('reconciliations.confirm');
     Route::post('/reconciliations/{reconciliation}/cancel', [ReconciliationController::class, 'cancel'])->name('reconciliations.cancel');
-
-    Route::get('/bumdes-adjustments', [BumdesAdjustmentController::class, 'index'])->name('bumdes-adjustments.index');
-    Route::post('/bumdes-adjustments', [BumdesAdjustmentController::class, 'store'])->name('bumdes-adjustments.store');
-    Route::post('/bumdes-adjustments/bulk', [BumdesAdjustmentController::class, 'bulk'])->name('bumdes-adjustments.bulk');
-    Route::delete('/bumdes-adjustments/bulk-destroy', [BumdesAdjustmentController::class, 'bulkDestroy'])->name('bumdes-adjustments.bulk-destroy');
-    Route::put('/bumdes-adjustments/{bumdesAdjustment}', [BumdesAdjustmentController::class, 'update'])->name('bumdes-adjustments.update');
-    Route::delete('/bumdes-adjustments/{bumdesAdjustment}', [BumdesAdjustmentController::class, 'destroy'])->name('bumdes-adjustments.destroy');
 
     Route::get('/periods', [PeriodController::class, 'index'])->name('periods.index');
     Route::post('/periods', [PeriodController::class, 'store'])->name('periods.store');

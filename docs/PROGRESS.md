@@ -1,4 +1,15 @@
-﻿# 2026-10-28 â€” Dark / Light Mode (neumorphism theme-aware)
+﻿# 2026-11-01 — Hapus fitur Penyesuaian BUMDes (selesai)
+
+**Keputusan user:** fitur Penyesuaian BUMDes dihapus total. Fokus aplikasi = transformasi inti pengolahan data sesuai workbook Excel sumber: **COA, Jurnal, Buku Besar, Neraca, Laba Rugi**.
+
+- Hapus: BumdesAdjustmentController, BumdesAdjustment (model), BumdesAdjustmentTest (6 test), views bumdes-adjustments/ (index+form), 6 route, menu sidebar, toggle "Versi BUMDes" di Laba Rugi & Neraca (web + PDF), logika version/adjustment di ReportController & ExportController.
+- Migration: blok create `bumdes_adjustments` dihapus dari 2026_10_29; keluar dari `$domainTables` 2026_10_30; migration baru `2026_11_01_000000_drop_bumdes_adjustments_table` (dropIfExists) agar production aman drop tabel.
+- Services: `bumdes_adjustments` keluar dari TenantBackupService::$tables & TenantResetService::wipe().
+- Tests: BulkActionTest — import, 2 test bulk bumdes, 1 dataset dihapus.
+- Docs: README (fokus inti), UAT-CHECKLIST, WORKFLOW-ROLES disesuaikan. Entry historis lain dibiarkan (log sejarah).
+- Sisa referensi "bumdes" hanya data historis: tools/extract_excel.py (nama file Excel sumber), journals_2023.json (deskripsi jurnal asli), konteks sejarah di docs lama.
+
+# 2026-10-28 â€” Dark / Light Mode (neumorphism theme-aware)
 
 - `resources/css/app.css` di-rewrite penuh ke design system berbasis CSS variables: token `:root` (light) & `.dark` (dark) untuk surface, shadow neumorphic, teks, border tabel, badge, chip, flash, overlay.
 - `tailwind.config.js`: `darkMode: 'class'` + surface diubah ke pola `rgb(var(--surface-rgb) / <alpha-value>)` agar `bg-surface` / `bg-surface-light/60` otomatis mengikuti tema.

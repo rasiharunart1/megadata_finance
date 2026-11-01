@@ -80,7 +80,6 @@ Guard mengikuti aksi tunggal yang setara. `ids[]` divalidasi: required, array, m
 | Rate pajak | ✅ aktif/nonaktif | ✅ | — |
 | Template jurnal | ✅ aktif/nonaktif | ✅ | — |
 | Signatory | ✅ aktif/nonaktif | ✅ | super admin only (admin 403) |
-| Bumdes adjustment | — | ✅ | admin+ (operator 403) |
 | Platform tenants | ✅ aktif/suspend | — | master admin only (super admin 403) |
 
 ---

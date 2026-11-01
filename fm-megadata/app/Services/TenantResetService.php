@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * DB wipe), lalu hapus semua data tenant dan re-seed data default.
  *
  * Urutan wipe mengikuti constraint FK:
- * reconciliations (confirmed_by RESTRICT) → bumdes_adjustments →
+ * reconciliations (confirmed_by RESTRICT) →
  * journal_lines → journals → assets → journal_template_lines →
  * journal_templates → signatories → vendors → tax_rates →
  * accounts → periods → personal_access_tokens → activity_log →
@@ -70,7 +70,6 @@ class TenantResetService
         $id = $tenant->id;
 
         DB::table('reconciliations')->where('tenant_id', $id)->delete();
-        DB::table('bumdes_adjustments')->where('tenant_id', $id)->delete();
         DB::table('journal_lines')->where('tenant_id', $id)->delete();
         DB::table('journals')->where('tenant_id', $id)->delete();
         DB::table('assets')->where('tenant_id', $id)->delete();
