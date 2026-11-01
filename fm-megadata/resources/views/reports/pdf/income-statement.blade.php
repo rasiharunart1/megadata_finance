@@ -46,10 +46,20 @@
         <tr><td style="padding-left: 24px">Beban Lain-lain</td><td class="amount">({{ number_format($data['otherExpense'], 2, ',', '.') }})</td></tr>
         <tr><td style="padding-left: 24px">Beban BHP USO</td><td class="amount">({{ number_format($data['usoExpense'], 2, ',', '.') }})</td></tr>
         <tr class="grand-total">
-            <td>LABA / RUGI BERSIH</td>
+            <td>LABA / RUGI BERSIH (YTD {{ $data['year'] }})</td>
             <td class="amount {{ $data['netProfit'] >= 0 ? 'positive' : 'negative' }}">{{ number_format($data['netProfit'], 2, ',', '.') }}</td>
         </tr>
+        <tr>
+            <td style="padding-left: 24px; color: #64748b;">Laba Bersih Kumulatif (awal buku s.d. {{ $months[$data['month']] }} {{ $data['year'] }}) &dagger;</td>
+            <td class="amount" style="color: #64748b;">{{ number_format($data['netProfitCumulative'], 2, ',', '.') }}</td>
+        </tr>
     </table>
+
+    @if (abs($data['profitReconciliation']) > 0.005)
+        <p style="font-size: 9px; color: #94a3b8; margin: 4px 0 0;">
+            &dagger; Selisih {{ number_format(abs($data['profitReconciliation']), 2, ',', '.') }} antara kedua definisi berasal dari jurnal periode buku sebelum tahun berjalan (belum termasuk YTD). Angka kumulatif dipakai di Neraca sebagai laba ditahan.
+        </p>
+    @endif
 
     <table class="sign">
         <tr>

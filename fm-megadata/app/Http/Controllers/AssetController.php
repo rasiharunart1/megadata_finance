@@ -218,7 +218,7 @@ class AssetController extends Controller
         $created = DB::transaction(function () use ($valid, $accountIds, $request) {
             $count = 0;
             foreach ($valid as $v) {
-                Asset::create([
+                $asset = Asset::create([
                     'code' => $v['code'],
                     'name' => $v['name'],
                     'asset_account_id' => $accountIds[$v['code']]['asset_code'],
@@ -236,13 +236,15 @@ class AssetController extends Controller
                     'notes' => $v['notes'],
                     'is_active' => true,
                 ]);
+
+                activity('aset')
+                    ->performedOn($asset)
+                    ->causedBy($request->user())
+                    ->withProperties(['code' => $asset->code, 'name' => $asset->name])
+                    ->log("Bulk input: membuat aset {$asset->code} {$asset->name}");
+
                 $count++;
             }
-
-            activity('aset')
-                ->causedBy($request->user())
-                ->withProperties(['jumlah' => $count, 'contoh' => array_slice(array_column($valid, 'code'), 0, 10)])
-                ->log("Bulk input {$count} aset");
 
             return $count;
         });

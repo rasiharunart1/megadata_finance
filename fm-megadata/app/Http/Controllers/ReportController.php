@@ -51,6 +51,13 @@ class ReportController extends Controller
         $operatingProfit = $grossProfit - $opex;
         $netProfit = $operatingProfit + $otherIncome - $otherExpense - $usoExpense;
 
+        // Definisi NET: laba bersih kumulatif dari saldo nominal (credit - debit)
+        // s.d. akhir bulan — dipakai di neraca sebagai laba ditahan. Selisih
+        // dengan GROSS (YTD) berasal dari jurnal periode buku sebelumnya.
+        $period = Period::where('year', $year)->where('month', $month)->first();
+        $netProfitCumulative = $this->netNominalBalance($year, $month, $period);
+        $profitReconciliation = $netProfitCumulative - $netProfit;
+
         // YoY: bulan sama tahun lalu
         [$prevRevenue, $prevCogs, $prevOpex, $prevOtherIncome, $prevOtherExpense, $prevUsoExpense] = $this->incomeStatementData($year - 1, $month);
         $prevNet = $prevRevenue - $prevCogs - $prevOpex + $prevOtherIncome - $prevOtherExpense - $prevUsoExpense;
@@ -62,6 +69,8 @@ class ReportController extends Controller
             'revenue' => $revenue, 'cogs' => $cogs, 'opex' => $opex,
             'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense, 'usoExpense' => $usoExpense,
             'grossProfit' => $grossProfit, 'operatingProfit' => $operatingProfit, 'netProfit' => $netProfit,
+            'netProfitCumulative' => $netProfitCumulative,
+            'profitReconciliation' => $profitReconciliation,
             'prevNet' => $prevNet,
             'signatories' => $this->activeSignatories(),
             'periods' => $periods,

@@ -101,14 +101,16 @@ class TaxRateController extends Controller
         $created = DB::transaction(function () use ($valid, $request) {
             $count = 0;
             foreach ($valid as $v) {
-                TaxRate::create($v + ['is_active' => true]);
+                $taxRate = TaxRate::create($v + ['is_active' => true]);
+
+                activity('pajak')
+                    ->performedOn($taxRate)
+                    ->causedBy($request->user())
+                    ->withProperties(['nama' => $taxRate->name, 'rate' => $taxRate->rate])
+                    ->log("Bulk input: membuat tarif pajak {$taxRate->name}");
+
                 $count++;
             }
-
-            activity('pajak')
-                ->causedBy($request->user())
-                ->withProperties(['jumlah' => $count])
-                ->log("Bulk input {$count} tarif pajak");
 
             return $count;
         });

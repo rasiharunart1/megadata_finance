@@ -80,6 +80,12 @@ class DataManagementController extends Controller
 
         $path = app(TenantBackupService::class)->path($tenant, $filename);
 
+        activity('platform')
+            ->performedOn($tenant)
+            ->causedBy($request->user())
+            ->withProperties(['filename' => $filename, 'tenant' => $tenant->name])
+            ->log("Mengunduh backup tenant {$tenant->name} ({$filename})");
+
         return response()->download($path, "backup-{$tenant->slug}-{$filename}");
     }
 }

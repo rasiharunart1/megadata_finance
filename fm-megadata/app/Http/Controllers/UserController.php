@@ -61,7 +61,7 @@ class UserController extends Controller
             return redirect()->route('users.create')->with('error', $message);
         }
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
@@ -69,6 +69,12 @@ class UserController extends Controller
             'is_active' => $validated['is_active'] ?? false,
             'email_verified_at' => now(),
         ]);
+
+        activity('user')
+            ->performedOn($user)
+            ->causedBy($request->user())
+            ->withProperties(['name' => $user->name, 'email' => $user->email, 'role' => $user->role])
+            ->log("Membuat user {$user->email}");
 
         $redirect = redirect()->route('users.index')->with('success', 'User berhasil dibuat.');
 
@@ -153,7 +159,7 @@ class UserController extends Controller
         $created = DB::transaction(function () use ($valid, $request) {
             $count = 0;
             foreach ($valid as $v) {
-                User::create([
+                $user = User::create([
                     'name' => $v['name'],
                     'email' => $v['email'],
                     'password' => Hash::make($v['password']),
@@ -161,13 +167,15 @@ class UserController extends Controller
                     'is_active' => true,
                     'email_verified_at' => now(),
                 ]);
+
+                activity('user')
+                    ->performedOn($user)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $user->name, 'email' => $user->email, 'role' => $user->role])
+                    ->log("Bulk input: membuat user {$user->email}");
+
                 $count++;
             }
-
-            activity('user')
-                ->causedBy($request->user())
-                ->withProperties(['jumlah' => $count, 'email' => array_column($valid, 'email')])
-                ->log("Bulk input {$count} user");
 
             return $count;
         });
@@ -226,6 +234,12 @@ class UserController extends Controller
 
         $user->update($data);
 
+        activity('user')
+            ->performedOn($user)
+            ->causedBy($request->user())
+            ->withProperties(['name' => $user->name, 'email' => $user->email, 'role' => $user->role, 'is_active' => $user->is_active])
+            ->log("Memperbarui user {$user->email}");
+
         return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }
 
@@ -244,7 +258,17 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'Tidak dapat menghapus super admin terakhir yang aktif di tenant ini. Tambahkan super admin lain terlebih dahulu.');
         }
 
+        $name = $user->name;
+        $email = $user->email;
+        $role = $user->role;
+
         $user->delete();
+
+        activity('user')
+            ->performedOn($user)
+            ->causedBy($request->user())
+            ->withProperties(['name' => $name, 'email' => $email, 'role' => $role])
+            ->log("Menghapus user {$email}");
 
         return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
     }

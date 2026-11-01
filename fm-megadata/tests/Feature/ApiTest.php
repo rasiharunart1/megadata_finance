@@ -168,6 +168,31 @@ test('operator cannot create adjustment journal via api', function () {
 });
 
 test('admin can approve journal via api', function () {
+    // Operator membuat jurnal, admin lain yang approve (maker-checker)
+    $operatorToken = apiLogin($this->operator);
+
+    $createResponse = $this->withToken($operatorToken)
+        ->postJson('/api/v1/journals', apiJournalPayload($this->cashAccount, $this->revenueAccount));
+    $createResponse->assertStatus(201);
+
+    $journal = Journal::latest('id')->first();
+    expect($journal)->not->toBeNull();
+    expect($journal->created_by)->toBe($this->operator->id);
+
+    // Reset auth state agar Sanctum resolve user baru dari token admin
+    $this->app['auth']->forgetGuards();
+
+    $adminToken = apiLogin($this->admin);
+    $approveResponse = $this->withToken($adminToken)
+        ->postJson("/api/v1/journals/{$journal->id}/approve");
+
+    $approveResponse->assertStatus(200)
+        ->assertJsonPath('status', 'approved');
+
+    expect($journal->fresh()->status)->toBe('approved');
+});
+
+test('admin cannot self-approve own journal via api', function () {
     $token = apiLogin($this->admin);
 
     $this->withToken($token)
@@ -175,12 +200,12 @@ test('admin can approve journal via api', function () {
 
     $journal = Journal::latest('id')->first();
 
+    // Admin yang membuat jurnal tidak boleh approve sendiri (maker-checker)
     $this->withToken($token)
         ->postJson("/api/v1/journals/{$journal->id}/approve")
-        ->assertStatus(200)
-        ->assertJsonPath('status', 'approved');
+        ->assertStatus(403);
 
-    expect($journal->fresh()->status)->toBe('approved');
+    expect($journal->fresh()->status)->toBe('draft');
 });
 
 test('admin can reject journal with reason via api', function () {

@@ -51,13 +51,24 @@ test('operator cannot approve journal', function () {
 });
 
 test('self approval is allowed', function () {
-    // Admin membuat jurnal sendiri lalu menyetujui (keputusan 9.5)
+    // Hanya master_admin yang boleh self-approve (keputusan 9.5)
+    $masterAdmin = User::factory()->create(['role' => 'master_admin']);
+    $this->journal->update(['created_by' => $masterAdmin->id]);
+
+    $response = $this->actingAs($masterAdmin)->post("/journals/{$this->journal->id}/approve");
+
+    $response->assertRedirect();
+    expect($this->journal->fresh()->status)->toBe('approved');
+});
+
+test('admin cannot self-approve own journal', function () {
+    // Maker-checker: admin biasa tidak boleh approve jurnal buatannya sendiri
     $this->journal->update(['created_by' => $this->admin->id]);
 
     $response = $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/approve");
 
-    $response->assertRedirect();
-    expect($this->journal->fresh()->status)->toBe('approved');
+    $response->assertForbidden();
+    expect($this->journal->fresh()->status)->toBe('draft');
 });
 
 test('admin can reject journal with reason', function () {

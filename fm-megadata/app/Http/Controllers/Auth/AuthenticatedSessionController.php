@@ -28,6 +28,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        activity('autentikasi')
+            ->causedBy($request->user())
+            ->withProperties(['email' => $request->user()->email, 'ip' => $request->ip()])
+            ->log('Login web berhasil');
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
@@ -36,11 +41,20 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        if ($user) {
+            activity('autentikasi')
+                ->causedBy($user)
+                ->withProperties(['email' => $user->email, 'ip' => $request->ip()])
+                ->log('Logout web');
+        }
 
         return redirect('/');
     }

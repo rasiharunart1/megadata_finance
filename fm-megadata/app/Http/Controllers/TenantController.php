@@ -117,7 +117,17 @@ class TenantController extends Controller
 
     public function exit(Request $request): RedirectResponse
     {
+        $tenant = \App\Support\TenantContext::tenant();
+
         $request->session()->forget('tenant_context_id');
+
+        if ($tenant) {
+            activity('platform')
+                ->performedOn($tenant)
+                ->causedBy($request->user())
+                ->withProperties(['tenant' => $tenant->name])
+                ->log("Keluar dari mode tenant {$tenant->name}");
+        }
 
         return redirect()->route('platform.dashboard')->with('success', 'Kembali ke mode platform.');
     }
@@ -248,6 +258,12 @@ class TenantController extends Controller
     public function downloadBackup(Tenant $tenant, string $filename)
     {
         $path = app(TenantBackupService::class)->path($tenant, $filename);
+
+        activity('platform')
+            ->performedOn($tenant)
+            ->causedBy(request()->user())
+            ->withProperties(['filename' => $filename, 'tenant' => $tenant->name])
+            ->log("Mengunduh backup tenant {$tenant->name} ({$filename})");
 
         return response()->download($path, "backup-{$tenant->slug}-{$filename}");
     }

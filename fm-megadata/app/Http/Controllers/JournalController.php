@@ -225,6 +225,12 @@ class JournalController extends Controller
             return redirect()->back()->withErrors($e->errors())->withInput();
         }
 
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy($request->user())
+            ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count()])
+            ->log("Memperbarui jurnal draft {$journal->journal_no}");
+
         return redirect()->route('journals.show', $journal)
             ->with('success', "Jurnal {$journal->journal_no} berhasil diperbarui.");
     }
@@ -252,6 +258,10 @@ class JournalController extends Controller
     {
         if (! $request->user()->isAdmin()) {
             abort(403, 'Hanya Admin atau Super Admin yang dapat menyetujui jurnal.');
+        }
+
+        if ($journal->created_by === $request->user()->id && ! $request->user()->canSelfApprove()) {
+            abort(403, 'Maker-checker: Anda tidak bisa menyetujui jurnal yang Anda buat sendiri.');
         }
 
         if ($journal->status !== 'draft') {
@@ -384,6 +394,11 @@ class JournalController extends Controller
                     continue;
                 }
 
+                if ($journal->created_by === $request->user()->id && ! $request->user()->canSelfApprove()) {
+                    $skipped++;
+                    continue;
+                }
+
                 $journal->update([
                     'status' => 'approved',
                     'approved_by' => $request->user()->id,
@@ -404,7 +419,7 @@ class JournalController extends Controller
 
         $message = "Bulk approve: {$approved} jurnal disetujui.";
         if ($skipped > 0) {
-            $message .= " {$skipped} dilewati (bukan draft / tidak balance).";
+            $message .= " {$skipped} dilewati (bukan draft / tidak balance / jurnal sendiri).";
         }
 
         return redirect()->route('journals.index')->with('success', $message);

@@ -44,6 +44,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // dan body POST hilang saat redirect http -> https (menyebabkan 405).
         $middleware->trustProxies(at: '*');
 
+        // Pakai HTTPS untuk semua URL yang dibuat app (route(), asset(), dll.)
+        // saat production di belakang reverse proxy (Cloudflare/nginx).
+        // Mencegah form submit ke http:// (warning "not secure" + 405 saat
+        // redirect karena body POST hilang).
+        // Catatan: env() tidak boleh dipanggil sebelum konfigurasi dimuat
+        // (bootstrap), jadi cek via variabel server yang aman.
+        if (($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? 'local') === 'production') {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         // Rate limit global untuk API
         $middleware->throttleApi('60,1');
     })

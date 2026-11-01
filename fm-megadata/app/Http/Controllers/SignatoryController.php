@@ -102,20 +102,19 @@ class SignatoryController extends Controller
                 continue;
             }
 
-            Signatory::create([
+            $signatory = Signatory::create([
                 'name' => trim($name),
                 'position' => trim($position),
                 'role_type' => $roleType,
                 'is_active' => true,
             ]);
             $created++;
-        }
 
-        if ($created > 0) {
             activity('signatories')
+                ->performedOn($signatory)
                 ->causedBy($request->user())
-                ->withProperties(['created' => $created])
-                ->log('Bulk tambah pejabat TTD');
+                ->withProperties(['name' => $signatory->name, 'position' => $signatory->position, 'role_type' => $signatory->role_type])
+                ->log("Bulk input: membuat pejabat TTD {$signatory->name}");
         }
 
         $msg = "{$created} pejabat TTD ditambahkan.";

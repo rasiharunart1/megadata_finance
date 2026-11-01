@@ -93,6 +93,16 @@ class User extends Authenticatable
         return in_array($this->role, ['super_admin', 'admin', 'master_admin'], true);
     }
 
+    /**
+     * Apakah user ini boleh menyetujui jurnal yang dibuatnya sendiri.
+     * Maker-checker: pembuat jurnal tidak boleh menyetujui jurnalnya
+     * sendiri. Master admin boleh override (akun darurat platform).
+     */
+    public function canSelfApprove(): bool
+    {
+        return $this->isMasterAdmin();
+    }
+
     public function roleLabel(): string
     {
         return match ($this->role) {

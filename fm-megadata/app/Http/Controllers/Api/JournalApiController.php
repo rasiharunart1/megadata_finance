@@ -136,6 +136,10 @@ class JournalApiController extends Controller
             return response()->json(['message' => 'Hanya Admin atau Super Admin yang dapat menyetujui jurnal.'], 403);
         }
 
+        if ($journal->created_by === $request->user()->id && ! $request->user()->canSelfApprove()) {
+            return response()->json(['message' => 'Maker-checker: Anda tidak bisa menyetujui jurnal yang Anda buat sendiri.'], 403);
+        }
+
         if ($journal->status !== 'draft') {
             return response()->json(['message' => 'Hanya jurnal draft yang bisa disetujui.'], 422);
         }

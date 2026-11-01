@@ -477,7 +477,7 @@ Fitur bulk adding (paste dari Excel) di tiap form input master data + jurnal.
 - Neraca 2025-10: **Aktiva = 6.987.132.220,40** (target Excel), **LR = -140.882.129,75** (rugi, match NERACA sheet), identitas A = P + E (selisih 0,00).
 - Neraca 2023-09 (archived, eksplisit): Aktiva = 5.423.512.462,83, identitas hold.
 - Neraca saldo 2025-10: D = 11.777.900.732,95 / K = 11.918.782.862,70 (selisih = LR, by design akun riil saja).
-- Kertas kerja 2025-10: TB seimbang 18.557.935.539,57; ADJ seimbang 791.631.770,82; FINAL konsisten neraca saldo; net profit -140.882.129,75.
+- Kertas kerja 2025-10: TB seimbang 29.479.578.206,96 (setelah migrasi penuh jurnal Excel termasuk ADJ 2025); ADJ seimbang 791.631.770,82; FINAL konsisten neraca saldo; net profit -140.882.129,75.
 - UI browser (superadmin, port 8010): neraca, neraca saldo, kertas kerja semua tampil benar.
 
 ## 2026-10-28 â€” UI Redesign: Spreadsheet Style + Hamburger Sidebar
@@ -493,7 +493,7 @@ Fitur bulk adding (paste dari Excel) di tiap form input master data + jurnal.
 
 ### Verifikasi
 - `npm run build` sukses (app.css 59 KB).
-- Browser: hamburger toggle hide/unhide bekerja; worksheet 2025-10 TB 18.557.935.539,57 / ADJ 791.631.770,82 / net -140.882.129,75; neraca BALANCE (Aset 6.987.132.220,40); trial-balance D 11.777.900.732,95 / K 11.918.782.862,70.
+- Browser: hamburger toggle hide/unhide bekerja; worksheet 2025-10 TB 29.479.578.206,96 / ADJ 791.631.770,82 / net -140.882.129,75; neraca BALANCE (Aset 6.987.132.220,40); trial-balance D 11.777.900.732,95 / K 11.918.782.862,70.
 - Pest: 173 passed, 465 assertions.
 
 ## 2026-10-28 â€” Modal Add-Form + Fix Bug Kritis

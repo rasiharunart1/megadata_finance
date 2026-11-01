@@ -152,19 +152,21 @@ class VendorController extends Controller
         $created = DB::transaction(function () use ($valid, $payableIds, $request) {
             $count = 0;
             foreach ($valid as $v) {
-                Vendor::create([
+                $vendor = Vendor::create([
                     'name' => $v['name'],
                     'type' => $v['type'],
                     'payable_account_id' => $payableIds[$v['name']] ?? null,
                     'is_active' => true,
                 ]);
+
+                activity('vendor')
+                    ->performedOn($vendor)
+                    ->causedBy($request->user())
+                    ->withProperties(['name' => $vendor->name, 'type' => $vendor->type])
+                    ->log("Bulk input: membuat vendor {$vendor->name}");
+
                 $count++;
             }
-
-            activity('vendor')
-                ->causedBy($request->user())
-                ->withProperties(['jumlah' => $count, 'contoh' => array_slice(array_column($valid, 'name'), 0, 10)])
-                ->log("Bulk input {$count} vendor");
 
             return $count;
         });

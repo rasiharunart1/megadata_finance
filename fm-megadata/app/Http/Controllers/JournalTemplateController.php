@@ -38,7 +38,7 @@ class JournalTemplateController extends Controller
     {
         $validated = $this->validateTemplate($request);
 
-        $template = \DB::transaction(function () use ($validated) {
+        $template = \DB::transaction(function () use ($validated, $request) {
             $template = JournalTemplate::create([
                 'name' => $validated['name'],
                 'description' => $validated['description'] ?? null,
@@ -54,6 +54,12 @@ class JournalTemplateController extends Controller
                     'line_order' => $i + 1,
                 ]);
             }
+
+            activity('template')
+                ->performedOn($template)
+                ->causedBy($request->user())
+                ->withProperties(['name' => $template->name, 'jumlah_baris' => count($validated['lines'])])
+                ->log("Membuat template {$template->name}");
 
             return $template;
         });
@@ -80,7 +86,7 @@ class JournalTemplateController extends Controller
     {
         $validated = $this->validateTemplate($request);
 
-        \DB::transaction(function () use ($validated, $journalTemplate) {
+        \DB::transaction(function () use ($validated, $journalTemplate, $request) {
             $journalTemplate->update([
                 'name' => $validated['name'],
                 'description' => $validated['description'] ?? null,
@@ -96,6 +102,12 @@ class JournalTemplateController extends Controller
                     'line_order' => $i + 1,
                 ]);
             }
+
+            activity('template')
+                ->performedOn($journalTemplate)
+                ->causedBy($request->user())
+                ->withProperties(['name' => $journalTemplate->name, 'jumlah_baris' => count($validated['lines'])])
+                ->log("Memperbarui template {$journalTemplate->name}");
         });
 
         return redirect()->route('journal-templates.index')

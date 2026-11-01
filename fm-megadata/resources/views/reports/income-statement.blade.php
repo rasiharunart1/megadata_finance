@@ -93,12 +93,21 @@
                         <td class="num font-mono">({{ number_format($usoExpense, 2, ',', '.') }})</td>
                     </tr>
                     <tr class="total-row">
-                        <td>LABA / RUGI BERSIH</td>
+                        <td>LABA / RUGI BERSIH (YTD {{ $year }})</td>
                         <td class="num font-mono {{ $netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format($netProfit, 2, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="pl-8 text-slate-500">Laba Bersih Kumulatif (awal buku s.d. {{ $months[$month] }} {{ $year }}) <span class="text-xs text-slate-400">†</span></td>
+                        <td class="num font-mono text-slate-500">{{ number_format($netProfitCumulative, 2, ',', '.') }}</td>
                     </tr>
                 </tbody>
                 @endif
             </table>
+            @if (abs($profitReconciliation) > 0.005)
+                <p class="text-xs text-slate-400 px-4 py-2 border-t border-slate-100">
+                    † Selisih {{ number_format(abs($profitReconciliation), 2, ',', '.') }} antara kedua definisi berasal dari jurnal periode buku sebelum tahun berjalan (belum termasuk YTD). Angka kumulatif dipakai di Neraca sebagai laba ditahan.
+                </p>
+            @endif
         </div>
 
         <div class="card">

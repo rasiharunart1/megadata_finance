@@ -34,6 +34,12 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        activity('profil')
+            ->performedOn($request->user())
+            ->causedBy($request->user())
+            ->withProperties(['name' => $request->user()->name, 'email' => $request->user()->email])
+            ->log('Memperbarui profil sendiri');
+
         return Redirect::route('profile.edit')->with('success', 'Profil berhasil diperbarui.');
     }
 
@@ -50,6 +56,12 @@ class ProfileController extends Controller
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        activity('profil')
+            ->performedOn($request->user())
+            ->causedBy($request->user())
+            ->withProperties(['email' => $request->user()->email])
+            ->log('Mengganti password sendiri');
 
         return Redirect::route('profile.edit')->with('success', 'Password berhasil diganti.');
     }

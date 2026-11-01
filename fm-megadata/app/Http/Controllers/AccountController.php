@@ -215,13 +215,15 @@ class AccountController extends Controller
                     'is_active' => true,
                 ]);
                 $batchIds[$v['code']] = $account->id;
+
+                activity('akun')
+                    ->performedOn($account)
+                    ->causedBy($request->user())
+                    ->withProperties(['code' => $account->code, 'name' => $account->name, 'category' => $account->category])
+                    ->log("Bulk input: membuat akun {$account->code} {$account->name}");
+
                 $count++;
             }
-
-            activity('akun')
-                ->causedBy($request->user())
-                ->withProperties(['jumlah' => $count, 'contoh' => array_slice(array_column($valid, 'code'), 0, 10)])
-                ->log("Bulk input {$count} akun");
 
             return $count;
         });
@@ -285,6 +287,12 @@ class AccountController extends Controller
         if ($account->journalLines()->exists()) {
             $account->update(['is_active' => false]);
 
+            activity('akun')
+                ->performedOn($account)
+                ->causedBy(request()->user())
+                ->withProperties(['code' => $account->code, 'is_active' => false, 'alasan' => 'punya histori jurnal'])
+                ->log("Menonaktifkan akun {$account->code} (punya histori jurnal)");
+
             return redirect()->route('accounts.index')
                 ->with('success', 'Akun memiliki histori jurnal ? dinonaktifkan (bukan dihapus) agar saldo historis tetap terjaga.');
         }
@@ -292,11 +300,26 @@ class AccountController extends Controller
         if ($account->isReferencedByMasterData()) {
             $account->update(['is_active' => false]);
 
+            activity('akun')
+                ->performedOn($account)
+                ->causedBy(request()->user())
+                ->withProperties(['code' => $account->code, 'is_active' => false, 'alasan' => 'dipakai master data'])
+                ->log("Menonaktifkan akun {$account->code} (dipakai master data)");
+
             return redirect()->route('accounts.index')
                 ->with('success', 'Akun masih dipakai master data (template jurnal / aset / rekonsiliasi) ? dinonaktifkan, bukan dihapus.');
         }
 
+        $code = $account->code;
+        $name = $account->name;
+
         $account->delete();
+
+        activity('akun')
+            ->performedOn($account)
+            ->causedBy(request()->user())
+            ->withProperties(['code' => $code, 'name' => $name])
+            ->log("Menghapus akun {$code} (permanen)");
 
         return redirect()->route('accounts.index')->with('success', 'Akun berhasil dihapus.');
     }
