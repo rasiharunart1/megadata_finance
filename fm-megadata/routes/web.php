@@ -15,6 +15,7 @@ use App\Http\Controllers\TaxRateController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\PlatformDashboardController;
@@ -119,6 +120,11 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::post('/reconciliations', [ReconciliationController::class, 'store'])->name('reconciliations.store');
     Route::post('/reconciliations/{reconciliation}/confirm', [ReconciliationController::class, 'confirm'])->name('reconciliations.confirm');
     Route::post('/reconciliations/{reconciliation}/cancel', [ReconciliationController::class, 'cancel'])->name('reconciliations.cancel');
+
+    Route::get('/bank-reconciliations/book-balance', [BankReconciliationController::class, 'bookBalance'])->name('bank-reconciliations.book-balance');
+    Route::resource('bank-reconciliations', BankReconciliationController::class)->except(['show']);
+    Route::get('/bank-reconciliations/{bank_reconciliation}', [BankReconciliationController::class, 'show'])->name('bank-reconciliations.show');
+    Route::post('/bank-reconciliations/{bank_reconciliation}/confirm', [BankReconciliationController::class, 'confirm'])->name('bank-reconciliations.confirm');
 
     Route::get('/periods', [PeriodController::class, 'index'])->name('periods.index');
     Route::post('/periods', [PeriodController::class, 'store'])->name('periods.store');

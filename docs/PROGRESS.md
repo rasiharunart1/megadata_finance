@@ -1,4 +1,16 @@
-﻿# 2026-11-01 — Hapus fitur Penyesuaian BUMDes (selesai)
+﻿# 2026-11-02 — Modul Rekonsiliasi Bank (H-04 selesai)
+
+**Fitur:** Modul Rekonsiliasi Bank untuk akun 1-100xx, menutup temuan H-04 dari audit paritas Excel. Sebelumnya rekonsiliasi hanya menangani suspense 2-20601, sedangkan Excel kolom K–P NERACA DISESUAIKAN berisi rekonsiliasi bank manual.
+
+- Model: `BankReconciliation` (recalculate difference = adjustedBank − adjustedBook, periodLabel) + `BankReconciliationItem` (typeLabels, sideLabels); multi-tenant via BelongsToTenant.
+- Controller: `BankReconciliationController` — index/create/store/show/edit/update/confirm/destroy + endpoint JSON `book-balance` (hitung saldo buku dari jurnal approved). Guard: hanya admin+; confirm & edit & delete hanya untuk status draft.
+- Views: `bank-reconciliations/index` (pagination, badge status, highlight selisih), `form` (tabel item dinamis + fetch saldo buku via AJAX), `show` (kartu saldo + tombol confirm + warning bila selisih ≠ 0).
+- JS: `bank-reconciliation-form.js` (dinamis item + fetch book balance), diduplikasi ke `public/js/` sesuai konvensi.
+- Route: `book-balance` didaftarkan SEBELUM resource agar tak tertangkap route `show`.
+- Tests: `tests/Feature/BankReconciliationTest.php` (9 test). Full suite **317/317 PASSED** (855 assertions).
+- Docs: `AUDIT-PARITAS-EXCEL.md` diperbarui — H-04 ditandai RESOLVED, HIGH kini 0.
+
+# 2026-11-01 — Hapus fitur Penyesuaian BUMDes (selesai)
 
 **Keputusan user:** fitur Penyesuaian BUMDes dihapus total. Fokus aplikasi = transformasi inti pengolahan data sesuai workbook Excel sumber: **COA, Jurnal, Buku Besar, Neraca, Laba Rugi**.
 

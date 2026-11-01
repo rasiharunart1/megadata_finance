@@ -9,13 +9,12 @@
 
 ## 1. RINGKASAN EKSEKUTIF
 
-**VERDICT: GO — SIAP PRODUKSI** — semua temuan HIGH dan MEDIUM sudah diperbaiki. Sisa 1 HIGH (H-04 bank reconciliation) bisa menyusul pasca go-live. Aplikasi siap menggantikan Excel untuk pengolahan COA, jurnal, buku besar, neraca saldo, neraca, dan laba rugi.
+**VERDICT: GO — SIAP PRODUKSI** — semua temuan HIGH dan MEDIUM sudah diperbaiki. Aplikasi siap menggantikan Excel untuk pengolahan COA, jurnal, buku besar, neraca saldo, neraca, dan laba rugi.
 
-- **BLOCKER: 0** | **HIGH: 1** (H-04 bank rec) | **RESOLVED: 3** (H-01 ✅, H-02 ✅, H-03 ✅) | **MEDIUM: 0** (semua ✅) | **LOW: 7** | **BUG-EXCEL: 1**
+- **BLOCKER: 0** | **HIGH: 0** | **RESOLVED: 4** (H-01 ✅, H-02 ✅, H-03 ✅, H-04 ✅) | **MEDIUM: 0** (semua ✅) | **LOW: 7** | **BUG-EXCEL: 1**
 - Paritas angka nyaris sempurna: NERACA 44/44 akun 0 beda; LRD 56/57 akun 0 beda (1 beda terbukti bug Excel, bukan bug app); neraca saldo, jurnal 2023, jurnal ADJ 2025, dan PPN eksak.
-- **Risiko tersisa:**
-  1. **Rekonsiliasi bank (akun 1-100xx) tidak ada (H-04)** — modul rekonsiliasi app hanya menangani suspense 2-20601, sedangkan Excel kolom K–P NERACA DISESUAIKAN berisi rekonsiliasi bank manual.
-- **Sudah diperbaiki (commit 609cd47):**
+- **Risiko tersisa:** — (tidak ada; rekonsiliasi bank 1-100xx kini tersedia lewat modul Rekonsiliasi Bank).
+- **Sudah diperbaiki (commit 609cd47 + modul bank reconciliation):**
   1. ~~Celah audit log ±21%~~ → Activity log per-item di 14 controllers (H-01, M-03, M-04, M-07) ✅
   2. ~~Dua definisi laba berbeda Rp305.000~~ → Tampilkan GROSS + NET + footnote rekonsiliasi (H-02) ✅
   3. ~~JURNAL PUSKO System tidak dimigrasi~~ → SKIP & dokumentasi; data sudah ter-embed di penyesuaian (H-03) ✅
@@ -138,7 +137,7 @@ Selisih Rp305.000. Keduanya cocok dengan Excel pada masing-masing laporan (Excel
 | H-01 | ~~HIGH~~ RESOLVED | 14 rute mutasi + 6 rute sensitif tanpa activity log | §4.1; `UserController.php` L37+, `JournalTemplateController.php` L37–108, `AccountController.php` L277–309, `ProfileController.php`, `AuthenticatedSessionController.php`, `ExportController.php` (5 method), `TenantController::exit` | ~~Jejak audit tidak lengkap~~ | **FIXED (commit 609cd47):** Activity log per-item di semua 14 controllers | — | — |
 | H-02 | ~~HIGH~~ RESOLVED | Dua definisi laba (GROSS vs NET) selisih 305.000 | `ReportController::incomeStatementData` vs `netNominalBalance`; LRD −141.187.129,75 vs NERACA −140.882.129,75 | ~~Laporan tidak konsisten~~ | **FIXED (commit 609cd47):** Tampilkan keduanya (Laba Kotor + Laba Bersih) + footnote rekonsiliasi di web & PDF | — | — |
 | H-03 | ~~HIGH~~ RESOLVED | JURNAL PUSKO System (Okt 2025, D=K=1.813.243.499) — **SKIP & DOKUMENTASI** | Sheet Excel kolom C/D; data System sudah ter-embed di kolom Penyesuaian (E/F) untuk akun bank; `adjustments_2025.json` menyimpan `system_debit`/`system_credit` sebagai field informasional | ~~Data historis hilang~~ → **Tidak ada data hilang**: System sudah masuk via jurnal penyesuaian. Migrasi terpisah akan menyebabkan double-count saldo bank | **Keputusan user: SKIP.** Data informasional tetap di JSON. Tidak dimigrasi sebagai jurnal terpisah untuk menghindari double-count. | — | — |
-| H-04 | HIGH | Rekonsiliasi bank (1-100xx) tidak ada | `ReconciliationController` hanya suspense 2-20601; Excel kolom K–P NERACA DISESUAIKAN | Proses rekonsiliasi bank tetap manual di Excel | Tambah modul bank reconciliation (mutasi bank vs buku) | L | Feature test bank rec |
+| H-04 | ~~HIGH~~ RESOLVED | Rekonsiliasi bank (1-100xx) tidak ada | `ReconciliationController` hanya suspense 2-20601; Excel kolom K–P NERACA DISESUAIKAN | ~~Proses rekonsiliasi bank tetap manual di Excel~~ | **FIXED:** Modul `BankReconciliation` (CRUD + dinamik item + hitung book balance + confirm + guard draft-only) | L | `tests/Feature/BankReconciliationTest.php` (9 test) ✅ |
 | M-01 | ~~MEDIUM~~ RESOLVED | Timezone log UTC | `config/app.php` `'timezone' => 'UTC'` | ~~Timestamp log tampil UTC~~ | **FIXED (commit 609cd47):** `Asia/Jakarta` | — | — |
 | M-02 | ~~MEDIUM~~ RESOLVED | Admin bisa self-approve jurnal (maker-checker lemah) | `JournalController::approve` hanya melarang operator | ~~Satu admin bisa buat+setujui sendiri~~ | **FIXED (commit 609cd47):** Self-approve guard; hanya master_admin boleh | — | — |
 | M-03 | ~~MEDIUM~~ RESOLVED | Export & download backup tanpa log | `ExportController` 5 method, `DataManagementController::downloadBackup` | ~~Tidak ketahuan siapa mengunduh~~ | **FIXED (commit 609cd47):** Activity log per-export | — | — |
@@ -202,11 +201,11 @@ Total jalur kritis (1–5): **±2,5 hari** — cukup untuk go-live dengan risiko
 
 ## STATUS
 
-**Audit selesai. Perbaikan HIGH+MEDIUM sudah diimplementasi (commit 609cd47).**
+**Audit selesai. Perbaikan HIGH+MEDIUM sudah diimplementasi (commit 609cd47 + modul bank reconciliation).**
 
 - ✅ H-01: Activity log per-item di 14 controllers
 - ✅ H-02: Dual profit display (GROSS + NET + footnote)
 - ✅ H-03: JURNAL PUSKO System — SKIP & dokumentasi (keputusan user: data sudah ter-embed, migrasi terpisah = double-count)
-- ⏳ H-04: Modul rekonsiliasi bank — **NEXT**
+- ✅ H-04: Modul rekonsiliasi bank (CRUD + item dinamis + hitung book balance otomatis + confirm)
 - ✅ M-01–M-07: Semua MEDIUM resolved
-- Test baseline: **308/308 PASSED** (836 assertions)
+- Test baseline: **317/317 PASSED** (855 assertions)

@@ -84,6 +84,12 @@
             Rekonsiliasi Dana
         </a>
         @endif
+        @if (Route::has('bank-reconciliations.index') && auth()->user()->isAdmin())
+        <a href="{{ route('bank-reconciliations.index') }}" class="nav-item {{ request()->routeIs('bank-reconciliations.*') ? 'active' : '' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 6h18M3 14h18M3 18h18M8 6v12"/></svg>
+            Rekonsiliasi Bank
+        </a>
+        @endif
 
         <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Master Data</div>
         @if (Route::has('accounts.index'))
