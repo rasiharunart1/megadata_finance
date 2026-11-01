@@ -84,7 +84,7 @@
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('users.bulk-update').'?action=activate\', \'Aktifkan semua user yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
                 .'<button type="button" onclick="bulkSubmit(\''.route('users.bulk-update').'?action=deactivate\', \'Nonaktifkan semua user yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
-                .'<button type="button" onclick="bulkSubmit(\''.route('users.bulk-destroy').'\', \'Hapus user yang dipilih? Tindakan ini tidak dapat dibatalkan.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('users.bulk-destroy').'\', \'Hapus user yang dipilih? Tindakan ini tidak dapat dibatalkan.\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
             ),
         ])
     @endif

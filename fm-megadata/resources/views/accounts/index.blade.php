@@ -90,7 +90,7 @@
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-update').'?action=activate\', \'Aktifkan semua akun yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
                 .'<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-update').'?action=deactivate\', \'Nonaktifkan semua akun yang dipilih?\')" class="btn-secondary !px-3 !py-1.5 text-[12px]">Nonaktifkan</button>'
-                .'<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-destroy').'\', \'Hapus akun yang dipilih? Akun dengan histori jurnal hanya akan dinonaktifkan.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+                .'<button type="button" onclick="bulkSubmit(\''.route('accounts.bulk-destroy').'\', \'Hapus akun yang dipilih? Akun dengan histori jurnal hanya akan dinonaktifkan.\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
             ),
         ])
     @endif

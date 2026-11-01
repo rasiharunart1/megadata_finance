@@ -460,3 +460,25 @@ test('bulk ids must be integers', function () {
 
     $response->assertSessionHasErrors(['ids.0']);
 });
+
+// ---------- BROWSER FORM SPOOFING (regression: bulk-destroy 405) ----------
+// Form HTML hanya bisa POST — bulkSubmit() mengirim _method=DELETE.
+// Test ini mensimulasikan request browser asli, bukan $this->delete().
+
+test('browser form spoofing reaches bulk destroy routes', function (string $url, string $guard) {
+    $user = $guard === 'super_admin' ? $this->superAdmin : $this->admin;
+
+    $response = $this->actingAs($user)->post($url, [
+        '_method' => 'DELETE',
+        'ids' => [999999],
+    ]);
+
+    // Route ter-reach (bukan 405 Method Not Allowed) — id tidak ada → redirect sukses.
+    $response->assertRedirect();
+})->with([
+    'accounts' => ['/accounts/bulk-destroy', 'admin'],
+    'journals' => ['/journals/bulk-destroy', 'admin'],
+    'users' => ['/users/bulk-destroy', 'super_admin'],
+    'signatories' => ['/signatories/bulk-destroy', 'super_admin'],
+    'bumdes-adjustments' => ['/bumdes-adjustments/bulk-destroy', 'admin'],
+]);

@@ -70,7 +70,7 @@
 
     @include('partials.bulk-bar', [
         'slot' => new Illuminate\Support\HtmlString(
-            '<button type="button" onclick="bulkSubmit(\''.route('signatories.bulk-destroy').'\', \'Hapus semua pejabat TTD yang dipilih?\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+            '<button type="button" onclick="bulkSubmit(\''.route('signatories.bulk-destroy').'\', \'Hapus semua pejabat TTD yang dipilih?\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
         ),
     ])
 

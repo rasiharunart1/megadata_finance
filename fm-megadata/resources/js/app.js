@@ -34,10 +34,19 @@ window.updateBulkBar = function () {
     bar.classList.toggle('hidden', checked.length === 0);
 };
 
-window.bulkSubmit = function (url, confirmMsg) {
+window.bulkSubmit = function (url, confirmMsg, method) {
     const form = document.getElementById('bulk-form');
     if (!form) return;
     if (confirmMsg && !window.confirm(confirmMsg)) return;
+    // Form HTML hanya bisa POST/GET — route DELETE/PUT butuh method spoofing.
+    let spoof = form.querySelector('input[name="_method"]');
+    if (!spoof) {
+        spoof = document.createElement('input');
+        spoof.type = 'hidden';
+        spoof.name = '_method';
+        form.appendChild(spoof);
+    }
+    spoof.value = (method || 'POST').toUpperCase();
     form.action = url;
     form.submit();
 };

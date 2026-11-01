@@ -110,7 +110,7 @@
                 ? '<button type="button" onclick="bulkSubmit(\''.route('journals.bulk-approve').'\', \'Setujui semua jurnal draft yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Setujui</button>'
                   .'<button type="button" x-data @click="$dispatch(\'open-modal\', \'bulk-reject\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Tolak</button>'
                 : '')
-            .'<button type="button" onclick="bulkSubmit(\''.route('journals.bulk-destroy').'\', \'Hapus semua jurnal draft yang dipilih? Tindakan ini permanen.\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
+            .'<button type="button" onclick="bulkSubmit(\''.route('journals.bulk-destroy').'\', \'Hapus semua jurnal draft yang dipilih? Tindakan ini permanen.\', \'DELETE\')" class="btn-danger !px-3 !py-1.5 text-[12px]">Hapus</button>'
         ),
     ])
 
