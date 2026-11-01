@@ -18,13 +18,14 @@ export default {
                 display: ['"Space Grotesk"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                // Neumorphic base surface — blue-tinted, harmonized with logo #2683C6
+                // Clean flat surface — page bg light blue-grey, kartu putih
                 // Light/dark values driven by CSS variables (--surface-rgb etc., see app.css)
                 surface: {
                     DEFAULT: 'rgb(var(--surface-rgb) / <alpha-value>)',
                     light: 'rgb(var(--surface-light-rgb) / <alpha-value>)',
                     dark: 'rgb(var(--surface-dark-rgb) / <alpha-value>)',
                 },
+                card: 'rgb(var(--card-rgb) / <alpha-value>)',
                 // Brand dari logo MEGADATA
                 brand: {
                     50: '#EFF7FC',
@@ -43,15 +44,10 @@ export default {
                 credit: '#BE123C',
             },
             boxShadow: {
-                // Neumorphism: raised (light top-left, dark bottom-right)
-                'neu': '8px 8px 16px #C5D0E2, -8px -8px 16px #FFFFFF',
-                'neu-sm': '4px 4px 8px #C5D0E2, -4px -4px 8px #FFFFFF',
-                'neu-lg': '12px 12px 24px #BFCBDE, -12px -12px 24px #FFFFFF',
-                // Neumorphism: inset (pressed)
-                'neu-in': 'inset 4px 4px 8px #C5D0E2, inset -4px -4px 8px #FFFFFF',
-                'neu-in-sm': 'inset 2px 2px 5px #C5D0E2, inset -2px -2px 5px #FFFFFF',
-                // Brand raised
-                'neu-brand': '6px 6px 12px rgba(30,100,150,0.35), -6px -6px 12px rgba(255,255,255,0.85)',
+                // Soft single-direction shadows (clean flat, bukan neumorphic)
+                'card': '0 1px 2px rgba(8, 42, 66, 0.06), 0 2px 8px rgba(8, 42, 66, 0.05)',
+                'card-lg': '0 1px 2px rgba(8, 42, 66, 0.05), 0 4px 16px rgba(8, 42, 66, 0.07)',
+                'brand': '0 1px 2px rgba(33, 119, 184, 0.35), 0 4px 12px rgba(38, 131, 198, 0.25)',
             },
         },
     },

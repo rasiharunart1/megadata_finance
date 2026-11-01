@@ -1,5 +1,5 @@
 <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-       class="fixed inset-y-0 left-0 z-40 w-64 bg-surface flex flex-col transition-transform duration-200 shrink-0">
+       class="fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-[#E8EEF5] dark:border-white/10 flex flex-col transition-transform duration-200 shrink-0">
     <!-- Logo -->
     <div class="h-14 flex items-center gap-2.5 px-4 shrink-0">
         <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-9 w-auto object-contain select-none dark:hidden" draggable="false">
@@ -151,8 +151,11 @@
     </nav>
 
     <!-- User info bottom -->
-    <div class="user-chip mx-3 mb-3 px-3.5 py-2.5 shrink-0">
-        <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider">Login sebagai</div>
-        <div class="text-[13px] font-semibold text-[#2D3A4E] truncate">{{ Auth::user()->name }}</div>
+    <div class="user-chip mx-3 mb-3 px-3.5 py-2.5 shrink-0 flex items-center gap-2.5">
+        <span class="avatar w-8 h-8 text-[13px] shrink-0">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+        <div class="min-w-0">
+            <div class="text-[13px] font-semibold text-[#2D3A4E] truncate">{{ Auth::user()->name }}</div>
+            <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider truncate">{{ Auth::user()->roleLabel() }}</div>
+        </div>
     </div>
 </aside>
