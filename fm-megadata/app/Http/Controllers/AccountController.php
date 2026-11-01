@@ -289,6 +289,13 @@ class AccountController extends Controller
                 ->with('success', 'Akun memiliki histori jurnal ? dinonaktifkan (bukan dihapus) agar saldo historis tetap terjaga.');
         }
 
+        if ($account->isReferencedByMasterData()) {
+            $account->update(['is_active' => false]);
+
+            return redirect()->route('accounts.index')
+                ->with('success', 'Akun masih dipakai master data (template jurnal / aset / rekonsiliasi) ? dinonaktifkan, bukan dihapus.');
+        }
+
         $account->delete();
 
         return redirect()->route('accounts.index')->with('success', 'Akun berhasil dihapus.');
@@ -346,8 +353,8 @@ class AccountController extends Controller
 
     /**
      * Bulk hapus akun mengikuti semantics destroy tunggal:
-     * punya sub-akun → dilewati; punya histori jurnal → dinonaktifkan;
-     * sisanya dihapus permanen.
+     * punya sub-akun → dilewati; dipakai jurnal/template/aset/rekonsiliasi
+     * → dinonaktifkan (FK restrict); sisanya dihapus permanen.
      */
     public function bulkDestroy(Request $request): RedirectResponse
     {
@@ -357,7 +364,15 @@ class AccountController extends Controller
             $deleted = 0;
             $deactivated = 0;
             $skipped = 0;
-            $accounts = Account::whereIn('id', $ids)->with(['children', 'journalLines'])->get();
+            $accounts = Account::whereIn('id', $ids)->with([
+                'children',
+                'journalLines',
+                'journalTemplateLines',
+                'assets',
+                'depreciationAssets',
+                'expenseAssets',
+                'reconciliationTargets',
+            ])->get();
 
             foreach ($accounts as $account) {
                 if ($account->children->isNotEmpty()) {
@@ -365,7 +380,14 @@ class AccountController extends Controller
                     continue;
                 }
 
-                if ($account->journalLines->isNotEmpty()) {
+                $inUse = $account->journalLines->isNotEmpty()
+                    || $account->journalTemplateLines->isNotEmpty()
+                    || $account->assets->isNotEmpty()
+                    || $account->depreciationAssets->isNotEmpty()
+                    || $account->expenseAssets->isNotEmpty()
+                    || $account->reconciliationTargets->isNotEmpty();
+
+                if ($inUse) {
                     $account->update(['is_active' => false]);
                     $deactivated++;
 
@@ -373,7 +395,7 @@ class AccountController extends Controller
                         ->performedOn($account)
                         ->causedBy($request->user())
                         ->withProperties(['code' => $account->code])
-                        ->log("Menonaktifkan akun {$account->code} (memiliki histori jurnal)");
+                        ->log("Menonaktifkan akun {$account->code} (dipakai jurnal/template/aset/rekonsiliasi)");
 
                     continue;
                 }
@@ -391,7 +413,7 @@ class AccountController extends Controller
             return [$deleted, $deactivated, $skipped];
         });
 
-        $message = "Bulk hapus: {$deleted} akun dihapus, {$deactivated} dinonaktifkan (histori jurnal terjaga).";
+        $message = "Bulk hapus: {$deleted} akun dihapus, {$deactivated} dinonaktifkan (dipakai jurnal/template/aset/rekonsiliasi).";
         if ($skipped > 0) {
             $message .= " {$skipped} dilewati (memiliki sub-akun).";
         }

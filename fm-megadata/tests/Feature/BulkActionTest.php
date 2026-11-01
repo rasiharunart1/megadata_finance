@@ -202,6 +202,89 @@ test('bulk destroy accounts skips parent with children', function () {
     expect(Account::find($parent->id))->not->toBeNull();
 });
 
+test('bulk destroy accounts deactivates account referenced by journal template line', function () {
+    $template = JournalTemplate::create(['name' => 'Template Penjualan', 'description' => 'Pendapatan bulanan', 'is_active' => true]);
+    $template->lines()->create([
+        'account_id' => $this->revenue->id,
+        'description' => 'Pendapatan internet',
+        'side' => 'credit',
+        'amount_type' => 'fixed',
+        'amount' => 100000,
+        'line_order' => 1,
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', [
+        'ids' => [$this->revenue->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(Account::find($this->revenue->id))->not->toBeNull();
+    expect($this->revenue->fresh()->is_active)->toBeFalsy(); // dinonaktifkan, FK template terjaga
+});
+
+test('single destroy deactivates account referenced by journal template line', function () {
+    $template = JournalTemplate::create(['name' => 'Template Penjualan', 'description' => 'Pendapatan bulanan', 'is_active' => true]);
+    $template->lines()->create([
+        'account_id' => $this->revenue->id,
+        'description' => 'Pendapatan internet',
+        'side' => 'credit',
+        'amount_type' => 'fixed',
+        'amount' => 100000,
+        'line_order' => 1,
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete("/accounts/{$this->revenue->id}");
+
+    $response->assertRedirect();
+    expect(Account::find($this->revenue->id))->not->toBeNull();
+    expect($this->revenue->fresh()->is_active)->toBeFalsy();
+});
+
+test('bulk destroy accounts deactivates account referenced by asset', function () {
+    $depAccount = Account::create(['code' => '1090', 'name' => 'Akumulasi Penyusutan', 'category' => 'aset', 'normal_balance' => 'K']);
+    $expenseAccount = Account::create(['code' => '6010', 'name' => 'Beban Penyusutan', 'category' => 'beban', 'normal_balance' => 'D']);
+
+    Asset::create([
+        'code' => 'AST-001', 'name' => 'Backbone Fiber',
+        'asset_account_id' => $this->cash->id,
+        'accumulated_depreciation_account_id' => $depAccount->id,
+        'expense_account_id' => $expenseAccount->id,
+        'acquisition_cost' => 500000000,
+        'acquisition_date' => '2026-01-01',
+        'useful_life_months' => 120,
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', [
+        'ids' => [$this->cash->id, $depAccount->id, $expenseAccount->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(Account::find($this->cash->id))->not->toBeNull();
+    expect($this->cash->fresh()->is_active)->toBeFalsy();
+    expect($depAccount->fresh()->is_active)->toBeFalsy();
+    expect($expenseAccount->fresh()->is_active)->toBeFalsy();
+});
+
+test('bulk destroy accounts deactivates account referenced by reconciliation target', function () {
+    $journal = makeDraftJournal($this->period, $this->cash, $this->revenue, $this->operator->id, 'J-2026-0001');
+    $line = $journal->lines()->first();
+
+    \App\Models\Reconciliation::create([
+        'journal_line_id' => $line->id,
+        'target_account_id' => $this->cash->id,
+        'status' => 'pending',
+        'note' => 'Dana belum dikonfirmasi',
+    ]);
+
+    $response = $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', [
+        'ids' => [$this->cash->id],
+    ]);
+
+    $response->assertRedirect();
+    expect(Account::find($this->cash->id))->not->toBeNull();
+    expect($this->cash->fresh()->is_active)->toBeFalsy();
+});
+
 // ---------- USERS BULK ----------
 
 test('bulk update users activates', function () {
