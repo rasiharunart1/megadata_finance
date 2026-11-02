@@ -100,3 +100,22 @@ test('reports require authentication', function () {
     $this->get('/reports/income-statement')->assertRedirect('/login');
     $this->get('/reports/balance-sheet')->assertRedirect('/login');
 });
+
+test('profit_definitions_are_documented', function () {
+    createJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 2000000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 2000000],
+    ]);
+
+    $incomeResponse = $this->actingAs($this->user)
+        ->get('/reports/income-statement?year=2026&month=1');
+
+    $incomeResponse->assertOk();
+    $incomeResponse->assertSee('Laba Bersih Kumulatif');
+
+    $balanceResponse = $this->actingAs($this->user)
+        ->get('/reports/balance-sheet?year=2026&month=1');
+
+    $balanceResponse->assertOk();
+    $balanceResponse->assertSee('Laba / Rugi Tahun Berjalan');
+});

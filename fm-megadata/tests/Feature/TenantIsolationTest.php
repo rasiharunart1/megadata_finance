@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Account;
+use App\Models\Activity;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
@@ -116,3 +117,24 @@ test('user of tenant A cannot access tenant B journal', function () {
 
     $response->assertNotFound();
 });
+
+    test('activity_logs_are_tenant_scoped', function () {
+        TenantContext::set($this->tenantA->id);
+
+        activity('jurnal')
+            ->causedBy($this->adminA)
+            ->log('Aktivitas rahasia tenant A');
+
+        TenantContext::forget();
+
+        expect(Activity::count())->toBe(1);
+
+        TenantContext::set($this->tenantB->id);
+        expect(Activity::count())->toBe(0);
+
+        TenantContext::set($this->tenantA->id);
+        expect(Activity::count())->toBe(1);
+        expect(Activity::first()->description)->toBe('Aktivitas rahasia tenant A');
+
+        TenantContext::forget();
+    });

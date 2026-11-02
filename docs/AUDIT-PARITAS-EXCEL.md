@@ -197,6 +197,8 @@ Total jalur kritis (1–5): **±2,5 hari** — cukup untuk go-live dengan risiko
 11. `ReportTest::profit_definitions_are_documented` — kedua laporan menampilkan definisi laba yang sama/footnote.
 12. `SecurityTest::session_cookie_secure_by_default` — SESSION_SECURE_COOKIE=true di .env.example.
 
+**Status:** ✅ Seluruh 12 test §8 sudah diimplementasi dan lulus (`php artisan test`: 329 tests, 922 assertions).
+
 ---
 
 ## STATUS
