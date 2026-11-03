@@ -9,57 +9,58 @@
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 @endphp
 <x-app-layout :title="'Jurnal ' . $journal->journal_no">
-    <div class="space-y-6 max-w-5xl">
-        <div class="flex items-start justify-between">
+    <div class="space-y-6 max-w-6xl">
+        <div class="flex items-start justify-between flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-3">
-                    <h1 class="text-2xl font-bold text-brand-950 font-mono">{{ $journal->journal_no }}</h1>
+                    <h1 class="text-2xl font-heading font-bold text-slate-900 font-mono tracking-tight">{{ $journal->journal_no }}</h1>
                     <span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span>
                 </div>
                 <p class="text-sm text-slate-500 mt-1">
-                    {{ $typeLabels[$journal->type] }} &middot; {{ $journal->transaction_date->format('d/m/Y') }} &middot; Periode {{ $months[$journal->period->month] }} {{ $journal->period->year }}
+                    <span class="font-medium text-slate-700">{{ $typeLabels[$journal->type] }}</span> &middot; <span class="font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</span> &middot; Periode {{ $months[$journal->period->month] }} {{ $journal->period->year }}
                 </p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex items-center gap-2">
                 @if ($journal->status === 'draft')
-                    <a href="{{ route('journals.edit', $journal) }}" class="btn-secondary">Edit</a>
+                    <a href="{{ route('journals.edit', $journal) }}" class="btn-secondary text-xs">Edit</a>
                     <form method="POST" action="{{ route('journals.destroy', $journal) }}" onsubmit="return confirm('Hapus jurnal ini?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-danger">Hapus</button>
+                        <button type="submit" class="btn-danger text-xs">Hapus</button>
                     </form>
                 @elseif ($journal->status === 'rejected')
                     <form method="POST" action="{{ route('journals.revise', $journal) }}">
                         @csrf
-                        <button type="submit" class="btn-primary">Revisi ke Draft</button>
+                        <button type="submit" class="btn-primary text-xs">Revisi ke Draft</button>
                     </form>
                 @endif
                 @if ($journal->status === 'approved' && auth()->user()->isAdmin() && $journal->reversed_journal_id === null && ! $journal->reversals->count())
                     <form method="POST" action="{{ route('journals.reverse', $journal) }}" onsubmit="return confirm('Buat jurnal pembalik untuk jurnal ini?')">
                         @csrf
                         <input type="hidden" name="reason" value="">
-                        <button type="submit" class="btn-secondary">Buat Reversal</button>
+                        <button type="submit" class="btn-secondary text-xs">Buat Reversal</button>
                     </form>
                 @endif
+                <a href="{{ route('journals.index') }}" class="btn-secondary text-xs">Kembali</a>
             </div>
         </div>
 
         @if (session('success'))
-            <div class="card border-l-4 border-emerald-500 text-sm text-emerald-700">{{ session('success') }}</div>
+            <div class="card p-4 border-l-4 border-emerald-500 text-sm text-emerald-700">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="card border-l-4 border-rose-500 text-sm text-rose-700">{{ session('error') }}</div>
+            <div class="card p-4 border-l-4 border-rose-500 text-sm text-rose-700">{{ session('error') }}</div>
         @endif
 
         @if ($journal->status === 'rejected' && $journal->rejection_reason)
-            <div class="card border-l-4 border-rose-500">
+            <div class="card p-4 sm:p-5 border-l-4 border-rose-500">
                 <p class="text-xs uppercase tracking-wide text-rose-600 font-semibold">Alasan Penolakan</p>
                 <p class="text-sm text-rose-800 mt-1">{{ $journal->rejection_reason }}</p>
             </div>
         @endif
 
         @if ($journal->status === 'draft' && auth()->user()->isAdmin())
-            <div class="card border-l-4 border-brand-600">
+            <div class="card p-4 sm:p-5 border-l-4 border-brand-600">
                 <p class="text-sm font-semibold text-brand-950">Aksi Approval</p>
                 <div class="flex flex-wrap gap-3 mt-3">
                     <form method="POST" action="{{ route('journals.approve', $journal) }}">
@@ -78,7 +79,7 @@
             </div>
         @endif
 
-        <div class="card">
+        <div class="card p-5 sm:p-6">
             <dl class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <dt class="text-xs text-slate-500 uppercase tracking-wide">Deskripsi</dt>
@@ -126,20 +127,20 @@
                 </thead>
                 <tbody>
                     @foreach ($journal->lines as $line)
-                        <tr>
-                            <td>{{ $line->line_order }}</td>
-                            <td><span class="font-mono text-brand-700">{{ $line->account->code }}</span> {{ $line->account->name }}</td>
-                            <td class="font-mono text-xs">{{ $line->ref ?? '' }}</td>
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="font-mono text-xs text-slate-500">{{ $line->line_order }}</td>
+                            <td><span class="font-mono font-semibold text-brand-700 text-xs">{{ $line->account->code }}</span> <span class="text-slate-900">{{ $line->account->name }}</span></td>
+                            <td class="font-mono text-xs text-slate-500">{{ $line->ref ?? '' }}</td>
                             <td class="text-right font-mono">{{ $line->debit > 0 ? number_format((float) $line->debit, 2, ',', '.') : '' }}</td>
                             <td class="text-right font-mono">{{ $line->credit > 0 ? number_format((float) $line->credit, 2, ',', '.') : '' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
                 <tfoot>
-                    <tr class="font-semibold">
-                        <td colspan="2" class="text-right">Total</td>
-                        <td class="text-right font-mono">{{ number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
-                        <td class="text-right font-mono">{{ number_format((float) $journal->total_credit, 2, ',', '.') }}</td>
+                    <tr class="font-bold border-t-2 border-slate-300 bg-slate-50">
+                        <td colspan="3" class="text-right text-xs uppercase tracking-wider text-slate-600">Total</td>
+                        <td class="text-right font-mono text-slate-900">{{ number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
+                        <td class="text-right font-mono text-slate-900">{{ number_format((float) $journal->total_credit, 2, ',', '.') }}</td>
                     </tr>
                 </tfoot>
             </table>

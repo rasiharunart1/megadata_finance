@@ -7,17 +7,20 @@
 @endphp
 <x-app-layout title="Rekonsiliasi Bank">
     <div class="space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-lg font-bold text-[#1E293B]">Rekonsiliasi Bank</h2>
-                <p class="text-sm text-[#64748B]">Cocokkan saldo bank dengan saldo buku besar per akun & periode.</p>
+                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Rekonsiliasi Bank</h2>
+                <p class="text-sm text-slate-500">Cocokkan saldo rekening koran bank dengan saldo buku besar per akun & periode.</p>
             </div>
             @if (auth()->user()->isAdmin())
-                <a href="{{ route('bank-reconciliations.create') }}" class="btn-primary">+ Rekonsiliasi Baru</a>
+                <a href="{{ route('bank-reconciliations.create') }}" class="btn-primary">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Rekonsiliasi Baru
+                </a>
             @endif
         </div>
 
-        <div class="card">
+        <div class="card p-0 overflow-hidden">
             <div class="sheet-scroll">
                 <table class="table-fin">
                     <thead>
@@ -36,47 +39,55 @@
                         @forelse ($reconciliations as $rec)
                             @php
                                 $diff = (float) $rec->difference;
-                                $statusBadge = $rec->status === 'confirmed'
-                                    ? 'bg-emerald-100 text-emerald-700'
-                                    : 'bg-amber-100 text-amber-700';
+                                $isBalanced = abs($diff) < 0.005;
                             @endphp
-                            <tr>
+                            <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="rownum">{{ $reconciliations->firstItem() + $loop->index }}</td>
                                 <td class="text-left">
-                                    <div class="font-medium">{{ $rec->account->code }}</div>
-                                    <div class="text-xs text-[#64748B]">{{ $rec->account->name }}</div>
+                                    <div class="font-mono font-semibold text-brand-950">{{ $rec->account->code }}</div>
+                                    <div class="text-xs text-slate-500">{{ $rec->account->name }}</div>
                                 </td>
-                                <td class="text-center">{{ $rec->periodLabel() }}</td>
-                                <td class="num font-mono text-xs">{{ number_format($rec->bank_balance, 2, ',', '.') }}</td>
-                                <td class="num font-mono text-xs">{{ number_format($rec->book_balance, 2, ',', '.') }}</td>
-                                <td class="num font-mono text-xs {{ abs($diff) < 0.005 ? 'text-emerald-600' : 'text-rose-600' }} font-semibold">
+                                <td class="text-center font-medium text-slate-700">{{ $rec->periodLabel() }}</td>
+                                <td class="num font-mono text-sm text-slate-700">{{ number_format($rec->bank_balance, 2, ',', '.') }}</td>
+                                <td class="num font-mono text-sm text-slate-700">{{ number_format($rec->book_balance, 2, ',', '.') }}</td>
+                                <td class="num font-mono text-sm font-semibold {{ $isBalanced ? 'text-emerald-600' : 'text-rose-600' }}">
                                     {{ number_format($rec->difference, 2, ',', '.') }}
                                 </td>
                                 <td class="text-center">
-                                    <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium {{ $statusBadge }}">
-                                        {{ $rec->status === 'confirmed' ? 'Terkonfirmasi' : 'Draft' }}
-                                    </span>
+                                    @if ($rec->status === 'confirmed')
+                                        <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            Terkonfirmasi
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                            Draft
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="text-right whitespace-nowrap">
-                                    <a href="{{ route('bank-reconciliations.show', $rec) }}" class="btn-secondary text-xs">Lihat</a>
-                                    @if ($rec->status === 'draft' && auth()->user()->isAdmin())
-                                        <a href="{{ route('bank-reconciliations.edit', $rec) }}" class="btn-secondary text-xs">Edit</a>
-                                        <form method="POST" action="{{ route('bank-reconciliations.destroy', $rec) }}" class="inline" onsubmit="return confirm('Hapus rekonsiliasi ini?');">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2 py-1">Hapus</button>
-                                        </form>
-                                    @endif
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('bank-reconciliations.show', $rec) }}" class="btn-secondary text-xs py-1 px-2.5">Lihat</a>
+                                        @if ($rec->status === 'draft' && auth()->user()->isAdmin())
+                                            <a href="{{ route('bank-reconciliations.edit', $rec) }}" class="btn-secondary text-xs py-1 px-2.5">Edit</a>
+                                            <form method="POST" action="{{ route('bank-reconciliations.destroy', $rec) }}" class="inline" onsubmit="return confirm('Hapus rekonsiliasi ini?');">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2 py-1">Hapus</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-sm text-[#94A3B8] py-10">Belum ada rekonsiliasi. Buat rekonsiliasi pertama untuk akun bank.</td>
+                                <td colspan="8" class="text-center text-sm text-slate-400 py-12">Belum ada rekonsiliasi. Buat rekonsiliasi pertama untuk akun bank.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            <div class="px-4 py-3 border-t border-[#E2E8F0]">
+            <div class="px-4 py-3 border-t border-slate-200 bg-slate-50/50">
                 {{ $reconciliations->links() }}
             </div>
         </div>

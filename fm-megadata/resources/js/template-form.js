@@ -10,16 +10,17 @@
 
     function addLine(line) {
         line = line || {};
+        var idx = tbody.children.length;
         var row = document.createElement('tr');
 
         var tdNo = document.createElement('td');
         tdNo.className = 'text-slate-400';
-        tdNo.textContent = tbody.children.length + 1;
+        tdNo.textContent = idx + 1;
 
         var tdAccount = document.createElement('td');
         var sel = document.createElement('select');
         sel.className = 'input';
-        sel.name = 'lines[][account_id]';
+        sel.name = 'lines[' + idx + '][account_id]';
         sel.required = true;
         var ph = document.createElement('option');
         ph.value = '';
@@ -37,7 +38,7 @@
         var tdSide = document.createElement('td');
         var sideSel = document.createElement('select');
         sideSel.className = 'input';
-        sideSel.name = 'lines[][side]';
+        sideSel.name = 'lines[' + idx + '][side]';
         ['debit', 'credit'].forEach(function (s) {
             var opt = document.createElement('option');
             opt.value = s;
@@ -50,7 +51,7 @@
         var tdType = document.createElement('td');
         var typeSel = document.createElement('select');
         typeSel.className = 'input';
-        typeSel.name = 'lines[][amount_type]';
+        typeSel.name = 'lines[' + idx + '][amount_type]';
         [['fixed', 'Fixed (Rp)'], ['ratio', 'Ratio (%)']].forEach(function (t) {
             var opt = document.createElement('option');
             opt.value = t[0];
@@ -65,17 +66,20 @@
         amountInput.type = 'number';
         amountInput.step = '0.01';
         amountInput.min = '0';
-        amountInput.name = 'lines[][amount]';
+        amountInput.name = 'lines[' + idx + '][amount]';
         amountInput.className = 'input text-right font-mono';
         amountInput.required = true;
         amountInput.value = line.amount || '';
         tdAmount.appendChild(amountInput);
 
         var tdDel = document.createElement('td');
+        tdDel.className = 'text-center';
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'text-rose-500 hover:text-rose-700 text-sm font-bold';
-        delBtn.textContent = 'x';
+        delBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors';
+        delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+        delBtn.title = 'Hapus baris';
+        delBtn.setAttribute('aria-label', 'Hapus baris');
         delBtn.addEventListener('click', function () {
             row.remove();
             renumber();
@@ -94,6 +98,15 @@
     function renumber() {
         Array.prototype.forEach.call(tbody.children, function (row, i) {
             row.children[0].textContent = i + 1;
+            // Re-index field names agar PHP mem-parse baris dengan benar
+            var sel = row.querySelector('select[name^="lines["][name$="[account_id]"]');
+            if (sel) sel.name = 'lines[' + i + '][account_id]';
+            var side = row.querySelector('select[name^="lines["][name$="[side]"]');
+            if (side) side.name = 'lines[' + i + '][side]';
+            var type = row.querySelector('select[name^="lines["][name$="[amount_type]"]');
+            if (type) type.name = 'lines[' + i + '][amount_type]';
+            var amount = row.querySelector('input[name$="[amount]"]');
+            if (amount) amount.name = 'lines[' + i + '][amount]';
         });
     }
 

@@ -3,19 +3,19 @@
 @endphp
 <x-app-layout :title="'Buku Besar - ' . $account->name">
     <div class="space-y-6">
-        <div class="flex items-start justify-between">
+        <div class="flex items-start justify-between flex-wrap gap-3">
             <div>
-                <h1 class="text-2xl font-bold text-brand-950">Buku Besar</h1>
-                <p class="text-sm text-slate-500 mt-1">
-                    <span class="font-mono text-brand-700">{{ $account->code }}</span> {{ $account->name }}
+                <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Buku Besar</h1>
+                <p class="text-sm text-slate-500 mt-0.5">
+                    <span class="font-mono font-semibold text-brand-700">{{ $account->code }}</span> — {{ $account->name }}
                     &middot; {{ $months[$month] }} {{ $year }}
                 </p>
             </div>
-            <a href="{{ route('accounts.index') }}" class="btn-secondary">Kembali ke CoA</a>
+            <a href="{{ route('accounts.index') }}" class="btn-secondary text-xs">Kembali ke CoA</a>
         </div>
 
-        <div class="card">
-            <form method="GET" action="{{ route('ledger.account', $account) }}" class="sheet-toolbar">
+        <div class="card p-4 sm:p-5">
+            <form method="GET" action="{{ route('ledger.account', $account) }}" class="flex flex-wrap items-end gap-3">
                 <div>
                     <label class="label" for="year">Tahun</label>
                     <input id="year" name="year" type="number" value="{{ $year }}" class="input w-24">
@@ -35,7 +35,7 @@
         </div>
 
         @if (! $periodExists)
-            <div class="card border-l-4 border-amber-500 text-sm text-amber-700">
+            <div class="card border-l-4 border-amber-500 text-sm text-amber-700 p-4">
                 Periode {{ $months[$month] }} {{ $year }} belum dibuat. Tidak ada mutasi untuk ditampilkan.
             </div>
         @endif
@@ -55,23 +55,23 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="bg-white/50 font-medium">
+                    <tr class="bg-slate-50 font-medium">
                         <td class="rownum"></td>
-                        <td colspan="4" class="text-right">Saldo Awal</td>
-                        <td class="num font-mono">{{ number_format($openingBalance, 2, ',', '.') }}</td>
+                        <td colspan="5" class="text-right text-xs uppercase tracking-wider text-slate-500 font-semibold">Saldo Awal</td>
+                        <td class="num font-mono font-semibold text-slate-900">{{ number_format($openingBalance, 2, ',', '.') }}</td>
                     </tr>
                     @forelse ($rows as $row)
-                        <tr>
+                        <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="rownum">{{ $loop->iteration }}</td>
-                            <td>{{ $row->date ? \Carbon\Carbon::parse($row->date)->format('d/m/Y') : '-' }}</td>
+                            <td class="font-mono text-xs">{{ $row->date ? \Carbon\Carbon::parse($row->date)->format('d/m/Y') : '—' }}</td>
                             <td><a href="{{ route('journals.index', ['search' => $row->journal_no]) }}" class="font-mono text-brand-600 hover:underline">{{ $row->journal_no }}</a></td>
-                            <td class="max-w-md truncate">{{ $row->description ?? '-' }}</td>
+                            <td class="max-w-md truncate text-slate-700">{{ $row->description ?? '—' }}</td>
                             <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono font-medium">{{ number_format($row->balance, 2, ',', '.') }}</td>
+                            <td class="num font-mono font-medium text-slate-900">{{ number_format($row->balance, 2, ',', '.') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-slate-400 py-6">Tidak ada mutasi pada periode ini.</td></tr>
+                        <tr><td colspan="7" class="text-center text-slate-400 py-8">Tidak ada mutasi pada periode ini.</td></tr>
                     @endforelse
                 </tbody>
                 <tfoot>

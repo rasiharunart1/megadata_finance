@@ -10,13 +10,13 @@
 @endphp
 <x-app-layout :title="'Jurnal'">
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-brand-950">Jurnal Umum</h1>
-                <p class="text-sm text-slate-500 mt-1">Semua transaksi keuangan tercatat di sini dengan jejak audit lengkap.</p>
+                <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Jurnal Umum</h1>
+                <p class="text-sm text-slate-500 mt-0.5">Semua transaksi keuangan tercatat di sini dengan jejak audit lengkap.</p>
             </div>
             @if (Route::has('journals.create'))
-                <button type="button" x-data @click="$dispatch('open-modal', 'create-journal')" class="btn-primary">+ Jurnal Baru</button>
+                <button type="button" x-data @click="$dispatch('open-modal', 'create-journal')" class="btn-primary text-xs">+ Jurnal Baru</button>
             @endif
         </div>
 
@@ -73,19 +73,19 @@
                 </thead>
                 <tbody>
                     @forelse ($journals as $journal)
-                        <tr>
-                            <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $journal->id }}" form="bulk-form"></td>
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $journal->id }}" form="bulk-form" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500"></td>
                             <td class="rownum">{{ $journals->firstItem() + $loop->index }}</td>
-                            <td class="font-mono font-medium text-brand-700">{{ $journal->journal_no }}</td>
-                            <td class="whitespace-nowrap">{{ $journal->transaction_date->format('d/m/Y') }}</td>
-                            <td class="whitespace-nowrap">{{ $months[$journal->period->month] }} {{ $journal->period->year }}</td>
-                            <td>{{ $typeLabels[$journal->type] }}</td>
-                            <td class="max-w-xs truncate">{{ $journal->description ?? '-' }}</td>
-                            <td class="num font-mono">{{ 'Rp ' . number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
+                            <td class="font-mono font-semibold text-brand-700 text-xs">{{ $journal->journal_no }}</td>
+                            <td class="whitespace-nowrap font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</td>
+                            <td class="whitespace-nowrap text-xs text-slate-600">{{ $months[$journal->period->month] }} {{ $journal->period->year }}</td>
+                            <td><span class="text-xs text-slate-700">{{ $typeLabels[$journal->type] }}</span></td>
+                            <td class="max-w-xs truncate text-slate-700">{{ $journal->description ?? '—' }}</td>
+                            <td class="num font-mono text-slate-900 font-medium">{{ 'Rp ' . number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
                             <td><span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span></td>
-                            <td>{{ $journal->creator?->name ?? '-' }}</td>
+                            <td class="text-xs text-slate-600">{{ $journal->creator?->name ?? '—' }}</td>
                             <td class="text-right">
-                                <a href="{{ route('journals.show', $journal) }}" class="text-brand-600 hover:underline text-sm">Detail</a>
+                                <a href="{{ route('journals.show', $journal) }}" class="text-brand-600 hover:underline text-xs font-medium">Detail</a>
                             </td>
                         </tr>
                     @empty
@@ -96,8 +96,8 @@
             </div>
 
             <div class="sheet-statusbar">
-                <span>{{ $journals->total() }} jurnal</span>
-                <span>&Sigma; Halaman ini: Rp {{ number_format($journals->getCollection()->sum(fn ($j) => (float) $j->total_debit), 2, ',', '.') }}</span>
+                <span><strong class="font-mono">{{ $journals->total() }}</strong> jurnal</span>
+                <span>&Sigma; Halaman ini: <strong class="font-mono">Rp {{ number_format($journals->getCollection()->sum(fn ($j) => (float) $j->total_debit), 2, ',', '.') }}</strong></span>
             </div>
 
             {{ $journals->links() }}
@@ -131,7 +131,7 @@
 
     @if (Route::has('journals.create'))
         @php unset($journal); @endphp
-        <x-form-modal name="create-journal" title="Jurnal Baru" maxWidth="4xl">
+        <x-form-modal name="create-journal" title="Jurnal Baru" maxWidth="6xl">
             @include('journals.form')
         </x-form-modal>
         <script src="{{ asset('js/modal-form.js') }}" defer></script>

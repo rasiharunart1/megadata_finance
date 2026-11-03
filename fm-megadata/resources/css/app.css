@@ -178,12 +178,15 @@
 
     /* ====== SHELL ====== */
 
-    /* Kartu/sheet: putih bersih, border halus, soft shadow */
+    /* Kartu/sheet: putih bersih, border halus, soft shadow, anti-overflow containment */
     .card {
         @apply rounded-2xl;
         background: rgb(var(--card-rgb));
         border: 1px solid var(--card-border);
         box-shadow: var(--shadow-raised-sm);
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     /* Topbar: bar putih bersih flat, melebar penuh di atas konten */
@@ -221,6 +224,23 @@
         background: rgb(var(--card-rgb));
         border: 1px solid var(--card-border);
         box-shadow: var(--shadow-modal);
+        max-width: min(100%, calc(100vw - 1.5rem));
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Hindari shadow berlebih saat .card berada di dalam .modal-panel */
+    .modal-panel .card {
+        box-shadow: none;
+    }
+
+    /* Anti-overflow containment untuk CSS Grid dan Form elements */
+    .grid > *,
+    form .grid > *,
+    .card .grid > *,
+    .modal-panel .grid > * {
+        min-width: 0;
+        max-width: 100%;
     }
 
     /* Backdrop gelap (sidebar mobile / modal) */
@@ -461,11 +481,17 @@
     /* ====== FORM ====== */
 
     .input {
-        @apply block w-full rounded-xl text-[13px];
+        @apply block w-full rounded-xl text-[13px] px-3 py-2;
         color: var(--text-main);
         background: rgb(var(--card-rgb));
         border: 1px solid var(--input-border);
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .table-fin .input {
+        @apply px-2.5 py-1.5 text-[12px];
     }
     .input:focus {
         @apply ring-2 ring-brand-400/40 outline-none;
@@ -482,6 +508,10 @@
         background-position: right 0.6rem center;
         background-size: 1em;
         padding-right: 2rem;
+        min-width: 0;
+        max-width: 100%;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     .dark select.input {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238B99AC' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");

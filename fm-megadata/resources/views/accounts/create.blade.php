@@ -1,69 +1,84 @@
 <x-app-layout title="Akun Baru">
-    <div class="max-w-xl mx-auto">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-[#1E293B]">Akun Baru</h2>
-            <div class="flex gap-2">
+    <div class="max-w-2xl mx-auto space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+                <h1 class="text-2xl font-bold font-heading tracking-tight text-brand-950">Akun Baru</h1>
+                <p class="text-sm text-slate-500 mt-1">Tambahkan akun baru ke bagan akun (Chart of Accounts).</p>
+            </div>
+            <div class="flex items-center gap-2">
                 <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
                 <a href="{{ route('accounts.index') }}" class="btn-secondary">Kembali</a>
             </div>
         </div>
 
-        <div id="single-form" class="card">
+        <div id="single-form" class="card p-5 sm:p-6">
             <form method="POST" action="{{ route('accounts.store') }}" class="space-y-4">
                 @csrf
 
-                <div>
-                    <label for="code" class="label">Kode Akun</label>
-                    <input id="code" type="text" name="code" value="{{ old('code') }}" required placeholder="contoh: 1-10100" class="input font-mono {{ $errors->has('code') ? 'border-[#BE123C]' : '' }}">
-                    @error('code') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
-                    <p class="mt-1 text-xs text-[#64748B]">Format: angka dengan tanda hubung. Awalan harus sesuai kategori.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="code" class="label">Kode Akun <span class="text-rose-500">*</span></label>
+                        <input id="code" type="text" name="code" value="{{ old('code') }}" required placeholder="Contoh: 1-10100" class="input font-mono {{ $errors->has('code') ? '!border-rose-500' : '' }}">
+                        @error('code') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-xs text-slate-500">Awalan harus sesuai kategori (1=Aset, 2=Hutang, dll).</p>
+                    </div>
+
+                    <div>
+                        <label for="name" class="label">Nama Akun <span class="text-rose-500">*</span></label>
+                        <input id="name" type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Kas Operasional" class="input {{ $errors->has('name') ? '!border-rose-500' : '' }}">
+                        @error('name') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
-                <div>
-                    <label for="name" class="label">Nama Akun</label>
-                    <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input {{ $errors->has('name') ? 'border-[#BE123C]' : '' }}">
-                    @error('name') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="category" class="label">Kategori <span class="text-rose-500">*</span></label>
+                        <select id="category" name="category" required class="input">
+                            <option value="">— Pilih Kategori —</option>
+                            @foreach (\App\Http\Controllers\AccountController::CATEGORY_LABEL as $value => $label)
+                                <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Http\Controllers\AccountController::CATEGORY_PREFIX[$value] }})</option>
+                            @endforeach
+                        </select>
+                        @error('category') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="normal_balance" class="label">Saldo Normal <span class="text-rose-500">*</span></label>
+                        <select id="normal_balance" name="normal_balance" required class="input">
+                            <option value="D" @selected(old('normal_balance') === 'D')>D — Debit (Aset & Biaya)</option>
+                            <option value="K" @selected(old('normal_balance') === 'K')>K — Kredit (Hutang, Ekuitas & Pendapatan)</option>
+                        </select>
+                        @error('normal_balance') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
-                <div>
-                    <label for="category" class="label">Kategori</label>
-                    <select id="category" name="category" required class="input">
-                        <option value="">-- Pilih Kategori --</option>
-                        @foreach (\App\Http\Controllers\AccountController::CATEGORY_LABEL as $value => $label)
-                            <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Http\Controllers\AccountController::CATEGORY_PREFIX[$value] }})</option>
-                        @endforeach
-                    </select>
-                    @error('category') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="parent_id" class="label">Parent Akun <span class="text-slate-500 font-normal">(opsional)</span></label>
+                        <select id="parent_id" name="parent_id" class="input">
+                            <option value="">— Tanpa Parent (akun induk) —</option>
+                            @foreach ($parents as $parent)
+                                <option value="{{ $parent->id }}" @selected(old('parent_id') == $parent->id)>{{ $parent->code }} — {{ $parent->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('parent_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="report_note" class="label">Catatan Laporan <span class="text-slate-500 font-normal">(opsional)</span></label>
+                        <input id="report_note" type="text" name="report_note" value="{{ old('report_note') }}" class="input" placeholder="mis. Termasuk saldo belum dikonfirmasi">
+                        @error('report_note') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
-                <div>
-                    <label for="normal_balance" class="label">Saldo Normal</label>
-                    <select id="normal_balance" name="normal_balance" required class="input">
-                        <option value="D" @selected(old('normal_balance') === 'D')>D ? Debit (Aset & Biaya)</option>
-                        <option value="K" @selected(old('normal_balance') === 'K')>K ? Kredit (Hutang, Ekuitas & Pendapatan)</option>
-                    </select>
-                    @error('normal_balance') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label for="parent_id" class="label">Parent Akun <span class="text-[#64748B] font-normal">(opsional ? untuk sub-akun)</span></label>
-                    <select id="parent_id" name="parent_id" class="input">
-                        <option value="">-- Tanpa Parent (akun induk) --</option>
-                        @foreach ($parents as $parent)
-                            <option value="{{ $parent->id }}" @selected(old('parent_id') == $parent->id)>{{ $parent->code }} ? {{ $parent->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('parent_id') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                <div class="pt-1">
+                    <label class="flex items-center gap-2 text-sm text-brand-950 cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-card-border text-brand-600 focus:ring-brand-500">
                         Akun aktif
                     </label>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex justify-end gap-2 pt-3 border-t border-card-border">
                     <a href="{{ route('accounts.index') }}" class="btn-secondary">Batal</a>
                     <button type="submit" class="btn-primary">Simpan</button>
                 </div>

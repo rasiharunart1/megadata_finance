@@ -9,60 +9,64 @@
     ])->toArray() : [];
 @endphp
 <x-app-layout :title="$editMode ? 'Edit Template' : 'Template Baru'">
-    <div class="space-y-6 max-w-5xl">
+    <div class="space-y-6 max-w-6xl">
         <div>
-            <h1 class="text-2xl font-bold text-brand-950">{{ $editMode ? 'Edit Template: ' . $journalTemplate->name : 'Template Jurnal Baru' }}</h1>
-            <p class="text-sm text-slate-500 mt-1">fixed = nominal tetap; ratio = persen dari total transaksi (misal PPN 11%).</p>
+            <h1 class="text-2xl font-bold font-heading tracking-tight text-brand-950">{{ $editMode ? 'Edit Template: ' . $journalTemplate->name : 'Template Jurnal Baru' }}</h1>
+            <p class="text-sm text-slate-500 mt-1">Konfigurasi pola jurnal transaksi berkala. Fixed = nominal tetap (Rp); Ratio = persen terhadap nilai transaksi pokok.</p>
         </div>
 
-        <form method="POST" action="{{ $editMode ? route('journal-templates.update', $journalTemplate) : route('journal-templates.store') }}">
+        <form method="POST" action="{{ $editMode ? route('journal-templates.update', $journalTemplate) : route('journal-templates.store') }}" class="space-y-5">
             @csrf
             @if ($editMode)
                 @method('PUT')
             @endif
 
-            <div class="card space-y-4">
+            <div class="card p-5 sm:p-6 space-y-4">
+                <h2 class="text-sm font-bold font-heading uppercase tracking-wider text-brand-950">Informasi Template</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="label" for="name">Nama Template</label>
+                        <label class="label" for="name">Nama Template <span class="text-rose-500">*</span></label>
                         <input id="name" name="name" type="text" value="{{ old('name', $editMode ? $journalTemplate->name : '') }}" class="input" required placeholder="Contoh: Tagihan Upstream + PPN">
                         @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="label" for="description">Deskripsi</label>
-                        <input id="description" name="description" type="text" value="{{ old('description', $editMode ? $journalTemplate->description : '') }}" class="input" placeholder="Kapan template ini dipakai">
+                        <input id="description" name="description" type="text" value="{{ old('description', $editMode ? $journalTemplate->description : '') }}" class="input" placeholder="Contoh: Digunakan setiap awal bulan untuk recurring upstream provider">
                         @error('description') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
             </div>
 
-            <div class="card space-y-4 mt-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-semibold text-brand-950">Baris Template</h2>
-                    <button type="button" id="add-line" class="btn-secondary text-sm">+ Baris</button>
+            <div class="card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-card-border">
+                    <div>
+                        <h2 class="text-sm font-bold font-heading uppercase tracking-wider text-brand-950">Baris Template</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tentukan akun dan proporsi debit/kredit dalam template ini.</p>
+                    </div>
+                    <button type="button" id="add-line" class="btn-secondary text-xs sm:text-sm font-medium">+ Tambah Baris</button>
                 </div>
 
                 @error('lines')
-                    <div class="border-l-4 border-rose-500 bg-rose-50 text-sm text-rose-700 px-4 py-2">{{ $message }}</div>
+                    <div class="border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-rose-700 dark:text-rose-400 p-3 rounded-r-lg">{{ $message }}</div>
                 @enderror
 
-                <div class="overflow-x-auto">
-                    <table class="table-fin min-w-[560px]">
+                <div class="overflow-x-auto rounded-xl border border-card-border">
+                    <table class="table-fin min-w-[640px]">
                         <thead>
                             <tr>
-                                <th class="w-8">#</th>
-                                <th>Akun</th>
-                                <th>Sisi</th>
-                                <th>Tipe Nilai</th>
-                                <th class="text-right w-40">Nilai</th>
-                                <th class="w-12"></th>
+                                <th class="w-10 text-center font-heading">#</th>
+                                <th class="font-heading">Akun</th>
+                                <th class="w-28 font-heading">Sisi</th>
+                                <th class="w-32 font-heading">Tipe Nilai</th>
+                                <th class="text-right w-40 font-heading">Nilai</th>
+                                <th class="w-12 text-center font-heading"></th>
                             </tr>
                         </thead>
                         <tbody id="lines-body"></tbody>
                     </table>
                 </div>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between pt-3 border-t border-card-border">
                     <a href="{{ route('journal-templates.index') }}" class="btn-secondary">Batal</a>
                     <button type="submit" class="btn-primary">{{ $editMode ? 'Simpan Perubahan' : 'Simpan Template' }}</button>
                 </div>

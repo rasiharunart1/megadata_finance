@@ -16,6 +16,7 @@ export default {
                 sans: ['"DM Sans"', ...defaultTheme.fontFamily.sans],
                 mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
                 display: ['"Space Grotesk"', ...defaultTheme.fontFamily.sans],
+                heading: ['"Space Grotesk"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 // Clean flat surface — page bg light blue-grey, kartu putih

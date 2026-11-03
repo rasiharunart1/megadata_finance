@@ -1,17 +1,20 @@
 <x-app-layout title="Vendor">
     <div class="space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-lg font-bold text-[#1E293B]">Vendor</h2>
-                <p class="text-sm text-[#64748B]">Daftar pemasok, pelanggan, dan pihak terkait.</p>
+                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Vendor & Rekanan</h2>
+                <p class="text-sm text-slate-500">Daftar pemasok, mitra upstream/downstream, dan pihak terkait.</p>
             </div>
             @if (auth()->user()->isAdmin())
-                <button type="button" x-data @click="$dispatch('open-modal', 'create-vendor')" class="btn-primary">+ Vendor Baru</button>
+                <button type="button" x-data @click="$dispatch('open-modal', 'create-vendor')" class="btn-primary">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Vendor Baru
+                </button>
             @endif
         </div>
 
-        <div class="card">
-            <form method="GET" action="{{ route('vendors.index') }}" class="sheet-toolbar">
+        <div class="card p-0 overflow-hidden">
+            <form method="GET" action="{{ route('vendors.index') }}" class="sheet-toolbar p-3 bg-slate-50/70 border-b border-slate-200">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama vendor..." class="input !w-64">
                 <select name="type" class="input !w-56">
                     <option value="">Semua Tipe</option>
@@ -19,14 +22,14 @@
                         <option value="{{ $value }}" @selected(request('type') === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <label class="flex items-center gap-2 text-sm text-[#64748B]">
-                    <input type="checkbox" name="include_inactive" value="1" @checked(request('include_inactive')) class="rounded border-[#E2E8F0] text-brand-600">
+                <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                    <input type="checkbox" name="include_inactive" value="1" @checked(request('include_inactive')) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                     Tampilkan nonaktif
                 </label>
-                <button type="submit" class="btn-secondary">Filter</button>
+                <button type="submit" class="btn-secondary text-xs">Filter</button>
             </form>
 
-            <div class="overflow-x-auto">
+            <div class="sheet-scroll">
                 <table class="table-fin">
                     <thead>
                         <tr>
@@ -41,12 +44,12 @@
                     </thead>
                     <tbody>
                         @forelse ($vendors as $vendor)
-                            <tr>
+                            <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $vendor->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $vendors->firstItem() + $loop->index }}</td>
-                                <td class="font-medium">{{ $vendor->name }}</td>
+                                <td class="font-medium text-slate-900">{{ $vendor->name }}</td>
                                 <td><span class="badge-adjustment">{{ \App\Http\Controllers\VendorController::TYPES[$vendor->type] ?? $vendor->type }}</span></td>
-                                <td class="text-[#64748B] font-mono text-xs">{{ $vendor->payableAccount?->code ?? '?' }}</td>
+                                <td class="text-slate-600 font-mono text-xs">{{ $vendor->payableAccount?->code ?? '—' }}</td>
                                 <td class="text-center">
                                     @if ($vendor->is_active)
                                         <span class="badge-approved">Aktif</span>
@@ -55,20 +58,22 @@
                                     @endif
                                 </td>
                                 <td class="text-right whitespace-nowrap">
-                                    <a href="{{ route('vendors.edit', $vendor) }}" class="btn-secondary !px-2 !py-1 text-xs">Edit</a>
-                                    @if ($vendor->is_active)
-                                    <form method="POST" action="{{ route('vendors.destroy', $vendor) }}" class="inline"
-                                          onsubmit="return confirm('Hapus permanen vendor {{ $vendor->name }}? Tindakan ini tidak dapat dibatalkan.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Hapus</button>
-                                    </form>
-                                    @endif
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('vendors.edit', $vendor) }}" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</a>
+                                        @if ($vendor->is_active)
+                                        <form method="POST" action="{{ route('vendors.destroy', $vendor) }}" class="inline"
+                                              onsubmit="return confirm('Hapus permanen vendor {{ $vendor->name }}? Tindakan ini tidak dapat dibatalkan.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-danger !px-2.5 !py-1 text-xs">Hapus</button>
+                                        </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-[#64748B] py-8">Belum ada vendor.</td>
+                                <td colspan="7" class="text-center text-slate-400 py-10">Belum ada vendor.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -79,7 +84,9 @@
                 <span>{{ $vendors->total() }} vendor</span>
                 <span>Halaman {{ $vendors->currentPage() }} dari {{ $vendors->lastPage() }}</span>
             </div>
-            <div class="mt-4">{{ $vendors->links() }}</div>
+            @if ($vendors->hasPages())
+                <div class="p-3 border-t border-slate-200 bg-slate-50/50">{{ $vendors->links() }}</div>
+            @endif
         </div>
     </div>
 
@@ -94,41 +101,43 @@
     @endif
 
     @if (auth()->user()->isAdmin())
-        <x-form-modal name="create-vendor" title="Vendor Baru" maxWidth="2xl">
+        <x-form-modal name="create-vendor" title="Vendor Baru" maxWidth="3xl">
             <div class="flex justify-end mb-2">
                 <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
             </div>
-            <div id="single-form" class="card">
+            <div id="single-form" class="space-y-4">
                 <form method="POST" action="{{ route('vendors.store') }}" data-ajax class="space-y-4">
                     @csrf
 
-                    <div>
-                        <label for="name" class="label">Nama Vendor</label>
-                        <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="name" class="label">Nama Vendor</label>
+                            <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input" placeholder="mis. PT Nirkabel Solution">
+                        </div>
+
+                        <div>
+                            <label for="type" class="label">Tipe Vendor</label>
+                            <select id="type" name="type" required class="input">
+                                @foreach (\App\Http\Controllers\VendorController::TYPES as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('type') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div>
-                        <label for="type" class="label">Tipe Vendor</label>
-                        <select id="type" name="type" required class="input">
-                            @foreach (\App\Http\Controllers\VendorController::TYPES as $value => $label)
-                                <option value="{{ $value }}" @selected(old('type') === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="payable_account_id" class="label">Akun Hutang Terkait <span class="text-[#64748B] font-normal">(opsional)</span></label>
-                        <select id="payable_account_id" name="payable_account_id" class="input">
+                        <label for="payable_account_id" class="label">Akun Hutang Terkait <span class="text-slate-400 font-normal">(opsional)</span></label>
+                        <select id="payable_account_id" name="payable_account_id" class="input font-mono">
                             <option value="">-- Tidak terkait akun --</option>
                             @foreach ($payableAccounts as $account)
-                                <option value="{{ $account->id }}" @selected(old('payable_account_id') == $account->id)>{{ $account->code }} ? {{ $account->name }}</option>
+                                <option value="{{ $account->id }}" @selected(old('payable_account_id') == $account->id)>{{ $account->code }} — {{ $account->name }}</option>
                             @endforeach
                         </select>
                     </div>
 
                     <div>
-                        <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
-                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                             Vendor aktif
                         </label>
                     </div>

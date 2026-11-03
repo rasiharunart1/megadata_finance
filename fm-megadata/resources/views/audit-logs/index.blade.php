@@ -8,12 +8,12 @@
 <x-app-layout :title="'Log Aktivitas'">
     <div class="space-y-6">
         <div>
-            <h1 class="text-2xl font-bold text-brand-950">Log Aktivitas</h1>
-            <p class="text-sm text-slate-500 mt-1">Semua perubahan data oleh semua role tercatat di sini.</p>
+            <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Log Aktivitas</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Semua perubahan data oleh semua role tercatat di sini.</p>
         </div>
 
-        <div class="card">
-            <form method="GET" action="{{ route('audit-logs.index') }}" class="sheet-toolbar">
+        <div class="card p-4 sm:p-5">
+            <form method="GET" action="{{ route('audit-logs.index') }}" class="flex flex-wrap items-end gap-3">
                 <div>
                     <label class="label" for="search">Cari</label>
                     <input id="search" name="search" type="text" value="{{ request('search') }}" class="input w-64" placeholder="Deskripsi...">
@@ -42,9 +42,9 @@
             </form>
         </div>
 
-        <div class="card">
-            <div class="sheet-scroll">
-            <table class="table-fin">
+        <div class="card overflow-hidden">
+            <div class="sheet-scroll overflow-x-auto">
+            <table class="table-fin min-w-[700px]">
                 <thead>
                     <tr>
                         <th class="rownum">#</th>
@@ -57,19 +57,19 @@
                 </thead>
                 <tbody>
                     @forelse ($activities as $activity)
-                        <tr>
+                        <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="rownum">{{ $activities->firstItem() + $loop->index }}</td>
-                            <td class="whitespace-nowrap text-xs">{{ $activity->created_at->format('d/m/Y H:i:s') }}</td>
-                            <td class="whitespace-nowrap">{{ $activity->causer?->name ?? 'Sistem' }}</td>
-                            <td class="whitespace-nowrap"><span class="badge-draft">{{ $activity->log_name ?? '-' }}</span></td>
-                            <td>{{ $activity->description }}</td>
-                            <td class="whitespace-nowrap text-xs">
+                            <td class="whitespace-nowrap text-xs font-mono text-slate-600">{{ $activity->created_at->format('d/m/Y H:i:s') }}</td>
+                            <td class="whitespace-nowrap font-medium text-slate-900">{{ $activity->causer?->name ?? 'Sistem' }}</td>
+                            <td class="whitespace-nowrap"><span class="badge-draft">{{ $activity->log_name ?? '—' }}</span></td>
+                            <td class="text-slate-700">{{ $activity->description }}</td>
+                            <td class="whitespace-nowrap text-xs font-mono">
                                 @if ($activity->subject_type)
                                     <a href="{{ route('audit-logs.show', $activity) }}" class="text-brand-700 hover:underline">
                                         {{ class_basename($activity->subject_type) }} #{{ $activity->subject_id }}
                                     </a>
                                 @else
-                                    -
+                                    —
                                 @endif
                             </td>
                         </tr>
@@ -80,8 +80,8 @@
             </table>
             </div>
             <div class="sheet-statusbar">
-                <span>{{ $activities->total() }} aktivitas</span>
-                <span>Halaman {{ $activities->currentPage() }} dari {{ $activities->lastPage() }}</span>
+                <span><strong class="font-mono">{{ $activities->total() }}</strong> aktivitas</span>
+                <span>Halaman <strong class="font-mono">{{ $activities->currentPage() }}</strong> dari <strong class="font-mono">{{ $activities->lastPage() }}</strong></span>
             </div>
             <div class="mt-4">{{ $activities->links() }}</div>
         </div>

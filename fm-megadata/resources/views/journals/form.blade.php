@@ -23,19 +23,19 @@
     $existingLines = $editMode ? $journal->lines->map(fn ($l) => ['account_id' => $l->account_id, 'debit' => (float) $l->debit, 'credit' => (float) $l->credit, 'ref' => $l->ref])->toArray() : [];
     $jsLines = json_encode($existingLines);
 @endphp
-<form method="POST" action="{{ $editMode ? route('journals.update', $journal) : route('journals.store') }}" id="journal-form" data-ajax>
+<form method="POST" action="{{ $editMode ? route('journals.update', $journal) : route('journals.store') }}" id="journal-form" data-ajax class="space-y-6">
     @csrf
     @if ($editMode)
         @method('PUT')
     @endif
 
-    <div class="card space-y-4">
-        <h2 class="font-semibold text-brand-950">Informasi Jurnal</h2>
+    <div class="card p-5 sm:p-6 space-y-4">
+        <h2 class="font-heading font-semibold text-brand-950 text-base">Informasi Jurnal</h2>
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label class="label" for="transaction_date">Tanggal Transaksi</label>
                 <input id="transaction_date" name="transaction_date" type="date" value="{{ old('transaction_date', $editMode ? $journal->transaction_date->format('Y-m-d') : now()->format('Y-m-d')) }}" class="input" required>
-                @error('transaction_date') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                @error('transaction_date') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label class="label" for="type">Tipe Jurnal</label>
@@ -44,7 +44,7 @@
                         <option value="{{ $key }}" @selected(old('type', $editMode ? $journal->type : 'transaction') == $key)>{{ $label }}</option>
                     @endforeach
                 </select>
-                @error('type') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                @error('type') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
             @if (! $editMode)
                 <div>
@@ -58,44 +58,45 @@
                     </select>
                     <input type="hidden" name="year" id="period_year">
                     <input type="hidden" name="month" id="period_month">
-                    @error('month') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('month') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
             @endif
             <div class="{{ $editMode ? 'sm:col-span-2' : '' }}">
                 <label class="label" for="description">Deskripsi</label>
                 <input id="description" name="description" type="text" value="{{ old('description', $editMode ? $journal->description : '') }}" placeholder="Contoh: Pembayaran tagihan upstream bulan ini" class="input">
-                @error('description') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                @error('description') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
         </div>
     </div>
 
-    <div class="card space-y-4">
+    <div class="card p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-brand-950">Baris Jurnal (Double Entry)</h2>
-            <button type="button" id="add-line" class="btn-secondary text-sm">+ Baris</button>
+            <h2 class="font-heading font-semibold text-brand-950 text-base">Baris Jurnal (Double Entry)</h2>
+            <button type="button" id="add-line" class="btn-secondary text-sm font-medium">+ Baris</button>
         </div>
 
-        <details id="paste-lines-section" class="rounded-xl">
-            <summary class="px-4 py-2 text-sm font-medium text-[#1E293B] cursor-pointer select-none">
-                Paste baris dari Excel (kode akun, debit, kredit)
+        <details id="paste-lines-section" class="rounded-xl border border-card-border bg-surface-light/40 overflow-hidden transition-colors">
+            <summary class="px-4 py-2.5 text-sm font-medium text-brand-950 cursor-pointer select-none flex items-center justify-between hover:bg-surface-light">
+                <span>Paste baris dari Excel (kode akun, debit, kredit)</span>
+                <span class="text-xs text-slate-400">klik untuk buka</span>
             </summary>
-            <div class="px-4 pb-4 space-y-2">
-                <textarea id="paste-lines-input" rows="5" class="input font-mono text-sm" placeholder="1-10100	1500000
-2-21000		1500000" spellcheck="false"></textarea>
-                <p class="text-xs text-[#64748B]">Format per baris: kode_akun [TAB] debit [TAB] kredit. Angka format Indonesia diterima (contoh: 1.500.000). Kode akun yang tidak ditemukan akan dilaporkan.</p>
-                <div class="flex gap-2">
-                    <button type="button" id="paste-lines-add" class="btn-secondary text-sm">Tambahkan ke Tabel</button>
-                    <button type="button" id="paste-lines-clear" class="btn-secondary text-sm">Kosongkan</button>
+            <div class="px-4 pb-4 pt-1 space-y-2 border-t border-card-border/60">
+                <textarea id="paste-lines-input" rows="5" class="input font-mono text-xs sm:text-sm" placeholder="1-10100	1500000&#10;2-21000		1500000" spellcheck="false"></textarea>
+                <p class="text-xs text-slate-500">Format per baris: <code class="font-mono bg-surface-light px-1 py-0.5 rounded border border-card-border">kode_akun [TAB] debit [TAB] kredit</code>. Angka format Indonesia diterima (contoh: 1.500.000). Kode akun yang tidak ditemukan akan dilaporkan.</p>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="paste-lines-add" class="btn-secondary text-xs sm:text-sm">Tambahkan ke Tabel</button>
+                    <button type="button" id="paste-lines-clear" class="btn-secondary text-xs sm:text-sm">Kosongkan</button>
                 </div>
-                <div id="paste-lines-msg" class="hidden text-sm"></div>
+                <div id="paste-lines-msg" class="hidden text-sm pt-1"></div>
             </div>
         </details>
 
-        <details id="tax-calc-section" class="rounded-xl">
-            <summary class="px-4 py-2 text-sm font-medium text-[#1E293B] cursor-pointer select-none">
-                Kalkulator Otomatis (Nota PPN / BHP USO) — sistem menghitung DPP &amp; pajak
+        <details id="tax-calc-section" class="rounded-xl border border-card-border bg-surface-light/40 overflow-hidden transition-colors">
+            <summary class="px-4 py-2.5 text-sm font-medium text-brand-950 cursor-pointer select-none flex items-center justify-between hover:bg-surface-light">
+                <span>Kalkulator Otomatis (Nota PPN / BHP USO) — hitung DPP &amp; pajak</span>
+                <span class="text-xs text-slate-400">klik untuk buka</span>
             </summary>
-            <div class="px-4 pb-4 space-y-3">
+            <div class="px-4 pb-4 pt-1 space-y-3 border-t border-card-border/60">
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label class="label" for="calc-mode">Jenis Kalkulasi</label>
@@ -143,21 +144,21 @@
                         </select>
                     </div>
                 </div>
-                <div id="calc-preview" class="hidden rounded-xl bg-[#F1F5F9] px-4 py-3 text-sm font-mono space-y-1"></div>
-                <div class="flex items-center gap-2">
-                    <button type="button" id="calc-add" class="btn-primary text-sm">Tambahkan ke Jurnal</button>
+                <div id="calc-preview" class="hidden rounded-xl bg-surface-light border border-card-border px-4 py-3 text-sm font-mono space-y-1"></div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="calc-add" class="btn-primary text-xs sm:text-sm">Tambahkan ke Jurnal</button>
                     <span id="calc-msg" class="text-sm"></span>
                 </div>
-                <p class="text-xs text-[#64748B]">Sistem memecah nilai nota otomatis (padanan formula Excel <span class="font-mono">DPP = nilai / 1.11</span>, <span class="font-mono">BHP = pendapatan × 0,0175</span>, <span class="font-mono">USO = pendapatan × 0,005</span>) lalu menambahkan baris jurnal seimbang. Rate dibaca dari menu Pajak sesuai tanggal transaksi.</p>
+                <p class="text-xs text-slate-500">Sistem memecah nilai nota otomatis (padanan formula Excel <code class="font-mono bg-surface-light px-1 py-0.5 rounded border border-card-border">DPP = nilai / 1.11</code>, <code class="font-mono bg-surface-light px-1 py-0.5 rounded border border-card-border">BHP = pendapatan × 0,0175</code>, <code class="font-mono bg-surface-light px-1 py-0.5 rounded border border-card-border">USO = pendapatan × 0,005</code>) lalu menambahkan baris jurnal seimbang. Rate dibaca dari menu Pajak sesuai tanggal transaksi.</p>
             </div>
         </details>
 
         @error('lines')
-            <div class="border-l-4 border-rose-500 bg-rose-50 text-sm text-rose-700 px-4 py-2">{{ $message }}</div>
+            <div class="rounded-lg border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-rose-700 dark:text-rose-300 px-4 py-2 font-medium">{{ $message }}</div>
         @enderror
 
-        <div class="overflow-x-auto">
-            <table class="table-fin min-w-[560px]" id="lines-table">
+        <div class="overflow-x-auto rounded-xl border border-card-border">
+            <table class="table-fin min-w-[640px]" id="lines-table">
                 <thead>
                     <tr>
                         <th class="w-8">#</th>
@@ -170,20 +171,20 @@
                 </thead>
                 <tbody id="lines-body"></tbody>
                 <tfoot>
-                    <tr class="font-semibold">
-                        <td colspan="2" class="text-right">Total</td>
-                        <td class="text-right font-mono" id="total-debit">0,00</td>
-                        <td class="text-right font-mono" id="total-credit">0,00</td>
+                    <tr class="font-semibold bg-surface-light/50 border-t-2 border-card-border">
+                        <td colspan="3" class="text-right font-bold text-brand-950">Total</td>
+                        <td class="text-right font-mono font-bold text-brand-950" id="total-debit">0,00</td>
+                        <td class="text-right font-mono font-bold text-brand-950" id="total-credit">0,00</td>
                         <td></td>
                     </tr>
                     <tr id="balance-row" class="hidden">
-                        <td colspan="5" class="text-center text-sm font-medium py-2" id="balance-msg"></td>
+                        <td colspan="6" class="text-center text-sm font-medium py-2.5 rounded-lg" id="balance-msg"></td>
                     </tr>
                 </tfoot>
             </table>
         </div>
 
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between pt-2">
             <a href="{{ route('journals.index') }}" class="btn-secondary">Batal</a>
             <button type="submit" class="btn-primary">{{ $editMode ? 'Simpan Perubahan' : 'Simpan sebagai Draft' }}</button>
         </div>

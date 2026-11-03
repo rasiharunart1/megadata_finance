@@ -1,17 +1,20 @@
 <x-app-layout title="Tarif Pajak">
     <div class="space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-lg font-bold text-[#1E293B]">Tarif Pajak</h2>
-                <p class="text-sm text-[#64748B]">Tarif PPN/PPh aktif untuk kalkulasi otomatis di jurnal.</p>
+                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Tarif Pajak</h2>
+                <p class="text-sm text-slate-500">Tarif PPN/PPh aktif untuk kalkulasi otomatis di pencatatan jurnal.</p>
             </div>
             @if (auth()->user()->isAdmin())
-                <button type="button" x-data @click="$dispatch('open-modal', 'create-tax-rate')" class="btn-primary">+ Tarif Baru</button>
+                <button type="button" x-data @click="$dispatch('open-modal', 'create-tax-rate')" class="btn-primary">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Tarif Baru
+                </button>
             @endif
         </div>
 
-        <div class="card">
-            <div class="overflow-x-auto">
+        <div class="card p-0 overflow-hidden">
+            <div class="sheet-scroll">
                 <table class="table-fin">
                     <thead>
                         <tr>
@@ -26,12 +29,12 @@
                     </thead>
                     <tbody>
                         @forelse ($taxRates as $taxRate)
-                            <tr>
+                            <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $taxRate->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $taxRates->firstItem() + $loop->index }}</td>
-                                <td class="font-medium">{{ $taxRate->name }}</td>
-                                <td class="num font-mono">{{ number_format((float) $taxRate->rate, 2) }}%</td>
-                                <td>{{ $taxRate->effective_from->format('d M Y') }}</td>
+                                <td class="font-medium text-slate-900">{{ $taxRate->name }}</td>
+                                <td class="num font-mono font-medium text-slate-900">{{ number_format((float) $taxRate->rate, 2) }}%</td>
+                                <td class="font-mono text-xs text-slate-600">{{ $taxRate->effective_from->format('d M Y') }}</td>
                                 <td class="text-center">
                                     @if ($taxRate->is_active)
                                         <span class="badge-approved">Aktif</span>
@@ -40,20 +43,22 @@
                                     @endif
                                 </td>
                                 <td class="text-right whitespace-nowrap">
-                                    <a href="{{ route('tax-rates.edit', $taxRate) }}" class="btn-secondary !px-2 !py-1 text-xs">Edit</a>
-                                    @if ($taxRate->is_active)
-                                    <form method="POST" action="{{ route('tax-rates.destroy', $taxRate) }}" class="inline"
-                                          onsubmit="return confirm('Hapus permanen tarif {{ $taxRate->name }}? Tindakan ini tidak dapat dibatalkan.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Hapus</button>
-                                    </form>
-                                    @endif
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('tax-rates.edit', $taxRate) }}" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</a>
+                                        @if ($taxRate->is_active)
+                                        <form method="POST" action="{{ route('tax-rates.destroy', $taxRate) }}" class="inline"
+                                              onsubmit="return confirm('Hapus permanen tarif {{ $taxRate->name }}? Tindakan ini tidak dapat dibatalkan.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-danger !px-2.5 !py-1 text-xs">Hapus</button>
+                                        </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-[#64748B] py-8">Belum ada tarif pajak.</td>
+                                <td colspan="7" class="text-center text-slate-400 py-10">Belum ada tarif pajak.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -64,7 +69,11 @@
                 <span>{{ $taxRates->total() }} tarif</span>
                 <span>Halaman {{ $taxRates->currentPage() }} dari {{ $taxRates->lastPage() }}</span>
             </div>
-            <div class="mt-4">{{ $taxRates->links() }}</div>
+            @if ($taxRates->hasPages())
+                <div class="p-3 border-t border-slate-200 bg-slate-50/50">
+                    {{ $taxRates->links() }}
+                </div>
+            @endif
         </div>
     </div>
 
@@ -81,9 +90,9 @@
     @if (auth()->user()->isAdmin())
         <x-form-modal name="create-tax-rate" title="Tarif Pajak Baru" maxWidth="2xl">
             <div class="flex justify-end mb-2">
-                <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
+                <button type="button" id="bulk-toggle" class="btn-secondary text-xs">Bulk (Paste dari Excel)</button>
             </div>
-            <div id="single-form" class="card">
+            <div id="single-form" class="space-y-4">
                 <form method="POST" action="{{ route('tax-rates.store') }}" data-ajax class="space-y-4">
                     @csrf
 
@@ -92,24 +101,26 @@
                         <input id="name" type="text" name="name" value="{{ old('name') }}" required placeholder="contoh: PPN 11%" class="input">
                     </div>
 
-                    <div>
-                        <label for="rate" class="label">Tarif (%)</label>
-                        <input id="rate" type="number" name="rate" value="{{ old('rate') }}" required step="0.01" min="0" max="100" class="input font-mono">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="rate" class="label">Tarif (%)</label>
+                            <input id="rate" type="number" name="rate" value="{{ old('rate') }}" required step="0.01" min="0" max="100" class="input font-mono" placeholder="11.00">
+                        </div>
+
+                        <div>
+                            <label for="effective_from" class="label">Berlaku Dari</label>
+                            <input id="effective_from" type="date" name="effective_from" value="{{ old('effective_from', date('Y-m-d')) }}" required class="input font-mono">
+                        </div>
                     </div>
 
                     <div>
-                        <label for="effective_from" class="label">Berlaku Dari</label>
-                        <input id="effective_from" type="date" name="effective_from" value="{{ old('effective_from') }}" required class="input">
-                    </div>
-
-                    <div>
-                        <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
-                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                             Tarif aktif
                         </label>
                     </div>
 
-                    <div class="flex justify-end gap-2 pt-2">
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
                         <button type="submit" class="btn-primary">Simpan</button>
                     </div>
                 </form>

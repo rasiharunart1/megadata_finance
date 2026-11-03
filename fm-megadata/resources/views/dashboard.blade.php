@@ -26,7 +26,7 @@
         </div>
 
         @if (! $d['hasPeriod'])
-            <div class="card border-l-4 border-amber-500">
+            <div class="card p-4 border-l-4 border-amber-500">
                 <p class="font-semibold text-amber-800">Belum ada periode aktif</p>
                 <p class="text-sm text-amber-700 mt-1">
                     Buat periode akuntansi dulu sebelum input jurnal.
@@ -117,7 +117,7 @@
         @endif
 
         {{-- Jurnal terbaru --}}
-        <div class="card">
+        <div class="card overflow-hidden">
             <div class="flex items-center justify-between px-4 py-2.5 mb-2">
                 <h2 class="text-[13px] font-semibold text-brand-900 uppercase tracking-wide">Jurnal Terbaru</h2>
                 <a href="{{ route('journals.index') }}" class="text-xs text-brand-600 hover:underline font-medium">Lihat semua</a>

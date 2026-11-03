@@ -1,14 +1,17 @@
 <x-app-layout title="Pejabat Tanda Tangan">
     <div class="space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-lg font-bold text-[#1E293B]">Pejabat Tanda Tangan</h2>
-                <p class="text-sm text-[#64748B]">Nama &amp; jabatan penanda tangan laporan keuangan (blok "Menyetujui / Dibuat oleh").</p>
+                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Pejabat Tanda Tangan</h2>
+                <p class="text-sm text-slate-500">Nama &amp; jabatan penanda tangan laporan keuangan (blok "Menyetujui / Dibuat oleh").</p>
             </div>
-            <button type="button" x-data @click="$dispatch('open-modal', 'create-signatory')" class="btn-primary">+ Pejabat Baru</button>
+            <button type="button" x-data @click="$dispatch('open-modal', 'create-signatory')" class="btn-primary">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Pejabat Baru
+            </button>
         </div>
 
-        <div class="card">
+        <div class="card p-0 overflow-hidden">
             <div class="sheet-scroll">
                 <table class="table-fin">
                     <thead>
@@ -24,11 +27,11 @@
                     </thead>
                     <tbody>
                         @forelse ($signatories as $signatory)
-                            <tr>
+                            <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $signatory->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $loop->index + 1 }}</td>
-                                <td class="font-medium">{{ $signatory->name }}</td>
-                                <td>{{ $signatory->position }}</td>
+                                <td class="font-medium text-slate-900">{{ $signatory->name }}</td>
+                                <td class="text-slate-700">{{ $signatory->position }}</td>
                                 <td>
                                     @if ($signatory->role_type === 'approver')
                                         <span class="badge-approved">Menyetujui (Approver)</span>
@@ -44,18 +47,20 @@
                                     @endif
                                 </td>
                                 <td class="text-right whitespace-nowrap">
-                                    <button type="button" x-data @click="$dispatch('open-modal', 'edit-signatory-{{ $signatory->id }}')" class="btn-secondary !px-2 !py-1 text-xs">Edit</button>
-                                    <form method="POST" action="{{ route('signatories.destroy', $signatory) }}" class="inline"
-                                          onsubmit="return confirm('Hapus pejabat {{ $signatory->name }}?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-danger !px-2 !py-1 text-xs">Hapus</button>
-                                    </form>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" x-data @click="$dispatch('open-modal', 'edit-signatory-{{ $signatory->id }}')" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</button>
+                                        <form method="POST" action="{{ route('signatories.destroy', $signatory) }}" class="inline"
+                                              onsubmit="return confirm('Hapus pejabat {{ $signatory->name }}?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-danger !px-2.5 !py-1 text-xs">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-[#64748B] py-8">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
+                                <td colspan="7" class="text-center text-slate-400 py-10">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -74,16 +79,16 @@
         ),
     ])
 
-    <x-form-modal name="create-signatory" title="Pejabat TTD Baru" maxWidth="lg">
+    <x-form-modal name="create-signatory" title="Pejabat TTD Baru" maxWidth="2xl">
         <div class="flex justify-end mb-2">
-            <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
+            <button type="button" id="bulk-toggle" class="btn-secondary text-xs">Bulk (Paste dari Excel)</button>
         </div>
-        <div id="single-form" class="card">
+        <div id="single-form" class="space-y-4">
             <form method="POST" action="{{ route('signatories.store') }}" data-ajax class="space-y-4">
                 @csrf
                 <div>
                     <label for="name" class="label">Nama Lengkap</label>
-                    <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input">
+                    <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input" placeholder="mis. Aji Taruno">
                 </div>
                 <div>
                     <label for="position" class="label">Jabatan</label>
@@ -92,17 +97,17 @@
                 <div>
                     <label for="role_type" class="label">Peran TTD</label>
                     <select id="role_type" name="role_type" required class="input">
-                        <option value="maker" @selected(old('role_type') === 'maker')>Maker ? "Dibuat oleh,"</option>
-                        <option value="approver" @selected(old('role_type') === 'approver')>Approver ? "Menyetujui,"</option>
+                        <option value="maker" @selected(old('role_type') === 'maker')>Maker — "Dibuat oleh,"</option>
+                        <option value="approver" @selected(old('role_type') === 'approver')>Approver — "Menyetujui,"</option>
                     </select>
                 </div>
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                         Aktif (tampil di laporan)
                     </label>
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
                     <button type="submit" class="btn-primary">Simpan</button>
                 </div>
             </form>
@@ -131,17 +136,17 @@
                 <div>
                     <label for="role_type-{{ $signatory->id }}" class="label">Peran TTD</label>
                     <select id="role_type-{{ $signatory->id }}" name="role_type" required class="input">
-                        <option value="maker" @selected($signatory->role_type === 'maker')>Maker ? "Dibuat oleh,"</option>
-                        <option value="approver" @selected($signatory->role_type === 'approver')>Approver ? "Menyetujui,"</option>
+                        <option value="maker" @selected($signatory->role_type === 'maker')>Maker — "Dibuat oleh,"</option>
+                        <option value="approver" @selected($signatory->role_type === 'approver')>Approver — "Menyetujui,"</option>
                     </select>
                 </div>
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked($signatory->is_active) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked($signatory->is_active) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                         Aktif (tampil di laporan)
                     </label>
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
                     <button type="submit" class="btn-primary">Simpan Perubahan</button>
                 </div>
             </form>

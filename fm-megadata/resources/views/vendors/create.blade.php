@@ -1,25 +1,28 @@
 @php $editMode = isset($vendor); @endphp
 <x-app-layout title="{{ $editMode ? 'Edit Vendor' : 'Vendor Baru' }}">
-    <div class="max-w-xl mx-auto">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-[#1E293B]">{{ $editMode ? 'Edit Vendor: '.$vendor->name : 'Vendor Baru' }}</h2>
+    <div class="max-w-2xl mx-auto space-y-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">{{ $editMode ? 'Edit Vendor: '.$vendor->name : 'Vendor Baru' }}</h2>
+                <p class="text-sm text-slate-500">Kelola informasi mitra rekanan dan relasi akun hutang.</p>
+            </div>
             <div class="flex gap-2">
                 @if (! $editMode)
-                    <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
+                    <button type="button" id="bulk-toggle" class="btn-secondary text-xs">Bulk (Paste dari Excel)</button>
                 @endif
-                <a href="{{ route('vendors.index') }}" class="btn-secondary">Kembali</a>
+                <a href="{{ route('vendors.index') }}" class="btn-secondary text-xs">Kembali</a>
             </div>
         </div>
 
-        <div id="single-form" class="card">
+        <div id="single-form" class="card p-5 sm:p-6">
             <form method="POST" action="{{ $editMode ? route('vendors.update', $vendor) : route('vendors.store') }}" class="space-y-4">
                 @csrf
                 @if ($editMode) @method('PUT') @endif
 
                 <div>
                     <label for="name" class="label">Nama Vendor</label>
-                    <input id="name" type="text" name="name" value="{{ old('name', $editMode ? $vendor->name : '') }}" required class="input {{ $errors->has('name') ? 'border-[#BE123C]' : '' }}">
-                    @error('name') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
+                    <input id="name" type="text" name="name" value="{{ old('name', $editMode ? $vendor->name : '') }}" required class="input {{ $errors->has('name') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="mis. PT Nirkabel Solution">
+                    @error('name') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -29,28 +32,28 @@
                             <option value="{{ $value }}" @selected(old('type', $editMode ? $vendor->type : '') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    @error('type') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
+                    @error('type') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="payable_account_id" class="label">Akun Hutang Terkait <span class="text-[#64748B] font-normal">(opsional)</span></label>
+                    <label for="payable_account_id" class="label">Akun Hutang Terkait <span class="text-slate-400 font-normal text-xs">(opsional)</span></label>
                     <select id="payable_account_id" name="payable_account_id" class="input">
-                        <option value="">-- Tidak terkait akun --</option>
+                        <option value="">— Tidak terkait akun —</option>
                         @foreach ($payableAccounts as $account)
-                            <option value="{{ $account->id }}" @selected(old('payable_account_id', $editMode ? $vendor->payable_account_id : '') == $account->id)>{{ $account->code }} ? {{ $account->name }}</option>
+                            <option value="{{ $account->id }}" @selected(old('payable_account_id', $editMode ? $vendor->payable_account_id : '') == $account->id)>{{ $account->code }} — {{ $account->name }}</option>
                         @endforeach
                     </select>
-                    @error('payable_account_id') <p class="mt-1 text-sm text-[#BE123C]">{{ $message }}</p> @enderror
+                    @error('payable_account_id') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-[#1E293B] cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $editMode ? $vendor->is_active : true)) class="rounded border-[#E2E8F0] text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $editMode ? $vendor->is_active : true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                         Vendor aktif
                     </label>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
                     <a href="{{ route('vendors.index') }}" class="btn-secondary">Batal</a>
                     <button type="submit" class="btn-primary">{{ $editMode ? 'Simpan Perubahan' : 'Simpan' }}</button>
                 </div>

@@ -18,10 +18,10 @@
         return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function buildAccountSelect(selectedId) {
+    function buildAccountSelect(selectedId, idx) {
         var sel = document.createElement('select');
         sel.className = 'input';
-        sel.name = 'lines[][account_id]';
+        sel.name = 'lines[' + idx + '][account_id]';
         sel.required = true;
 
         var placeholder = document.createElement('option');
@@ -47,26 +47,37 @@
 
     function addLine(line) {
         line = line || {};
+        var idx = tbody.children.length;
         var row = document.createElement('tr');
 
         var tdNo = document.createElement('td');
         tdNo.className = 'text-slate-400';
-        tdNo.textContent = tbody.children.length + 1;
+        tdNo.textContent = idx + 1;
 
         var tdAccount = document.createElement('td');
-        tdAccount.appendChild(buildAccountSelect(line.account_id));
+        tdAccount.appendChild(buildAccountSelect(line.account_id, idx));
+
+        var tdRef = document.createElement('td');
+        var refInput = document.createElement('input');
+        refInput.type = 'text';
+        refInput.maxLength = 30;
+        refInput.name = 'lines[' + idx + '][ref]';
+        refInput.className = 'input';
+        refInput.placeholder = '-';
+        refInput.value = line.ref || '';
+        tdRef.appendChild(refInput);
 
         var tdDebit = document.createElement('td');
         var debitInput = document.createElement('input');
         debitInput.type = 'number';
         debitInput.step = '0.01';
         debitInput.min = '0';
-        debitInput.name = 'lines[][debit]';
+        debitInput.name = 'lines[' + idx + '][debit]';
         debitInput.className = 'input text-right font-mono';
         debitInput.value = line.debit || '';
         debitInput.addEventListener('input', function () {
             if (this.value && parseFloat(this.value) > 0) {
-                row.querySelector('[name="lines[][credit]"]').value = '';
+                row.querySelector('[name$="[credit]"]').value = '';
             }
             recalc();
         });
@@ -77,23 +88,25 @@
         creditInput.type = 'number';
         creditInput.step = '0.01';
         creditInput.min = '0';
-        creditInput.name = 'lines[][credit]';
+        creditInput.name = 'lines[' + idx + '][credit]';
         creditInput.className = 'input text-right font-mono';
         creditInput.value = line.credit || '';
         creditInput.addEventListener('input', function () {
             if (this.value && parseFloat(this.value) > 0) {
-                row.querySelector('[name="lines[][debit]"]').value = '';
+                row.querySelector('[name$="[debit]"]').value = '';
             }
             recalc();
         });
         tdCredit.appendChild(creditInput);
 
         var tdDel = document.createElement('td');
+        tdDel.className = 'text-center';
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'text-rose-500 hover:text-rose-700 text-sm font-bold';
-        delBtn.textContent = 'x';
+        delBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors';
+        delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
         delBtn.title = 'Hapus baris';
+        delBtn.setAttribute('aria-label', 'Hapus baris');
         delBtn.addEventListener('click', function () {
             row.remove();
             renumber();
@@ -103,6 +116,7 @@
 
         row.appendChild(tdNo);
         row.appendChild(tdAccount);
+        row.appendChild(tdRef);
         row.appendChild(tdDebit);
         row.appendChild(tdCredit);
         row.appendChild(tdDel);
@@ -112,14 +126,23 @@
     function renumber() {
         Array.prototype.forEach.call(tbody.children, function (row, i) {
             row.children[0].textContent = i + 1;
+            // Re-index field names agar PHP mem-parse baris dengan benar
+            var sel = row.querySelector('select[name^="lines["]');
+            if (sel) sel.name = 'lines[' + i + '][account_id]';
+            var ref = row.querySelector('input[name$="[ref]"]');
+            if (ref) ref.name = 'lines[' + i + '][ref]';
+            var debit = row.querySelector('input[name$="[debit]"]');
+            if (debit) debit.name = 'lines[' + i + '][debit]';
+            var credit = row.querySelector('input[name$="[credit]"]');
+            if (credit) credit.name = 'lines[' + i + '][credit]';
         });
     }
 
     function recalc() {
         var totalDebit = 0, totalCredit = 0;
         Array.prototype.forEach.call(tbody.children, function (row) {
-            var d = parseFloat(row.querySelector('[name="lines[][debit]"]').value) || 0;
-            var c = parseFloat(row.querySelector('[name="lines[][credit]"]').value) || 0;
+            var d = parseFloat(row.querySelector('input[name$="[debit]"]').value) || 0;
+            var c = parseFloat(row.querySelector('input[name$="[credit]"]').value) || 0;
             totalDebit += d;
             totalCredit += c;
         });
@@ -266,6 +289,186 @@
             pasteMsg.classList.add('hidden');
             pasteMsg.textContent = '';
         });
+    }
+
+    // ===== Kalkulator Otomatis (Nota PPN / BHP USO) =====
+    var calcSection = document.getElementById('tax-calc-section');
+    if (calcSection) {
+        var calcMode = document.getElementById('calc-mode');
+        var calcDirection = document.getElementById('calc-direction');
+        var calcDirectionWrap = document.getElementById('calc-direction-wrap');
+        var calcAmount = document.getElementById('calc-amount');
+        var calcMainAccount = document.getElementById('calc-main-account');
+        var calcPaymentAccount = document.getElementById('calc-payment-account');
+        var calcPaymentWrap = document.getElementById('calc-payment-wrap');
+        var calcPreview = document.getElementById('calc-preview');
+        var calcAddBtn = document.getElementById('calc-add');
+        var calcMsg = document.getElementById('calc-msg');
+        var taxRates = null;
+        var previewTimer = null;
+
+        var dateInput = document.getElementById('transaction_date');
+
+        function calcRate(name) {
+            if (!taxRates) return null;
+            var r = taxRates[name];
+            return (r === null || r === undefined) ? null : parseFloat(r);
+        }
+
+        function updateCalcVisibility() {
+            var isBhp = calcMode.value === 'bhp_uso';
+            calcDirectionWrap.style.display = isBhp ? 'none' : '';
+            calcPaymentWrap.style.display = isBhp ? 'none' : '';
+        }
+
+        function renderPreview() {
+            calcMsg.textContent = '';
+            var amount = parseFloat(calcAmount.value);
+            if (!isFinite(amount) || amount <= 0) {
+                calcPreview.classList.add('hidden');
+                return;
+            }
+
+            var mode = calcMode.value;
+            var lines = [];
+
+            if (mode === 'bhp_uso') {
+                var bhpRate = calcRate('bhp_uso') !== null ? calcRate('bhp_uso') : 0.0175;
+                var usoRate = calcRate('uso') !== null ? calcRate('uso') : 0.005;
+                var bhp = Math.round(amount * bhpRate * 100) / 100;
+                var uso = Math.round(amount * usoRate * 100) / 100;
+                var total = Math.round((bhp + uso) * 100) / 100;
+                lines = [
+                    ['BHP (' + (bhpRate * 100).toFixed(2) + '%)', bhp],
+                    ['USO (' + (usoRate * 100).toFixed(2) + '%)', uso],
+                    ['Total beban', total]
+                ];
+            } else {
+                var ppnRate = calcRate('ppn');
+                if (ppnRate === null) {
+                    calcPreview.classList.remove('hidden');
+                    calcPreview.innerHTML = '<div class="text-rose-700">Rate PPN belum tersedia — kalkulasi final tetap diproses server.</div>';
+                    return;
+                }
+                var dpp, tax, totalAmt;
+                if (mode === 'ppn_inclusive') {
+                    dpp = Math.round(amount / (1 + ppnRate) * 100) / 100;
+                    tax = Math.round((amount - dpp) * 100) / 100;
+                    totalAmt = Math.round(amount * 100) / 100;
+                } else {
+                    dpp = Math.round(amount * 100) / 100;
+                    tax = Math.round(amount * ppnRate * 100) / 100;
+                    totalAmt = Math.round((amount + tax) * 100) / 100;
+                }
+                lines = [
+                    ['DPP (nilai dasar)', dpp],
+                    ['PPN ' + (ppnRate * 100).toFixed(2) + '%', tax],
+                    ['Total nota', totalAmt]
+                ];
+            }
+
+            var html = lines.map(function (l) {
+                return '<div class="flex justify-between gap-4"><span>' + l[0] + '</span><span>Rp ' + fmt(l[1]) + '</span></div>';
+            }).join('');
+            calcPreview.classList.remove('hidden');
+            calcPreview.innerHTML = html;
+        }
+
+        function schedulePreview() {
+            if (previewTimer) clearTimeout(previewTimer);
+            previewTimer = setTimeout(renderPreview, 250);
+        }
+
+        calcMode.addEventListener('change', function () {
+            updateCalcVisibility();
+            schedulePreview();
+        });
+        calcAmount.addEventListener('input', schedulePreview);
+
+        calcAddBtn.addEventListener('click', function () {
+            calcMsg.textContent = '';
+            var amount = parseFloat(calcAmount.value);
+            if (!isFinite(amount) || amount <= 0) {
+                calcMsg.className = 'text-sm text-rose-700';
+                calcMsg.textContent = 'Isi nilai nota terlebih dahulu.';
+                return;
+            }
+
+            var mode = calcMode.value;
+            var payload = {
+                mode: mode,
+                amount: amount,
+                date: dateInput ? dateInput.value : null,
+                direction: mode === 'bhp_uso' ? 'masukan' : calcDirection.value,
+                main_account_id: calcMainAccount.value ? parseInt(calcMainAccount.value, 10) : null,
+                payment_account_id: (mode !== 'bhp_uso' && calcPaymentAccount.value) ? parseInt(calcPaymentAccount.value, 10) : null,
+            };
+
+            if (!payload.main_account_id) {
+                calcMsg.className = 'text-sm text-rose-700';
+                calcMsg.textContent = 'Pilih akun utama terlebih dahulu.';
+                return;
+            }
+            if (mode !== 'bhp_uso' && !payload.payment_account_id) {
+                calcMsg.className = 'text-sm text-rose-700';
+                calcMsg.textContent = 'Pilih akun pembayaran terlebih dahulu.';
+                return;
+            }
+
+            calcAddBtn.disabled = true;
+            calcAddBtn.textContent = 'Menghitung...';
+
+            fetch(window.taxCalcConfig.urls.calculate, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': window.taxCalcConfig.csrf,
+                },
+                body: JSON.stringify(payload),
+            }).then(function (res) {
+                return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+            }).then(function (r) {
+                if (!r.ok || !r.data.ok) {
+                    var errs = r.data.errors ? Object.values(r.data.errors).flat().join(' ') : (r.data.message || 'Kalkulasi gagal.');
+                    calcMsg.className = 'text-sm text-rose-700';
+                    calcMsg.textContent = errs;
+                    return;
+                }
+
+                r.data.lines.forEach(function (l) {
+                    addLine({
+                        account_id: l.account_id,
+                        debit: l.debit > 0 ? l.debit : '',
+                        credit: l.credit > 0 ? l.credit : ''
+                    });
+                });
+                recalc();
+
+                calcMsg.className = 'text-sm text-emerald-700';
+                calcMsg.textContent = r.data.lines.length + ' baris jurnal ditambahkan (seimbang otomatis).';
+                calcAmount.value = '';
+                renderPreview();
+            }).catch(function () {
+                calcMsg.className = 'text-sm text-rose-700';
+                calcMsg.textContent = 'Gagal menghubungi server.';
+            }).finally(function () {
+                calcAddBtn.disabled = false;
+                calcAddBtn.textContent = 'Tambahkan ke Jurnal';
+            });
+        });
+
+        updateCalcVisibility();
+
+        // Muat rate aktif untuk preview live (kalkulasi final tetap otoritatif di server)
+        fetch(window.taxCalcConfig.urls.taxConfig, {
+            headers: { 'Accept': 'application/json' },
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (data && data.rates) {
+                taxRates = data.rates;
+                renderPreview();
+            }
+        }).catch(function () { /* preview fallback ke default */ });
     }
 
     // Init: 2 empty lines or existing lines
