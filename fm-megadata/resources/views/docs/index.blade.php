@@ -85,8 +85,32 @@
             'title' => 'Ekspor Data',
             'icon' => 'M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
         ],
-    ];
-@endphp
+                'arsitektur' => [
+                    'title' => 'Arsitektur Sistem',
+                    'icon' => 'M8 7v8a5 5 0 005 5h1a5 5 0 003.535-1.464M8 7V3m0 4H3m0 16h6M7 7l6 6',
+                ],
+                'perhitungan' => [
+                    'title' => 'Perhitungan Otomatis',
+                    'icon' => 'M9 7h6m-6 4h6m-6 4h6m-9 6h18V3H6v18z',
+                ],
+                'keamanan' => [
+                    'title' => 'Keamanan & Audit',
+                    'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+                ],
+                'api' => [
+                    'title' => 'Strategi API & Mobile',
+                    'icon' => 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z',
+                ],
+                'alur-jurnal' => [
+                    'title' => 'Alur Kerja Jurnal',
+                    'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+                ],
+                'alur-periode' => [
+                    'title' => 'Alur Periode & Tutup Buku',
+                    'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+                ],
+            ];
+        @endphp
 
 <x-app-layout :title="'Panduan Pengguna'">
     <div class="lg:flex lg:gap-6">
@@ -116,6 +140,10 @@
                             Panduan lengkap cara menggunakan aplikasi manajemen keuangan ISP. Anda masuk sebagai
                             {!! $roleBadge($role) !!} &mdash; fitur yang tampil pada menu Anda sudah sesuai dengan hak akses Anda.
                         </p>
+                                        <p class="text-sm text-slate-500 mt-1 max-w-2xl">
+                                            Termasuk visualisasi alur kerja, arsitektur, serta pemetaan perhitungan otomatis dari Excel ke sistem.
+                                            Dokumentasi teknis lengkap tersedia pada <code class="font-mono text-[12px]">docs/ARSITEKTUR-SISTEM.md</code>.
+                                        </p>
                     </div>
                 </div>
             </div>
@@ -415,6 +443,274 @@
                     </ul>
                 </div>
             </x-docs-section>
-        </div>
-    </div>
-</x-app-layout>
+
+                        {{-- Arsitektur sistem --}}
+                        <x-docs-section id="arsitektur" :title="$sections['arsitektur']['title']" :icon="$sections['arsitektur']['icon']">
+                            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                                <p>
+                                    Sistem dibangun sebagai aplikasi web <strong>Laravel multi-tenant</strong> dengan isolasi data per penyewa
+                                    (tenant). Diagram berikut memetakan komponen utama dan hubungan antar entitas.
+                                </p>
+
+                                <x-mermaid caption="Arsitektur Sistem — Web, Backend & Tenancy">
+            flowchart LR
+                subgraph Client["Layer Presentasi"]
+                    UI["Browser / Mobile App"]
+                end
+
+                subgraph App["Laravel Application"]
+                    direction TB
+                    R["HTTP Routes + API v1"]
+                    MW["Middleware: Auth + Tenant + Role"]
+                    CTL["Controllers"]
+                    SVC["Services: Tax · Closing · Depreciation"]
+                    MDL["Eloquent Models + TenantScope"]
+                end
+
+                subgraph Data["Persistensi"]
+                    DB[("PostgreSQL (per-tenant)")]
+                end
+
+                UI -->|"HTTPS (web) / Sanctum token (mobile)"| R
+                R --> MW --> CTL --> SVC --> MDL --> DB
+                MDL -->|"belongsTo tenant_id"| DB
+                                </x-mermaid>
+
+                                <x-mermaid caption="Relasi Entitas Utama (ERD ringkas)">
+            erDiagram
+                TENANT ||--o{ USER : memiliki
+                TENANT ||--o{ PERIOD : memiliki
+                PERIOD ||--o{ JOURNAL : mengelompokkan
+                JOURNAL ||--o{ JOURNAL_LINE : terdiri-dari
+                ACCOUNT ||--o{ JOURNAL_LINE : dikenai
+                TENANT ||--o{ ASSET : memiliki
+                ASSET ||--o{ DEPRECIATION : disusutkan
+                TENANT ||--o{ VENDOR : memiliki
+                USER ||--o{ ACTIVITY : mencatat
+                                </x-mermaid>
+
+                                <x-mermaid caption="Hierarki Peran (RBAC)">
+            flowchart TB
+                MA["master_admin — Super Admin Platform"]
+                SA["super_admin — Super Admin"]
+                AD["admin — Admin Keuangan"]
+                OP["operator — Operator"]
+
+                MA --> SA --> AD --> OP
+
+                MA -.->|"mengelola seluruh tenant + self-approve"| MA
+                SA -.->|"kelola user & pejabat TTD"| SA
+                AD -.->|"master data, aset, approval"| AD
+                OP -.->|"input jurnal harian"| OP
+                                </x-mermaid>
+                            </div>
+                        </x-docs-section>
+
+                        {{-- Alur kerja jurnal --}}
+                        <x-docs-section id="alur-jurnal" :title="$sections['alur-jurnal']['title']" :icon="$sections['alur-jurnal']['icon']">
+                            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                                <p>
+                                    Setiap jurnal melewati siklus hidup <strong>maker-checker</strong>. Pembuat jurnal tidak dapat
+                                    menyetujui jurnalnya sendiri (kecuali <strong>Super Admin Platform</strong>).
+                                </p>
+                                <x-mermaid caption="Siklus Hidup Jurnal">
+            stateDiagram-v2
+                [*] --> draft : input jurnal
+                draft --> approved : diajukan & disetujui
+                draft --> rejected : ditolak
+                rejected --> draft : perbaikan
+                approved --> reversed : dibatalkan
+                reversed --> [*]
+                draft --> [*] : dihapus
+                                </x-mermaid>
+                            </div>
+                        </x-docs-section>
+
+                        {{-- Alur periode --}}
+                        <x-docs-section id="alur-periode" :title="$sections['alur-periode']['title']" :icon="$sections['alur-periode']['icon']">
+                            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                                <p>
+                                    Periode akuntansi bergerak dari <em>open</em> hingga <em>archived</em>. Pembukaan-ulang hanya
+                                    bisa dilakukan oleh <strong>Super Admin</strong> dari status <em>closed</em>, dan periode yang sudah
+                                    <em>archived</em> tidak dapat dibuka kembali.
+                                </p>
+                                <x-mermaid caption="Siklus Hidup Periode Akuntansi">
+            stateDiagram-v2
+                [*] --> open : buka periode
+                open --> adjustment : periode penyesuaian
+                adjustment --> closed : tutup buku
+                closed --> open : buka ulang (super_admin)
+                closed --> archived : arsipkan
+                archived --> [*]
+                                </x-mermaid>
+                            </div>
+                        </x-docs-section>
+
+                        {{-- Perhitungan otomatis --}}
+                        <x-docs-section id="perhitungan" :title="$sections['perhitungan']['title']" :icon="$sections['perhitungan']['icon']">
+                            <div class="space-y-4">
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Pemindahan dari Excel ke sistem menghilangkan kebutuhan rumus manual. Semua perhitungan keuangan
+                                    dijalankan otomatis oleh kode. Berikut pemetaannya:
+                                </p>
+
+                                <x-mermaid caption="Aliran Perhitungan Keuangan">
+            flowchart TD
+                SUB["Total per Kategori (debit/kredit)"]
+                NET["netNominalBalance() = Σ(kredit − debit)"]
+                TB["Trial Balance (neraca saldo)"]
+                ADJ["Jurnal Penyesuaian + Penyusutan"]
+                NERACA["Neraca: Aset = Kewajiban + Ekuitas"]
+                LR["Laba Rugi: Pendapatan − Beban"]
+                PPN["PPN: splitInclusive ÷1.11 / addExclusive ×1.11"]
+                BHP["BHP =1,75% · USO =0,5% dari pendapatan"]
+                DEP["Penyusutan garis lurus per bulan"]
+
+                SUB --> NET
+                SUB --> TB
+                TB --> ADJ --> NERACA
+                NET --> LR
+                SUB --> PPN --> BHP
+                SUB --> DEP --> ADJ
+                                </x-mermaid>
+
+                                <x-mermaid caption="Proses Tutup Buku (Closing)">
+            flowchart TD
+                S[("Start")]
+                C1{"Ada jurnal draft/rejected?"}
+                C2{"Sudah ditutup sebelumnya?"}
+                A["Debit Pendapatan, Kredit Beban"]
+                R["Saldo netto → Laba Ditahan (ekuitas)"]
+                E["Periode → closed, jurnal auto-approve"]
+                X[("Batal")]
+
+                S --> C1
+                C1 -- "ya" --> X
+                C1 -- "tidak" --> C2
+                C2 -- "ya" --> X
+                C2 -- "tidak" --> A --> R --> E
+                E --> [*]
+                                </x-mermaid>
+
+                                <div class="grid gap-3 sm:grid-cols-2 mt-4">
+                                    @foreach ([
+                                        ['PPN inklusif (÷1.11)', 'Memecah total menjadi DPP dan PPN otomatis — setara rumus F59/1,11 pada Excel.', 'TaxCalculationService::splitInclusive()'],
+                                        ['PPN eksklusif (×1.11)', 'Menambahkan PPN 11% ke nilai DPP — setara rumus L21×1,11.', 'TaxCalculationService::addExclusive()'],
+                                        ['BHP & USO', 'BHP 1,75% dan USO 0,5% dihitung otomatis dari pendapatan — setara K59=1,75%·I58 dan K60=0,5%·I58.', 'TaxCalculationService::bhpUso()'],
+                                        ['Penyusutan garis lurus', '(Harga − Nilai Sisa) ÷ Umur ÷ 12 dihitung per bulan, termasuk akumulasi & nilai buku.', 'Asset::straightLineMonthly()'],
+                                        ['Neraca berimbang', 'Menghitung saldo debit/kredit tiap akun dan memastikan Aset = Kewajiban + Ekuitas.', 'ReportController::balanceSheet()'],
+                                        ['Laba rugi', 'Lab Kotor → Laba Operasi → Laba Bersih dihitung otomatis dari saldo kategori.', 'ReportController::incomeStatementData()'],
+                                        ['Tutup buku', 'Mengubah seluruh saldo pendapatan & beban menjadi jurnal penutup + laba ditahan.', 'ClosingService::closePeriod()'],
+                                        ['Keseimbangan jurnal', 'Memvalidasi debit = kredit menggunakan presisi bccomp(2).', 'Journal::isBalanced()'],
+                                    ] as $calc)
+                                        <div class="rounded-lg bg-surface p-3">
+                                            <p class="font-semibold text-brand-950 text-[13px]">{{ $calc[0] }}</p>
+                                            <p class="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{{ $calc[1] }}</p>
+                                            <code class="mt-2 inline-block text-[11px] font-mono text-brand-700 bg-brand-50 px-2 py-1 rounded">{{ $calc[2] }}</code>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </x-docs-section>
+
+                        {{-- Keamanan --}}
+                        <x-docs-section id="keamanan" :title="$sections['keamanan']['title']" :icon="$sections['keamanan']['icon']">
+                            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+                                <p>Strategi keamanan diterapkan berlapis di seluruh lapisan aplikasi:</p>
+                                <div class="grid gap-2 sm:grid-cols-2">
+                                    @foreach ([
+                                        ['Autentikasi', 'Hanya Master Platform yang bisa login pertama kali; semua user lain didaftarkan oleh master (tidak ada register publik).'],
+                                        ['Isolasi Tenant', 'Global scope TenantScope otomatis menyaring data berdasarkan tenant_id; middleware SetTenantContext memilih konteks aktif.'],
+                                        ['Otorisasi Peran', 'EnsureRole menegakkan hierarki master_admin > super_admin > admin > operator pada tiap route.'],
+                                        ['Maker-Checker', 'canSelfApprove() hanya terbuka untuk master_admin; jurnal harus disetujui pihak lain sebelum masuk laporan.'],
+                                        ['Keseimbangan Jurnal', 'isBalanced() memanfaatkan bccomp(2) untuk presisi desimal tanpa kesalahan floating-point.'],
+                                        ['Throttling API', 'Endpoint token dibatasi 10 percobaan/5 menit untuk mencegah brute-force.'],
+                                        ['Token API', 'Sanctum personal-access-token dengan scope per role untuk integrasi mobile apps.'],
+                                        ['Log Aktivitas', 'Aksi penting dicatat pada model Activity untuk keperluan audit trail.'],
+                                    ] as $sec)
+                                        <div class="rounded-lg bg-surface p-3">
+                                            <p class="font-semibold text-brand-950 text-[13px]">{{ $sec[0] }}</p>
+                                            <p class="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{{ $sec[1] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </x-docs-section>
+
+                        {{-- API --}}
+                        <x-docs-section id="api" :title="$sections['api']['title']" :icon="$sections['api']['icon']">
+                            <div class="space-y-4">
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    API dirancang dengan prefiks <code class="font-mono text-[12px]">/api/v1</code> agar website dan
+                                    mobile apps berbagi logika backend yang sama.
+                                </p>
+                                <x-mermaid caption="Alur Autentikasi API (Sanctum)">
+            sequenceDiagram
+                participant M as Mobile App
+                participant A as Laravel API
+                participant DB as PostgreSQL
+
+                M->>A: POST /api/v1/auth/token (kredensial)
+                A->>DB: verifikasi user + tenant aktif
+                DB-->>A: user valid
+                A-->>M: token (Bearer)
+                M->>A: GET /api/v1/reports/summary
+                A->>A: auth:sanctum + SetTenantContext
+                A->>DB: ambil data tenant aktif
+                DB-->>A: data laporan
+                A-->>M: JSON
+                                </x-mermaid>
+
+                                <div class="grid gap-2 sm:grid-cols-2">
+                                    @foreach ([
+                                        ['POST /api/v1/auth/token', 'Login, publik (throttle 10x/5 menit)'],
+                                        ['GET /api/v1/auth/me', 'Profil user aktif'],
+                                        ['DELETE /api/v1/auth/token', 'Logout / cabut token'],
+                                        ['GET/POST /api/v1/journals', 'CRUD jurnal'],
+                                        ['POST /api/v1/journals/{id}/approve', 'Approval jurnal (admin+)'],
+                                        ['GET /api/v1/reports/summary', 'Ringkasan laporan'],
+                                        ['GET /api/v1/reports/balance-sheet', 'Neraca'],
+                                        ['GET /api/v1/reports/income-statement', 'Laba rugi'],
+                                    ] as $ep)
+                                        <div class="rounded-lg bg-surface p-3 flex items-center justify-between gap-3">
+                                            <code class="text-[11px] font-mono text-brand-700 font-semibold">{{ $ep[0] }}</code>
+                                            <span class="text-[12px] text-slate-500 text-right">{{ $ep[1] }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </x-docs-section>
+                                        </div>
+                                </div>
+
+                                @push('scripts')
+                                <script type="module">
+                                    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+                                    const dark = document.documentElement.classList.contains('dark');
+                                    mermaid.initialize({
+                                        startOnLoad: false,
+                                        securityLevel: 'loose',
+                                        theme: dark ? 'dark' : 'default',
+                                        fontFamily: 'inherit',
+                                        themeVariables: dark ? {
+                                            background: 'transparent',
+                                            primaryColor: '#1e293b',
+                                            primaryTextColor: '#e2e8f0',
+                                            primaryBorderColor: '#334155',
+                                            lineColor: '#334155',
+                                            secondaryColor: '#0f172a',
+                                            tertiaryColor: '#1e293b',
+                                        } : {
+                                            background: 'transparent',
+                                            primaryColor: '#ffffff',
+                                            primaryTextColor: '#0f172a',
+                                            primaryBorderColor: '#cbd5e1',
+                                            lineColor: '#94a3b8',
+                                            secondaryColor: '#f8fafc',
+                                            tertiaryColor: '#f1f5f9',
+                                        },
+                                    });
+                                    mermaid.run({ querySelector: '.mermaid' }).catch(err => console.warn('Mermaid render error:', err));
+                                </script>
+                                @endpush
+                        </x-app-layout>

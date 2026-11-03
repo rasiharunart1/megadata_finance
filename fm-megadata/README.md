@@ -27,6 +27,8 @@ Aplikasi web manajemen keuangan ISP berbasis **Laravel** — konversi penuh dari
 
 Detail alur kerja per role: [WORKFLOW-ROLES.md](../docs/WORKFLOW-ROLES.md).
 
+Dokumentasi arsitektur sistem lengkap (fitur, matriks peran, keamanan, strategi API, pemetaan perhitungan Excel → kode, serta diagram ERD/RBAC/alur kerja): [ARSITEKTUR-SISTEM.md](../docs/ARSITEKTUR-SISTEM.md).
+
 ## Tech Stack
 
 - PHP 8.3+, Laravel 13, PostgreSQL 15+ (dev/test: SQLite)
