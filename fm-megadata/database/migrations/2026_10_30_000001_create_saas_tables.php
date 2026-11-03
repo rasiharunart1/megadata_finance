@@ -72,33 +72,42 @@ return new class extends Migration
 
         // Backfill data existing ke tenant MEGADATA (hanya production; test pakai RefreshDatabase)
         if (DB::table('users')->count() > 0) {
-            $tenantId = DB::table('tenants')->insertGetId([
-                'name' => 'MEGADATA PUSKO ISP',
-                'slug' => 'megadata',
-                'plan_id' => DB::table('plans')->where('slug', 'pro')->value('id'),
-                'is_active' => true,
-                'contact_email' => 'superadmin@megadata.local',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+                    $seedPassword = config('seed.passwords.master');
+                    if (empty($seedPassword) && app()->isProduction()) {
+                        throw new \RuntimeException(
+                            'Variabel environment SEED_PASSWORD_MASTER wajib di-set pada production '
+                            .'sebelum menjalankan migrasi SaaS.'
+                        );
+                    }
+                    $masterPassword = $seedPassword ?: 'Megadata#2025!Master';
 
-            foreach ($domainTables as $table) {
-                DB::table($table)->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);
-            }
-            DB::table('activity_log')->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);
+                    $tenantId = DB::table('tenants')->insertGetId([
+                        'name' => 'MEGADATA PUSKO ISP',
+                        'slug' => 'megadata',
+                        'plan_id' => DB::table('plans')->where('slug', 'pro')->value('id'),
+                        'is_active' => true,
+                        'contact_email' => 'superadmin@megadata.local',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
 
-            // Master admin platform (tidak terikat tenant)
-            DB::table('users')->insert([
-                'name' => 'Master Admin',
-                'email' => 'master@megadata.local',
-                'password' => bcrypt('Megadata#2025!Master'),
-                'role' => 'master_admin',
-                'is_active' => true,
-                'email_verified_at' => $now,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-        }
+                    foreach ($domainTables as $table) {
+                        DB::table($table)->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);
+                    }
+                    DB::table('activity_log')->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);
+
+                    // Master admin platform (tidak terikat tenant)
+                    DB::table('users')->insert([
+                        'name' => 'Master Admin',
+                        'email' => 'master@megadata.local',
+                        'password' => bcrypt($masterPassword),
+                        'role' => 'master_admin',
+                        'is_active' => true,
+                        'email_verified_at' => $now,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
     }
 
     public function down(): void

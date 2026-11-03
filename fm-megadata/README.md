@@ -64,14 +64,27 @@ Data Excel historis (opsional, untuk verifikasi angka laporan di dev):
 php artisan db:seed --class=DevExcelSeeder
 ```
 
-## Akun Default (SEEDER — WAJIB ganti password setelah login pertama)
+## Akun Default (SEEDER)
 
-| Role | Email | Password |
-|---|---|---|
-| Master Admin | master@megadata.local | Megadata#2025!Master |
-| Super Admin | superadmin@megadata.local | Megadata#2025!SuperAdmin |
-| Admin Keuangan | admin@megadata.local | Megadata#2025!Admin |
-| Operator | operator@megadata.local | Megadata#2025!Operator |
+Password akun seeding diambil dari environment variable. Pada **production**,
+password **wajib** di-set eksplisit (seeder akan gagal jika dibiarkan kosong);
+pada local/development, boleh dikosongkan dan akan memakai default dev di bawah.
+
+| Role | Email | Env Password | Default dev |
+|---|---|---|---|
+| Master Admin | master@megadata.local | `SEED_PASSWORD_MASTER` | `Megadata#2025!Master` |
+| Super Admin | superadmin@megadata.local | `SEED_PASSWORD_SUPER_ADMIN` | `Megadata#2025!SuperAdmin` |
+| Admin Keuangan | admin@megadata.local | `SEED_PASSWORD_ADMIN` | `Megadata#2025!Admin` |
+| Operator | operator@megadata.local | `SEED_PASSWORD_OPERATOR` | `Megadata#2025!Operator` |
+
+Sebelum deploy production, set di `.env`:
+
+```bash
+SEED_PASSWORD_MASTER="<string-acak-kuat>"
+SEED_PASSWORD_SUPER_ADMIN="<string-acak-kuat>"
+SEED_PASSWORD_ADMIN="<string-acak-kuat>"
+SEED_PASSWORD_OPERATOR="<string-acak-kuat>"
+```
 
 ## Testing
 
