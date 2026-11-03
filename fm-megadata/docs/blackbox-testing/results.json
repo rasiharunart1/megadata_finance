@@ -1,0 +1,785 @@
+{
+  "results": [
+    {
+      "scenario": "unauthenticated",
+      "role": "-",
+      "route": "/dashboard",
+      "expected": "redirect->/login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/login",
+      "pass": true
+    },
+    {
+      "scenario": "unauthenticated",
+      "role": "-",
+      "route": "/journals",
+      "expected": "redirect->/login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/login",
+      "pass": true
+    },
+    {
+      "scenario": "unauthenticated",
+      "role": "-",
+      "route": "/accounts",
+      "expected": "redirect->/login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/login",
+      "pass": true
+    },
+    {
+      "scenario": "unauthenticated",
+      "role": "-",
+      "route": "/users",
+      "expected": "redirect->/login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/login",
+      "pass": true
+    },
+    {
+      "scenario": "unauthenticated",
+      "role": "-",
+      "route": "/platform",
+      "expected": "redirect->/login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/login",
+      "pass": true
+    },
+    {
+      "scenario": "login",
+      "role": "operator",
+      "route": "/login",
+      "expected": "landing after login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/dashboard",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/dashboard",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/dashboard",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/journals",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/journals/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/accounts",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/accounts",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/accounts/create",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/accounts/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/reports",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reports",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/reports/balance-sheet",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reports/balance-sheet",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/reports/income-statement",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reports/income-statement",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/ledger/trial-balance",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/ledger/trial-balance",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/audit-logs",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/audit-logs",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/journal-templates",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/journal-templates",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/vendors",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/vendors",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/tax-rates",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/tax-rates",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/assets",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/assets",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/periods",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/periods",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/signatories",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/signatories",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/data-management",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/data-management",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/users",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/users",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/platform",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/platform",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "operator",
+      "route": "/platform/tenants",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/platform/tenants",
+      "pass": true
+    },
+    {
+      "scenario": "login",
+      "role": "admin",
+      "route": "/login",
+      "expected": "landing after login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/dashboard",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/dashboard",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/dashboard",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/journals",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/journals/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/accounts",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/accounts",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/accounts/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/accounts/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/reports",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reports",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/reports/worksheet",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reports/worksheet",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/ledger/trial-balance",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/ledger/trial-balance",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/audit-logs",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/audit-logs",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/journal-templates",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journal-templates",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/vendors",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/vendors",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/tax-rates",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/tax-rates",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/assets",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/assets",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/reconciliations",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reconciliations",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/bank-reconciliations",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/bank-reconciliations",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/periods",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/periods",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/signatories",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/signatories",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/data-management",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/data-management",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/users",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/users",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/platform",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/platform",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "admin",
+      "route": "/platform/tenants",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/platform/tenants",
+      "pass": true
+    },
+    {
+      "scenario": "login",
+      "role": "super_admin",
+      "route": "/login",
+      "expected": "landing after login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/dashboard",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/dashboard",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/dashboard",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/journals",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/journals/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/accounts",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/accounts",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/accounts/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/accounts/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/reports",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reports",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/ledger/trial-balance",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/ledger/trial-balance",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/audit-logs",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/audit-logs",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/journal-templates",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journal-templates",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/vendors",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/vendors",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/tax-rates",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/tax-rates",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/assets",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/assets",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/reconciliations",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/reconciliations",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/bank-reconciliations",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/bank-reconciliations",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/periods",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/periods",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/signatories",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/signatories",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/data-management",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/data-management",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/users",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/users",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/platform",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/platform",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "super_admin",
+      "route": "/platform/tenants",
+      "expected": "403",
+      "status": 403,
+      "url": "http://127.0.0.1:8000/platform/tenants",
+      "pass": true
+    },
+    {
+      "scenario": "login",
+      "role": "master_admin",
+      "route": "/login",
+      "expected": "landing after login",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/dashboard",
+      "expected": "platform",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/platform",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/platform/tenants",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform/tenants",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/platform/plans",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform/plans",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/users",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/users",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/users/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/users/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/platform/tenants/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform/tenants/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/platform/plans/create",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/platform/plans/create",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/signatories",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/signatories",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/data-management",
+      "expected": "404",
+      "status": 404,
+      "url": "http://127.0.0.1:8000/data-management",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/accounts",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/accounts",
+      "pass": true
+    },
+    {
+      "scenario": "rbac",
+      "role": "master_admin",
+      "route": "/journals",
+      "expected": "200",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/journals",
+      "pass": true
+    },
+    {
+      "scenario": "journal-create",
+      "role": "operator",
+      "route": "POST /journals (JSON)",
+      "expected": "200 created draft",
+      "status": 200,
+      "url": "-",
+      "pass": true,
+      "detail": "{\"ok\":true,\"message\":\"Jurnal J-2025-0002 berhasil dibuat sebagai draft.\",\"redirect\":\"http://127.0.0.1:8000/journals/2\"}"
+    },
+    {
+      "scenario": "maker-checker",
+      "role": "operator",
+      "route": "POST /journals/{id}/approve (self)",
+      "expected": "403",
+      "status": 403,
+      "url": "-",
+      "pass": true
+    },
+    {
+      "scenario": "journal-create",
+      "role": "operator",
+      "route": "journal id resolution",
+      "expected": "journal id found",
+      "status": 200,
+      "url": "-",
+      "pass": true,
+      "detail": "journalId=2"
+    },
+    {
+      "scenario": "maker-checker",
+      "role": "admin",
+      "route": "POST /journals/{id}/approve",
+      "expected": "200 approved",
+      "status": 200,
+      "url": "-",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "pass": 86,
+    "fail": 0,
+    "total": 86
+  }
+}
