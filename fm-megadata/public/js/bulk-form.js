@@ -239,17 +239,22 @@
         submitBtn.textContent = 'Menyimpan...';
 
         var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                var tenantSelect = document.getElementById(cfg.tenantSelectId || 'tenant_id');
+                var body = { data: textarea.value };
+                if (tenantSelect && tenantSelect.value) {
+                    body.tenant_id = tenantSelect.value;
+                }
 
-        fetch(cfg.url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrf,
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({ data: textarea.value })
-        })
+                fetch(cfg.url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                })
         .then(function (res) { return res.json().then(function (json) { return { ok: res.ok, json: json }; }); })
         .then(function (result) {
             if (result.ok && result.json.ok) {

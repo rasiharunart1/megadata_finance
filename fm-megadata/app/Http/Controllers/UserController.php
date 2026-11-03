@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesBulkActions;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
@@ -27,12 +28,17 @@ class UserController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('users.index', compact('users'));
+        return view('users.index', [
+            'users' => $users,
+            'tenants' => $this->tenantOptions(),
+        ]);
     }
 
     public function create(): View
     {
-        return view('users.create');
+        return view('users.create', [
+            'tenants' => $this->tenantOptions(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse
@@ -43,6 +49,7 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'in:super_admin,admin,operator'],
             'is_active' => ['boolean'],
+            'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
         ]);
 
         if (! $request->user()->canAssignRole($validated['role'])) {
@@ -61,14 +68,17 @@ class UserController extends Controller
             return redirect()->route('users.create')->with('error', $message);
         }
 
-        $user = User::create([
+        $data = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'is_active' => $validated['is_active'] ?? false,
             'email_verified_at' => now(),
-        ]);
+            'tenant_id' => $validated['tenant_id'],
+        ];
+
+        $user = User::create($data);
 
         activity('user')
             ->performedOn($user)
@@ -91,7 +101,12 @@ class UserController extends Controller
      */
     public function bulkStore(Request $request): JsonResponse
     {
-        $rows = BulkParser::skipHeader(BulkParser::parse((string) $request->input('data', '')));
+        $validated = $request->validate([
+            'data' => ['required', 'string'],
+            'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
+        ]);
+
+        $rows = BulkParser::skipHeader(BulkParser::parse((string) $validated['data']));
 
         if (count($rows) === 0) {
             return response()->json(['ok' => false, 'errors' => [['row' => 0, 'message' => 'Tidak ada baris data yang terbaca.']]], 422);
@@ -147,7 +162,7 @@ class UserController extends Controller
         }
 
         $limitService = app(\App\Services\PlanLimitService::class);
-        $tenant = \App\Support\TenantContext::tenant();
+        $tenant = Tenant::find($validated['tenant_id']);
         if ($tenant !== null) {
             $usage = $limitService->userUsage($tenant);
             if ($usage['max'] !== null && count($valid) > $usage['remaining']) {
@@ -156,7 +171,7 @@ class UserController extends Controller
             }
         }
 
-        $created = DB::transaction(function () use ($valid, $request) {
+        $created = DB::transaction(function () use ($valid, $request, $validated) {
             $count = 0;
             foreach ($valid as $v) {
                 $user = User::create([
@@ -166,6 +181,7 @@ class UserController extends Controller
                     'role' => $v['role'],
                     'is_active' => true,
                     'email_verified_at' => now(),
+                    'tenant_id' => $validated['tenant_id'],
                 ]);
 
                 activity('user')
@@ -187,7 +203,10 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        return view('users.edit', compact('user'));
+        return view('users.edit', [
+            'user' => $user,
+            'tenants' => $this->tenantOptions(),
+        ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -198,6 +217,7 @@ class UserController extends Controller
             'role' => ['required', 'in:super_admin,admin,operator'],
             'is_active' => ['boolean'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
         ]);
 
         // Guard: hanya boleh mengelola user yang boleh dikelola
@@ -220,6 +240,8 @@ class UserController extends Controller
         if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
+
+        $data['tenant_id'] = $validated['tenant_id'];
 
         // Guard: cannot deactivate self
         if ($user->id === $request->user()->id && ! $data['is_active']) {
@@ -281,6 +303,23 @@ class UserController extends Controller
             ->where('is_active', true)
             ->where('id', '!=', $user->id)
             ->count();
+    }
+
+    /**
+     * Daftar tenant untuk dropdown pemilih tenant. Hanya relevan untuk
+     * master admin (platform mode) yang membuat/mengelola user lintas
+     * tenant. Role lain tidak butuh memilih tenant — otomatis mengikuti
+     * tenant mereka sendiri.
+     */
+    private function tenantOptions(): ?\Illuminate\Support\Collection
+    {
+        if (! auth()->user()?->isMasterAdmin()) {
+            return null;
+        }
+
+        return Tenant::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====

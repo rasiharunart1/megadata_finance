@@ -4,6 +4,9 @@
     $bulkColumns = $bulkColumns ?? [];
     $bulkExample = $bulkExample ?? '';
     $bulkHint = $bulkHint ?? '';
+    $bulkTenantSelectId = $bulkTenantSelectId ?? 'bulk_tenant_id';
+    $bulkTenants = $bulkTenants ?? null;
+    $bulkSelectedTenantId = $bulkSelectedTenantId ?? null;
 @endphp
 <div id="bulk-panel" class="rounded-xl border border-card-border bg-surface-light/40 p-4 sm:p-5 hidden">
     <div class="space-y-4">
@@ -11,6 +14,17 @@
             <h3 class="font-heading font-semibold text-brand-950 text-base">Bulk Input (Paste dari Excel)</h3>
             <p class="mt-1 text-xs text-slate-500">{{ $bulkHint }}</p>
         </div>
+
+        @if($bulkTenants !== null && $bulkTenants->isNotEmpty())
+            <div class="max-w-xs">
+                <label for="{{ $bulkTenantSelectId }}" class="label">Tenant</label>
+                <select id="{{ $bulkTenantSelectId }}" class="input">
+                    @foreach($bulkTenants as $tenant)
+                        <option value="{{ $tenant->id }}" @selected((string) ($bulkSelectedTenantId ?? null) === (string) $tenant->id)>{{ $tenant->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
 
         <div>
             <label for="bulk-data" class="label">Data (satu baris = satu entri)</label>

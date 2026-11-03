@@ -132,6 +132,7 @@ test('super admin can access audit log', function () {
 
 test('user_crud_is_logged', function () {
     $masterAdmin = User::factory()->masterAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Audit Tenant', 'slug' => 'audit-tenant', 'is_active' => true]);
 
     $this->actingAs($masterAdmin)
         ->post('/users', [
@@ -141,6 +142,7 @@ test('user_crud_is_logged', function () {
             'password_confirmation' => 'password123',
             'role' => 'operator',
             'is_active' => true,
+            'tenant_id' => $tenant->id,
         ])
         ->assertRedirect(route('users.index'));
 
@@ -156,6 +158,7 @@ test('user_crud_is_logged', function () {
             'email' => 'anggota.baru@fm-megadata.test',
             'role' => 'operator',
             'is_active' => true,
+            'tenant_id' => $tenant->id,
         ])
         ->assertRedirect(route('users.index'));
 
@@ -380,13 +383,14 @@ test('exports_are_logged', function () {
 
 test('bulk_store_logs_per_item', function () {
     $masterAdmin = User::factory()->masterAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Bulk Audit', 'slug' => 'bulk-audit', 'is_active' => true]);
 
     $data = "User Satu\tuser1@fm-megadata.test\toperator\n"
         ."User Dua\tuser2@fm-megadata.test\toperator\n"
         ."User Tiga\tuser3@fm-megadata.test\toperator";
 
     $this->actingAs($masterAdmin)
-        ->postJson('/users/bulk', ['data' => $data])
+        ->postJson('/users/bulk', ['data' => $data, 'tenant_id' => $tenant->id])
         ->assertOk()
         ->assertJsonPath('created', 3);
 

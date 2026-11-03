@@ -5,7 +5,7 @@
                 <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Manajemen User</h2>
                 <p class="text-sm text-slate-500">Kelola akun pengguna, hak akses, dan otorisasi sistem.</p>
             </div>
-            @if (auth()->user()->role === 'super_admin')
+            @if (auth()->user()->isMasterAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-user')" class="btn-primary">
                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     User Baru
@@ -86,7 +86,7 @@
         </div>
     </div>
 
-    @if (auth()->user()->role === 'super_admin')
+    @if (auth()->user()->isMasterAdmin())
         @include('partials.bulk-bar', [
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('users.bulk-update').'?action=activate\', \'Aktifkan semua user yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
@@ -96,7 +96,7 @@
         ])
     @endif
 
-    @if (auth()->user()->role === 'super_admin')
+    @if (auth()->user()->isMasterAdmin())
         <x-form-modal name="create-user" title="User Baru" maxWidth="3xl">
             <div class="flex justify-end mb-2">
                 <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
@@ -138,6 +138,8 @@
                         </select>
                     </div>
 
+                    @include('partials.tenant-select', ['selectedTenantId' => old('tenant_id')])
+
                     <div>
                         <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                             <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
@@ -155,12 +157,15 @@
                 'bulkColumns' => ['Nama', 'Email', 'Role', 'Password (ops.)'],
                 'bulkExample' => "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
                 'bulkHint' => 'Paste baris dari Excel: nama, email, role (super_admin/admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
+                'bulkTenants' => $tenants,
+                'bulkSelectedTenantId' => old('tenant_id'),
             ])
         </x-form-modal>
 
         <script>
             window.bulkConfig = {
                 url: '{{ route('users.bulk') }}',
+                tenantSelectId: 'bulk_tenant_id',
                 example: "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
                 columns: [
                     { label: 'Nama', type: 'text', required: true },

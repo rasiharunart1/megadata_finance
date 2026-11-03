@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -38,6 +39,7 @@ test('operator cannot access user management', function () {
 
 test('master admin can create a user', function () {
     $masterAdmin = User::factory()->masterAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
 
     $response = $this->actingAs($masterAdmin)->post('/users', [
         'name' => 'Budi Operator',
@@ -46,25 +48,29 @@ test('master admin can create a user', function () {
         'password_confirmation' => 'password123',
         'role' => 'operator',
         'is_active' => true,
+        'tenant_id' => $tenant->id,
     ]);
 
     $response->assertRedirect(route('users.index', absolute: false));
     $this->assertDatabaseHas('users', [
         'email' => 'budi@megadata.local',
         'role' => 'operator',
+        'tenant_id' => $tenant->id,
     ]);
     $this->assertTrue(Hash::check('password123', User::where('email', 'budi@megadata.local')->first()->password));
 });
 
 test('master admin can update a user role', function () {
     $masterAdmin = User::factory()->masterAdmin()->create();
-    $operator = User::factory()->create();
+    $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
+    $operator = User::factory()->forTenant($tenant->id)->create();
 
     $response = $this->actingAs($masterAdmin)->put("/users/{$operator->id}", [
         'name' => $operator->name,
         'email' => $operator->email,
         'role' => 'admin',
         'is_active' => true,
+        'tenant_id' => $tenant->id,
     ]);
 
     $response->assertRedirect(route('users.index', absolute: false));
@@ -87,6 +93,7 @@ test('master admin cannot delete self', function () {
 
 test('invalid role is rejected', function () {
     $masterAdmin = User::factory()->masterAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
 
     $response = $this->actingAs($masterAdmin)->post('/users', [
         'name' => 'Hacker',
@@ -95,6 +102,7 @@ test('invalid role is rejected', function () {
         'password_confirmation' => 'password123',
         'role' => 'owner',
         'is_active' => true,
+        'tenant_id' => $tenant->id,
     ]);
 
     $response->assertSessionHasErrors('role');
@@ -102,6 +110,7 @@ test('invalid role is rejected', function () {
 
 test('master_admin role cannot be assigned via user management', function () {
     $masterAdmin = User::factory()->masterAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
 
     $response = $this->actingAs($masterAdmin)->post('/users', [
         'name' => 'Sneaky',
@@ -110,6 +119,7 @@ test('master_admin role cannot be assigned via user management', function () {
         'password_confirmation' => 'password123',
         'role' => 'master_admin',
         'is_active' => true,
+        'tenant_id' => $tenant->id,
     ]);
 
     $response->assertSessionHasErrors('role');

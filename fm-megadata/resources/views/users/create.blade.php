@@ -50,6 +50,8 @@
                     @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
+                @include('partials.tenant-select', ['selectedTenantId' => old('tenant_id')])
+
                 <div>
                     <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
@@ -68,12 +70,15 @@
             'bulkColumns' => ['Nama', 'Email', 'Role', 'Password (ops.)'],
             'bulkExample' => "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
             'bulkHint' => 'Paste baris dari Excel: nama, email, role (super_admin/admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
+            'bulkTenants' => $tenants,
+            'bulkSelectedTenantId' => old('tenant_id'),
         ])
     </div>
 
     <script>
         window.bulkConfig = {
             url: '{{ route('users.bulk') }}',
+            tenantSelectId: 'bulk_tenant_id',
             example: "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
             columns: [
                 { label: 'Nama', type: 'text', required: true },

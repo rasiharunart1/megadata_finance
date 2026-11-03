@@ -41,6 +41,7 @@ test('super admin terakhir tidak boleh di-demote', function () {
             'email' => $this->superAdmin->email,
             'role' => 'admin',
             'is_active' => true,
+            'tenant_id' => $this->tenant->id,
         ])->assertRedirect("/users/{$this->superAdmin->id}/edit");
 
     expect($this->superAdmin->fresh()->role)->toBe('super_admin');
@@ -53,6 +54,7 @@ test('super admin terakhir tidak boleh di-nonaktifkan', function () {
             'name' => $this->superAdmin->name,
             'email' => $this->superAdmin->email,
             'role' => 'super_admin',
+            'tenant_id' => $this->tenant->id,
         ])->assertRedirect("/users/{$this->superAdmin->id}/edit");
 
     expect($this->superAdmin->fresh()->is_active)->toBeTrue();
@@ -77,7 +79,8 @@ test('super admin boleh di-demote jika ada super admin aktif lain', function () 
             'email' => $this->superAdmin->email,
             'role' => 'admin',
             'is_active' => true,
-        ])->assertRedirect('/users');
+                    'tenant_id' => $this->tenant->id,
+                ])->assertRedirect('/users');
 
     expect($this->superAdmin->fresh()->role)->toBe('admin');
 });

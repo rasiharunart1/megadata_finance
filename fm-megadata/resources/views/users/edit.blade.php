@@ -46,6 +46,8 @@
                     @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
+                @include('partials.tenant-select', ['selectedTenantId' => old('tenant_id', $user->tenant_id)])
+
                 <div>
                     <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
