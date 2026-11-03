@@ -1,0 +1,1 @@
+<span class="w-1.5 h-1.5 rounded-full bg-brand-400 shrink-0 mt-[7px]"></span>

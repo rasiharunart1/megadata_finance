@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocsController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
 use App\Http\Controllers\LedgerController;
@@ -33,6 +34,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 Route::get('/dashboard/data', [DashboardController::class, 'data'])
     ->middleware(['auth', 'verified'])->name('dashboard.data');
+
+Route::get('/docs', [DocsController::class, 'index'])
+    ->middleware(['auth'])->name('docs.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

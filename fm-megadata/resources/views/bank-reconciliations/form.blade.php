@@ -97,10 +97,10 @@
                         <thead>
                             <tr>
                                 <th class="w-8">#</th>
-                                <th>Jenis</th>
-                                <th>Deskripsi</th>
+                                <th class="min-w-[140px] max-w-[200px]">Jenis</th>
+                                <th class="min-w-[160px]">Deskripsi</th>
                                 <th class="text-right w-36">Nilai</th>
-                                <th>Sisi Penyesuaian</th>
+                                <th class="min-w-[120px] max-w-[160px]">Sisi Penyesuaian</th>
                                 <th class="w-12"></th>
                             </tr>
                         </thead>

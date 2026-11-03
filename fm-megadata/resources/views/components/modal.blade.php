@@ -68,7 +68,7 @@ $maxWidthRem = [
         <div class="backdrop absolute inset-0"></div>
     </div>
 
-    <div class="min-h-full flex flex-col items-center justify-center p-3 sm:p-6 w-full max-w-full box-border pointer-events-none">
+    <div class="min-h-full flex flex-col items-center justify-start py-6 sm:py-10 px-3 sm:px-6 w-full max-w-full box-border pointer-events-none">
         <div
             x-show="show"
             class="modal-panel relative my-auto transform transition-all w-full min-w-0 pointer-events-auto"

@@ -55,7 +55,7 @@
                         <thead>
                             <tr>
                                 <th class="w-10 text-center font-heading">#</th>
-                                <th class="font-heading">Akun</th>
+                                <th class="min-w-[180px] max-w-[320px] font-heading">Akun</th>
                                 <th class="w-28 font-heading">Sisi</th>
                                 <th class="w-32 font-heading">Tipe Nilai</th>
                                 <th class="text-right w-40 font-heading">Nilai</th>

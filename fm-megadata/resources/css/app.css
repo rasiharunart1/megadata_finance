@@ -232,6 +232,8 @@
     /* Hindari shadow berlebih saat .card berada di dalam .modal-panel */
     .modal-panel .card {
         box-shadow: none;
+        border: none;
+        @apply rounded-none p-0;
     }
 
     /* Anti-overflow containment untuk CSS Grid dan Form elements */
@@ -241,6 +243,27 @@
     .modal-panel .grid > * {
         min-width: 0;
         max-width: 100%;
+    }
+
+    /* Table cell input containment — prevent select/input from blowing out columns */
+    .table-fin td select.input,
+    .table-fin td input.input {
+        max-width: 100%;
+        min-width: 0;
+        width: 100%;
+    }
+    .table-fin td {
+        max-width: 0;
+    }
+    .table-fin td:first-child,
+    .table-fin td:last-child {
+        max-width: none;
+    }
+
+    /* Overflow-x containers must clip children */
+    .overflow-x-auto {
+        max-width: 100%;
+        min-width: 0;
     }
 
     /* Backdrop gelap (sidebar mobile / modal) */
@@ -510,6 +533,7 @@
         padding-right: 2rem;
         min-width: 0;
         max-width: 100%;
+        overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }

@@ -162,7 +162,7 @@
                 <thead>
                     <tr>
                         <th class="w-8">#</th>
-                        <th>Akun</th>
+                        <th class="min-w-[180px] max-w-[320px]">Akun</th>
                         <th class="w-28">Ref</th>
                         <th class="text-right w-40">Debit (Rp)</th>
                         <th class="text-right w-40">Kredit (Rp)</th>
