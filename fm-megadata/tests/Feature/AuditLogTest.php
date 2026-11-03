@@ -131,9 +131,9 @@ test('super admin can access audit log', function () {
 });
 
 test('user_crud_is_logged', function () {
-    $superAdmin = User::factory()->superAdmin()->create();
+    $masterAdmin = User::factory()->masterAdmin()->create();
 
-    $this->actingAs($superAdmin)
+    $this->actingAs($masterAdmin)
         ->post('/users', [
             'name' => 'Anggota Baru',
             'email' => 'anggota@fm-megadata.test',
@@ -150,7 +150,7 @@ test('user_crud_is_logged', function () {
         ->where('description', 'LIKE', '%Membuat user anggota@fm-megadata.test%')
         ->exists())->toBeTrue();
 
-    $this->actingAs($superAdmin)
+    $this->actingAs($masterAdmin)
         ->put("/users/{$created->id}", [
             'name' => 'Anggota Diubah',
             'email' => 'anggota.baru@fm-megadata.test',
@@ -163,7 +163,7 @@ test('user_crud_is_logged', function () {
         ->where('description', 'LIKE', '%Memperbarui user%')
         ->exists())->toBeTrue();
 
-    $this->actingAs($superAdmin)
+    $this->actingAs($masterAdmin)
         ->delete("/users/{$created->id}")
         ->assertRedirect(route('users.index'));
 
@@ -379,13 +379,13 @@ test('exports_are_logged', function () {
 });
 
 test('bulk_store_logs_per_item', function () {
-    $superAdmin = User::factory()->superAdmin()->create();
+    $masterAdmin = User::factory()->masterAdmin()->create();
 
     $data = "User Satu\tuser1@fm-megadata.test\toperator\n"
         ."User Dua\tuser2@fm-megadata.test\toperator\n"
         ."User Tiga\tuser3@fm-megadata.test\toperator";
 
-    $this->actingAs($superAdmin)
+    $this->actingAs($masterAdmin)
         ->postJson('/users/bulk', ['data' => $data])
         ->assertOk()
         ->assertJsonPath('created', 3);

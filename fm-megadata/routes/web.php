@@ -44,12 +44,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('user-password.update');
 });
 
-Route::middleware(['auth', 'role:super_admin'])->group(function () {
+Route::middleware(['auth', 'role:master_admin'])->group(function () {
     Route::post('/users/bulk', [UserController::class, 'bulkStore'])->name('users.bulk');
     Route::post('/users/bulk-update', [UserController::class, 'bulkUpdate'])->name('users.bulk-update');
     Route::delete('/users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::resource('users', UserController::class)->except(['show']);
+});
 
+Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/signatories/bulk', [SignatoryController::class, 'bulk'])->name('signatories.bulk');
     Route::delete('/signatories/bulk-destroy', [SignatoryController::class, 'bulkDestroy'])->name('signatories.bulk-destroy');
     Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);

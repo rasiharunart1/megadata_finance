@@ -50,3 +50,16 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertRedirect('/');
 });
+
+test('registration page is disabled', function () {
+    $this->get('/register')->assertNotFound();
+});
+
+test('registration post is disabled', function () {
+    $this->post('/register', [
+        'name' => 'Intruder',
+        'email' => 'intruder@megadata.local',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertNotFound();
+});

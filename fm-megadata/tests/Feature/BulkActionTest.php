@@ -17,6 +17,7 @@ beforeEach(function () {
     $this->superAdmin = User::factory()->superAdmin()->create();
     $this->admin = User::factory()->admin()->create();
     $this->operator = User::factory()->create();
+    $this->masterAdmin = User::factory()->masterAdmin()->create();
 
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
@@ -290,7 +291,7 @@ test('bulk update users activates', function () {
     $u1 = User::factory()->create(['is_active' => false]);
     $u2 = User::factory()->create(['is_active' => false]);
 
-    $response = $this->actingAs($this->superAdmin)->post('/users/bulk-update', [
+    $response = $this->actingAs($this->masterAdmin)->post('/users/bulk-update', [
         'ids' => [$u1->id, $u2->id],
         'action' => 'activate',
     ]);
@@ -301,24 +302,24 @@ test('bulk update users activates', function () {
 });
 
 test('bulk update users skips self', function () {
-    $response = $this->actingAs($this->superAdmin)->post('/users/bulk-update', [
-        'ids' => [$this->superAdmin->id],
+    $response = $this->actingAs($this->masterAdmin)->post('/users/bulk-update', [
+        'ids' => [$this->masterAdmin->id],
         'action' => 'deactivate',
     ]);
 
     $response->assertRedirect();
-    expect($this->superAdmin->fresh()->is_active)->toBeTruthy(); // self selalu dilewati
+    expect($this->masterAdmin->fresh()->is_active)->toBeTruthy(); // self selalu dilewati
 });
 
 test('bulk destroy users skips self and last super admin', function () {
     $u1 = User::factory()->create();
 
-    $response = $this->actingAs($this->superAdmin)->delete('/users/bulk-destroy', [
-        'ids' => [$this->superAdmin->id, $u1->id],
+    $response = $this->actingAs($this->masterAdmin)->delete('/users/bulk-destroy', [
+        'ids' => [$this->masterAdmin->id, $u1->id],
     ]);
 
     $response->assertRedirect();
-    expect(User::find($this->superAdmin->id))->not->toBeNull(); // self dilewati
+    expect(User::find($this->masterAdmin->id))->not->toBeNull(); // self dilewati
     expect(User::find($u1->id))->toBeNull(); // user biasa dihapus
 });
 
@@ -522,7 +523,11 @@ test('bulk ids must be integers', function () {
 // Test ini mensimulasikan request browser asli, bukan $this->delete().
 
 test('browser form spoofing reaches bulk destroy routes', function (string $url, string $guard) {
-    $user = $guard === 'super_admin' ? $this->superAdmin : $this->admin;
+    $user = match ($guard) {
+        'super_admin' => $this->superAdmin,
+        'admin' => $this->admin,
+        'master_admin' => $this->masterAdmin,
+    };
 
     $response = $this->actingAs($user)->post($url, [
         '_method' => 'DELETE',
@@ -534,7 +539,7 @@ test('browser form spoofing reaches bulk destroy routes', function (string $url,
 })->with([
     'accounts' => ['/accounts/bulk-destroy', 'admin'],
     'journals' => ['/journals/bulk-destroy', 'admin'],
-    'users' => ['/users/bulk-destroy', 'super_admin'],
+    'users' => ['/users/bulk-destroy', 'master_admin'],
     'signatories' => ['/signatories/bulk-destroy', 'super_admin'],
 ]);
 

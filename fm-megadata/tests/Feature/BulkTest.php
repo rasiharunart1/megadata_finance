@@ -8,6 +8,7 @@ use App\Models\Vendor;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->superAdmin()->create();
+    $this->masterAdmin = User::factory()->masterAdmin()->create();
 });
 
 // ---------- ACCOUNTS BULK ----------
@@ -191,7 +192,7 @@ test('bulk assets rejects unknown account code', function () {
 test('bulk users creates valid rows with default password', function () {
     $data = "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025";
 
-    $response = $this->actingAs($this->superAdmin)->postJson('/users/bulk', ['data' => $data]);
+    $response = $this->actingAs($this->masterAdmin)->postJson('/users/bulk', ['data' => $data]);
 
     $response->assertOk()->assertJsonPath('created', 2);
     $this->assertDatabaseHas('users', ['name' => 'Budi Santoso', 'email' => 'budi@megadata.local', 'role' => 'operator']);
@@ -207,7 +208,7 @@ test('bulk users creates valid rows with default password', function () {
 test('bulk users rejects invalid email and role', function () {
     $data = "Budi\tbukan-email\toperator";
 
-    $response = $this->actingAs($this->superAdmin)->postJson('/users/bulk', ['data' => $data]);
+    $response = $this->actingAs($this->masterAdmin)->postJson('/users/bulk', ['data' => $data]);
 
     $response->assertStatus(422);
     $this->assertDatabaseMissing('users', ['name' => 'Budi']);
@@ -216,7 +217,7 @@ test('bulk users rejects invalid email and role', function () {
 test('bulk users rejects short password', function () {
     $data = "Budi\tbudi@megadata.local\toperator\tpendek";
 
-    $response = $this->actingAs($this->superAdmin)->postJson('/users/bulk', ['data' => $data]);
+    $response = $this->actingAs($this->masterAdmin)->postJson('/users/bulk', ['data' => $data]);
 
     $response->assertStatus(422);
     $this->assertDatabaseMissing('users', ['email' => 'budi@megadata.local']);

@@ -30,10 +30,11 @@ beforeEach(function () {
     $this->superAdmin = makeTenantUser($this->tenant, 'super_admin', 'guard-super@test.local');
     $this->admin = makeTenantUser($this->tenant, 'admin', 'guard-admin@test.local');
     $this->operator = makeTenantUser($this->tenant, 'operator', 'guard-operator@test.local');
-});
+        $this->masterAdmin = User::factory()->masterAdmin()->create();
+    });
 
 test('super admin terakhir tidak boleh di-demote', function () {
-    $this->actingAs($this->superAdmin)
+    $this->actingAs($this->masterAdmin)
         ->from("/users/{$this->superAdmin->id}/edit")
         ->put("/users/{$this->superAdmin->id}", [
             'name' => $this->superAdmin->name,
@@ -46,7 +47,7 @@ test('super admin terakhir tidak boleh di-demote', function () {
 });
 
 test('super admin terakhir tidak boleh di-nonaktifkan', function () {
-    $this->actingAs($this->superAdmin)
+    $this->actingAs($this->masterAdmin)
         ->from("/users/{$this->superAdmin->id}/edit")
         ->put("/users/{$this->superAdmin->id}", [
             'name' => $this->superAdmin->name,
@@ -58,7 +59,7 @@ test('super admin terakhir tidak boleh di-nonaktifkan', function () {
 });
 
 test('super admin terakhir tidak boleh dihapus', function () {
-    $this->actingAs($this->superAdmin)
+    $this->actingAs($this->masterAdmin)
         ->from('/users')
         ->delete("/users/{$this->superAdmin->id}")
         ->assertRedirect('/users');
@@ -69,7 +70,7 @@ test('super admin terakhir tidak boleh dihapus', function () {
 test('super admin boleh di-demote jika ada super admin aktif lain', function () {
     makeTenantUser($this->tenant, 'super_admin', 'guard-super2@test.local');
 
-    $this->actingAs($this->superAdmin)
+        $this->actingAs($this->masterAdmin)
         ->from("/users/{$this->superAdmin->id}/edit")
         ->put("/users/{$this->superAdmin->id}", [
             'name' => $this->superAdmin->name,
@@ -111,10 +112,10 @@ test('admin mendapat 403 di route khusus super admin', function () {
         ->assertForbidden();
 });
 
-test('super admin lolos di route khusus super admin', function () {
+test('super admin tidak lolos di route manajemen user (khusus master admin)', function () {
     $this->actingAs($this->superAdmin)
         ->get('/users')
-        ->assertOk();
+        ->assertForbidden();
 });
 
 test('operator mendapat 403 di route manajemen (accounts create)', function () {
