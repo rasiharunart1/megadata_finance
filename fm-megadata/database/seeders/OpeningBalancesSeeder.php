@@ -21,7 +21,7 @@ class OpeningBalancesSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::where('role', 'admin')->first();
+        $admin = User::where('role', 'admin')->first() ?? User::where('role', 'super_admin')->first();
 
         $this->seedOpening(
             jsonFile: 'opening_balances_2023.json',

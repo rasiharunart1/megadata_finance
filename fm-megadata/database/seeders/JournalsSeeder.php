@@ -22,7 +22,7 @@ class JournalsSeeder extends Seeder
             true
         );
 
-        $admin = User::where('role', 'admin')->first();
+        $admin = User::where('role', 'admin')->first() ?? User::where('role', 'super_admin')->first();
 
         $periodByMonth = [];
         foreach ([8, 9] as $m) {

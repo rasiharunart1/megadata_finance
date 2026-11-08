@@ -170,4 +170,34 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platf
     Route::post('/plans/{plan}/toggle', [PlanController::class, 'toggle'])->name('plans.toggle');
 });
 
+if (app()->environment('local', 'testing') || config('app.debug')) {
+    Route::get('/errors/{code}', function (string $code) {
+        $allowed = ['400', '401', '402', '403', '404', '419', '429', '500', '503'];
+        if (! in_array($code, $allowed)) {
+            abort(404);
+        }
+
+        $messages = [
+            '400' => 'Permintaan tidak valid atau parameter formulir tidak lengkap.',
+            '401' => 'Sesi Anda belum terautentikasi.',
+            '402' => 'Batas kuota jurnal bulanan atau pengguna paket aktif telah tercapai.',
+            '403' => 'Anda tidak memiliki hak wewenang untuk mengakses halaman ini.',
+            '404' => 'Halaman atau berkas keuangan yang dicari tidak ditemukan.',
+            '419' => 'Token keamanan formulir kedaluwarsa karena tidak ada aktivitas.',
+            '429' => 'Terlalu banyak permintaan dalam waktu singkat (rate limit).',
+            '500' => 'Kesalahan internal server saat memproses jurnal transaksi.',
+            '503' => 'Sistem sedang menjalani pemeliharaan rutin terjadwal.',
+        ];
+
+        $exception = new \Symfony\Component\HttpKernel\Exception\HttpException(
+            (int) $code,
+            $messages[$code] ?? ''
+        );
+
+        return response()->view("errors.{$code}", [
+            'exception' => $exception,
+        ], (int) $code);
+    })->name('errors.preview');
+}
+
 require __DIR__.'/auth.php';

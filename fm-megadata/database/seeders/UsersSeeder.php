@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class UsersSeeder extends Seeder
 {
@@ -23,31 +24,7 @@ class UsersSeeder extends Seeder
             ]
         );
 
-        // Admin tenant MEGADATA
-        User::updateOrCreate(
-            ['email' => 'admin@megadata.local'],
-            [
-                'name' => 'Admin Keuangan Megadata',
-                'password' => Hash::make($this->password('admin', 'Megadata#2025!Admin')),
-                'role' => 'admin',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        // Operator tenant MEGADATA
-        User::updateOrCreate(
-            ['email' => 'operator@megadata.local'],
-            [
-                'name' => 'Operator Keuangan Megadata',
-                'password' => Hash::make($this->password('operator', 'Megadata#2025!Operator')),
-                'role' => 'operator',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        $this->command?->info('UsersSeeder: 3 user (super_admin SaaS, admin, operator) dibuat.');
+        $this->command?->info('UsersSeeder: 1 user (Super Admin SaaS) dibuat.');
     }
 
     /**
