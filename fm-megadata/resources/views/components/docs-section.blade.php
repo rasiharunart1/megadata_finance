@@ -14,17 +14,15 @@
                     @foreach ($roles as $r)
                         @php
                             $map = [
-                                'master_admin' => 'bg-purple-100 text-purple-700 ring-purple-200',
-                                'super_admin' => 'bg-brand-50 text-brand-700 ring-brand-200',
-                                'admin' => 'bg-sky-100 text-sky-700 ring-sky-200',
-                                'operator' => 'bg-amber-100 text-amber-700 ring-amber-200',
-                            ];
-                            $labels = [
-                                'master_admin' => 'Super Admin Platform',
-                                'super_admin' => 'Super Admin',
-                                'admin' => 'Admin Keuangan',
-                                'operator' => 'Operator',
-                            ];
+                                                            'super_admin' => 'bg-purple-100 text-purple-700 ring-purple-200',
+                                                            'admin' => 'bg-sky-100 text-sky-700 ring-sky-200',
+                                                            'operator' => 'bg-amber-100 text-amber-700 ring-amber-200',
+                                                        ];
+                                                        $labels = [
+                                                            'super_admin' => 'Super Admin SaaS',
+                                                            'admin' => 'Admin',
+                                                            'operator' => 'Operator',
+                                                        ];
                             $cls = $map[$r] ?? 'bg-slate-100 text-slate-600 ring-slate-200';
                             $label = $labels[$r] ?? $r;
                         @endphp

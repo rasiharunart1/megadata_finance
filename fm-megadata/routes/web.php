@@ -44,14 +44,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('user-password.update');
 });
 
-Route::middleware(['auth', 'role:master_admin'])->group(function () {
+Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/users/bulk', [UserController::class, 'bulkStore'])->name('users.bulk');
     Route::post('/users/bulk-update', [UserController::class, 'bulkUpdate'])->name('users.bulk-update');
     Route::delete('/users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::resource('users', UserController::class)->except(['show']);
 });
 
-Route::middleware(['auth', 'role:super_admin'])->group(function () {
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/signatories/bulk', [SignatoryController::class, 'bulk'])->name('signatories.bulk');
     Route::delete('/signatories/bulk-destroy', [SignatoryController::class, 'bulkDestroy'])->name('signatories.bulk-destroy');
     Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);
@@ -59,19 +59,22 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/data-management', [DataManagementController::class, 'index'])->name('data-management.index');
     Route::post('/data-management/reset', [DataManagementController::class, 'reset'])->name('data-management.reset');
     Route::get('/data-management/backups/{filename}/download', [DataManagementController::class, 'downloadBackup'])->name('data-management.backups.download');
+
+    Route::get('/settings/branding', [TenantBrandingController::class, 'edit'])->name('settings.branding');
+    Route::put('/settings/branding', [TenantBrandingController::class, 'update'])->name('settings.branding.update');
 });
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
     // (routes akun lainnya di bawah)
-    Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin,super_admin');
-    Route::post('/accounts/bulk-update', [AccountController::class, 'bulkUpdate'])->name('accounts.bulk-update')->middleware('role:admin,super_admin');
-    Route::delete('/accounts/bulk-destroy', [AccountController::class, 'bulkDestroy'])->name('accounts.bulk-destroy')->middleware('role:admin,super_admin');
-    Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create')->middleware('role:admin,super_admin');
-    Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store')->middleware('role:admin,super_admin');
-    Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit')->middleware('role:admin,super_admin');
-    Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update')->middleware('role:admin,super_admin');
-    Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy')->middleware('role:admin,super_admin');
+    Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin');
+    Route::post('/accounts/bulk-update', [AccountController::class, 'bulkUpdate'])->name('accounts.bulk-update')->middleware('role:admin');
+    Route::delete('/accounts/bulk-destroy', [AccountController::class, 'bulkDestroy'])->name('accounts.bulk-destroy')->middleware('role:admin');
+    Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create')->middleware('role:admin');
+    Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store')->middleware('role:admin');
+    Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit')->middleware('role:admin');
+    Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update')->middleware('role:admin');
+    Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy')->middleware('role:admin');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -101,7 +104,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/journals/{journal}/reverse', [JournalController::class, 'reverse'])->name('journals.reverse');
 });
 
-Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('/audit-logs/{activity}', [AuditLogController::class, 'show'])->name('audit-logs.show');
 
@@ -141,8 +144,8 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::post('/periods/{period}/reopen', [PeriodController::class, 'reopen'])->name('periods.reopen');
 });
 
-// Platform SaaS: khusus master admin
-Route::middleware(['auth', 'role:master_admin'])->prefix('platform')->name('platform.')->group(function () {
+// Platform SaaS: khusus super admin SaaS
+Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platform.')->group(function () {
     Route::get('/', [PlatformDashboardController::class, 'index'])->name('dashboard');
     Route::get('/tenants', [TenantController::class, 'index'])->name('tenants.index');
     Route::get('/tenants/create', [TenantController::class, 'create'])->name('tenants.create');

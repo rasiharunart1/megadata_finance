@@ -46,23 +46,25 @@ test('period with approved journals can be closed', function () {
     expect($period->fresh()->status)->toBe('closed');
 });
 
-test('admin cannot close period', function () {
+test('admin can close period', function () {
     $admin = User::factory()->admin()->create();
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     Journal::factory()->for($period)->create(['status' => 'approved']);
 
     $response = $this->actingAs($admin)->post("/periods/{$period->id}/close");
 
-    $response->assertForbidden();
+    $response->assertRedirect(route('periods.index', absolute: false));
+    expect($period->fresh()->status)->toBe('closed');
 });
 
-test('only super admin can reopen closed period', function () {
+test('admin can reopen closed period', function () {
     $admin = User::factory()->admin()->create();
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'closed']);
 
     $response = $this->actingAs($admin)->post("/periods/{$period->id}/reopen", ['reason' => 'Koreksi jurnal']);
 
-    $response->assertForbidden();
+    $response->assertRedirect(route('periods.index', absolute: false));
+    expect($period->fresh()->status)->toBe('open');
 });
 
 test('super admin can reopen closed period', function () {
@@ -116,11 +118,12 @@ test('archived period cannot be reopened', function () {
     $response->assertSessionHas('error');
 });
 
-test('only super admin can archive period', function () {
+test('admin can archive period', function () {
     $admin = User::factory()->admin()->create();
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'closed']);
 
     $response = $this->actingAs($admin)->post("/periods/{$period->id}/archive");
 
-    $response->assertForbidden();
+    $response->assertRedirect(route('periods.index', absolute: false));
+    expect($period->fresh()->status)->toBe('archived');
 });

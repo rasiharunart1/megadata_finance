@@ -81,7 +81,7 @@
                                             @csrf
                                             <button type="submit" class="btn-secondary text-xs">Mode Adjustment</button>
                                         </form>
-                                        @if (auth()->user()->isSuperAdmin())
+                                        @if (auth()->user()->isAdmin())
                                             <form method="POST" action="{{ route('periods.close-book', $period) }}" class="inline"
                                                   onsubmit="return confirm('Tutup buku periode ini? Jurnal penutup akan dibuat otomatis (pendapatan & beban dipindah ke ekuitas) dan periode menjadi CLOSED. Tindakan ini membuat jurnal penutup yang sudah approved.');">
                                                 @csrf
@@ -89,28 +89,28 @@
                                             </form>
                                         @endif
                                     @elseif ($period->status === 'adjustment')
-                                        @if (auth()->user()->isSuperAdmin())
+                                        @if (auth()->user()->isAdmin())
                                             <form method="POST" action="{{ route('periods.close-book', $period) }}" class="inline"
                                                   onsubmit="return confirm('Tutup buku periode ini? Jurnal penutup akan dibuat otomatis dan periode menjadi CLOSED.');">
                                                 @csrf
                                                 <button type="submit" class="btn-danger text-xs">Tutup Buku</button>
                                             </form>
                                         @endif
-                                        @if (auth()->user()->isSuperAdmin())
+                                        @if (auth()->user()->isAdmin())
                                             <form method="POST" action="{{ route('periods.close', $period) }}" class="inline">
                                                 @csrf
                                                 <button type="submit" class="btn-secondary text-xs">Tutup (tanpa jurnal penutup)</button>
                                             </form>
                                         @endif
                                     @endif
-                                    @if ($period->status === 'closed' && auth()->user()->isSuperAdmin())
+                                    @if ($period->status === 'closed' && auth()->user()->isAdmin())
                                         <form method="POST" action="{{ route('periods.archive', $period) }}" class="inline">
                                             @csrf
                                             <button type="submit" class="btn-secondary text-xs">Arsipkan</button>
                                         </form>
                                     @endif
                                 @endcan
-                                @if ($period->status === 'closed' && auth()->user()->isSuperAdmin())
+                                @if ($period->status === 'closed' && auth()->user()->isAdmin())
                                     <form method="POST" action="{{ route('periods.reopen', $period) }}" class="inline-flex items-center gap-1"
                                           onsubmit="return confirm('Buka kembali periode ini? Jurnal bisa diubah lagi. Alasan wajib diisi dan tercatat di log aktivitas.');">
                                         @csrf

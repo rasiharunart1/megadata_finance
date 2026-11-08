@@ -23,11 +23,11 @@ Route::prefix('v1')->group(function (): void {
 
         // Approval: hanya admin & super_admin
         Route::post('/journals/{journal}/approve', [JournalApiController::class, 'approve'])
-            ->middleware('role:admin,super_admin');
+            ->middleware('role:admin');
         Route::post('/journals/{journal}/reject', [JournalApiController::class, 'reject'])
-            ->middleware('role:admin,super_admin');
+            ->middleware('role:admin');
         Route::post('/journals/{journal}/reverse', [JournalApiController::class, 'reverse'])
-            ->middleware('role:admin,super_admin');
+            ->middleware('role:admin');
 
         // Laporan ringkas
         Route::get('/reports/summary', [ReportApiController::class, 'summary']);

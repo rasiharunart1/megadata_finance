@@ -5,7 +5,7 @@
             <p class="text-[13px] text-[#6B7A90]">Onboarding otomatis: super admin, CoA, PPN, template jurnal, dan periode berjalan akan dibuat.</p>
         </div>
 
-        <form method="POST" action="{{ route('platform.tenants.store') }}" class="card p-5 space-y-4">
+        <form method="POST" action="{{ route('platform.tenants.store') }}" enctype="multipart/form-data" class="card p-5 space-y-4">
             @csrf
             <div>
                 <label for="name" class="form-label">Nama Tenant</label>
@@ -14,7 +14,20 @@
             </div>
 
             <div>
-                <label for="slug" class="form-label">Slug</label>
+                        <label for="company_name" class="form-label">Nama Perusahaan (opsional)</label>
+                        <input id="company_name" name="company_name" type="text" value="{{ old('company_name') }}" class="form-input @error('company_name') input-error @enderror" placeholder="Nama brand yang tampil di UI tenant">
+                        @error('company_name')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label for="logo" class="form-label">Logo Tenant (opsional)</label>
+                        <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="form-input @error('logo') input-error @enderror">
+                        <p class="text-[12px] text-[#6B7A90] mt-1">JPG/PNG/WebP/SVG, maks 2 MB.</p>
+                        @error('logo')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label for="slug" class="form-label">Slug</label>
                 <input id="slug" name="slug" type="text" value="{{ old('slug') }}" class="form-input @error('slug') input-error @enderror" placeholder="otomatis dari nama" >
                 @error('slug')<p class="form-error">{{ $message }}</p>@enderror
             </div>

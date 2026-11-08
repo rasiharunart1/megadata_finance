@@ -41,25 +41,27 @@ class TenantController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:tenants,slug'],
-            'plan_id' => ['nullable', 'exists:plans,id'],
-            'trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:50'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-            'admin_name' => ['required', 'string', 'max:255'],
-            'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'admin_password' => ['required', 'string', 'min:8'],
-        ]);
+                    'company_name' => ['nullable', 'string', 'max:255'],
+                    'slug' => ['nullable', 'string', 'max:255', 'unique:tenants,slug'],
+                    'plan_id' => ['nullable', 'exists:plans,id'],
+                    'trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+                    'contact_email' => ['nullable', 'email', 'max:255'],
+                    'contact_phone' => ['nullable', 'string', 'max:50'],
+                    'notes' => ['nullable', 'string', 'max:2000'],
+                    'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+                    'admin_name' => ['required', 'string', 'max:255'],
+                    'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
+                    'admin_password' => ['required', 'string', 'min:8'],
+                ]);
 
-        $tenant = app(TenantOnboardingService::class)->createTenant($validated);
+                $tenant = app(TenantOnboardingService::class)->createTenant($validated);
 
-        activity('platform')
-            ->performedOn($tenant)
-            ->withProperties(['tenant_name' => $tenant->name, 'plan' => $tenant->plan?->name])
-            ->log('Tenant dibuat: '.$tenant->name);
+                activity('platform')
+                    ->performedOn($tenant)
+                    ->withProperties(['tenant_name' => $tenant->name, 'plan' => $tenant->plan?->name])
+                    ->log('Tenant dibuat: '.$tenant->name);
 
-        return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan super admin, CoA, dan periode awal.");
+                return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan admin, CoA, dan periode awal.");
     }
 
     public function show(Tenant $tenant): View
@@ -216,7 +218,7 @@ class TenantController extends Controller
 
     /**
      * Safe reset: backup wajib dulu, lalu wipe semua data tenant
-     * dan re-seed CoA + pajak + template + periode + super admin baru.
+     * dan re-seed CoA + pajak + template + periode + admin baru.
      */
     public function reset(Request $request, Tenant $tenant): RedirectResponse
     {
@@ -245,7 +247,7 @@ class TenantController extends Controller
 
         return redirect()
             ->route('platform.tenants.show', $tenant)
-            ->with('success', "Tenant {$name} berhasil direset. Backup tersimpan: {$result['backup']['filename']}. Login super admin baru: {$validated['admin_email']}");
+            ->with('success', "Tenant {$name} berhasil direset. Backup tersimpan: {$result['backup']['filename']}. Login admin baru: {$validated['admin_email']}");
     }
 
     public function backups(Tenant $tenant): View

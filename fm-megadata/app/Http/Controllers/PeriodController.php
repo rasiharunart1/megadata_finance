@@ -49,8 +49,8 @@ class PeriodController extends Controller
      */
     public function reopen(Request $request, Period $period): RedirectResponse
     {
-        if (! $request->user()->isSuperAdmin()) {
-            abort(403, 'Hanya Super Admin yang dapat membuka kembali periode tertutup.');
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat membuka kembali periode tertutup.');
         }
 
         $validated = $request->validate([
@@ -98,8 +98,8 @@ class PeriodController extends Controller
      */
     public function closeBook(Request $request, Period $period, \App\Services\ClosingService $closingService): RedirectResponse
     {
-        if (! $request->user()->isSuperAdmin()) {
-            abort(403, 'Hanya Super Admin yang dapat mengeksekusi tutup buku.');
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat mengeksekusi tutup buku.');
         }
 
         try {
@@ -131,8 +131,8 @@ class PeriodController extends Controller
 
     public function close(Request $request, Period $period): RedirectResponse
     {
-        if (! $request->user()->isSuperAdmin()) {
-            abort(403, 'Hanya Super Admin yang dapat menutup periode.');
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat menutup periode.');
         }
 
         $blocking = Journal::where('period_id', $period->id)
@@ -157,8 +157,8 @@ class PeriodController extends Controller
 
     public function archive(Request $request, Period $period): RedirectResponse
     {
-        if (! $request->user()->isSuperAdmin()) {
-            abort(403, 'Hanya Super Admin yang dapat mengarsipkan periode.');
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat mengarsipkan periode.');
         }
 
         if ($period->status !== 'closed') {

@@ -17,7 +17,7 @@ class BankReconciliationController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $reconciliations = BankReconciliation::with(['account', 'creator', 'confirmer'])
             ->orderByDesc('year')
@@ -30,7 +30,7 @@ class BankReconciliationController extends Controller
 
     public function create(Request $request): View
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $bankAccounts = Account::where('is_active', true)
             ->where('code', 'like', '1-100%')
@@ -49,7 +49,7 @@ class BankReconciliationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'account_id' => ['required', 'integer', 'exists:accounts,id'],
@@ -120,7 +120,7 @@ class BankReconciliationController extends Controller
 
     public function show(Request $request, BankReconciliation $bankReconciliation): View
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $bankReconciliation->load(['account', 'items', 'creator', 'confirmer']);
 
@@ -131,7 +131,7 @@ class BankReconciliationController extends Controller
 
     public function edit(Request $request, BankReconciliation $bankReconciliation): View
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
         abort_unless($bankReconciliation->status === 'draft', 422, 'Hanya rekonsiliasi draft yang bisa diedit.');
 
         $bankReconciliation->load(['account', 'items']);
@@ -151,7 +151,7 @@ class BankReconciliationController extends Controller
 
     public function update(Request $request, BankReconciliation $bankReconciliation): RedirectResponse
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
         abort_unless($bankReconciliation->status === 'draft', 422, 'Hanya rekonsiliasi draft yang bisa diedit.');
 
         $validated = $request->validate([
@@ -204,7 +204,7 @@ class BankReconciliationController extends Controller
 
     public function confirm(Request $request, BankReconciliation $bankReconciliation): RedirectResponse
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
         abort_unless($bankReconciliation->status === 'draft', 422, 'Rekonsiliasi sudah dikonfirmasi.');
 
         $bankReconciliation->update([
@@ -228,7 +228,7 @@ class BankReconciliationController extends Controller
 
     public function destroy(Request $request, BankReconciliation $bankReconciliation): RedirectResponse
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
         abort_unless($bankReconciliation->status === 'draft', 422, 'Hanya rekonsiliasi draft yang bisa dihapus.');
 
         $code = $bankReconciliation->account->code ?? '';

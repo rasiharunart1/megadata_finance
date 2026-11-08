@@ -90,7 +90,7 @@ test('close book blocks when draft journals exist', function () {
     expect($this->period->fresh()->status)->toBe('open');
 });
 
-test('close book only for super admin via http', function () {
+test('admin can close book via http', function () {
     createClosingJournal($this->period, [
         ['account_id' => $this->cash->id, 'debit' => 1000000, 'credit' => 0],
         ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000000],
@@ -98,13 +98,23 @@ test('close book only for super admin via http', function () {
 
     $this->actingAs($this->admin)
         ->post("/periods/{$this->period->id}/close-book")
-        ->assertForbidden();
-
-    $this->actingAs($this->superAdmin)
-        ->post("/periods/{$this->period->id}/close-book")
         ->assertRedirect(route('periods.index'));
 
     expect($this->period->fresh()->status)->toBe('closed');
+});
+
+test('super admin can close book via http', function () {
+    $period = Period::create(['year' => 2026, 'month' => 2, 'status' => 'open']);
+    createClosingJournal($period, [
+        ['account_id' => $this->cash->id, 'debit' => 1000000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000000],
+    ]);
+
+    $this->actingAs($this->superAdmin)
+        ->post("/periods/{$period->id}/close-book")
+        ->assertRedirect(route('periods.index'));
+
+    expect($period->fresh()->status)->toBe('closed');
 });
 
 test('close book refuses already closed period', function () {

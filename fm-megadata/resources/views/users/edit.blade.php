@@ -41,7 +41,6 @@
                     <select id="role" name="role" required class="input">
                         <option value="operator" @selected(old('role', $user->role) === 'operator')>Operator — input jurnal &amp; data</option>
                         <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin — approval &amp; laporan</option>
-                        <option value="super_admin" @selected(old('role', $user->role) === 'super_admin')>Super Admin — akses penuh</option>
                     </select>
                     @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>

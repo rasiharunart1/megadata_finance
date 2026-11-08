@@ -13,7 +13,7 @@ class SignatoryController extends Controller
 
     public function index(Request $request)
     {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $signatories = Signatory::orderBy('role_type')->orderBy('name')->get();
 
@@ -22,7 +22,7 @@ class SignatoryController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -45,7 +45,7 @@ class SignatoryController extends Controller
 
     public function update(Request $request, Signatory $signatory)
     {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -68,7 +68,7 @@ class SignatoryController extends Controller
 
     public function destroy(Request $request, Signatory $signatory)
     {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $name = $signatory->name;
         $signatory->delete();
@@ -84,7 +84,7 @@ class SignatoryController extends Controller
 
     public function bulk(Request $request)
     {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'payload' => ['required', 'string'],
@@ -132,7 +132,7 @@ class SignatoryController extends Controller
      */
     public function bulkDestroy(Request $request)
     {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $ids = $this->validateBulkIds($request);
 

@@ -9,8 +9,8 @@ beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
 });
 
-test('admin cannot manage signatories', function () {
-    $this->actingAs($this->admin)->get('/signatories')->assertForbidden();
+test('admin can manage signatories', function () {
+    $this->actingAs($this->admin)->get('/signatories')->assertOk();
 });
 
 test('super admin can create signatory', function () {

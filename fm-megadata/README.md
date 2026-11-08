@@ -11,7 +11,7 @@ Aplikasi web manajemen keuangan ISP berbasis **Laravel** — konversi penuh dari
 - **Laporan keuangan** — laba rugi, neraca (komparatif YoY), buku besar, neraca saldo, kertas kerja; export Excel & PDF dengan blok tanda tangan.
 - **Aset & penyusutan** — register aset, jurnal penyusutan bulanan otomatis (garis lurus), nilai buku real-time.
 - **Tutup buku** — wizard jurnal penutup P&L → ekuitas, penguncian periode (`open` → `adjustment` → `closed` → `archived`).
-- **SaaS multi-tenant** — platform master admin (kelola tenant, plan, trial 14 hari, limit per plan), data tenant terisolasi.
+- **SaaS multi-tenant** — Super Admin SaaS platform (kelola tenant, plan, trial 14 hari, limit per plan), data tenant terisolasi.
 - **Safe reset & backup tenant** — reset data tenant dengan backup JSON otomatis wajib sebelum wipe (reset dibatalkan jika backup gagal), re-seed default, kredensial admin baru; daftar & unduh backup.
 - **Audit log** — semua mutasi data tercatat (spatie/laravel-activitylog): siapa, apa, kapan.
 - **API mobile** — REST `/api/v1` (Sanctum token) untuk jurnal & laporan ringkas.
@@ -20,10 +20,9 @@ Aplikasi web manajemen keuangan ISP berbasis **Laravel** — konversi penuh dari
 
 | Level | Role | Cakupan |
 |---|---|---|
-| 0 | `master_admin` | Platform SaaS: tenant, plan, suspend, switch konteks tenant |
-| 1 | `super_admin` | Tata kelola tenant: user, periode, tutup buku, audit log penuh |
-| 2 | `admin` | Approve/reject/reverse jurnal, master data, export laporan |
-| 3 | `operator` | Input jurnal draft, lihat laporan ringkas |
+| 0 | `super_admin` | Super Admin SaaS (platform, tanpa tenant): tenant, plan, suspend, switch konteks tenant |
+| 1 | `admin` | Admin tenant: user, periode, tutup buku, branding, master data, export laporan |
+| 2 | `operator` | Input jurnal draft, lihat laporan ringkas |
 
 Detail alur kerja per role: [WORKFLOW-ROLES.md](../docs/WORKFLOW-ROLES.md).
 
@@ -74,15 +73,13 @@ pada local/development, boleh dikosongkan dan akan memakai default dev di bawah.
 
 | Role | Email | Env Password | Default dev |
 |---|---|---|---|
-| Master Admin | master@megadata.local | `SEED_PASSWORD_MASTER` | `Megadata#2025!Master` |
-| Super Admin | superadmin@megadata.local | `SEED_PASSWORD_SUPER_ADMIN` | `Megadata#2025!SuperAdmin` |
+| Super Admin SaaS | master@megadata.local | `SEED_PASSWORD_SUPER_ADMIN` | `Megadata#2025!SuperAdmin` |
 | Admin Keuangan | admin@megadata.local | `SEED_PASSWORD_ADMIN` | `Megadata#2025!Admin` |
 | Operator | operator@megadata.local | `SEED_PASSWORD_OPERATOR` | `Megadata#2025!Operator` |
 
 Sebelum deploy production, set di `.env`:
 
 ```bash
-SEED_PASSWORD_MASTER="<string-acak-kuat>"
 SEED_PASSWORD_SUPER_ADMIN="<string-acak-kuat>"
 SEED_PASSWORD_ADMIN="<string-acak-kuat>"
 SEED_PASSWORD_OPERATOR="<string-acak-kuat>"

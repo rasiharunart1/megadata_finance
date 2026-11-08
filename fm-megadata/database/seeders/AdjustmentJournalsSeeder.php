@@ -27,7 +27,7 @@ class AdjustmentJournalsSeeder extends Seeder
             true
         );
 
-        $admin = User::where('role', 'super_admin')->first();
+        $admin = User::where('role', 'admin')->first();
         $period = Period::where('year', 2025)->where('month', 10)->firstOrFail();
 
         $journal = Journal::updateOrCreate(

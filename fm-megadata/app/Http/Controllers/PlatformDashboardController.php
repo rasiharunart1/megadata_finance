@@ -20,13 +20,13 @@ class PlatformDashboardController extends Controller
             'active_tenants' => $tenants->where('is_active', true)->count(),
             'suspended_tenants' => $tenants->where('is_active', false)->count(),
             'trial_tenants' => $tenants->filter(fn ($t) => $t->isOnTrial())->count(),
-            'total_users' => User::where('role', '!=', 'master_admin')->count(),
+            'total_users' => User::where('role', '!=', 'super_admin')->count(),
             'total_journals' => Journal::count(),
             'mrr' => (float) $tenants->where('is_active', true)->sum(fn ($t) => (float) $t->plan?->price_monthly),
         ];
 
-        $recentTenants = Tenant::with(['plan', 'users' => fn ($q) => $q->where('role', '!=', 'master_admin')])
-            ->withCount(['users' => fn ($q) => $q->where('role', '!=', 'master_admin'), 'journals'])
+                    $recentTenants = Tenant::with(['plan', 'users' => fn ($q) => $q->where('role', '!=', 'super_admin')])
+                        ->withCount(['users' => fn ($q) => $q->where('role', '!=', 'super_admin'), 'journals'])
             ->orderByDesc('created_at')
             ->limit(8)
             ->get();

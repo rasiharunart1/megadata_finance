@@ -7,31 +7,31 @@ use App\Services\TenantOnboardingService;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
-    $this->masterAdmin = User::factory()->masterAdmin()->create();
+    $this->superAdmin = User::factory()->superAdmin()->create();
 });
 
-test('master admin can access platform dashboard', function () {
-    $response = $this->actingAs($this->masterAdmin)->get('/platform');
+test('super admin (SaaS) can access platform dashboard', function () {
+    $response = $this->actingAs($this->superAdmin)->get('/platform');
 
     $response->assertOk();
     $response->assertViewIs('platform.dashboard');
 });
 
-test('super admin cannot access platform routes', function () {
-    $superAdmin = User::factory()->superAdmin()->create();
+test('tenant admin cannot access platform routes', function () {
+    $admin = User::factory()->admin()->create();
 
-    $response = $this->actingAs($superAdmin)->get('/platform');
+    $response = $this->actingAs($admin)->get('/platform');
 
     $response->assertForbidden();
 });
 
-test('master admin without context is redirected from app dashboard', function () {
-    $response = $this->actingAs($this->masterAdmin)->get('/dashboard');
+test('super admin without context is redirected from app dashboard', function () {
+    $response = $this->actingAs($this->superAdmin)->get('/dashboard');
 
     $response->assertRedirect(route('platform.dashboard'));
 });
 
-test('master admin can switch into tenant and back', function () {
+test('super admin can switch into tenant and back', function () {
     $tenant = Tenant::create([
         'name' => 'Switch Test',
         'slug' => 'switch-test',
@@ -39,16 +39,16 @@ test('master admin can switch into tenant and back', function () {
     ]);
 
     // Masuk ke tenant
-    $response = $this->actingAs($this->masterAdmin)->post("/platform/tenants/{$tenant->id}/switch");
+    $response = $this->actingAs($this->superAdmin)->post("/platform/tenants/{$tenant->id}/switch");
     $response->assertRedirect(route('dashboard'));
     expect(session('tenant_context_id'))->toBe($tenant->id);
 
     // Dashboard app sekarang bisa diakses (ada context)
-    $response = $this->actingAs($this->masterAdmin)->get('/dashboard');
+    $response = $this->actingAs($this->superAdmin)->get('/dashboard');
     $response->assertOk();
 
     // Keluar dari tenant
-    $response = $this->actingAs($this->masterAdmin)->post('/platform/exit');
+    $response = $this->actingAs($this->superAdmin)->post('/platform/exit');
     $response->assertRedirect(route('platform.dashboard'));
     expect(session('tenant_context_id'))->toBeNull();
 });
@@ -83,7 +83,7 @@ test('onboarding service creates complete tenant', function () {
 
     $admin = User::where('email', 'onboard@test.local')->first();
     expect($admin)->not->toBeNull();
-    expect($admin->role)->toBe('super_admin');
+        expect($admin->role)->toBe('admin');
     expect($admin->tenant_id)->toBe($tenant->id);
     expect(Hash::check('Password#123', $admin->password))->toBeTrue();
 

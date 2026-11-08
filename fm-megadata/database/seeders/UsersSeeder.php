@@ -10,30 +10,20 @@ class UsersSeeder extends Seeder
 {
     public function run(): void
     {
-        // Master admin platform (SaaS): tanpa tenant, mengelola semua tenant.
+        // Super Admin SaaS (platform): tanpa tenant, mengelola semua tenant.
         User::updateOrCreate(
             ['email' => 'master@megadata.local'],
             [
-                'name' => 'Master Admin Platform',
-                'password' => Hash::make($this->password('master', 'Megadata#2025!Master')),
-                'role' => 'master_admin',
+                'name' => 'Super Admin SaaS',
+                'password' => Hash::make($this->password('super_admin', 'Megadata#2025!SuperAdmin')),
+                'role' => 'super_admin',
                 'is_active' => true,
                 'tenant_id' => null,
                 'email_verified_at' => now(),
             ]
         );
 
-        User::updateOrCreate(
-            ['email' => 'superadmin@megadata.local'],
-            [
-                'name' => 'Super Admin Megadata',
-                'password' => Hash::make($this->password('super_admin', 'Megadata#2025!SuperAdmin')),
-                'role' => 'super_admin',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-
+        // Admin tenant MEGADATA
         User::updateOrCreate(
             ['email' => 'admin@megadata.local'],
             [
@@ -45,6 +35,7 @@ class UsersSeeder extends Seeder
             ]
         );
 
+        // Operator tenant MEGADATA
         User::updateOrCreate(
             ['email' => 'operator@megadata.local'],
             [
@@ -56,7 +47,7 @@ class UsersSeeder extends Seeder
             ]
         );
 
-        $this->command?->info('UsersSeeder: 4 user (master_admin, super_admin, admin, operator) dibuat.');
+        $this->command?->info('UsersSeeder: 3 user (super_admin SaaS, admin, operator) dibuat.');
     }
 
     /**

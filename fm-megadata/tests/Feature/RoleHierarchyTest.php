@@ -27,71 +27,70 @@ beforeEach(function () {
         'is_active' => true,
     ]);
 
-    $this->superAdmin = makeTenantUser($this->tenant, 'super_admin', 'guard-super@test.local');
+    $this->superAdmin = User::factory()->superAdmin()->create();
     $this->admin = makeTenantUser($this->tenant, 'admin', 'guard-admin@test.local');
     $this->operator = makeTenantUser($this->tenant, 'operator', 'guard-operator@test.local');
-        $this->masterAdmin = User::factory()->masterAdmin()->create();
-    });
+});
 
-test('super admin terakhir tidak boleh di-demote', function () {
-    $this->actingAs($this->masterAdmin)
-        ->from("/users/{$this->superAdmin->id}/edit")
-        ->put("/users/{$this->superAdmin->id}", [
-            'name' => $this->superAdmin->name,
-            'email' => $this->superAdmin->email,
-            'role' => 'admin',
+test('admin terakhir tidak boleh di-demote', function () {
+    $this->actingAs($this->superAdmin)
+        ->from("/users/{$this->admin->id}/edit")
+        ->put("/users/{$this->admin->id}", [
+            'name' => $this->admin->name,
+            'email' => $this->admin->email,
+            'role' => 'operator',
             'is_active' => true,
             'tenant_id' => $this->tenant->id,
-        ])->assertRedirect("/users/{$this->superAdmin->id}/edit");
+        ])->assertRedirect("/users/{$this->admin->id}/edit");
 
-    expect($this->superAdmin->fresh()->role)->toBe('super_admin');
+    expect($this->admin->fresh()->role)->toBe('admin');
 });
 
-test('super admin terakhir tidak boleh di-nonaktifkan', function () {
-    $this->actingAs($this->masterAdmin)
-        ->from("/users/{$this->superAdmin->id}/edit")
-        ->put("/users/{$this->superAdmin->id}", [
-            'name' => $this->superAdmin->name,
-            'email' => $this->superAdmin->email,
-            'role' => 'super_admin',
+test('admin terakhir tidak boleh di-nonaktifkan', function () {
+    $this->actingAs($this->superAdmin)
+        ->from("/users/{$this->admin->id}/edit")
+        ->put("/users/{$this->admin->id}", [
+            'name' => $this->admin->name,
+            'email' => $this->admin->email,
+            'role' => 'admin',
             'tenant_id' => $this->tenant->id,
-        ])->assertRedirect("/users/{$this->superAdmin->id}/edit");
+        ])->assertRedirect("/users/{$this->admin->id}/edit");
 
-    expect($this->superAdmin->fresh()->is_active)->toBeTrue();
+    expect($this->admin->fresh()->is_active)->toBeTrue();
 });
 
-test('super admin terakhir tidak boleh dihapus', function () {
-    $this->actingAs($this->masterAdmin)
+test('admin terakhir tidak boleh dihapus', function () {
+    $this->actingAs($this->superAdmin)
         ->from('/users')
-        ->delete("/users/{$this->superAdmin->id}")
+        ->delete("/users/{$this->admin->id}")
         ->assertRedirect('/users');
 
-    expect($this->superAdmin->fresh())->not->toBeNull();
+    expect($this->admin->fresh())->not->toBeNull();
 });
 
-test('super admin boleh di-demote jika ada super admin aktif lain', function () {
-    makeTenantUser($this->tenant, 'super_admin', 'guard-super2@test.local');
+test('admin boleh di-demote jika ada admin aktif lain', function () {
+    makeTenantUser($this->tenant, 'admin', 'guard-admin2@test.local');
 
-        $this->actingAs($this->masterAdmin)
-        ->from("/users/{$this->superAdmin->id}/edit")
-        ->put("/users/{$this->superAdmin->id}", [
-            'name' => $this->superAdmin->name,
-            'email' => $this->superAdmin->email,
-            'role' => 'admin',
+    $this->actingAs($this->superAdmin)
+        ->from("/users/{$this->admin->id}/edit")
+        ->put("/users/{$this->admin->id}", [
+            'name' => $this->admin->name,
+            'email' => $this->admin->email,
+            'role' => 'operator',
             'is_active' => true,
-                    'tenant_id' => $this->tenant->id,
-                ])->assertRedirect('/users');
+            'tenant_id' => $this->tenant->id,
+        ])->assertRedirect('/users');
 
-    expect($this->superAdmin->fresh()->role)->toBe('admin');
+    expect($this->admin->fresh()->role)->toBe('operator');
 });
 
-test('admin tidak dapat mengubah super admin', function () {
+test('admin tidak dapat mengubah super admin SaaS', function () {
     // Route /users dilindungi role:super_admin, jadi admin ditolak middleware (403)
     // sebelum sampai controller. Guard canManage() diuji langsung di level model.
     expect($this->admin->canManage($this->superAdmin))->toBeFalse();
 });
 
-test('admin tidak dapat menghapus super admin', function () {
+test('admin tidak dapat menghapus super admin SaaS', function () {
     expect($this->admin->canManage($this->superAdmin))->toBeFalse();
 });
 
@@ -115,10 +114,10 @@ test('admin mendapat 403 di route khusus super admin', function () {
         ->assertForbidden();
 });
 
-test('super admin tidak lolos di route manajemen user (khusus master admin)', function () {
+test('super admin SaaS lolos di route manajemen user', function () {
     $this->actingAs($this->superAdmin)
         ->get('/users')
-        ->assertForbidden();
+        ->assertOk();
 });
 
 test('operator mendapat 403 di route manajemen (accounts create)', function () {
@@ -133,18 +132,12 @@ test('admin lolos di route manajemen (accounts create)', function () {
         ->assertOk();
 });
 
-test('master admin bypass semua role check', function () {
-    $master = User::create([
-        'name' => 'Master Admin',
-        'email' => 'master-guard@test.local',
-        'password' => Hash::make('password123'),
-        'role' => 'master_admin',
-        'is_active' => true,
-        'tenant_id' => null,
-        'email_verified_at' => now(),
-    ]);
-
-    $this->actingAs($master)
+test('super admin SaaS bypass semua role check', function () {
+    $this->actingAs($this->superAdmin)
         ->get('/users')
+        ->assertOk();
+
+    $this->actingAs($this->superAdmin)
+        ->get('/accounts/create')
         ->assertOk();
 });

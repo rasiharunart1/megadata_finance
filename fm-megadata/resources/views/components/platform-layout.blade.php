@@ -74,7 +74,7 @@
                     <span class="avatar w-8 h-8 text-[13px] shrink-0">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
                     <div class="min-w-0">
                         <div class="text-[13px] font-semibold text-[#2D3A4E] truncate">{{ Auth::user()->name }}</div>
-                        <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider truncate">Master Admin</div>
+                        <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider truncate">Super Admin SaaS</div>
                     </div>
                 </div>
             </aside>
@@ -95,7 +95,7 @@
                                 <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                                 <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                             </button>
-                            <span class="chip hidden sm:inline-flex text-[11px] uppercase tracking-wide">Master Admin</span>
+                            <span class="chip hidden sm:inline-flex text-[11px] uppercase tracking-wide">Super Admin SaaS</span>
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
                                     <button class="flex items-center gap-2 px-1.5 py-1 rounded-xl transition-all duration-150 focus:outline-none hover:text-brand-800">

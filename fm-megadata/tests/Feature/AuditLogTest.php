@@ -131,10 +131,10 @@ test('super admin can access audit log', function () {
 });
 
 test('user_crud_is_logged', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+    $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Audit Tenant', 'slug' => 'audit-tenant', 'is_active' => true]);
 
-    $this->actingAs($masterAdmin)
+    $this->actingAs($superAdmin)
         ->post('/users', [
             'name' => 'Anggota Baru',
             'email' => 'anggota@fm-megadata.test',
@@ -152,7 +152,7 @@ test('user_crud_is_logged', function () {
         ->where('description', 'LIKE', '%Membuat user anggota@fm-megadata.test%')
         ->exists())->toBeTrue();
 
-    $this->actingAs($masterAdmin)
+    $this->actingAs($superAdmin)
         ->put("/users/{$created->id}", [
             'name' => 'Anggota Diubah',
             'email' => 'anggota.baru@fm-megadata.test',
@@ -166,7 +166,7 @@ test('user_crud_is_logged', function () {
         ->where('description', 'LIKE', '%Memperbarui user%')
         ->exists())->toBeTrue();
 
-    $this->actingAs($masterAdmin)
+    $this->actingAs($superAdmin)
         ->delete("/users/{$created->id}")
         ->assertRedirect(route('users.index'));
 
@@ -353,26 +353,28 @@ test('exports_are_logged', function () {
         'plan_id' => $plan->id,
         'is_active' => true,
     ]);
-    $superAdmin = User::factory()->forTenant($tenant->id)->superAdmin()->create();
+    // Admin tenant (bukan SaaS superadmin) supaya request export & backup
+    // ter-scope ke tenant yang sedang diuji.
+    $tenantAdmin = User::factory()->forTenant($tenant->id)->admin()->create();
 
     Storage::fake('local');
     $backup = app(TenantBackupService::class)->create($tenant);
 
     // Periode harus ter-scope ke tenant, karena middleware SetTenantContext
-    // mengunci context ke tenant milik superAdmin saat request export.
+    // mengunci context ke tenant milik admin saat request export.
     TenantContext::set($tenant->id);
     Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     TenantContext::forget();
 
-    $this->actingAs($superAdmin)->get('/exports/journals.xlsx')->assertOk();
-    $this->actingAs($superAdmin)->get('/exports/trial-balance.xlsx')->assertOk();
-    $this->actingAs($superAdmin)->get('/exports/income-statement.pdf')->assertOk();
-    $this->actingAs($superAdmin)->get('/exports/balance-sheet.pdf')->assertOk();
-    $this->actingAs($superAdmin)->get('/exports/worksheet.xlsx')->assertOk();
+    $this->actingAs($tenantAdmin)->get('/exports/journals.xlsx')->assertOk();
+    $this->actingAs($tenantAdmin)->get('/exports/trial-balance.xlsx')->assertOk();
+    $this->actingAs($tenantAdmin)->get('/exports/income-statement.pdf')->assertOk();
+    $this->actingAs($tenantAdmin)->get('/exports/balance-sheet.pdf')->assertOk();
+    $this->actingAs($tenantAdmin)->get('/exports/worksheet.xlsx')->assertOk();
 
-    $this->actingAs($superAdmin)
+    $this->actingAs($tenantAdmin)
         ->get("/data-management/backups/{$backup['filename']}/download")
-        ->assertOk();
+        ->assertStatus(200);
 
     expect(Activity::where('log_name', 'export')->count())->toBe(5);
 
@@ -382,14 +384,14 @@ test('exports_are_logged', function () {
 });
 
 test('bulk_store_logs_per_item', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+    $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Bulk Audit', 'slug' => 'bulk-audit', 'is_active' => true]);
 
     $data = "User Satu\tuser1@fm-megadata.test\toperator\n"
         ."User Dua\tuser2@fm-megadata.test\toperator\n"
         ."User Tiga\tuser3@fm-megadata.test\toperator";
 
-    $this->actingAs($masterAdmin)
+    $this->actingAs($superAdmin)
         ->postJson('/users/bulk', ['data' => $data, 'tenant_id' => $tenant->id])
         ->assertOk()
         ->assertJsonPath('created', 3);
@@ -414,10 +416,10 @@ test('tenant_exit_is_logged', function () {
         'plan_id' => $plan->id,
         'is_active' => true,
     ]);
-    $masterAdmin = User::factory()->masterAdmin()->create();
+    $superAdmin = User::factory()->superAdmin()->create();
 
     $this->withSession(['tenant_context_id' => $tenant->id])
-        ->actingAs($masterAdmin)
+        ->actingAs($superAdmin)
         ->post('/platform/exit')
         ->assertRedirect(route('platform.dashboard'));
 

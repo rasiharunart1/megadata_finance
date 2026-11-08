@@ -15,7 +15,7 @@ class ReconciliationController extends Controller
 
     public function index(Request $request)
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $suspense = Account::where('code', self::SUSPENSE_CODE)->first();
         $reconciledIds = Reconciliation::whereIn('status', ['pending', 'confirmed'])
@@ -52,7 +52,7 @@ class ReconciliationController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'journal_line_id' => ['required', 'integer', 'exists:journal_lines,id'],
@@ -85,7 +85,7 @@ class ReconciliationController extends Controller
 
     public function confirm(Request $request, Reconciliation $reconciliation)
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'target_account_id' => ['required', 'integer', 'exists:accounts,id'],
@@ -138,7 +138,7 @@ class ReconciliationController extends Controller
 
     public function cancel(Request $request, Reconciliation $reconciliation)
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         abort_unless($reconciliation->status === 'pending', 422, 'Hanya rekonsiliasi pending yang bisa dibatalkan.');
 

@@ -51,11 +51,11 @@ test('operator cannot approve journal', function () {
 });
 
 test('self approval is allowed', function () {
-    // Hanya master_admin yang boleh self-approve (keputusan 9.5)
-    $masterAdmin = User::factory()->create(['role' => 'master_admin']);
-    $this->journal->update(['created_by' => $masterAdmin->id]);
+    // Hanya super admin SaaS yang boleh self-approve (override platform).
+    $superAdmin = User::factory()->superAdmin()->create();
+    $this->journal->update(['created_by' => $superAdmin->id]);
 
-    $response = $this->actingAs($masterAdmin)->post("/journals/{$this->journal->id}/approve");
+    $response = $this->actingAs($superAdmin)->post("/journals/{$this->journal->id}/approve");
 
     $response->assertRedirect();
     expect($this->journal->fresh()->status)->toBe('approved');

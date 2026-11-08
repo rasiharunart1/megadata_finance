@@ -3,11 +3,10 @@
 
     $roleBadge = function (string $r) {
         $map = [
-            'master_admin' => ['Super Admin Platform', 'bg-purple-100 text-purple-700 ring-purple-200'],
-            'super_admin' => ['Super Admin', 'bg-brand-50 text-brand-700 ring-brand-200'],
-            'admin' => ['Admin Keuangan', 'bg-sky-100 text-sky-700 ring-sky-200'],
-            'operator' => ['Operator', 'bg-amber-100 text-amber-700 ring-amber-200'],
-        ];
+                    'super_admin' => ['Super Admin SaaS', 'bg-purple-100 text-purple-700 ring-purple-200'],
+                    'admin' => ['Admin', 'bg-sky-100 text-sky-700 ring-sky-200'],
+                    'operator' => ['Operator', 'bg-amber-100 text-amber-700 ring-amber-200'],
+                ];
         [$label, $cls] = $map[$r] ?? [$r, 'bg-slate-100 text-slate-600 ring-slate-200'];
         return "<span class='inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ring-1 uppercase tracking-wide {$cls}'>{$label}</span>";
     };
@@ -173,18 +172,17 @@
             {{-- Peran & hak akses --}}
             <x-docs-section id="role" :title="$sections['role']['title']" :icon="$sections['role']['icon']">
                 <p class="text-sm text-slate-600 leading-relaxed">
-                    MEGADATA menggunakan empat tingkatan peran dengan hierarki yang jelas. Peran yang lebih tinggi mewarisi
-                    seluruh kemampuan peran di bawahnya. Perhatikan bahwa prinsip <strong>maker-checker</strong> berlaku:
-                    pembuat jurnal tidak dapat menyetujui jurnalnya sendiri (kecuali Super Admin Platform).
-                </p>
+                                    MEGADATA menggunakan tiga tingkatan peran dengan hierarki yang jelas. Peran yang lebih tinggi mewarisi
+                                    seluruh kemampuan peran di bawahnya. Perhatikan bahwa prinsip <strong>maker-checker</strong> berlaku:
+                                    pembuat jurnal tidak dapat menyetujui jurnalnya sendiri (kecuali Super Admin SaaS).
+                                </p>
 
-                <div class="grid gap-3 sm:grid-cols-2 mt-4">
-                    @foreach ([
-                        ['master_admin', 'Super Admin Platform', 'Tingkat tertinggi. Mengelola seluruh tenant/pelanggan, paket langganan, dan dapat berpindah konteks antar tenant. Satu-satunya peran yang boleh self-approve jurnal.', ['Kelola tenant & paket', 'Pindah konteks tenant', 'Self-approve jurnal', 'Semua fitur tenant']],
-                        ['super_admin', 'Super Admin', 'Pimpinan keuangan tertinggi di dalam satu tenant. Mengelola semua user (kecuali super admin platform), pejabat TTD, dan manajemen data.', ['Manajemen user', 'Pejabat TTD', 'Semua fitur keuangan', 'Semua fitur admin']],
-                        ['admin', 'Admin Keuangan', 'Mengelola fitur keuangan utama: master data, aset, periode, rekonsiliasi, dan approval jurnal.', ['Master data akun/vendor/pajak', 'Aset & penyusutan', 'Rekonsiliasi bank/dana', 'Approval jurnal']],
-                        ['operator', 'Operator', 'Pencatatan transaksi harian. Dapat membuat jurnal jenis opening dan transaksi, serta melihat laporan.', ['Input jurnal (opening/transaksi)', 'Lihat semua laporan', 'Lihat akun (read-only)', 'Ekspor data']],
-                    ] as $r)
+                                <div class="grid gap-3 sm:grid-cols-2 mt-4">
+                                    @foreach ([
+                                        ['super_admin', 'Super Admin SaaS', 'Tingkat tertinggi (level platform). Mengelola seluruh tenant/pelanggan, paket langganan, dan dapat berpindah konteks antar tenant. Satu-satunya peran yang boleh self-approve jurnal.', ['Kelola tenant & paket', 'Pindah konteks tenant', 'Self-approve jurnal', 'Semua fitur tenant']],
+                                        ['admin', 'Admin', 'Pengelola tertinggi di dalam satu tenant. Mengelola user (admin & operator), pejabat TTD, branding tenant, dan seluruh fitur keuangan.', ['Manajemen user', 'Pejabat TTD', 'Branding tenant', 'Semua fitur keuangan']],
+                                        ['operator', 'Operator', 'Pencatatan transaksi harian. Dapat membuat jurnal jenis opening dan transaksi, serta melihat laporan.', ['Input jurnal (opening/transaksi)', 'Lihat semua laporan', 'Lihat akun (read-only)', 'Ekspor data']],
+                                    ] as $r)
                         <div class="card p-4">
                             <div class="flex items-center justify-between">
                                 {!! $roleBadge($r[0]) !!}
@@ -384,17 +382,17 @@
             </x-docs-section>
 
             {{-- User --}}
-            <x-docs-section id="user" :title="$sections['user']['title']" :icon="$sections['user']['icon']" :roles="['super_admin']">
+            <x-docs-section id="user" :title="$sections['user']['title']" :icon="$sections['user']['icon']" :roles="['admin']">
                 <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
-                    <p>Super Admin dapat mengelola pengguna di dalam tenant-nya: membuat akun baru, mengubah peran, dan menonaktifkan akun.</p>
+                                <p>Admin tenant dapat mengelola pengguna di dalam tenant-nya: membuat akun admin/operator baru, mengubah peran, dan menonaktifkan akun.</p>
                     <div class="rounded-lg bg-surface border p-3 text-[13px]">
-                        <strong>Aturan hierarki:</strong> Anda tidak dapat mengelola pengguna dengan peran lebih tinggi dari Anda. Sebagai Super Admin, Anda dapat mengelola admin dan operator, tetapi bukan Super Admin Platform.
+                                    <strong>Aturan hierarki:</strong> Anda tidak dapat mengelola pengguna dengan peran lebih tinggi dari Anda. Sebagai Admin tenant, Anda dapat mengelola admin dan operator, tetapi bukan Super Admin SaaS.
                     </div>
                 </div>
             </x-docs-section>
 
             {{-- TTD --}}
-            <x-docs-section id="ttd" :title="$sections['ttd']['title']" :icon="$sections['ttd']['icon']" :roles="['super_admin']">
+            <x-docs-section id="ttd" :title="$sections['ttd']['title']" :icon="$sections['ttd']['icon']" :roles="['admin']">
                 <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
                     <p>Pejabat TTD (Tanda Tangan) adalah daftar pengurus yang namanya tercantum pada dokumen laporan resmi, seperti direktur, bendahara, dan ketua BUMDes.</p>
                     <ul class="space-y-2">
@@ -412,9 +410,9 @@
             </x-docs-section>
 
             {{-- Platform --}}
-            <x-docs-section id="platform" :title="$sections['platform']['title']" :icon="$sections['platform']['icon']" :roles="['master_admin']">
+            <x-docs-section id="platform" :title="$sections['platform']['title']" :icon="$sections['platform']['icon']" :roles="['super_admin']">
                 <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
-                    <p>Menu ini khusus untuk Super Admin Platform (pengelola SaaS).</p>
+                    <p>Menu ini khusus untuk Super Admin SaaS (pengelola platform).</p>
                     <div class="grid gap-2 sm:grid-cols-2">
                         @foreach ([
                             ['Dashboard Platform', 'Statistik seluruh tenant dan kesehatan sistem.'],
@@ -490,19 +488,17 @@
                                 </x-mermaid>
 
                                 <x-mermaid caption="Hierarki Peran (RBAC)">
-            flowchart TB
-                MA["master_admin — Super Admin Platform"]
-                SA["super_admin — Super Admin"]
-                AD["admin — Admin Keuangan"]
-                OP["operator — Operator"]
+                                            flowchart TB
+                                                SA["super_admin — Super Admin SaaS (platform)"]
+                                                AD["admin — Admin (tenant)"]
+                                                OP["operator — Operator (tenant)"]
 
-                MA --> SA --> AD --> OP
+                                                SA --> AD --> OP
 
-                MA -.->|"mengelola seluruh tenant + self-approve"| MA
-                SA -.->|"kelola user & pejabat TTD"| SA
-                AD -.->|"master data, aset, approval"| AD
-                OP -.->|"input jurnal harian"| OP
-                                </x-mermaid>
+                                                SA -.->|"mengelola seluruh tenant + self-approve"| SA
+                                                AD -.->|"kelola user, pejabat TTD, branding, master data"| AD
+                                                OP -.->|"input jurnal harian"| OP
+                                                                </x-mermaid>
                             </div>
                         </x-docs-section>
 
@@ -511,7 +507,7 @@
                             <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
                                 <p>
                                     Setiap jurnal melewati siklus hidup <strong>maker-checker</strong>. Pembuat jurnal tidak dapat
-                                    menyetujui jurnalnya sendiri (kecuali <strong>Super Admin Platform</strong>).
+                                                                        menyetujui jurnalnya sendiri (kecuali <strong>Super Admin SaaS</strong>).
                                 </p>
                                 <x-mermaid caption="Siklus Hidup Jurnal">
             stateDiagram-v2
@@ -531,7 +527,7 @@
                             <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
                                 <p>
                                     Periode akuntansi bergerak dari <em>open</em> hingga <em>archived</em>. Pembukaan-ulang hanya
-                                    bisa dilakukan oleh <strong>Super Admin</strong> dari status <em>closed</em>, dan periode yang sudah
+                                                                        bisa dilakukan oleh <strong>Admin</strong> dari status <em>closed</em>, dan periode yang sudah
                                     <em>archived</em> tidak dapat dibuka kembali.
                                 </p>
                                 <x-mermaid caption="Siklus Hidup Periode Akuntansi">
@@ -539,7 +535,7 @@
                 [*] --> open : buka periode
                 open --> adjustment : periode penyesuaian
                 adjustment --> closed : tutup buku
-                closed --> open : buka ulang (super_admin)
+                closed --> open : buka ulang (admin)
                 closed --> archived : arsipkan
                 archived --> [*]
                                 </x-mermaid>
@@ -619,10 +615,10 @@
                                 <p>Strategi keamanan diterapkan berlapis di seluruh lapisan aplikasi:</p>
                                 <div class="grid gap-2 sm:grid-cols-2">
                                     @foreach ([
-                                        ['Autentikasi', 'Hanya Master Platform yang bisa login pertama kali; semua user lain didaftarkan oleh master (tidak ada register publik).'],
+                                        ['Autentikasi', 'Hanya Super Admin SaaS yang bisa login pertama kali; semua user lain didaftarkan oleh admin tenant (tidak ada register publik).'],
                                         ['Isolasi Tenant', 'Global scope TenantScope otomatis menyaring data berdasarkan tenant_id; middleware SetTenantContext memilih konteks aktif.'],
-                                        ['Otorisasi Peran', 'EnsureRole menegakkan hierarki master_admin > super_admin > admin > operator pada tiap route.'],
-                                        ['Maker-Checker', 'canSelfApprove() hanya terbuka untuk master_admin; jurnal harus disetujui pihak lain sebelum masuk laporan.'],
+                                                                                ['Otorisasi Peran', 'EnsureRole menegakkan hierarki super_admin (platform SaaS) dan admin > operator untuk tiap tenant.'],
+                                                                                ['Maker-Checker', 'canSelfApprove() hanya terbuka untuk super_admin; jurnal harus disetujui pihak lain sebelum masuk laporan.'],
                                         ['Keseimbangan Jurnal', 'isBalanced() memanfaatkan bccomp(2) untuk presisi desimal tanpa kesalahan floating-point.'],
                                         ['Throttling API', 'Endpoint token dibatasi 10 percobaan/5 menit untuk mencegah brute-force.'],
                                         ['Token API', 'Sanctum personal-access-token dengan scope per role untuk integrasi mobile apps.'],

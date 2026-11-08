@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Onboarding tenant baru: tenant + super admin + CoA + tarif pajak
+ * Onboarding tenant baru: tenant + admin + CoA + tarif pajak
  * + template jurnal + periode bulan berjalan.
  */
 class TenantOnboardingService
@@ -26,14 +26,21 @@ class TenantOnboardingService
         return DB::transaction(function () use ($data) {
             $tenant = Tenant::create([
                 'name' => $data['name'],
-                'slug' => $data['slug'] ?? Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
-                'plan_id' => $data['plan_id'] ?? Plan::where('slug', 'trial')->value('id'),
-                'is_active' => true,
-                'trial_ends_at' => ($data['trial_days'] ?? null) ? now()->addDays((int) $data['trial_days']) : null,
-                'contact_email' => $data['contact_email'] ?? null,
-                'contact_phone' => $data['contact_phone'] ?? null,
-                'notes' => $data['notes'] ?? null,
-            ]);
+                            'company_name' => $data['company_name'] ?? null,
+                            'slug' => $data['slug'] ?? Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
+                            'plan_id' => $data['plan_id'] ?? Plan::where('slug', 'trial')->value('id'),
+                            'is_active' => true,
+                            'trial_ends_at' => ($data['trial_days'] ?? null) ? now()->addDays((int) $data['trial_days']) : null,
+                            'contact_email' => $data['contact_email'] ?? null,
+                            'contact_phone' => $data['contact_phone'] ?? null,
+                            'notes' => $data['notes'] ?? null,
+                        ]);
+
+                        if (! empty($data['logo'])) {
+                            $tenant->update([
+                                'logo' => $data['logo']->store('tenant-logos', 'public'),
+                            ]);
+                        }
 
             $this->seedDefaults($tenant, $data);
 
@@ -42,7 +49,7 @@ class TenantOnboardingService
     }
 
     /**
-     * Seed data default tenant: super admin + CoA + tarif pajak
+         * Seed data default tenant: admin + CoA + tarif pajak
      * + template jurnal + periode bulan berjalan.
      *
      * Dipakai saat onboarding tenant baru dan saat reset tenant
@@ -54,7 +61,7 @@ class TenantOnboardingService
         TenantContext::set($tenant->id);
 
         try {
-            $this->createSuperAdmin($tenant, $data);
+                $this->createAdmin($tenant, $data);
             $this->seedChartOfAccounts();
             $this->seedTaxRates();
             $this->seedJournalTemplates();
@@ -64,13 +71,13 @@ class TenantOnboardingService
         }
     }
 
-    protected function createSuperAdmin(Tenant $tenant, array $data): User
+    protected function createAdmin(Tenant $tenant, array $data): User
     {
         return User::create([
             'name' => $data['admin_name'],
             'email' => $data['admin_email'],
             'password' => Hash::make($data['admin_password']),
-            'role' => 'super_admin',
+                'role' => 'admin',
             'is_active' => true,
             'tenant_id' => $tenant->id,
             'email_verified_at' => now(),

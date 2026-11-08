@@ -4,21 +4,13 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-test('master admin can access user management', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
-
-    $response = $this->actingAs($masterAdmin)->get('/users');
-
-    $response->assertOk();
-    $response->assertSee('Manajemen User');
-});
-
-test('super admin cannot access user management', function () {
+test('super admin (SaaS) can access user management', function () {
     $superAdmin = User::factory()->superAdmin()->create();
 
     $response = $this->actingAs($superAdmin)->get('/users');
 
-    $response->assertForbidden();
+    $response->assertOk();
+    $response->assertSee('Manajemen User');
 });
 
 test('admin cannot access user management', function () {
@@ -37,11 +29,11 @@ test('operator cannot access user management', function () {
     $response->assertForbidden();
 });
 
-test('master admin can create a user', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+test('super admin can create a user', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
 
-    $response = $this->actingAs($masterAdmin)->post('/users', [
+    $response = $this->actingAs($superAdmin)->post('/users', [
         'name' => 'Budi Operator',
         'email' => 'budi@megadata.local',
         'password' => 'password123',
@@ -60,12 +52,12 @@ test('master admin can create a user', function () {
     $this->assertTrue(Hash::check('password123', User::where('email', 'budi@megadata.local')->first()->password));
 });
 
-test('master admin can update a user role', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+test('super admin can update a user role', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
     $operator = User::factory()->forTenant($tenant->id)->create();
 
-    $response = $this->actingAs($masterAdmin)->put("/users/{$operator->id}", [
+    $response = $this->actingAs($superAdmin)->put("/users/{$operator->id}", [
         'name' => $operator->name,
         'email' => $operator->email,
         'role' => 'admin',
@@ -80,22 +72,22 @@ test('master admin can update a user role', function () {
     ]);
 });
 
-test('master admin cannot delete self', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+test('super admin cannot delete self', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
 
-    $response = $this->actingAs($masterAdmin)->delete("/users/{$masterAdmin->id}");
+    $response = $this->actingAs($superAdmin)->delete("/users/{$superAdmin->id}");
 
     $response->assertRedirect(route('users.index', absolute: false));
     $this->assertDatabaseHas('users', [
-        'id' => $masterAdmin->id,
+        'id' => $superAdmin->id,
     ]);
 });
 
 test('invalid role is rejected', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+    $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
 
-    $response = $this->actingAs($masterAdmin)->post('/users', [
+    $response = $this->actingAs($superAdmin)->post('/users', [
         'name' => 'Hacker',
         'email' => 'hacker@megadata.local',
         'password' => 'password123',
@@ -108,16 +100,16 @@ test('invalid role is rejected', function () {
     $response->assertSessionHasErrors('role');
 });
 
-test('master_admin role cannot be assigned via user management', function () {
-    $masterAdmin = User::factory()->masterAdmin()->create();
+test('super_admin role cannot be assigned via user management', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Test Tenant', 'slug' => 'test-tenant', 'is_active' => true]);
 
-    $response = $this->actingAs($masterAdmin)->post('/users', [
+    $response = $this->actingAs($superAdmin)->post('/users', [
         'name' => 'Sneaky',
         'email' => 'sneaky@megadata.local',
         'password' => 'password123',
         'password_confirmation' => 'password123',
-        'role' => 'master_admin',
+        'role' => 'super_admin',
         'is_active' => true,
         'tenant_id' => $tenant->id,
     ]);

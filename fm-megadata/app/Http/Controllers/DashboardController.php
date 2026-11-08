@@ -13,7 +13,7 @@ class DashboardController extends Controller
 {
     public function index(): View|RedirectResponse
     {
-        if (auth()->user()->isMasterAdmin() && ! session('tenant_context_id')) {
+        if (auth()->user()->isSuperAdmin() && auth()->user()->tenant_id === null && ! session('tenant_context_id')) {
             return redirect()->route('platform.dashboard');
         }
 

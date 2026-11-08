@@ -5,7 +5,7 @@
                 <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Manajemen User</h2>
                 <p class="text-sm text-slate-500">Kelola akun pengguna, hak akses, dan otorisasi sistem.</p>
             </div>
-            @if (auth()->user()->isMasterAdmin())
+            @if (auth()->user()->isSuperAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-user')" class="btn-primary">
                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     User Baru
@@ -18,7 +18,6 @@
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / email..." class="input !w-64">
                 <select name="role" class="input !w-40">
                     <option value="">Semua Role</option>
-                    <option value="super_admin" @selected(request('role') === 'super_admin')>Super Admin</option>
                     <option value="admin" @selected(request('role') === 'admin')>Admin</option>
                     <option value="operator" @selected(request('role') === 'operator')>Operator</option>
                 </select>
@@ -86,7 +85,7 @@
         </div>
     </div>
 
-    @if (auth()->user()->isMasterAdmin())
+    @if (auth()->user()->isSuperAdmin())
         @include('partials.bulk-bar', [
             'slot' => new Illuminate\Support\HtmlString(
                 '<button type="button" onclick="bulkSubmit(\''.route('users.bulk-update').'?action=activate\', \'Aktifkan semua user yang dipilih?\')" class="btn-success !px-3 !py-1.5 text-[12px]">Aktifkan</button>'
@@ -96,7 +95,7 @@
         ])
     @endif
 
-    @if (auth()->user()->isMasterAdmin())
+    @if (auth()->user()->isSuperAdmin())
         <x-form-modal name="create-user" title="User Baru" maxWidth="3xl">
             <div class="flex justify-end mb-2">
                 <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
@@ -134,7 +133,6 @@
                         <select id="role" name="role" required class="input">
                             <option value="operator" @selected(old('role') === 'operator')>Operator — input jurnal &amp; data</option>
                             <option value="admin" @selected(old('role') === 'admin')>Admin — approval &amp; laporan</option>
-                            <option value="super_admin" @selected(old('role') === 'super_admin')>Super Admin — akses penuh</option>
                         </select>
                     </div>
 
@@ -156,7 +154,7 @@
             @include('partials.bulk-panel', [
                 'bulkColumns' => ['Nama', 'Email', 'Role', 'Password (ops.)'],
                 'bulkExample' => "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
-                'bulkHint' => 'Paste baris dari Excel: nama, email, role (super_admin/admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
+                'bulkHint' => 'Paste baris dari Excel: nama, email, role (admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
                 'bulkTenants' => $tenants,
                 'bulkSelectedTenantId' => old('tenant_id'),
             ])
@@ -170,7 +168,7 @@
                 columns: [
                     { label: 'Nama', type: 'text', required: true },
                     { label: 'Email', type: 'text', required: true },
-                    { label: 'Role', type: 'select', required: true, options: ['super_admin', 'admin', 'operator'] },
+                    { label: 'Role', type: 'select', required: true, options: ['admin', 'operator'] },
                     { label: 'Password', type: 'text', required: false }
                 ]
             };

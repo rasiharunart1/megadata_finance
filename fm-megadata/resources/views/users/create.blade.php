@@ -45,7 +45,6 @@
                     <select id="role" name="role" required class="input">
                         <option value="operator" @selected(old('role') === 'operator')>Operator — input jurnal &amp; data</option>
                         <option value="admin" @selected(old('role') === 'admin')>Admin — approval &amp; laporan</option>
-                        <option value="super_admin" @selected(old('role') === 'super_admin')>Super Admin — akses penuh</option>
                     </select>
                     @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
@@ -69,7 +68,7 @@
         @include('partials.bulk-panel', [
             'bulkColumns' => ['Nama', 'Email', 'Role', 'Password (ops.)'],
             'bulkExample' => "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
-            'bulkHint' => 'Paste baris dari Excel: nama, email, role (super_admin/admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
+            'bulkHint' => 'Paste baris dari Excel: nama, email, role (admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
             'bulkTenants' => $tenants,
             'bulkSelectedTenantId' => old('tenant_id'),
         ])
@@ -83,7 +82,7 @@
             columns: [
                 { label: 'Nama', type: 'text', required: true },
                 { label: 'Email', type: 'text', required: true },
-                { label: 'Role', type: 'select', required: true, options: ['super_admin', 'admin', 'operator'] },
+                { label: 'Role', type: 'select', required: true, options: ['admin', 'operator'] },
                 { label: 'Password', type: 'text', required: false }
             ]
         };

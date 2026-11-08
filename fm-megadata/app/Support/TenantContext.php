@@ -6,7 +6,7 @@ use App\Models\Tenant;
 
 /**
  * Context tenant aktif untuk request saat ini.
- * null = platform mode (master admin tanpa tenant dipilih) atau environment test.
+ * null = platform mode (Super Admin SaaS tanpa tenant dipilih) atau environment test.
  */
 class TenantContext
 {

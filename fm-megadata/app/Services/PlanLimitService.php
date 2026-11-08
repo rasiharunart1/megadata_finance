@@ -31,7 +31,7 @@ class PlanLimitService
         }
 
         $current = User::where('tenant_id', $tenant->id)
-            ->where('role', '!=', 'master_admin')
+            ->where('role', '!=', 'super_admin')
             ->count();
 
         return $current < $max;
@@ -64,7 +64,7 @@ class PlanLimitService
     {
         $max = $tenant->plan?->max_users;
         $current = User::where('tenant_id', $tenant->id)
-            ->where('role', '!=', 'master_admin')
+            ->where('role', '!=', 'super_admin')
             ->count();
 
         return [

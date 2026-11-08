@@ -47,7 +47,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'in:super_admin,admin,operator'],
+            'role' => ['required', 'in:admin,operator'],
             'is_active' => ['boolean'],
             'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
         ]);
@@ -133,8 +133,8 @@ class UserController extends Controller
                 continue;
             }
 
-            if (! in_array($role, ['super_admin', 'admin', 'operator'])) {
-                $errors[] = ['row' => $row, 'message' => "Role '{$role}' tidak dikenal. Gunakan: super_admin, admin, atau operator."];
+            if (! in_array($role, ['admin', 'operator'])) {
+                $errors[] = ['row' => $row, 'message' => "Role '{$role}' tidak dikenal. Gunakan: admin, atau operator."];
                 continue;
             }
 
@@ -214,7 +214,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'role' => ['required', 'in:super_admin,admin,operator'],
+            'role' => ['required', 'in:admin,operator'],
             'is_active' => ['boolean'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
@@ -248,10 +248,10 @@ class UserController extends Controller
             return redirect()->route('users.edit', $user)->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
         }
 
-        // Guard: super admin aktif terakhir di tenant tidak boleh di-demote/di-nonaktifkan
-        if ($user->role === 'super_admin' && ($data['role'] !== 'super_admin' || ! $data['is_active'])
-            && $this->activeSuperAdminCount($user) === 0) {
-            return redirect()->route('users.edit', $user)->with('error', 'Tidak dapat mengubah super admin terakhir yang aktif di tenant ini. Tambahkan super admin lain terlebih dahulu.');
+        // Guard: admin aktif terakhir di tenant tidak boleh di-demote/di-nonaktifkan
+        if ($user->role === 'admin' && ($data['role'] !== 'admin' || ! $data['is_active'])
+            && $this->activeAdminCount($user) === 0) {
+            return redirect()->route('users.edit', $user)->with('error', 'Tidak dapat mengubah admin terakhir yang aktif di tenant ini. Tambahkan admin lain terlebih dahulu.');
         }
 
         $user->update($data);
@@ -275,9 +275,9 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'Anda tidak berwenang menghapus user tersebut.');
         }
 
-        // Guard: super admin aktif terakhir di tenant tidak boleh dihapus
-        if ($user->role === 'super_admin' && $user->is_active && $this->activeSuperAdminCount($user) === 0) {
-            return redirect()->route('users.index')->with('error', 'Tidak dapat menghapus super admin terakhir yang aktif di tenant ini. Tambahkan super admin lain terlebih dahulu.');
+        // Guard: admin aktif terakhir di tenant tidak boleh dihapus
+        if ($user->role === 'admin' && $user->is_active && $this->activeAdminCount($user) === 0) {
+            return redirect()->route('users.index')->with('error', 'Tidak dapat menghapus admin terakhir yang aktif di tenant ini. Tambahkan admin lain terlebih dahulu.');
         }
 
         $name = $user->name;
@@ -295,11 +295,11 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
     }
 
-    private function activeSuperAdminCount(User $user): int
+    private function activeAdminCount(User $user): int
     {
         return User::query()
             ->where('tenant_id', $user->tenant_id)
-            ->where('role', 'super_admin')
+            ->where('role', 'admin')
             ->where('is_active', true)
             ->where('id', '!=', $user->id)
             ->count();
@@ -307,13 +307,13 @@ class UserController extends Controller
 
     /**
      * Daftar tenant untuk dropdown pemilih tenant. Hanya relevan untuk
-     * master admin (platform mode) yang membuat/mengelola user lintas
+     * super admin SaaS (platform mode) yang membuat/mengelola user lintas
      * tenant. Role lain tidak butuh memilih tenant — otomatis mengikuti
      * tenant mereka sendiri.
      */
     private function tenantOptions(): ?\Illuminate\Support\Collection
     {
-        if (! auth()->user()?->isMasterAdmin()) {
+        if (! auth()->user()?->isSuperAdmin()) {
             return null;
         }
 
@@ -327,7 +327,7 @@ class UserController extends Controller
     /**
      * Bulk activate/deactivate user dengan guard yang sama dengan update
      * tunggal: tidak boleh menonaktifkan diri sendiri, user yang tidak
-     * bisa dikelola, atau super admin aktif terakhir di tenant.
+     * bisa dikelola, atau admin aktif terakhir di tenant.
      */
     public function bulkUpdate(Request $request): RedirectResponse
     {
@@ -354,7 +354,7 @@ class UserController extends Controller
                         $skipped++;
                         continue;
                     }
-                    if ($user->role === 'super_admin' && $user->is_active && $this->activeSuperAdminCount($user) === 0) {
+                    if ($user->role === 'admin' && $user->is_active && $this->activeAdminCount($user) === 0) {
                         $skipped++;
                         continue;
                     }
@@ -377,7 +377,7 @@ class UserController extends Controller
         $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
         $message = "Bulk update: {$updated} user {$verb}.";
         if ($skipped > 0) {
-            $message .= " {$skipped} dilewati (akun sendiri / tidak berwenang / super admin terakhir).";
+            $message .= " {$skipped} dilewati (akun sendiri / tidak berwenang / admin terakhir).";
         }
 
         return redirect()->route('users.index')->with('success', $message);
@@ -385,7 +385,7 @@ class UserController extends Controller
 
     /**
      * Bulk hapus user dengan guard destroy tunggal: akun sendiri,
-     * canManage, dan super admin aktif terakhir.
+     * canManage, dan admin aktif terakhir.
      */
     public function bulkDestroy(Request $request): RedirectResponse
     {
@@ -405,7 +405,7 @@ class UserController extends Controller
                     $skipped++;
                     continue;
                 }
-                if ($user->role === 'super_admin' && $user->is_active && $this->activeSuperAdminCount($user) === 0) {
+                if ($user->role === 'admin' && $user->is_active && $this->activeAdminCount($user) === 0) {
                     $skipped++;
                     continue;
                 }
@@ -425,7 +425,7 @@ class UserController extends Controller
 
         $message = "Bulk hapus: {$deleted} user dihapus.";
         if ($skipped > 0) {
-            $message .= " {$skipped} dilewati (akun sendiri / tidak berwenang / super admin terakhir).";
+            $message .= " {$skipped} dilewati (akun sendiri / tidak berwenang / admin terakhir).";
         }
 
         return redirect()->route('users.index')->with('success', $message);

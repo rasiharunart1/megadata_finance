@@ -15,9 +15,8 @@ use App\Support\TenantContext;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->superAdmin()->create();
-    $this->admin = User::factory()->admin()->create();
-    $this->operator = User::factory()->create();
-    $this->masterAdmin = User::factory()->masterAdmin()->create();
+        $this->admin = User::factory()->admin()->create();
+        $this->operator = User::factory()->create();
 
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
@@ -291,7 +290,7 @@ test('bulk update users activates', function () {
     $u1 = User::factory()->create(['is_active' => false]);
     $u2 = User::factory()->create(['is_active' => false]);
 
-    $response = $this->actingAs($this->masterAdmin)->post('/users/bulk-update', [
+    $response = $this->actingAs($this->superAdmin)->post('/users/bulk-update', [
         'ids' => [$u1->id, $u2->id],
         'action' => 'activate',
     ]);
@@ -302,24 +301,24 @@ test('bulk update users activates', function () {
 });
 
 test('bulk update users skips self', function () {
-    $response = $this->actingAs($this->masterAdmin)->post('/users/bulk-update', [
-        'ids' => [$this->masterAdmin->id],
+    $response = $this->actingAs($this->superAdmin)->post('/users/bulk-update', [
+            'ids' => [$this->superAdmin->id],
         'action' => 'deactivate',
     ]);
 
     $response->assertRedirect();
-    expect($this->masterAdmin->fresh()->is_active)->toBeTruthy(); // self selalu dilewati
+        expect($this->superAdmin->fresh()->is_active)->toBeTruthy(); // self selalu dilewati
 });
 
-test('bulk destroy users skips self and last super admin', function () {
+    test('bulk destroy users skips self', function () {
     $u1 = User::factory()->create();
 
-    $response = $this->actingAs($this->masterAdmin)->delete('/users/bulk-destroy', [
-        'ids' => [$this->masterAdmin->id, $u1->id],
+        $response = $this->actingAs($this->superAdmin)->delete('/users/bulk-destroy', [
+            'ids' => [$this->superAdmin->id, $u1->id],
     ]);
 
     $response->assertRedirect();
-    expect(User::find($this->masterAdmin->id))->not->toBeNull(); // self dilewati
+        expect(User::find($this->superAdmin->id))->not->toBeNull(); // self dilewati
     expect(User::find($u1->id))->toBeNull(); // user biasa dihapus
 });
 
@@ -429,25 +428,25 @@ test('bulk destroy signatories as super admin', function () {
     expect(Signatory::find($s2->id))->toBeNull();
 });
 
-test('admin cannot bulk destroy signatories', function () {
+test('admin can bulk destroy signatories', function () {
     $s1 = Signatory::create(['name' => 'Penyusun A', 'position' => 'Operator', 'role_type' => 'maker', 'is_active' => true]);
 
     $response = $this->actingAs($this->admin)->delete('/signatories/bulk-destroy', [
         'ids' => [$s1->id],
     ]);
 
-    $response->assertForbidden();
+    $response->assertRedirect();
+    expect(Signatory::find($s1->id))->toBeNull();
 });
 
 // ---------- PLATFORM TENANTS BULK ----------
 
-test('master admin can bulk suspend tenants', function () {
-    $master = User::factory()->masterAdmin()->create();
+test('super admin SaaS can bulk suspend tenants', function () {
     $plan = Plan::create(['name' => 'P', 'slug' => 'p', 'max_users' => 5, 'max_journals_per_month' => 10, 'price_monthly' => 0, 'is_active' => true]);
     $t1 = Tenant::create(['name' => 'T1', 'slug' => 't1', 'plan_id' => $plan->id, 'is_active' => true]);
     $t2 = Tenant::create(['name' => 'T2', 'slug' => 't2', 'plan_id' => $plan->id, 'is_active' => true]);
 
-    $response = $this->actingAs($master)->post('/platform/tenants/bulk-update', [
+    $response = $this->actingAs($this->superAdmin)->post('/platform/tenants/bulk-update', [
         'ids' => [$t1->id, $t2->id],
         'action' => 'suspend',
     ]);
@@ -457,7 +456,7 @@ test('master admin can bulk suspend tenants', function () {
     expect($t2->fresh()->is_active)->toBeFalsy();
 });
 
-test('super admin cannot bulk update tenants', function () {
+test('super admin SaaS can bulk update a single tenant', function () {
     $plan = Plan::create(['name' => 'P', 'slug' => 'p', 'max_users' => 5, 'max_journals_per_month' => 10, 'price_monthly' => 0, 'is_active' => true]);
     $t1 = Tenant::create(['name' => 'T1', 'slug' => 't1', 'plan_id' => $plan->id, 'is_active' => true]);
 
@@ -466,7 +465,8 @@ test('super admin cannot bulk update tenants', function () {
         'action' => 'suspend',
     ]);
 
-    $response->assertForbidden();
+    $response->assertRedirect();
+    expect($t1->fresh()->is_active)->toBeFalsy();
 });
 
 // ---------- TENANT ISOLATION ----------
@@ -524,10 +524,9 @@ test('bulk ids must be integers', function () {
 
 test('browser form spoofing reaches bulk destroy routes', function (string $url, string $guard) {
     $user = match ($guard) {
-        'super_admin' => $this->superAdmin,
-        'admin' => $this->admin,
-        'master_admin' => $this->masterAdmin,
-    };
+            'super_admin' => $this->superAdmin,
+            'admin' => $this->admin,
+        };
 
     $response = $this->actingAs($user)->post($url, [
         '_method' => 'DELETE',
@@ -539,7 +538,7 @@ test('browser form spoofing reaches bulk destroy routes', function (string $url,
 })->with([
     'accounts' => ['/accounts/bulk-destroy', 'admin'],
     'journals' => ['/journals/bulk-destroy', 'admin'],
-    'users' => ['/users/bulk-destroy', 'master_admin'],
+    'users' => ['/users/bulk-destroy', 'super_admin'],
     'signatories' => ['/signatories/bulk-destroy', 'super_admin'],
 ]);
 

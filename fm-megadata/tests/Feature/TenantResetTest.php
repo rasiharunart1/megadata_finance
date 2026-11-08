@@ -18,9 +18,9 @@ use Illuminate\Support\Facades\Storage;
 beforeEach(function () {
     Storage::fake('local');
 
-    $this->masterAdmin = User::factory()->masterAdmin()->create();
+    $this->superAdminSaaS = User::factory()->superAdmin()->create();
 
-    // Tenant lengkap dengan data + user super admin.
+        // Tenant lengkap dengan data + user admin.
     $this->tenant = app(TenantOnboardingService::class)->createTenant([
         'name' => 'Reset Co',
         'slug' => 'reset-co',
@@ -30,7 +30,7 @@ beforeEach(function () {
         'admin_password' => 'OldPass#123',
     ]);
 
-    $this->superAdmin = User::where('email', 'old@reset.test')->first();
+    $this->tenantAdmin = User::where('email', 'old@reset.test')->first();
 
     // Data transaksi tambahan supaya wipe teruji. Context harus di-set
     // manual karena seedDefaults() selalu forget() di akhir.
@@ -47,8 +47,8 @@ beforeEach(function () {
         'description' => 'Jurnal uji reset',
         'status' => 'approved',
         'period_id' => $this->period->id,
-        'created_by' => $this->superAdmin->id,
-        'approved_by' => $this->superAdmin->id,
+        'created_by' => $this->tenantAdmin->id,
+                'approved_by' => $this->tenantAdmin->id,
     ]);
 
     JournalLine::create([
@@ -92,7 +92,7 @@ test('reset service wipes data, creates backup, and re-seeds defaults', function
         'admin_name' => 'New Admin',
         'admin_email' => 'new@reset.test',
         'admin_password' => 'NewPass#123',
-    ], $this->masterAdmin);
+        ], $this->superAdminSaaS);
 
     // Backup file dibuat dan berisi data lama.
     Storage::disk('local')->assertExists($result['backup']['path']);
@@ -117,7 +117,7 @@ test('reset service wipes data, creates backup, and re-seeds defaults', function
     // Super admin baru bisa dipakai.
     $newAdmin = User::where('email', 'new@reset.test')->first();
     expect($newAdmin)->not->toBeNull();
-    expect($newAdmin->role)->toBe('super_admin');
+        expect($newAdmin->role)->toBe('admin');
     expect($newAdmin->tenant_id)->toBe($this->tenant->id);
     expect(Hash::check('NewPass#123', $newAdmin->password))->toBeTrue();
 
@@ -136,15 +136,15 @@ test('reset aborts when backup fails', function () {
         'admin_name' => 'New Admin',
         'admin_email' => 'new@reset.test',
         'admin_password' => 'NewPass#123',
-    ], $this->masterAdmin))->toThrow(\RuntimeException::class);
+        ], $this->superAdminSaaS))->toThrow(\RuntimeException::class);
 
     // Data masih utuh — reset tidak jalan.
     expect(User::where('email', 'old@reset.test')->exists())->toBeTrue();
     expect(JournalLine::count())->toBe(2);
 });
 
-test('master admin can reset tenant from platform', function () {
-    $response = $this->actingAs($this->masterAdmin)
+test('super admin SaaS can reset tenant from platform', function () {
+    $response = $this->actingAs($this->superAdminSaaS)
         ->post("/platform/tenants/{$this->tenant->id}/reset", [
             'confirm_name' => 'Reset Co',
             'admin_name' => 'New Admin',
@@ -160,7 +160,7 @@ test('master admin can reset tenant from platform', function () {
 });
 
 test('platform reset rejected when confirm name does not match', function () {
-    $response = $this->actingAs($this->masterAdmin)
+    $response = $this->actingAs($this->superAdminSaaS)
         ->post("/platform/tenants/{$this->tenant->id}/reset", [
             'confirm_name' => 'Nama Salah',
             'admin_name' => 'New Admin',
@@ -175,8 +175,8 @@ test('platform reset rejected when confirm name does not match', function () {
     expect(JournalLine::count())->toBe(2);
 });
 
-test('super admin can reset own tenant and is logged out', function () {
-    $response = $this->actingAs($this->superAdmin)
+test('admin can reset own tenant and is logged out', function () {
+    $response = $this->actingAs($this->tenantAdmin)
         ->post('/data-management/reset', [
             'confirm_name' => 'Reset Co',
             'admin_name' => 'New Admin',
@@ -190,22 +190,12 @@ test('super admin can reset own tenant and is logged out', function () {
     expect(User::where('email', 'old@reset.test')->exists())->toBeFalse();
 });
 
-test('admin and operator cannot access data management', function () {
+test('admin can access data management, operator cannot', function () {
     $admin = User::factory()->forTenant($this->tenant->id)->admin()->create();
     $operator = User::factory()->forTenant($this->tenant->id)->operator()->create();
 
-    $this->actingAs($admin)->get('/data-management')->assertForbidden();
+    $this->actingAs($admin)->get('/data-management')->assertOk();
     $this->actingAs($operator)->get('/data-management')->assertForbidden();
-
-    $this->actingAs($admin)->post('/data-management/reset', [
-        'confirm_name' => 'Reset Co',
-        'admin_name' => 'X',
-        'admin_email' => 'x@x.test',
-        'admin_password' => 'Password#1',
-    ])->assertForbidden();
-
-    // Data masih utuh.
-    expect(User::where('email', 'old@reset.test')->exists())->toBeTrue();
 });
 
 test('reset does not touch other tenants', function () {
@@ -225,7 +215,7 @@ test('reset does not touch other tenants', function () {
         'admin_name' => 'New Admin',
         'admin_email' => 'new@reset.test',
         'admin_password' => 'NewPass#123',
-    ], $this->masterAdmin);
+        ], $this->superAdminSaaS);
 
     // Tenant lain tidak tersentuh.
     expect(User::where('email', 'other@reset.test')->first()->id)->toBe($otherAdmin->id);
@@ -236,17 +226,17 @@ test('backup download protected against path traversal', function () {
     $service = app(\App\Services\TenantBackupService::class);
     $service->create($this->tenant);
 
-    $response = $this->actingAs($this->masterAdmin)
+    $response = $this->actingAs($this->superAdminSaaS)
         ->get("/platform/tenants/{$this->tenant->id}/backups/..%2F..%2F..%2Faccounts.json/download");
 
     $response->assertNotFound();
 });
 
-test('master admin can view backups page', function () {
+    test('super admin SaaS can view backups page', function () {
     $service = app(\App\Services\TenantBackupService::class);
     $service->create($this->tenant);
 
-    $response = $this->actingAs($this->masterAdmin)
+        $response = $this->actingAs($this->superAdminSaaS)
         ->get("/platform/tenants/{$this->tenant->id}/backups");
 
     $response->assertOk();

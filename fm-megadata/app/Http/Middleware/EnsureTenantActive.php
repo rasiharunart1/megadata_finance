@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Blokir user tenant yang suspended (tenant is_active = false).
- * Master admin selalu lolos (butuh akses untuk reaktivasi).
+ * Super Admin SaaS selalu lolos (butuh akses untuk reaktivasi).
  */
 class EnsureTenantActive
 {
@@ -16,7 +16,7 @@ class EnsureTenantActive
     {
         $user = $request->user();
 
-        if ($user && ! $user->isMasterAdmin() && $user->tenant_id) {
+        if ($user && ! $user->isSuperAdmin() && $user->tenant_id) {
             $tenant = \App\Models\Tenant::find($user->tenant_id);
 
             if ($tenant && $tenant->isSuspended()) {

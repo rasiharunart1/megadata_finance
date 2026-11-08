@@ -11,7 +11,7 @@ class EnsureRole
     /**
      * Handle an incoming request.
      *
-     * Hirarki role: master_admin > super_admin > admin > operator.
+     * Hirarki role: super_admin (SaaS) > admin > operator.
      * Route menetapkan level minimum (role paling rendah yang boleh masuk);
      * semua role di atasnya otomatis lolos.
      *
@@ -22,8 +22,8 @@ class EnsureRole
     {
         $user = $request->user();
 
-        // Master admin punya akses penuh ke semua fitur tenant.
-        if ($user?->isMasterAdmin()) {
+        // Super Admin SaaS punya akses penuh ke semua fitur tenant.
+        if ($user?->isSuperAdmin() && $user->tenant_id === null) {
             return $next($request);
         }
 
@@ -33,10 +33,9 @@ class EnsureRole
 
         // Level hirarki: makin kecil makin tinggi wewenang.
         $levels = [
-            'master_admin' => 0,
-            'super_admin' => 1,
-            'admin' => 2,
-            'operator' => 3,
+            'super_admin' => 0,
+            'admin' => 1,
+            'operator' => 2,
         ];
 
         // Bar minimum = role dengan wewenang terendah di daftar yang diizinkan.

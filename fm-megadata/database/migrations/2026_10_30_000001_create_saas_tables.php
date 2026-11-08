@@ -56,11 +56,12 @@ return new class extends Migration
             $table->index(['tenant_id']);
         });
 
-        // Role master_admin: varchar + check constraint harus di-recreate (PostgreSQL only)
-        if (DB::connection()->getDriverName() === 'pgsql') {
-            DB::statement("ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check");
-            DB::statement("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role::text = ANY (ARRAY['super_admin'::character varying, 'admin'::character varying, 'operator'::character varying, 'master_admin'::character varying]::text[]))");
-        }
+        // Role users: varchar + check constraint harus di-recreate (PostgreSQL only)
+                // Hanya super_admin (SaaS), admin, dan operator yang valid per tenant.
+                if (DB::connection()->getDriverName() === 'pgsql') {
+                    DB::statement("ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check");
+                    DB::statement("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role::text = ANY (ARRAY['super_admin'::character varying, 'admin'::character varying, 'operator'::character varying]::text[]))");
+                }
 
         // Default plans
         $now = now();
@@ -72,14 +73,14 @@ return new class extends Migration
 
         // Backfill data existing ke tenant MEGADATA (hanya production; test pakai RefreshDatabase)
         if (DB::table('users')->count() > 0) {
-                    $seedPassword = config('seed.passwords.master');
+                    $seedPassword = config('seed.passwords.super_admin');
                     if (empty($seedPassword) && app()->isProduction()) {
                         throw new \RuntimeException(
-                            'Variabel environment SEED_PASSWORD_MASTER wajib di-set pada production '
+                                                'Variabel environment SEED_PASSWORD_SUPER_ADMIN wajib di-set pada production '
                             .'sebelum menjalankan migrasi SaaS.'
                         );
                     }
-                    $masterPassword = $seedPassword ?: 'Megadata#2025!Master';
+                                        $masterPassword = $seedPassword ?: 'Megadata#2025!SuperAdmin';
 
                     $tenantId = DB::table('tenants')->insertGetId([
                         'name' => 'MEGADATA PUSKO ISP',
@@ -96,12 +97,12 @@ return new class extends Migration
                     }
                     DB::table('activity_log')->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);
 
-                    // Master admin platform (tidak terikat tenant)
+                    // Super Admin SaaS platform (tidak terikat tenant)
                     DB::table('users')->insert([
-                        'name' => 'Master Admin',
+                                            'name' => 'Super Admin SaaS',
                         'email' => 'master@megadata.local',
                         'password' => bcrypt($masterPassword),
-                        'role' => 'master_admin',
+                                            'role' => 'super_admin',
                         'is_active' => true,
                         'email_verified_at' => $now,
                         'created_at' => $now,

@@ -18,10 +18,9 @@ return [
     */
 
     'passwords' => [
-        'master' => env('SEED_PASSWORD_MASTER'),
-        'super_admin' => env('SEED_PASSWORD_SUPER_ADMIN'),
-        'admin' => env('SEED_PASSWORD_ADMIN'),
-        'operator' => env('SEED_PASSWORD_OPERATOR'),
-    ],
+            'super_admin' => env('SEED_PASSWORD_SUPER_ADMIN'),
+            'admin' => env('SEED_PASSWORD_ADMIN'),
+            'operator' => env('SEED_PASSWORD_OPERATOR'),
+        ],
 
 ];

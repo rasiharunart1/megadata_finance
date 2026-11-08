@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'MEGADATA') }}</title>
+        <title>{{ $brandName ?? config('app.name', 'MEGADATA') }}</title>
 
         <!-- Fonts: DM Sans (body) + Space Grotesk (heading) + JetBrains Mono (angka) -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -46,10 +46,10 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            @if (Auth::user()->isMasterAdmin() && session('tenant_context_id'))
+                            @if (Auth::user()->isSuperAdmin() && session('tenant_context_id'))
                             <span class="chip hidden md:inline-flex text-[11px]" title="Tenant yang sedang dikelola">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                {{ \App\Models\Tenant::find(session('tenant_context_id'))?->name }}
+                                                            {{ $brandName ?? \App\Models\Tenant::find(session('tenant_context_id'))?->name }}
                             </span>
                             @endif
                             <button type="button" onclick="toggleTheme()" class="icon-btn" aria-label="Ganti tema gelap/terang" title="Ganti tema gelap/terang">
@@ -107,7 +107,7 @@
                 </main>
 
                 <footer class="px-4 sm:px-6 pb-4 pt-2 text-[11px] text-[#6B7A90]">
-                    MEGADATA ISP Finance Management &mdash; {{ now()->format('Y') }}
+                                    {{ $brandName ?? 'MEGADATA' }} ISP Finance Management &mdash; {{ now()->format('Y') }}
                 </footer>
             </div>
         </div>

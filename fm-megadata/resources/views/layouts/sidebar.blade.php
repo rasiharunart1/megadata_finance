@@ -2,18 +2,22 @@
        class="fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-[#E8EEF5] dark:border-white/10 flex flex-col transition-transform duration-200 shrink-0">
     <!-- Logo -->
     <div class="h-16 flex items-center gap-3 px-4 shrink-0">
-        <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none dark:hidden" draggable="false">
-        <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none hidden dark:block" draggable="false">
-        <div class="min-w-0 leading-tight">
-            <div class="font-display font-bold text-[17px] tracking-tight text-[#1E293B] dark:text-[#E6ECF5]">MEGADATA</div>
-            <div class="text-[10px] text-[#8B99AC] uppercase tracking-[0.18em] font-semibold">Finance</div>
+            @if ($brandHasCustomLogo ?? false)
+            <img src="{{ $brandLogoUrl }}" alt="{{ $brandName ?? 'MEGADATA' }}" class="h-11 w-11 object-contain select-none" draggable="false">
+            @else
+            <img src="{{ $brandLogoUrl ?? asset('images/logo.png') }}" alt="{{ $brandName ?? 'MEGADATA' }}" class="h-11 w-11 object-contain select-none dark:hidden" draggable="false">
+            <img src="{{ asset('images/logo-light.png') }}" alt="{{ $brandName ?? 'MEGADATA' }}" class="h-11 w-11 object-contain select-none hidden dark:block" draggable="false">
+            @endif
+            <div class="min-w-0 leading-tight">
+                <div class="font-display font-bold text-[17px] tracking-tight text-[#1E293B] dark:text-[#E6ECF5]">{{ $brandName ?? 'MEGADATA' }}</div>
+                <div class="text-[10px] text-[#8B99AC] uppercase tracking-[0.18em] font-semibold">Finance</div>
+            </div>
         </div>
-    </div>
     <div class="mx-4 mb-2 soft-divider shrink-0"></div>
 
     <!-- Menu -->
     <nav class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-0.5">
-        @if (Auth::user()->isMasterAdmin() && ! session('tenant_context_id'))
+        @if (Auth::user()->isSuperAdmin() && ! session('tenant_context_id'))
         <div class="pt-1 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Platform</div>
         <a href="{{ route('platform.dashboard') }}" class="nav-item {{ request()->routeIs('platform.*') ? 'active' : '' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></svg>
@@ -29,7 +33,7 @@
         </a>
         @endif
 
-        @if (Auth::user()->isMasterAdmin() && session('tenant_context_id'))
+        @if (Auth::user()->isSuperAdmin() && session('tenant_context_id'))
         <div class="mx-1 mb-2 rounded-xl px-3 py-2.5 soft-inset">
             <div class="text-[10px] text-[#8B99AC] uppercase tracking-wider">Mengelola tenant</div>
             <div class="text-[13px] font-semibold text-[#2D3A4E] truncate">{{ \App\Models\Tenant::find(session('tenant_context_id'))?->name ?? '-' }}</div>
@@ -124,28 +128,32 @@
         </a>
         @endif
         @if (Auth::user()->isAdmin())
-        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Administrasi</div>
-        @if (Auth::user()->isSuperAdmin())
-        @if (Route::has('users.index') && Auth::user()->isMasterAdmin())
+                <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Administrasi</div>
+                @if (Route::has('users.index') && Auth::user()->isSuperAdmin())
         <a href="{{ route('users.index') }}" class="nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             Manajemen User
         </a>
         @endif
+                        @if (Route::has('settings.branding') && ! Auth::user()->isSuperAdmin())
+                        <a href="{{ route('settings.branding') }}" class="nav-item {{ request()->routeIs('settings.branding*') ? 'active' : '' }}">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 7l2 2 4-4"/></svg>
+                            Branding Perusahaan
+                        </a>
+                        @endif
         @if (Route::has('signatories.index'))
         <a href="{{ route('signatories.index') }}" class="nav-item {{ request()->routeIs('signatories.*') ? 'active' : '' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
             Pejabat TTD
         </a>
         @endif
-        @if (Route::has('data-management.index') && ! Auth::user()->isMasterAdmin())
-        <a href="{{ route('data-management.index') }}" class="nav-item {{ request()->routeIs('data-management.*') ? 'active' : '' }}">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H6a2 2 0 00-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2 2 4-4"/></svg>
-            Manajemen Data
-        </a>
-        @endif
-        @endif
-        @if (Route::has('audit-logs.index') && Auth::user()->isAdmin())
+        @if (Route::has('data-management.index') && ! Auth::user()->isSuperAdmin())
+                <a href="{{ route('data-management.index') }}" class="nav-item {{ request()->routeIs('data-management.*') ? 'active' : '' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H6a2 2 0 00-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2 2 4-4"/></svg>
+                    Manajemen Data
+                </a>
+                @endif
+                @if (Route::has('audit-logs.index') && Auth::user()->isAdmin())
         <a href="{{ route('audit-logs.index') }}" class="nav-item {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
             Log Aktivitas

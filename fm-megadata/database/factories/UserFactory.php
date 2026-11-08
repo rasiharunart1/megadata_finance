@@ -45,17 +45,13 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Super Admin SaaS: akun platform (tanpa tenant).
+     */
     public function superAdmin(): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'super_admin',
-        ]);
-    }
-
-    public function masterAdmin(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => 'master_admin',
             'tenant_id' => null,
         ]);
     }
