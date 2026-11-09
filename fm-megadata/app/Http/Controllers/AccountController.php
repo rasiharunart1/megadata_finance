@@ -72,7 +72,7 @@ class AccountController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:20', 'regex:/^[0-9-]+$/', 'unique:accounts,code'],
+            'code' => ['required', 'string', 'max:20', 'regex:/^[0-9.-]+$/', 'unique:accounts,code'],
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'in:'.implode(',', array_keys(self::CATEGORY_PREFIX))],
             'normal_balance' => ['required', 'in:D,K'],
@@ -130,8 +130,8 @@ class AccountController extends Controller
                 continue;
             }
 
-            if (! preg_match('/^[0-9-]+$/', $code)) {
-                $errors[] = ['row' => $row, 'message' => "Kode '{$code}' hanya boleh angka dan tanda hubung."];
+            if (! preg_match('/^[0-9.-]+$/', $code)) {
+                $errors[] = ['row' => $row, 'message' => "Kode '{$code}' hanya boleh angka, tanda hubung, dan titik."];
                 continue;
             }
 
@@ -160,9 +160,23 @@ class AccountController extends Controller
                 continue;
             }
 
-            if (isset($seenCodes[$code]) || Account::where('code', $code)->exists()) {
+            if (isset($seenCodes[$code])) {
                 $errors[] = ['row' => $row, 'message' => "Kode '{$code}' sudah ada (duplikat)."];
                 continue;
+            }
+
+            $existingAccount = Account::where('code', $code)->first();
+            if ($existingAccount) {
+                if ($existingAccount->is_active) {
+                    $errors[] = ['row' => $row, 'message' => "Kode '{$code}' sudah ada (duplikat)."];
+                    continue;
+                }
+
+                // Jika akun nonaktif dan memiliki riwayat jurnal keuangan riil, lindungi integritas audit
+                if ($existingAccount->journalLines()->exists()) {
+                    $errors[] = ['row' => $row, 'message' => "Kode '{$code}' sudah pernah digunakan pada transaksi jurnal sebelumnya (status nonaktif). Tidak dapat ditimpa."];
+                    continue;
+                }
             }
             $seenCodes[$code] = true;
 
@@ -173,6 +187,7 @@ class AccountController extends Controller
                 'normal_balance' => $normalBalance,
                 'parent_code' => $parentCode,
                 'report_note' => $reportNote !== '' ? $reportNote : null,
+                'existing_id' => $existingAccount?->id,
                 'row' => $row,
             ];
         }
@@ -204,12 +219,15 @@ class AccountController extends Controller
         $created = DB::transaction(function () use ($valid, $parentIds, $request) {
             $count = 0;
             $batchIds = [];
+            $accountsToUpdateParent = [];
+
             foreach ($valid as $v) {
                 $parentId = $parentIds[$v['code']] ?? null;
                 if ($parentId === null && $v['parent_code'] !== '' && isset($batchIds[$v['parent_code']])) {
                     $parentId = $batchIds[$v['parent_code']];
                 }
-                $account = Account::create([
+
+                $payload = [
                     'code' => $v['code'],
                     'name' => $v['name'],
                     'category' => $v['category'],
@@ -217,16 +235,41 @@ class AccountController extends Controller
                     'parent_id' => $parentId,
                     'report_note' => $v['report_note'],
                     'is_active' => true,
-                ]);
+                ];
+
+                if (! empty($v['existing_id'])) {
+                    $account = Account::find($v['existing_id']);
+                    $account->update($payload);
+                    $actionText = 'mengaktifkan kembali & memperbarui';
+                } else {
+                    $account = Account::create($payload);
+                    $actionText = 'membuat';
+                }
+
                 $batchIds[$v['code']] = $account->id;
+
+                if ($parentId === null && $v['parent_code'] !== '') {
+                    $accountsToUpdateParent[] = [
+                        'account' => $account,
+                        'parent_code' => $v['parent_code'],
+                    ];
+                }
 
                 activity('akun')
                     ->performedOn($account)
                     ->causedBy($request->user())
                     ->withProperties(['code' => $account->code, 'name' => $account->name, 'category' => $account->category])
-                    ->log("Bulk input: membuat akun {$account->code} {$account->name}");
+                    ->log("Bulk input: {$actionText} akun {$account->code} {$account->name}");
 
                 $count++;
+            }
+
+            // Second pass: pastikan jika parent berada di baris setelah child di batch ini,
+            // parent_id tetap terhubung dengan benar
+            foreach ($accountsToUpdateParent as $item) {
+                if (isset($batchIds[$item['parent_code']])) {
+                    $item['account']->update(['parent_id' => $batchIds[$item['parent_code']]]);
+                }
             }
 
             return $count;
@@ -250,7 +293,7 @@ class AccountController extends Controller
     public function update(Request $request, Account $account): RedirectResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:20', 'regex:/^[0-9-]+$/', 'unique:accounts,code,'.$account->id],
+            'code' => ['required', 'string', 'max:20', 'regex:/^[0-9.-]+$/', 'unique:accounts,code,'.$account->id],
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'in:'.implode(',', array_keys(self::CATEGORY_PREFIX))],
             'normal_balance' => ['required', 'in:D,K'],
@@ -459,15 +502,22 @@ class AccountController extends Controller
     private function resolveCategory(string $input, ?string $code = null): ?string
     {
         $input = trim(mb_strtolower($input));
+        $firstChar = ($code !== null && $code !== '') ? substr(ltrim($code), 0, 1) : null;
+
         if ($input === '') {
-            if ($code !== null && $code !== '') {
-                $firstChar = substr(ltrim($code), 0, 1);
+            if ($firstChar !== null) {
                 $flipped = array_flip(self::CATEGORY_PREFIX);
 
                 return $flipped[$firstChar] ?? null;
             }
 
             return null;
+        }
+
+        // Special handling: jika input bertema pendapatan ('pendapatan', 'revenue', 'income', dll)
+        // tapi kodenya berawalan 7, arahkan langsung ke pendapatan_lain (7-xxxx)
+        if ($firstChar === '7' && in_array($input, ['pendapatan', 'revenue', 'income', 'penjualan', 'penghasilan', 'pendapatan lain', 'pendapatan lain-lain', 'pendapatan non operasional', 'other income'])) {
+            return 'pendapatan_lain';
         }
 
         if (array_key_exists($input, self::CATEGORY_PREFIX)) {

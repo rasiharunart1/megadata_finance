@@ -148,6 +148,106 @@ test('bulk accounts resolves parent code', function () {
     $this->assertDatabaseHas('accounts', ['code' => '1-10100', 'parent_id' => $parent->id]);
 });
 
+test('bulk accounts accepts dot notation in code', function () {
+    $data = "4-40000.1\tPendapatan Jasa 1\tpendapatan\n5-50202.1\tBiaya Maintenance 1\tbiaya";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk()->assertJsonPath('created', 2);
+    $this->assertDatabaseHas('accounts', ['code' => '4-40000.1', 'name' => 'Pendapatan Jasa 1']);
+    $this->assertDatabaseHas('accounts', ['code' => '5-50202.1', 'category' => 'biaya_produksi']);
+});
+
+test('bulk accounts resolves Pendapatan with prefix 7 to pendapatan_lain', function () {
+    $data = "7-70000\tPendapatan Bunga Bank\tPendapatan\n7-70001\tPendapatan Giro\tincome";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk()->assertJsonPath('created', 2);
+    $this->assertDatabaseHas('accounts', [
+        'code' => '7-70000',
+        'category' => 'pendapatan_lain',
+        'normal_balance' => 'K',
+    ]);
+    $this->assertDatabaseHas('accounts', [
+        'code' => '7-70001',
+        'category' => 'pendapatan_lain',
+        'normal_balance' => 'K',
+    ]);
+});
+
+test('bulk accounts reactivates inactive account without journal history', function () {
+    $inactive = Account::create([
+        'code' => '1-10001',
+        'name' => 'Kas Lama Nonaktif',
+        'category' => 'aset',
+        'normal_balance' => 'D',
+        'is_active' => false,
+    ]);
+
+    $data = "1-10001\tKas Utama Baru\taset\tD";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk()->assertJsonPath('created', 1);
+    $this->assertDatabaseHas('accounts', [
+        'id' => $inactive->id,
+        'code' => '1-10001',
+        'name' => 'Kas Utama Baru',
+        'is_active' => true,
+    ]);
+});
+
+test('bulk accounts rejects inactive account if it has journal transaction history', function () {
+    $inactive = Account::create([
+        'code' => '1-10001',
+        'name' => 'Kas Historis',
+        'category' => 'aset',
+        'normal_balance' => 'D',
+        'is_active' => false,
+    ]);
+
+    // Create period, journal, and journal line
+    $period = \App\Models\Period::create([
+        'year' => 2026,
+        'month' => 1,
+        'status' => 'open',
+    ]);
+    $journal = \App\Models\Journal::create([
+        'period_id' => $period->id,
+        'journal_no' => 'JU-001',
+        'transaction_date' => '2026-01-01',
+        'description' => 'Test Transaction',
+        'status' => 'posted',
+        'created_by' => $this->superAdmin->id,
+    ]);
+    \App\Models\JournalLine::create([
+        'journal_id' => $journal->id,
+        'account_id' => $inactive->id,
+        'debit' => 100000,
+        'credit' => 0,
+        'line_order' => 1,
+    ]);
+
+    $data = "1-10001\tKas Timpa\taset\tD";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertStatus(422);
+    $this->assertDatabaseMissing('accounts', ['name' => 'Kas Timpa']);
+});
+
+test('bulk accounts resolves parent-child even when child appears before parent in batch', function () {
+    $data = "1-10110\tBank BCA Child\taset\tD\t1-10100\n1-10100\tKas Induk Parent\taset\tD";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk()->assertJsonPath('created', 2);
+    $parent = Account::where('code', '1-10100')->first();
+    $child = Account::where('code', '1-10110')->first();
+    expect($child->parent_id)->toBe($parent->id);
+});
+
 test('bulk accounts rejects unknown parent code', function () {
     $data = "1-10100\tKas\taset\tD\t9-99999";
 
