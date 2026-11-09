@@ -83,18 +83,18 @@ test('onboarding service creates complete tenant', function () {
 
     $admin = User::where('email', 'onboard@test.local')->first();
     expect($admin)->not->toBeNull();
-        expect($admin->role)->toBe('admin');
+    expect($admin->role)->toBe('admin');
     expect($admin->tenant_id)->toBe($tenant->id);
     expect(Hash::check('Password#123', $admin->password))->toBeTrue();
 
-    // CoA terisi
-    expect(\App\Models\Account::where('tenant_id', $tenant->id)->count())->toBeGreaterThan(20);
+    // CoA kosong — setiap tenant mengisi sendiri
+    expect(\App\Models\Account::where('tenant_id', $tenant->id)->count())->toBe(0);
+
+    // Template jurnal kosong — butuh CoA dulu
+    expect(\App\Models\JournalTemplate::where('tenant_id', $tenant->id)->count())->toBe(0);
 
     // PPN tax rate terisi
     expect(\App\Models\TaxRate::where('tenant_id', $tenant->id)->count())->toBeGreaterThan(0);
-
-    // Template jurnal terisi
-    expect(\App\Models\JournalTemplate::where('tenant_id', $tenant->id)->count())->toBe(5);
 
     // Periode berjalan terisi
     expect(\App\Models\Period::where('tenant_id', $tenant->id)->count())->toBe(1);

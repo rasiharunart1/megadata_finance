@@ -20,7 +20,7 @@ beforeEach(function () {
 
     $this->superAdminSaaS = User::factory()->superAdmin()->create();
 
-        // Tenant lengkap dengan data + user admin.
+    // Tenant lengkap dengan data + user admin.
     $this->tenant = app(TenantOnboardingService::class)->createTenant([
         'name' => 'Reset Co',
         'slug' => 'reset-co',
@@ -36,9 +36,17 @@ beforeEach(function () {
     // manual karena seedDefaults() selalu forget() di akhir.
     TenantContext::set($this->tenant->id);
 
+    // Buat akun CoA manual untuk test (onboarding tidak lagi seed CoA)
+    $cash = Account::create([
+        'code' => '1-10001', 'name' => 'Kas', 'category' => 'aset',
+        'normal_balance' => 'D', 'is_active' => true,
+    ]);
+    $income = Account::create([
+        'code' => '4-40101', 'name' => 'Pendapatan', 'category' => 'pendapatan',
+        'normal_balance' => 'K', 'is_active' => true,
+    ]);
+
     $this->period = Period::where('tenant_id', $this->tenant->id)->first();
-    $cash = Account::where('tenant_id', $this->tenant->id)->where('code', '1-10001')->first();
-    $income = Account::where('tenant_id', $this->tenant->id)->where('code', '4-40101')->first();
 
     $journal = Journal::create([
         'journal_no' => 'RESET-001',
@@ -108,10 +116,10 @@ test('reset service wipes data, creates backup, and re-seeds defaults', function
     expect(Asset::where('tenant_id', $this->tenant->id)->count())->toBe(0);
     expect(User::where('email', 'old@reset.test')->exists())->toBeFalse();
 
-    // Re-seed lengkap.
-    expect(Account::where('tenant_id', $this->tenant->id)->count())->toBeGreaterThan(20);
+    // Re-seed: CoA dan template kosong (tenant isi sendiri), tax rate dan periode terisi.
+    expect(Account::where('tenant_id', $this->tenant->id)->count())->toBe(0);
     expect(TaxRate::where('tenant_id', $this->tenant->id)->count())->toBeGreaterThan(0);
-    expect(JournalTemplate::where('tenant_id', $this->tenant->id)->count())->toBe(5);
+    expect(JournalTemplate::where('tenant_id', $this->tenant->id)->count())->toBe(0);
     expect(Period::where('tenant_id', $this->tenant->id)->count())->toBe(1);
 
     // Super admin baru bisa dipakai.
