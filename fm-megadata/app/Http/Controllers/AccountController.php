@@ -135,10 +135,14 @@ class AccountController extends Controller
                 continue;
             }
 
-            // Kategori: terima key atau label
-            $categoryKey = $this->resolveCategory($category);
+            // Kategori: terima key, label, alias, atau infer dari kode untuk generic 'biaya'/'beban'
+            $categoryKey = $this->resolveCategory($category, $code);
             if ($categoryKey === null) {
-                $errors[] = ['row' => $row, 'message' => "Kategori '{$category}' tidak dikenal. Gunakan: ".implode(', ', array_keys(self::CATEGORY_PREFIX)).' atau labelnya.'];
+                if (in_array(trim(mb_strtolower($category)), ['biaya', 'beban', 'expense', 'expenses', 'pengeluaran'])) {
+                    $errors[] = ['row' => $row, 'message' => "Kategori '{$category}' pada kode '{$code}' tidak dapat ditentukan. Untuk biaya/beban, gunakan kode berawalan 5 (Biaya Produksi), 6 (Biaya Operasional), 8 (Beban Lain), atau 9 (Beban BHP USO)."];
+                } else {
+                    $errors[] = ['row' => $row, 'message' => "Kategori '{$category}' tidak dikenal. Gunakan: ".implode(', ', array_keys(self::CATEGORY_PREFIX)).' atau labelnya.'];
+                }
                 continue;
             }
 
@@ -452,10 +456,17 @@ class AccountController extends Controller
         }
     }
 
-    private function resolveCategory(string $input): ?string
+    private function resolveCategory(string $input, ?string $code = null): ?string
     {
         $input = trim(mb_strtolower($input));
         if ($input === '') {
+            if ($code !== null && $code !== '') {
+                $firstChar = substr(ltrim($code), 0, 1);
+                $flipped = array_flip(self::CATEGORY_PREFIX);
+
+                return $flipped[$firstChar] ?? null;
+            }
+
             return null;
         }
 
@@ -466,6 +477,94 @@ class AccountController extends Controller
         foreach (self::CATEGORY_LABEL as $key => $label) {
             if (mb_strtolower($label) === $input) {
                 return $key;
+            }
+        }
+
+        // Common accounting aliases
+        $aliases = [
+            // Aset (1)
+            'aktiva' => 'aset',
+            'harta' => 'aset',
+            'asset' => 'aset',
+            'assets' => 'aset',
+
+            // Hutang (2)
+            'kewajiban' => 'hutang',
+            'liabilitas' => 'hutang',
+            'liability' => 'hutang',
+            'liabilities' => 'hutang',
+            'utang' => 'hutang',
+
+            // Ekuitas (3)
+            'modal' => 'ekuitas',
+            'equity' => 'ekuitas',
+
+            // Pendapatan (4)
+            'penjualan' => 'pendapatan',
+            'revenue' => 'pendapatan',
+            'income' => 'pendapatan',
+            'pendapatan usaha' => 'pendapatan',
+            'pendapatan operasional' => 'pendapatan',
+
+            // Biaya Produksi (5)
+            'hpp' => 'biaya_produksi',
+            'harga pokok penjualan' => 'biaya_produksi',
+            'beban pokok penjualan' => 'biaya_produksi',
+            'beban pokok' => 'biaya_produksi',
+            'biaya pokok' => 'biaya_produksi',
+            'cogs' => 'biaya_produksi',
+            'beban produksi' => 'biaya_produksi',
+
+            // Biaya Operasional (6)
+            'beban usaha' => 'biaya_operasional',
+            'biaya usaha' => 'biaya_operasional',
+            'beban operasional' => 'biaya_operasional',
+            'operasional' => 'biaya_operasional',
+            'beban umum' => 'biaya_operasional',
+            'biaya umum' => 'biaya_operasional',
+            'opex' => 'biaya_operasional',
+
+            // Pendapatan Lain (7)
+            'pendapatan lain' => 'pendapatan_lain',
+            'pendapatan lain-lain' => 'pendapatan_lain',
+            'pendapatan non operasional' => 'pendapatan_lain',
+            'other income' => 'pendapatan_lain',
+
+            // Beban Lain (8)
+            'beban lain' => 'beban_lain',
+            'beban lain-lain' => 'beban_lain',
+            'biaya lain' => 'beban_lain',
+            'biaya lain-lain' => 'beban_lain',
+            'biaya non operasional' => 'beban_lain',
+            'beban non operasional' => 'beban_lain',
+            'other expense' => 'beban_lain',
+
+            // Beban BHP USO (9)
+            'bhp' => 'beban_bhp_uso',
+            'uso' => 'beban_bhp_uso',
+            'bhp uso' => 'beban_bhp_uso',
+            'bhp/uso' => 'beban_bhp_uso',
+            'beban bhp' => 'beban_bhp_uso',
+            'beban uso' => 'beban_bhp_uso',
+            'biaya bhp uso' => 'beban_bhp_uso',
+        ];
+
+        if (isset($aliases[$input])) {
+            return $aliases[$input];
+        }
+
+        // Generic "biaya", "beban", "expense", "expenses", "pengeluaran"
+        if (in_array($input, ['biaya', 'beban', 'expense', 'expenses', 'pengeluaran'])) {
+            if ($code !== null && $code !== '') {
+                $firstChar = substr(ltrim($code), 0, 1);
+
+                return match ($firstChar) {
+                    '5' => 'biaya_produksi',
+                    '6' => 'biaya_operasional',
+                    '8' => 'beban_lain',
+                    '9' => 'beban_bhp_uso',
+                    default => null,
+                };
             }
         }
 

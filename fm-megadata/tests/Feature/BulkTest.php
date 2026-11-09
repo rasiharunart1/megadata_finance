@@ -74,6 +74,69 @@ test('bulk accounts accepts category label and derives normal balance', function
     ]);
 });
 
+test('bulk accounts accepts generic Biaya and resolves to biaya_produksi for prefix 5', function () {
+    $data = "5-10100\tBeban Pokok Bandwidth\tBiaya";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk();
+    $this->assertDatabaseHas('accounts', [
+        'code' => '5-10100',
+        'name' => 'Beban Pokok Bandwidth',
+        'category' => 'biaya_produksi',
+        'normal_balance' => 'D',
+    ]);
+});
+
+test('bulk accounts accepts generic Biaya and resolves to biaya_operasional for prefix 6', function () {
+    $data = "6-10100\tBeban Gaji Karyawan\tBiaya";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk();
+    $this->assertDatabaseHas('accounts', [
+        'code' => '6-10100',
+        'name' => 'Beban Gaji Karyawan',
+        'category' => 'biaya_operasional',
+        'normal_balance' => 'D',
+    ]);
+});
+
+test('bulk accounts accepts generic Beban and resolves to beban_lain for prefix 8', function () {
+    $data = "8-10100\tBeban Administrasi Bank\tBeban";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk();
+    $this->assertDatabaseHas('accounts', [
+        'code' => '8-10100',
+        'name' => 'Beban Administrasi Bank',
+        'category' => 'beban_lain',
+        'normal_balance' => 'D',
+    ]);
+});
+
+test('bulk accounts accepts common accounting aliases like HPP, Aktiva, Kewajiban, and Modal', function () {
+    $data = "1-10001\tKas Kasir\tAktiva\n2-10001\tHutang Vendor\tKewajiban\n3-10001\tModal Disetor\tModal\n5-10002\tFiber Optic Cost\tHPP";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertOk();
+    $this->assertDatabaseHas('accounts', ['code' => '1-10001', 'category' => 'aset']);
+    $this->assertDatabaseHas('accounts', ['code' => '2-10001', 'category' => 'hutang']);
+    $this->assertDatabaseHas('accounts', ['code' => '3-10001', 'category' => 'ekuitas']);
+    $this->assertDatabaseHas('accounts', ['code' => '5-10002', 'category' => 'biaya_produksi']);
+});
+
+test('bulk accounts rejects generic Biaya when code prefix is not expense-related', function () {
+    $data = "1-10100\tKas Nyasar\tBiaya";
+
+    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
+
+    $response->assertStatus(422);
+    $this->assertDatabaseMissing('accounts', ['code' => '1-10100']);
+});
+
 test('bulk accounts resolves parent code', function () {
     $parent = Account::create(['code' => '1-10000', 'name' => 'Aset Lancar', 'category' => 'aset', 'normal_balance' => 'D']);
 

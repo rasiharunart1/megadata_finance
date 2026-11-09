@@ -172,7 +172,7 @@
             @include('partials.bulk-panel', [
                 'bulkColumns' => ['Kode', 'Nama', 'Kategori', 'Saldo Normal (D/K)', 'Kode Induk (ops.)', 'Catatan Laporan (ops.)'],
                 'bulkExample' => "1-10100\tKas\taset\tD\n1-10110\tBank BCA\taset\tD\t1-10100",
-                'bulkHint' => 'Paste baris dari Excel: kode, nama, kategori (key atau label), saldo normal D/K (opsional, otomatis dari kategori), kode induk (opsional). Kolom dipisah TAB.',
+                'bulkHint' => 'Paste baris dari Excel: kode, nama, kategori (Aset, Hutang, Ekuitas, Pendapatan, Biaya Produksi, Biaya Operasional, dll. atau ketik "Biaya" untuk kode awalan 5/6/8), saldo normal D/K (opsional), kode induk (opsional). Kolom dipisah TAB.',
             ])
         </x-form-modal>
 
@@ -183,7 +183,11 @@
                 columns: [
                     { label: 'Kode', type: 'text', required: true },
                     { label: 'Nama', type: 'text', required: true },
-                    { label: 'Kategori', type: 'select', required: true, options: ['aset', 'hutang', 'ekuitas', 'pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso', 'Aset', 'Hutang', 'Ekuitas', 'Pendapatan', 'Biaya Produksi', 'Biaya Operasional', 'Pendapatan Lain', 'Beban Lain', 'Beban BHP USO'] },
+                    { label: 'Kategori', type: 'select', required: true, options: [
+                        'aset', 'hutang', 'ekuitas', 'pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso',
+                        'Aset', 'Hutang', 'Ekuitas', 'Pendapatan', 'Biaya Produksi', 'Biaya Operasional', 'Pendapatan Lain', 'Beban Lain', 'Beban BHP USO',
+                        'Biaya', 'Beban', 'HPP', 'Aktiva', 'Modal', 'Kewajiban', 'Liabilitas', 'Beban Usaha', 'Biaya Usaha', 'Beban Pokok', 'Pendapatan Usaha', 'Penjualan', 'Operasional'
+                    ] },
                     { label: 'Saldo Normal', type: 'select', required: false, options: ['D', 'K'] },
                     { label: 'Kode Induk', type: 'text', required: false }
                 ]
