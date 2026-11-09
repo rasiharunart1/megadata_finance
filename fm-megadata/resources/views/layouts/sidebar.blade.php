@@ -135,7 +135,7 @@
             Manajemen User
         </a>
         @endif
-                        @if (Route::has('settings.branding') && ! Auth::user()->isSuperAdmin())
+                @if (Route::has('settings.branding') && Auth::user()->isAdmin() && ! Auth::user()->isSuperAdmin())
                         <a href="{{ route('settings.branding') }}" class="nav-item {{ request()->routeIs('settings.branding*') ? 'active' : '' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 7l2 2 4-4"/></svg>
                             Branding Perusahaan

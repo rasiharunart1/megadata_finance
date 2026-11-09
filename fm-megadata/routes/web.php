@@ -18,6 +18,7 @@ use App\Http\Controllers\VendorController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\ReconciliationController;
+use App\Http\Controllers\TenantBrandingController;
 use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\PlatformDashboardController;
 use App\Http\Controllers\TenantController;
