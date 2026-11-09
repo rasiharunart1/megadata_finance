@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\PlatformSetting;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Gate;
@@ -42,9 +43,9 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $view->with([
-                'brandName' => $tenant?->brandName() ?? 'MEGADATA',
-                'brandLogoUrl' => $tenant?->brandLogoUrl() ?? asset('images/logo.png'),
-                'brandHasCustomLogo' => (bool) $tenant?->hasCustomLogo(),
+                'brandName' => $tenant?->brandName() ?? PlatformSetting::platformName(),
+                'brandLogoUrl' => $tenant?->brandLogoUrl() ?? PlatformSetting::platformLogoUrl(),
+                'brandHasCustomLogo' => $tenant ? (bool) $tenant->hasCustomLogo() : PlatformSetting::hasCustomLogo(),
             ]);
         });
     }

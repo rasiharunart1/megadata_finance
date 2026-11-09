@@ -7,6 +7,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
 use App\Http\Controllers\LedgerController;
 use App\Http\Controllers\PeriodController;
+use App\Http\Controllers\PlatformBrandingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExportController;
@@ -50,6 +51,9 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/users/bulk-update', [UserController::class, 'bulkUpdate'])->name('users.bulk-update');
     Route::delete('/users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::resource('users', UserController::class)->except(['show']);
+
+    Route::get('/settings/platform-branding', [PlatformBrandingController::class, 'edit'])->name('settings.platform-branding');
+    Route::put('/settings/platform-branding', [PlatformBrandingController::class, 'update'])->name('settings.platform-branding.update');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {

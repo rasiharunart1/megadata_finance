@@ -1,0 +1,86 @@
+<?php
+
+use App\Models\PlatformSetting;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    Storage::fake('public');
+
+    $this->superAdmin = User::factory()->superAdmin()->create();
+    $this->admin = User::factory()->admin()->create();
+    $this->operator = User::factory()->operator()->create();
+});
+
+test('super admin can view platform branding page', function () {
+    $this->actingAs($this->superAdmin)
+        ->get('/settings/platform-branding')
+        ->assertOk()
+        ->assertSee('Branding Platform');
+});
+
+test('super admin can update platform name', function () {
+    $this->actingAs($this->superAdmin)
+        ->put('/settings/platform-branding', [
+            'platform_name' => 'MEGADATA ISP Finance',
+        ])
+        ->assertRedirect(route('settings.platform-branding'))
+        ->assertSessionHas('success');
+
+    expect(PlatformSetting::platformName())->toBe('MEGADATA ISP Finance');
+});
+
+test('super admin can upload platform logo', function () {
+    $logo = UploadedFile::fake()->image('platform-logo.png', 200, 200);
+
+    $this->actingAs($this->superAdmin)
+        ->put('/settings/platform-branding', [
+            'logo' => $logo,
+        ])
+        ->assertRedirect(route('settings.platform-branding'));
+
+    $logoPath = PlatformSetting::getValue('platform_logo');
+    expect($logoPath)->not->toBeNull();
+    Storage::disk('public')->assertExists($logoPath);
+});
+
+test('super admin can remove platform logo', function () {
+    // Upload dulu
+    $logo = UploadedFile::fake()->image('platform-logo.png', 200, 200);
+    $this->actingAs($this->superAdmin)
+        ->put('/settings/platform-branding', ['logo' => $logo]);
+
+    $oldPath = PlatformSetting::getValue('platform_logo');
+    expect($oldPath)->not->toBeNull();
+
+    // Hapus logo
+    $this->actingAs($this->superAdmin)
+        ->put('/settings/platform-branding', ['remove_logo' => '1'])
+        ->assertRedirect(route('settings.platform-branding'));
+
+    expect(PlatformSetting::getValue('platform_logo'))->toBeNull();
+    Storage::disk('public')->assertMissing($oldPath);
+});
+
+test('platform name fallback to MEGADATA when empty', function () {
+    expect(PlatformSetting::platformName())->toBe('MEGADATA');
+
+    PlatformSetting::setValue('platform_name', 'Custom Name');
+    expect(PlatformSetting::platformName())->toBe('Custom Name');
+
+    PlatformSetting::setValue('platform_name', null);
+    expect(PlatformSetting::platformName())->toBe('MEGADATA');
+});
+
+test('admin tenant cannot access platform branding', function () {
+    $this->actingAs($this->admin)
+        ->get('/settings/platform-branding')
+        ->assertForbidden();
+});
+
+test('operator cannot access platform branding', function () {
+    $this->actingAs($this->operator)
+        ->get('/settings/platform-branding')
+        ->assertForbidden();
+});
