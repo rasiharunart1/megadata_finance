@@ -54,6 +54,10 @@
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                         Paket Langganan
                     </a>
+                    <a href="{{ route('platform.activity-logs.index') }}" class="nav-item {{ request()->routeIs('platform.activity-logs.*') ? 'active' : '' }}">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        Log Aktivitas
+                    </a>
 
                     @if (session('tenant_context_id'))
                     <div class="pt-4 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Konteks Aktif</div>

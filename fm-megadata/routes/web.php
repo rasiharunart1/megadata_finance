@@ -24,6 +24,7 @@ use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\PlatformDashboardController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\PlanController;
+use App\Http\Controllers\PlatformActivityLogController;
 use App\Http\Controllers\DataManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -173,6 +174,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platf
     Route::get('/plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
     Route::put('/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
     Route::post('/plans/{plan}/toggle', [PlanController::class, 'toggle'])->name('plans.toggle');
+
+    Route::get('/activity-logs', [PlatformActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('/activity-logs/{id}', [PlatformActivityLogController::class, 'show'])->name('activity-logs.show');
 });
 
 if (app()->environment('local', 'testing') || config('app.debug')) {

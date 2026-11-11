@@ -11,7 +11,7 @@ use App\Services\TenantBackupService;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Activitylog\Models\Activity;
+use App\Models\Activity;
 
 beforeEach(function () {
     config(['activitylog.enabled' => true]);
@@ -426,4 +426,188 @@ test('tenant_exit_is_logged', function () {
     expect(Activity::where('log_name', 'platform')
         ->where('description', 'LIKE', "%Keluar dari mode tenant {$tenant->name}%")
         ->exists())->toBeTrue();
+});
+
+test('platform activity logs are accessible by super admin and forbid non super admin', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Demo Tenant', 'slug' => 'demo-tenant', 'is_active' => true]);
+    $tenantAdmin = User::factory()->forTenant($tenant->id)->admin()->create();
+    $tenantOperator = User::factory()->forTenant($tenant->id)->operator()->create();
+
+    // Super admin can access
+    $this->actingAs($superAdmin)
+        ->get(route('platform.activity-logs.index'))
+        ->assertOk()
+        ->assertSee('Log Aktivitas Platform');
+
+    // Tenant admin cannot access
+    $this->actingAs($tenantAdmin)
+        ->get(route('platform.activity-logs.index'))
+        ->assertForbidden();
+
+    // Tenant operator cannot access
+    $this->actingAs($tenantOperator)
+        ->get(route('platform.activity-logs.index'))
+        ->assertForbidden();
+});
+
+test('platform activity logs show both platform and cross tenant activities with filters', function () {
+    $superAdmin = User::factory()->superAdmin()->create(['name' => 'Platform Super Admin']);
+    $tenantA = Tenant::create(['name' => 'Tenant Alfa', 'slug' => 'tenant-alfa', 'is_active' => true]);
+    $tenantB = Tenant::create(['name' => 'Tenant Beta', 'slug' => 'tenant-beta', 'is_active' => true]);
+
+    $adminA = User::factory()->forTenant($tenantA->id)->admin()->create(['name' => 'Admin Alfa']);
+    $adminB = User::factory()->forTenant($tenantB->id)->admin()->create(['name' => 'Admin Beta']);
+
+    // Log 1: Platform action by super admin (tenant_id = null)
+    activity('platform')
+        ->causedBy($superAdmin)
+        ->event('update')
+        ->log('Memperbarui branding platform');
+
+    // Log 2: Action in Tenant Alfa by Admin Alfa
+    TenantContext::set($tenantA->id);
+    activity('akun')
+        ->causedBy($adminA)
+        ->event('create')
+        ->log('Membuat akun di Tenant Alfa');
+    TenantContext::forget();
+
+    // Log 3: Action in Tenant Beta by Admin Beta
+    TenantContext::set($tenantB->id);
+    activity('jurnal')
+        ->causedBy($adminB)
+        ->event('created')
+        ->log('Membuat jurnal di Tenant Beta');
+    TenantContext::forget();
+
+    // Super admin index shows all 3 logs
+    $response = $this->actingAs($superAdmin)
+        ->get(route('platform.activity-logs.index'))
+        ->assertOk();
+
+    $response->assertSee('Memperbarui branding platform');
+    $response->assertSee('Membuat akun di Tenant Alfa');
+    $response->assertSee('Membuat jurnal di Tenant Beta');
+
+    // Filter by platform only
+    $this->actingAs($superAdmin)
+        ->get(route('platform.activity-logs.index', ['tenant_filter' => 'platform']))
+        ->assertOk()
+        ->assertSee('Memperbarui branding platform')
+        ->assertDontSee('Membuat akun di Tenant Alfa')
+        ->assertDontSee('Membuat jurnal di Tenant Beta');
+
+    // Filter by specific tenant (Tenant Alfa)
+    $this->actingAs($superAdmin)
+        ->get(route('platform.activity-logs.index', ['tenant_filter' => $tenantA->id]))
+        ->assertOk()
+        ->assertDontSee('Memperbarui branding platform')
+        ->assertSee('Membuat akun di Tenant Alfa')
+        ->assertDontSee('Membuat jurnal di Tenant Beta');
+
+    // Filter by module/log_name
+    $this->actingAs($superAdmin)
+        ->get(route('platform.activity-logs.index', ['log_name' => 'jurnal']))
+        ->assertOk()
+        ->assertDontSee('Memperbarui branding platform')
+        ->assertDontSee('Membuat akun di Tenant Alfa')
+        ->assertSee('Membuat jurnal di Tenant Beta');
+});
+
+test('super admin can view detail of any activity log', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $tenant = Tenant::create(['name' => 'Demo Tenant', 'slug' => 'demo-tenant', 'is_active' => true]);
+    $admin = User::factory()->forTenant($tenant->id)->admin()->create();
+
+    TenantContext::set($tenant->id);
+    $act = activity('akun')
+        ->causedBy($admin)
+        ->withProperties(['old' => ['name' => 'Kas Lama'], 'attributes' => ['name' => 'Kas Baru']])
+        ->log('Mengubah nama akun');
+    TenantContext::forget();
+
+    $this->actingAs($superAdmin)
+        ->get(route('platform.activity-logs.show', $act->id))
+        ->assertOk()
+        ->assertSee('Detail Log Aktivitas')
+        ->assertSee('Mengubah nama akun')
+        ->assertSee('Kas Lama')
+        ->assertSee('Kas Baru');
+});
+
+test('tenant audit log strictly hides super admin actions and platform logs', function () {
+    $tenant = Tenant::create(['name' => 'Tenant Rahasia', 'slug' => 'tenant-rahasia', 'is_active' => true]);
+    $tenantAdmin = User::factory()->forTenant($tenant->id)->admin()->create(['name' => 'Admin Rahasia']);
+    $superAdmin = User::factory()->superAdmin()->create(['name' => 'Superadmin Pengawas']);
+
+    // Log by tenant admin
+    TenantContext::set($tenant->id);
+    $tenantLog = activity('akun')
+        ->causedBy($tenantAdmin)
+        ->log('Aktivitas oleh admin tenant');
+
+    // Log in this tenant but caused by super admin (e.g. direct action)
+    $superAdminInTenantLog = activity('user')
+        ->causedBy($superAdmin)
+        ->log('Aktivitas sensitif oleh super admin di tenant');
+
+    // Platform log
+    TenantContext::forget();
+    $platformLog = activity('platform')
+        ->causedBy($superAdmin)
+        ->log('Aktivitas platform super admin');
+
+    // Tenant admin visits /audit-logs
+    $response = $this->actingAs($tenantAdmin)
+        ->get('/audit-logs')
+        ->assertOk();
+
+    // Tenant admin sees their own activity
+    $response->assertSee('Aktivitas oleh admin tenant');
+
+    // Tenant admin CANNOT see superadmin activity
+    $response->assertDontSee('Aktivitas sensitif oleh super admin di tenant');
+    $response->assertDontSee('Aktivitas platform super admin');
+    $response->assertDontSee('Superadmin Pengawas');
+
+    // Tenant admin attempting direct access to superadmin action log returns 404
+    $this->actingAs($tenantAdmin)
+        ->get("/audit-logs/{$superAdminInTenantLog->id}")
+        ->assertNotFound();
+
+    // Tenant admin attempting direct access to platform log returns 404
+    $this->actingAs($tenantAdmin)
+        ->get("/audit-logs/{$platformLog->id}")
+        ->assertNotFound();
+
+    // Tenant admin can view normal tenant log
+    $this->actingAs($tenantAdmin)
+        ->get("/audit-logs/{$tenantLog->id}")
+        ->assertOk()
+        ->assertSee('Aktivitas oleh admin tenant');
+});
+
+test('tenant audit log dropdown filters do not leak super admin or platform module', function () {
+    $tenant = Tenant::create(['name' => 'Filter Tenant', 'slug' => 'filter-tenant', 'is_active' => true]);
+    $tenantAdmin = User::factory()->forTenant($tenant->id)->admin()->create(['name' => 'Budi Tenant']);
+    $superAdmin = User::factory()->superAdmin()->create(['name' => 'Dewasa Superadmin']);
+
+    activity('platform')
+        ->causedBy($superAdmin)
+        ->log('Platform setup');
+
+    TenantContext::set($tenant->id);
+    activity('jurnal')
+        ->causedBy($tenantAdmin)
+        ->log('Jurnal umum dibuat');
+    TenantContext::forget();
+
+    $response = $this->actingAs($tenantAdmin)
+        ->get('/audit-logs')
+        ->assertOk();
+
+    $response->assertSee('Budi Tenant');
+    $response->assertDontSee('Dewasa Superadmin');
+    $response->assertDontSee('<option value="platform">', false);
 });
