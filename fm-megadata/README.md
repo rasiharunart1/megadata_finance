@@ -53,7 +53,7 @@ php artisan key:generate
 #   DB_PASSWORD=...
 
 php artisan migrate
-php artisan db:seed          # users + tax rates + template jurnal
+php artisan db:seed          # hanya akun master platform (super_admin)
 
 npm run dev                   # atau: npm run build
 php artisan serve
@@ -67,22 +67,21 @@ php artisan db:seed --class=DevExcelSeeder
 
 ## Akun Default (SEEDER)
 
-Password akun seeding diambil dari environment variable. Pada **production**,
-password **wajib** di-set eksplisit (seeder akan gagal jika dibiarkan kosong);
-pada local/development, boleh dikosongkan dan akan memakai default dev di bawah.
+Seeder default hanya membuat **satu akun master platform** (super_admin, tanpa
+tenant). Akun admin/operator tenant dibuat saat onboarding tenant baru via
+halaman Platform → Tenants. Password diambil dari environment variable. Pada
+**production**, password **wajib** di-set eksplisit (seeder akan gagal jika
+dibiarkan kosong); pada local/development, boleh dikosongkan dan akan memakai
+default dev di bawah.
 
 | Role | Email | Env Password | Default dev |
 |---|---|---|---|
-| Super Admin SaaS | master@megadata.local | `SEED_PASSWORD_SUPER_ADMIN` | `Megadata#2025!SuperAdmin` |
-| Admin Keuangan | admin@megadata.local | `SEED_PASSWORD_ADMIN` | `Megadata#2025!Admin` |
-| Operator | operator@megadata.local | `SEED_PASSWORD_OPERATOR` | `Megadata#2025!Operator` |
+| Super Admin SaaS (master platform) | master@megadata.local | `SEED_PASSWORD_SUPER_ADMIN` | `Megadata#2025!SuperAdmin` |
 
 Sebelum deploy production, set di `.env`:
 
 ```bash
 SEED_PASSWORD_SUPER_ADMIN="<string-acak-kuat>"
-SEED_PASSWORD_ADMIN="<string-acak-kuat>"
-SEED_PASSWORD_OPERATOR="<string-acak-kuat>"
 ```
 
 ## Testing

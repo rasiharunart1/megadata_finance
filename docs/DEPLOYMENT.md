@@ -54,27 +54,29 @@ npm install && npm run build
 # 6. Migrate database
 php artisan migrate --force
 
-# 7. Buat user awal + konfigurasi dasar
+# 7. Buat akun master platform
 php artisan db:seed --force
-#    (UsersSeeder + TaxRatesBaseSeeder + JournalTemplatesSeeder)
+#    (UsersSeeder — hanya 1 akun super_admin master@megadata.local;
+#     tarif pajak, template jurnal, CoA, dan user tenant dibuat per-tenant
+#     saat onboarding, bukan lewat seeder platform)
 ```
 
 ## 3. User Default (WAJIB diganti setelah login pertama!)
 
+Seeder hanya membuat **satu akun master platform**:
+
 | Role | Email | Password |
 |---|---|---|
-| Master Admin | master@megadata.local | Megadata#2025!Master |
-| Super Admin | superadmin@megadata.local | Megadata#2025!SuperAdmin |
-| Admin Keuangan | admin@megadata.local | Megadata#2025!Admin |
-| Operator | operator@megadata.local | Megadata#2025!Operator |
+| Super Admin SaaS (master platform) | master@megadata.local | dari `SEED_PASSWORD_SUPER_ADMIN` (wajib di-set di `.env` production; default dev: `Megadata#2025!SuperAdmin`) |
 
-Master admin (level platform SaaS) tidak terikat tenant; 3 role lain milik tenant MEGADATA (dibuat otomatis oleh seeder).
+Akun ini tidak terikat tenant dan mengelola seluruh platform. Akun tenant
+(admin/operator) dibuat saat onboarding tenant baru atau oleh admin tenant
+melalui menu **Manajemen User** — tidak di-seed.
 
 Segera setelah deploy:
 1. Login sebagai master admin → ganti password akun master.
-2. Login sebagai super admin → menu **Manajemen User** → ganti password semua akun default.
-3. Nonaktifkan akun operator default jika belum dipakai.
-4. Buat akun asli untuk tiap karyawan dengan role yang sesuai.
+2. Buat tenant pertama via **Platform → Tenants → Create** (admin tenant
+   dibuat otomatis saat onboarding).
 
 ## 4. SaaS Multi-Tenant
 
@@ -138,7 +140,7 @@ php artisan migrate:fresh --force
 php artisan db:seed --force
 ```
 
-Data user (4 akun default) + rate pajak + template dibuat ulang, semua data keuangan kosong.
+Data user (akun master platform) dibuat ulang, semua data keuangan kosong.
 
 ## 8. API Mobile
 
