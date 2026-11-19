@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\PlatformSetting;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Proses konsol (migrate, queue, schedule, arsip) tepercaya: boleh lintas perusahaan bila RLS aktif.
+        if ($this->app->runningInConsole()) {
+            TenantContext::allowPlatformAccess(true);
+        }
+
         Gate::define('admin', fn (User $user) => $user->isAdmin());
         Gate::define('super_admin', fn (User $user) => $user->isSuperAdmin());
 
@@ -38,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
                     $tenant = $user->tenant;
                 } elseif ($user->isSuperAdmin() && session()->has('tenant_context_id')) {
                     $tenantId = session()->get('tenant_context_id');
-                    $tenant = is_numeric($tenantId) ? \App\Models\Tenant::find((int) $tenantId) : null;
+                    $tenant = is_numeric($tenantId) ? Tenant::find((int) $tenantId) : null;
                 }
             }
 

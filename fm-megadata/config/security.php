@@ -28,6 +28,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Row Level Security PostgreSQL
+    |--------------------------------------------------------------------------
+    |
+    | Lapis kedua isolasi antar perusahaan di tingkat database. RLS_ENABLED=true membuat aplikasi
+    | mengirim konteks perusahaan ke database di setiap request; kebijakan sendiri dipasang dengan
+    | `php artisan rls:enable`. Efektif hanya bila aplikasi terhubung memakai role database yang BUKAN
+    | superuser dan tanpa BYPASSRLS (lihat tools/ops/postgres-roles.sql). Tabel `users` dikecualikan
+    | karena dibaca sebelum konteks perusahaan diketahui (proses login).
+    |
+    */
+
+    'rls' => [
+        'enabled' => (bool) env('RLS_ENABLED', false),
+        'excluded_tables' => ['users'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Autentikasi dua faktor (TOTP)
     |--------------------------------------------------------------------------
     |

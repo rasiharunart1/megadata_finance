@@ -20,14 +20,31 @@ class SetTenantContext
         $user = $request->user();
 
         if ($user?->isSuperAdmin() && $user->tenant_id === null) {
+            // Super Admin SaaS: boleh lintas perusahaan di platform mode (RLS bypass),
+            // tetapi terkunci ke satu perusahaan saat sedang "masuk" ke perusahaan itu.
+            TenantContext::allowPlatformAccess(true);
             $tenantId = $request->session()->get('tenant_context_id');
             TenantContext::set(is_numeric($tenantId) ? (int) $tenantId : null);
         } elseif ($user?->tenant_id) {
+            TenantContext::allowPlatformAccess(false);
             TenantContext::set((int) $user->tenant_id);
         } else {
+            // Tamu atau pengguna tanpa perusahaan: tanpa konteks, database menolak baris bertenant.
+            TenantContext::allowPlatformAccess(false);
             TenantContext::set(null);
         }
 
         return $next($request);
+    }
+
+    /**
+     * Setelah respons terkirim, kembalikan koneksi ke kondisi aman agar konteks tidak terbawa
+     * ke request berikutnya (koneksi persisten / pooling).
+     */
+    public function terminate(Request $request, Response $response): void
+    {
+        if (config('security.rls.enabled')) {
+            TenantContext::reset();
+        }
     }
 }
