@@ -11,7 +11,7 @@
                 <button type="button" x-data @click="$dispatch('open-modal', 'reset-tenant')" class="btn-secondary !py-2 !px-4 text-[13px] text-rose-600">Reset Data</button>
                 <form method="POST" action="{{ route('platform.tenants.switch', $tenant) }}">
                     @csrf
-                    <button type="submit" class="btn-primary !py-2 !px-4 text-[13px]">Kelola Tenant Ini</button>
+                    <button type="submit" class="btn-primary !py-2 !px-4 text-[13px]">Kelola Perusahaan Ini</button>
                 </form>
             </div>
         </div>
@@ -42,7 +42,7 @@
         @endif
 
         <div class="card p-4 sm:p-5">
-            <h3 class="text-[15px] font-semibold text-brand-950 mb-3">User Tenant</h3>
+            <h3 class="text-[15px] font-semibold text-brand-950 mb-3">User Perusahaan</h3>
             <div class="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
                 <table class="table-spread w-full text-[13px]">
                     <thead>
@@ -70,29 +70,29 @@
         </div>
     </div>
 
-    <x-form-modal name="reset-tenant" title="Reset Data Tenant" maxWidth="2xl">
+    <x-form-modal name="reset-tenant" title="Reset Data Perusahaan" maxWidth="2xl">
         <form method="POST" action="{{ route('platform.tenants.reset', $tenant) }}" class="space-y-4" onsubmit="return confirm('PERINGATAN: Semua data tenant akan dihapus dan di-reset ke kondisi awal. Backup JSON otomatis dibuat lebih dulu. Lanjutkan?')">
             @csrf
 
             <div class="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 p-3.5 text-[13px] text-rose-700 dark:text-rose-300 space-y-1.5">
-                <p class="font-semibold">Tindakan ini menghapus SEMUA data tenant:</p>
+                <p class="font-semibold">Tindakan ini menghapus SEMUA data perusahaan:</p>
                 <ul class="list-disc pl-5 space-y-0.5">
                     <li>Seluruh jurnal, aset, rekonsiliasi, dan penyesuaian</li>
-                    <li>Semua user tenant (termasuk super admin saat ini)</li>
+                    <li>Semua user perusahaan (termasuk super admin saat ini)</li>
                     <li>Chart of Accounts, tarif pajak, template jurnal, dan periode</li>
                 </ul>
                 <p class="pt-1">Backup JSON dibuat <span class="font-semibold">otomatis sebelum reset</span> dan bisa diunduh kapan saja. Data di-reset tidak bisa dikembalikan kecuali dari backup.</p>
             </div>
 
             <div>
-                <label for="reset-confirm-name" class="form-label">Ketik nama tenant untuk konfirmasi</label>
+                <label for="reset-confirm-name" class="form-label">Ketik nama perusahaan untuk konfirmasi</label>
                 <input id="reset-confirm-name" name="confirm_name" type="text" placeholder="{{ $tenant->name }}" class="form-input @error('confirm_name') input-error @enderror" required autocomplete="off">
                 @error('confirm_name')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 
             <div class="soft-divider"></div>
 
-            <p class="text-[13px] text-[#6B7A90]">Karena semua user tenant ikut terhapus, tentukan kredensial <span class="font-semibold">super admin baru</span> untuk login setelah reset:</p>
+            <p class="text-[13px] text-[#6B7A90]">Karena semua user perusahaan ikut terhapus, tentukan kredensial <span class="font-semibold">super admin baru</span> untuk login setelah reset:</p>
 
             <div>
                 <label for="reset-admin-name" class="form-label">Nama Super Admin Baru</label>

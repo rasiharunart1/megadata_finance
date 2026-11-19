@@ -1,8 +1,8 @@
 <x-app-layout>
     <div class="max-w-2xl mx-auto space-y-4">
         <div>
-            <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Branding Tenant</h2>
-            <p class="text-sm text-slate-500">Atur nama perusahaan dan logo yang tampil di seluruh halaman tenant Anda.</p>
+            <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Profil Perusahaan</h2>
+            <p class="text-sm text-slate-500">Atur nama, alamat, lokasi peta, kontak, dan logo perusahaan Anda.</p>
         </div>
 
         <form method="POST" action="{{ route('settings.branding') }}" enctype="multipart/form-data" class="card p-5 space-y-5">
@@ -14,6 +14,21 @@
                                 <input id="company_name" name="company_name" type="text" value="{{ old('company_name', $tenant->company_name) }}" class="input @error('company_name') border-rose-500 @enderror" placeholder="Contoh: PT Maju Bersama Finance">
                 <p class="text-xs text-slate-400 mt-1">Kosongkan untuk memakai nama bawaan "MEGADATA".</p>
                                 @error('company_name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+
+            @include('partials.company-location-fields', ['company' => $tenant, 'variant' => 'app'])
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="contact_email" class="label">Email Perusahaan</label>
+                    <input id="contact_email" name="contact_email" type="email" value="{{ old('contact_email', $tenant->contact_email) }}" class="input @error('contact_email') border-rose-500 @enderror">
+                    @error('contact_email')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="contact_phone" class="label">Telepon</label>
+                    <input id="contact_phone" name="contact_phone" type="text" value="{{ old('contact_phone', $tenant->contact_phone) }}" class="input @error('contact_phone') border-rose-500 @enderror">
+                    @error('contact_phone')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                </div>
             </div>
 
             <div>

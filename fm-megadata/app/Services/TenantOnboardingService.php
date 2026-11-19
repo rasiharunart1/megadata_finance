@@ -27,6 +27,10 @@ class TenantOnboardingService
             $tenant = Tenant::create([
                 'name' => $data['name'],
                 'company_name' => $data['company_name'] ?? null,
+                'address' => $data['address'] ?? null,
+                'city' => $data['city'] ?? null,
+                'latitude' => $data['latitude'] ?? null,
+                'longitude' => $data['longitude'] ?? null,
                 'slug' => $data['slug'] ?? Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
                 'plan_id' => $data['plan_id'] ?? Plan::where('slug', 'trial')->value('id'),
                 'is_active' => true,

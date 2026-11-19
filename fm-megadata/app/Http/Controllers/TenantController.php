@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Plan;
 use App\Models\Tenant;
-use App\Services\TenantOnboardingService;
+use App\Services\PlanLimitService;
 use App\Services\TenantBackupService;
+use App\Services\TenantOnboardingService;
 use App\Services\TenantResetService;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,34 +43,38 @@ class TenantController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-                    'company_name' => ['nullable', 'string', 'max:255'],
-                    'slug' => ['nullable', 'string', 'max:255', 'unique:tenants,slug'],
-                    'plan_id' => ['nullable', 'exists:plans,id'],
-                    'trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
-                    'contact_email' => ['nullable', 'email', 'max:255'],
-                    'contact_phone' => ['nullable', 'string', 'max:50'],
-                    'notes' => ['nullable', 'string', 'max:2000'],
-                    'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
-                    'admin_name' => ['required', 'string', 'max:255'],
-                    'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
-                    'admin_password' => ['required', 'string', 'min:8'],
-                ]);
+            'company_name' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:tenants,slug'],
+            'plan_id' => ['nullable', 'exists:plans,id'],
+            'trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'admin_name' => ['required', 'string', 'max:255'],
+            'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'admin_password' => ['required', 'string', 'min:8'],
+        ]);
 
-                $tenant = app(TenantOnboardingService::class)->createTenant($validated);
+        $tenant = app(TenantOnboardingService::class)->createTenant($validated);
 
-                activity('platform')
-                    ->performedOn($tenant)
-                    ->withProperties(['tenant_name' => $tenant->name, 'plan' => $tenant->plan?->name])
-                    ->log('Tenant dibuat: '.$tenant->name);
+        activity('platform')
+            ->performedOn($tenant)
+            ->withProperties(['tenant_name' => $tenant->name, 'plan' => $tenant->plan?->name])
+            ->log('Tenant dibuat: '.$tenant->name);
 
-                return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan admin, CoA, dan periode awal.");
+        return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan admin, CoA, dan periode awal.");
     }
 
     public function show(Tenant $tenant): View
     {
         $tenant->load('plan', 'users');
 
-        $limitService = app(\App\Services\PlanLimitService::class);
+        $limitService = app(PlanLimitService::class);
 
         $usage = [
             'users' => $limitService->userUsage($tenant),
@@ -93,6 +99,10 @@ class TenantController extends Controller
             'plan_id' => ['nullable', 'exists:plans,id'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:50'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
@@ -119,7 +129,7 @@ class TenantController extends Controller
 
     public function exit(Request $request): RedirectResponse
     {
-        $tenant = \App\Support\TenantContext::tenant();
+        $tenant = TenantContext::tenant();
 
         $request->session()->forget('tenant_context_id');
 
@@ -162,7 +172,7 @@ class TenantController extends Controller
         $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
         $activate = $validated['action'] === 'activate';
 
-        [$updated, $skipped] = \DB::transaction(function () use ($ids, $activate, $request) {
+        [$updated, $skipped] = \DB::transaction(function () use ($ids, $activate) {
             $updated = 0;
             $skipped = 0;
             $tenants = Tenant::whereIn('id', $ids)->lockForUpdate()->get();
@@ -170,6 +180,7 @@ class TenantController extends Controller
             foreach ($tenants as $tenant) {
                 if ($tenant->is_active === $activate) {
                     $skipped++;
+
                     continue;
                 }
 

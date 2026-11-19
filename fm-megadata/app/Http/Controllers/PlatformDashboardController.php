@@ -25,12 +25,23 @@ class PlatformDashboardController extends Controller
             'mrr' => (float) $tenants->where('is_active', true)->sum(fn ($t) => (float) $t->plan?->price_monthly),
         ];
 
-                    $recentTenants = Tenant::with(['plan', 'users' => fn ($q) => $q->where('role', '!=', 'super_admin')])
-                        ->withCount(['users' => fn ($q) => $q->where('role', '!=', 'super_admin'), 'journals'])
+        $recentTenants = Tenant::with(['plan', 'users' => fn ($q) => $q->where('role', '!=', 'super_admin')])
+            ->withCount(['users' => fn ($q) => $q->where('role', '!=', 'super_admin'), 'journals'])
             ->orderByDesc('created_at')
             ->limit(8)
             ->get();
 
-        return view('platform.dashboard', compact('tenants', 'plans', 'stats', 'recentTenants'));
+        $mapCompanies = $tenants->filter(fn (Tenant $t) => $t->hasLocation())->map(fn (Tenant $t) => [
+            'id' => $t->id,
+            'name' => $t->brandName() !== 'MEGADATA' ? $t->brandName() : $t->name,
+            'address' => $t->address,
+            'city' => $t->city,
+            'latitude' => $t->latitude,
+            'longitude' => $t->longitude,
+            'is_active' => (bool) $t->is_active,
+            'url' => route('platform.tenants.show', $t),
+        ]);
+
+        return view('platform.dashboard', compact('tenants', 'plans', 'stats', 'recentTenants', 'mapCompanies'));
     }
 }

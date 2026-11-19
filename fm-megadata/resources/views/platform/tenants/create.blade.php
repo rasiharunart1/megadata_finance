@@ -1,26 +1,28 @@
 <x-platform-layout>
     <div class="max-w-2xl mx-auto space-y-4">
         <div>
-            <h2 class="text-lg font-semibold text-brand-950">Tenant Baru</h2>
+            <h2 class="text-lg font-semibold text-brand-950">Perusahaan Baru</h2>
             <p class="text-[13px] text-[#6B7A90]">Onboarding otomatis: super admin, CoA, PPN, template jurnal, dan periode berjalan akan dibuat.</p>
         </div>
 
         <form method="POST" action="{{ route('platform.tenants.store') }}" enctype="multipart/form-data" class="card p-5 space-y-4">
             @csrf
             <div>
-                <label for="name" class="form-label">Nama Tenant</label>
+                <label for="name" class="form-label">Nama Perusahaan</label>
                 <input id="name" name="name" type="text" value="{{ old('name') }}" class="form-input @error('name') input-error @enderror" required autofocus>
                 @error('name')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 
             <div>
                         <label for="company_name" class="form-label">Nama Perusahaan (opsional)</label>
-                        <input id="company_name" name="company_name" type="text" value="{{ old('company_name') }}" class="form-input @error('company_name') input-error @enderror" placeholder="Nama brand yang tampil di UI tenant">
+                        <input id="company_name" name="company_name" type="text" value="{{ old('company_name') }}" class="form-input @error('company_name') input-error @enderror" placeholder="Nama brand yang tampil di UI perusahaan">
                         @error('company_name')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
+                    @include('partials.company-location-fields', ['company' => null, 'variant' => 'platform'])
+
                     <div>
-                        <label for="logo" class="form-label">Logo Tenant (opsional)</label>
+                        <label for="logo" class="form-label">Logo Perusahaan (opsional)</label>
                         <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="form-input @error('logo') input-error @enderror">
                         <p class="text-[12px] text-[#6B7A90] mt-1">JPG/PNG/WebP/SVG, maks 2 MB.</p>
                         @error('logo')<p class="form-error">{{ $message }}</p>@enderror
@@ -70,7 +72,7 @@
 
             <div class="flex items-center justify-end gap-2 pt-2">
                 <a href="{{ route('platform.tenants.index') }}" class="btn-secondary !py-2 !px-4 text-[13px]">Batal</a>
-                <button type="submit" class="btn-primary !py-2 !px-4 text-[13px]">Buat Tenant</button>
+                <button type="submit" class="btn-primary !py-2 !px-4 text-[13px]">Buat Perusahaan</button>
             </div>
         </form>
     </div>

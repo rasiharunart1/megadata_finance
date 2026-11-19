@@ -17,7 +17,7 @@
 
         @if($bulkTenants !== null && $bulkTenants->isNotEmpty())
             <div class="max-w-xs">
-                <label for="{{ $bulkTenantSelectId }}" class="label">Tenant</label>
+                <label for="{{ $bulkTenantSelectId }}" class="label">Perusahaan</label>
                 <select id="{{ $bulkTenantSelectId }}" class="input">
                     @foreach($bulkTenants as $tenant)
                         <option value="{{ $tenant->id }}" @selected((string) ($bulkSelectedTenantId ?? null) === (string) $tenant->id)>{{ $tenant->name }}</option>

@@ -16,6 +16,8 @@ class SecurityHeaders
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
+        // Data keuangan perusahaan bersifat privat: jangan diindeks mesin pencari (HTML, PDF, Excel, JSON).
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');

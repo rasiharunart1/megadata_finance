@@ -21,7 +21,7 @@
                             <th class="text-right">Maks Jurnal/Bulan</th>
                             <th class="text-right">Harga/Bulan</th>
                             <th class="text-left">Status</th>
-                            <th class="text-right">Tenant</th>
+                            <th class="text-right">Perusahaan</th>
                             <th class="text-right">Aksi</th>
                         </tr>
                     </thead>

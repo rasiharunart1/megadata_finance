@@ -36,6 +36,22 @@
                         @endforeach
                     </select>
                 </div>
+                <div>
+                    <label class="label" for="role">Role</label>
+                    <select id="role" name="role" class="input w-36">
+                        <option value="">Semua</option>
+                        <option value="admin" @selected(request('role') === 'admin')>Admin</option>
+                        <option value="owner" @selected(request('role') === 'owner')>Owner</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label" for="date_from">Dari Waktu</label>
+                    <input id="date_from" name="date_from" type="datetime-local" value="{{ request('date_from') }}" class="input w-52">
+                </div>
+                <div>
+                    <label class="label" for="date_to">Sampai Waktu</label>
+                    <input id="date_to" name="date_to" type="datetime-local" value="{{ request('date_to') }}" class="input w-52">
+                </div>
                 <div class="flex items-end">
                     <button type="submit" class="btn-primary">Filter</button>
                 </div>

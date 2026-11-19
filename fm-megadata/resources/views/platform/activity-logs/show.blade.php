@@ -1,4 +1,4 @@
-<x-platform-layout :title="'Detail Log Platform & Tenant'">
+<x-platform-layout :title="'Detail Log Platform & Perusahaan'">
     <div class="space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
@@ -24,7 +24,7 @@
                     </dd>
                 </div>
                 <div class="flex flex-col sm:flex-row py-3">
-                    <dt class="w-48 font-medium text-[#6B7A90] dark:text-slate-400">Scope / Tenant</dt>
+                    <dt class="w-48 font-medium text-[#6B7A90] dark:text-slate-400">Scope / Perusahaan</dt>
                     <dd>
                         @if (is_null($activity->tenant_id))
                             <span class="chip !text-[11px] text-blue-700 bg-blue-100/70 dark:text-blue-300 dark:bg-blue-900/30">
@@ -37,7 +37,7 @@
                                 </span>
                                 @if ($activity->tenant)
                                     <a href="{{ route('platform.tenants.show', $activity->tenant) }}" class="text-[12px] text-brand-800 hover:underline">
-                                        Lihat Tenant &rarr;
+                                        Lihat Perusahaan &rarr;
                                     </a>
                                 @endif
                             </div>

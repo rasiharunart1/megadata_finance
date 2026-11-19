@@ -1,10 +1,10 @@
-<x-platform-layout :title="'Log Aktivitas Platform & Tenant'">
+<x-platform-layout :title="'Log Aktivitas Platform & Perusahaan'">
     <div class="space-y-6">
         <!-- Header -->
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-semibold text-brand-950 dark:text-slate-100">Log Aktivitas Platform &amp; Tenant</h2>
-                <p class="text-[13px] text-[#6B7A90] dark:text-slate-400">Pusat monitoring dan audit trail untuk seluruh aktivitas di tingkat SaaS Platform dan seluruh Tenant.</p>
+                <h2 class="text-lg font-semibold text-brand-950 dark:text-slate-100">Log Aktivitas Platform &amp; Perusahaan</h2>
+                <p class="text-[13px] text-[#6B7A90] dark:text-slate-400">Pusat monitoring dan audit trail untuk seluruh aktivitas di tingkat SaaS Platform dan seluruh Perusahaan.</p>
             </div>
         </div>
 
@@ -21,7 +21,7 @@
                 <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas sistem &amp; superadmin</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Tenant</div>
+                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Perusahaan</div>
                 <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950 dark:text-slate-100">{{ number_format($stats['tenant'], 0, ',', '.') }}</div>
                 <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas admin &amp; owner perusahaan</div>
             </div>
@@ -35,14 +35,14 @@
         <!-- Filter Card -->
         <div class="card p-4 sm:p-5">
             <form method="GET" action="{{ route('platform.activity-logs.index') }}" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
                     <!-- Scope / Tenant -->
                     <div>
-                        <label class="label text-[12px]" for="tenant_filter">Scope / Tenant</label>
+                        <label class="label text-[12px]" for="tenant_filter">Scope / Perusahaan</label>
                         <select id="tenant_filter" name="tenant_filter" class="input text-[13px] w-full">
                             <option value="">Semua Scope</option>
                             <option value="platform" @selected(request('tenant_filter') === 'platform')>&bull; Platform SaaS Saja</option>
-                            <option value="all_tenants" @selected(request('tenant_filter') === 'all_tenants')>&bull; Semua Tenant Saja</option>
+                            <option value="all_tenants" @selected(request('tenant_filter') === 'all_tenants')>&bull; Semua Perusahaan Saja</option>
                             @if ($tenants->isNotEmpty())
                             <optgroup label="Tenant Tertentu">
                                 @foreach ($tenants as $t)
@@ -90,16 +90,27 @@
                         </select>
                     </div>
 
+                    <!-- Role -->
+                    <div>
+                        <label class="label text-[12px]" for="role">Role Pengguna</label>
+                        <select id="role" name="role" class="input text-[13px] w-full">
+                            <option value="">Semua Role</option>
+                            <option value="super_admin" @selected(request('role') === 'super_admin')>Super Admin SaaS</option>
+                            <option value="admin" @selected(request('role') === 'admin')>Admin</option>
+                            <option value="owner" @selected(request('role') === 'owner')>Owner</option>
+                        </select>
+                    </div>
+
                     <!-- Dari Tanggal -->
                     <div>
-                        <label class="label text-[12px]" for="date_from">Dari Tanggal</label>
-                        <input type="date" id="date_from" name="date_from" value="{{ request('date_from') }}" class="input text-[13px] w-full">
+                        <label class="label text-[12px]" for="date_from">Dari Waktu</label>
+                        <input type="datetime-local" id="date_from" name="date_from" value="{{ request('date_from') }}" class="input text-[13px] w-full">
                     </div>
 
                     <!-- Sampai Tanggal -->
                     <div>
-                        <label class="label text-[12px]" for="date_to">Sampai Tanggal</label>
-                        <input type="date" id="date_to" name="date_to" value="{{ request('date_to') }}" class="input text-[13px] w-full">
+                        <label class="label text-[12px]" for="date_to">Sampai Waktu</label>
+                        <input type="datetime-local" id="date_to" name="date_to" value="{{ request('date_to') }}" class="input text-[13px] w-full">
                     </div>
                 </div>
 
@@ -126,7 +137,7 @@
                         <tr>
                             <th class="w-12 text-left">#</th>
                             <th class="text-left">Waktu</th>
-                            <th class="text-left">Scope / Tenant</th>
+                            <th class="text-left">Scope / Perusahaan</th>
                             <th class="text-left">Modul</th>
                             <th class="text-left">Event</th>
                             <th class="text-left">Aktor / Pengguna</th>

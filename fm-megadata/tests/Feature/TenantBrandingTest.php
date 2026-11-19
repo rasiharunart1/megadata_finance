@@ -22,11 +22,11 @@ beforeEach(function () {
     $this->superAdmin = User::factory()->superAdmin()->create();
 });
 
-test('admin tenant can view branding page', function () {
+test('admin perusahaan can view company profile page', function () {
     $this->actingAs($this->admin)
         ->get('/settings/branding')
         ->assertOk()
-        ->assertSee('Branding Tenant');
+        ->assertSee('Profil Perusahaan');
 });
 
 test('admin tenant can update company name', function () {

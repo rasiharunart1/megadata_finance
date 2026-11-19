@@ -2,12 +2,12 @@
     <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-semibold text-brand-950">Daftar Tenant</h2>
-                <p class="text-[13px] text-[#6B7A90]">{{ $tenants->total() }} tenant terdaftar</p>
+                <h2 class="text-lg font-semibold text-brand-950">Daftar Perusahaan</h2>
+                <p class="text-[13px] text-[#6B7A90]">{{ $tenants->total() }} perusahaan terdaftar</p>
             </div>
             <a href="{{ route('platform.tenants.create') }}" class="btn-primary !py-2 !px-4 text-[13px]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                Tenant Baru
+                Perusahaan Baru
             </a>
         </div>
 
@@ -16,8 +16,8 @@
                 <table class="table-spread w-full text-[13px]">
                     <thead>
                         <tr>
-                            <th class="w-8"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua tenant"></th>
-                            <th class="text-left">Tenant</th>
+                            <th class="w-8"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua perusahaan"></th>
+                            <th class="text-left">Perusahaan</th>
                             <th class="text-left">Paket</th>
                             <th class="text-left">Status</th>
                             <th class="text-right">User</th>
@@ -49,7 +49,7 @@
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a href="{{ route('platform.tenants.edit', $t) }}" class="btn-secondary !py-1 !px-2.5 text-[12px]">Edit</a>
                                     @if ($t->is_active)
-                                    <form method="POST" action="{{ route('platform.tenants.suspend', $t) }}" onsubmit="return confirm('Suspend tenant {{ $t->name }}? User tenant tidak bisa login.')">
+                                    <form method="POST" action="{{ route('platform.tenants.suspend', $t) }}" onsubmit="return confirm('Suspend tenant {{ $t->name }}? User perusahaan tidak bisa login.')">
                                         @csrf
                                         <button type="submit" class="btn-secondary !py-1 !px-2.5 text-[12px] text-rose-600">Suspend</button>
                                     </form>
@@ -63,7 +63,7 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="8" class="text-center text-[#8B99AC] py-6">Belum ada tenant.</td></tr>
+                        <tr><td colspan="8" class="text-center text-[#8B99AC] py-6">Belum ada perusahaan.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

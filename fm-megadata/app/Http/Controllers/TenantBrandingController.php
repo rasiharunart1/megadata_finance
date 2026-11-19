@@ -11,8 +11,8 @@ use Illuminate\Validation\Rules\File;
 use Illuminate\View\View;
 
 /**
- * Pengaturan branding tenant (admin tenant saja):
- * nama perusahaan + logo yang dipakai dinamis di seluruh UI tenant.
+ * Profil perusahaan (admin saja): nama, alamat, koordinat peta, kontak, dan logo
+ * yang dipakai dinamis di seluruh UI perusahaan.
  */
 class TenantBrandingController extends Controller
 {
@@ -29,6 +29,12 @@ class TenantBrandingController extends Controller
 
         $validated = $request->validate([
             'company_name' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
             'logo' => [
                 'nullable',
                 File::image()
@@ -38,7 +44,15 @@ class TenantBrandingController extends Controller
             'remove_logo' => ['nullable', 'boolean'],
         ]);
 
-        $data = ['company_name' => $validated['company_name'] ?? null];
+        $data = [
+            'company_name' => $validated['company_name'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'latitude' => $validated['latitude'] ?? null,
+            'longitude' => $validated['longitude'] ?? null,
+            'contact_email' => $validated['contact_email'] ?? null,
+            'contact_phone' => $validated['contact_phone'] ?? null,
+        ];
 
         if ($request->boolean('remove_logo')) {
             $this->deleteLogo($tenant);
@@ -54,11 +68,11 @@ class TenantBrandingController extends Controller
             ->performedOn($tenant)
             ->causedBy($request->user())
             ->withProperties(['changes' => $tenant->getChanges()])
-            ->log('Branding tenant diperbarui: '.$tenant->brandName());
+            ->log('Profil perusahaan diperbarui: '.$tenant->brandName());
 
         return redirect()
             ->route('settings.branding')
-            ->with('success', 'Branding tenant berhasil diperbarui.');
+            ->with('success', 'Profil perusahaan berhasil diperbarui.');
     }
 
     protected function resolveTenant(): Tenant

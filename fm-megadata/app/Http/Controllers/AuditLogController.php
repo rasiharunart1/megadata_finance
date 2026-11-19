@@ -37,6 +37,12 @@ class AuditLogController extends Controller
             $query->where('causer_id', $request->input('causer'));
         }
 
+        if ($request->filled('role') && ($request->user()?->isSuperAdmin() || $request->input('role') !== 'super_admin')) {
+            $query->byCauserRole($request->input('role'));
+        }
+
+        $query->betweenTimestamps($request->input('date_from'), $request->input('date_to'));
+
         $logNamesQuery = Activity::distinct();
         if (! $request->user()?->isSuperAdmin()) {
             $logNamesQuery->where('log_name', '!=', 'platform');
@@ -76,4 +82,3 @@ class AuditLogController extends Controller
         return view('audit-logs.show', compact('activity'));
     }
 }
-

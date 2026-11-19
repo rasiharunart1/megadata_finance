@@ -51,13 +51,13 @@ class PlatformActivityLogController extends Controller
             $query->where('causer_id', $request->input('causer_id'));
         }
 
-        // Filter: Date Range
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->input('date_from'));
+        // Filter: Role pengguna
+        if ($request->filled('role')) {
+            $query->byCauserRole($request->input('role'));
         }
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->input('date_to'));
-        }
+
+        // Filter: Rentang waktu (tanggal atau tanggal-jam)
+        $query->betweenTimestamps($request->input('date_from'), $request->input('date_to'));
 
         // Filter: Search Keyword
         if ($request->filled('search')) {

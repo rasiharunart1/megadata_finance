@@ -179,8 +179,8 @@
 
                                 <div class="grid gap-3 sm:grid-cols-2 mt-4">
                                     @foreach ([
-                                        ['super_admin', 'Super Admin SaaS', 'Tingkat tertinggi (level platform). Mengelola seluruh tenant/pelanggan, paket langganan, dan dapat berpindah konteks antar tenant. Satu-satunya peran yang boleh self-approve jurnal.', ['Kelola tenant & paket', 'Pindah konteks tenant', 'Self-approve jurnal', 'Semua fitur tenant']],
-                                        ['admin', 'Admin', 'Pengelola tertinggi di dalam satu tenant. Mengelola user (admin & owner), pejabat TTD, branding tenant, dan seluruh fitur keuangan.', ['Manajemen user', 'Pejabat TTD', 'Branding tenant', 'Semua fitur keuangan']],
+                                        ['super_admin', 'Super Admin SaaS', 'Tingkat tertinggi (level platform). Mengelola seluruh perusahaan/pelanggan, paket langganan, dan dapat berpindah konteks antar perusahaan. Satu-satunya peran yang boleh self-approve jurnal.', ['Kelola perusahaan & paket', 'Pindah konteks perusahaan', 'Self-approve jurnal', 'Semua fitur perusahaan']],
+                                        ['admin', 'Admin', 'Pengelola tertinggi di dalam satu perusahaan. Mengelola user (admin & owner), pejabat TTD, branding perusahaan, dan seluruh fitur keuangan.', ['Manajemen user', 'Pejabat TTD', 'Branding perusahaan', 'Semua fitur keuangan']],
                                         ['owner', 'Owner', 'Pemilik perusahaan dengan akses hanya lihat: laporan, buku besar, log aktivitas, dan data master. Tidak dapat mengubah data apa pun.', ['Lihat semua laporan', 'Lihat buku besar & jurnal', 'Lihat log aktivitas', 'Ekspor data']],
                                     ] as $r)
                         <div class="card p-4">
@@ -383,9 +383,9 @@
             {{-- User --}}
             <x-docs-section id="user" :title="$sections['user']['title']" :icon="$sections['user']['icon']" :roles="['admin']">
                 <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
-                                <p>Admin tenant dapat mengelola pengguna di dalam tenant-nya: membuat akun admin/owner baru, mengubah peran, dan menonaktifkan akun.</p>
+                                <p>Admin perusahaan dapat mengelola pengguna di dalam perusahaan-nya: membuat akun admin/owner baru, mengubah peran, dan menonaktifkan akun.</p>
                     <div class="rounded-lg bg-surface border p-3 text-[13px]">
-                                    <strong>Aturan hierarki:</strong> Anda tidak dapat mengelola pengguna dengan peran lebih tinggi dari Anda. Sebagai Admin tenant, Anda dapat mengelola admin dan owner, tetapi bukan Super Admin SaaS.
+                                    <strong>Aturan hierarki:</strong> Anda tidak dapat mengelola pengguna dengan peran lebih tinggi dari Anda. Sebagai Admin perusahaan, Anda dapat mengelola admin dan owner, tetapi bukan Super Admin SaaS.
                     </div>
                 </div>
             </x-docs-section>
@@ -414,8 +414,8 @@
                     <p>Menu ini khusus untuk Super Admin SaaS (pengelola platform).</p>
                     <div class="grid gap-2 sm:grid-cols-2">
                         @foreach ([
-                            ['Dashboard Platform', 'Statistik seluruh tenant dan kesehatan sistem.'],
-                            ['Tenant', 'Kelola tenant/pelanggan: buat, aktifkan, nonaktifkan, dan pindah konteks.'],
+                            ['Dashboard Platform', 'Statistik seluruh perusahaan dan kesehatan sistem.'],
+                            ['Perusahaan', 'Kelola perusahaan/pelanggan: buat, aktifkan, nonaktifkan, dan pindah konteks.'],
                             ['Paket Langganan', 'Kelola paket berlangganan beserta fitur dan batasan tiap paket.'],
                         ] as $pf)
                             <div class="rounded-lg bg-surface p-3">
@@ -425,7 +425,7 @@
                         @endforeach
                     </div>
                     <div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-amber-800 text-[13px]">
-                        <strong>Konteks tenant:</strong> Saat Anda mengelola tenant tertentu, indikator nama tenant akan muncul di bilah atas. Semua menu keuangan beroperasi pada tenant tersebut.
+                        <strong>Konteks perusahaan:</strong> Saat Anda mengelola perusahaan tertentu, indikator nama perusahaan akan muncul di bilah atas. Semua menu keuangan beroperasi pada perusahaan tersebut.
                     </div>
                 </div>
             </x-docs-section>
@@ -445,8 +445,8 @@
                         <x-docs-section id="arsitektur" :title="$sections['arsitektur']['title']" :icon="$sections['arsitektur']['icon']">
                             <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
                                 <p>
-                                    Sistem dibangun sebagai aplikasi web <strong>Laravel multi-tenant</strong> dengan isolasi data per penyewa
-                                    (tenant). Diagram berikut memetakan komponen utama dan hubungan antar entitas.
+                                    Sistem dibangun sebagai aplikasi web <strong>Laravel multi-perusahaan</strong> dengan isolasi data per penyewa
+                                    (perusahaan). Diagram berikut memetakan komponen utama dan hubungan antar entitas.
                                 </p>
 
                                 <x-mermaid caption="Arsitektur Sistem — Web, Backend & Tenancy">
@@ -458,14 +458,14 @@
                 subgraph App["Laravel Application"]
                     direction TB
                     R["HTTP Routes + API v1"]
-                    MW["Middleware: Auth + Tenant + Role"]
+                    MW["Middleware: Auth + Perusahaan + Role"]
                     CTL["Controllers"]
                     SVC["Services: Tax · Closing · Depreciation"]
                     MDL["Eloquent Models + TenantScope"]
                 end
 
                 subgraph Data["Persistensi"]
-                    DB[("PostgreSQL (per-tenant)")]
+                    DB[("PostgreSQL (per-perusahaan)")]
                 end
 
                 UI -->|"HTTPS (web) / Sanctum token (mobile)"| R
@@ -475,12 +475,12 @@
 
                                 <x-mermaid caption="Relasi Entitas Utama (ERD ringkas)">
             erDiagram
-                TENANT ||--o{ USER : memiliki
-                TENANT ||--o{ PERIOD : memiliki
+                PERUSAHAAN ||--o{ USER : memiliki
+                PERUSAHAAN ||--o{ PERIOD : memiliki
                 PERIOD ||--o{ JOURNAL : mengelompokkan
                 JOURNAL ||--o{ JOURNAL_LINE : terdiri-dari
                 ACCOUNT ||--o{ JOURNAL_LINE : dikenai
-                TENANT ||--o{ ASSET : memiliki
+                PERUSAHAAN ||--o{ ASSET : memiliki
                 ASSET ||--o{ DEPRECIATION : disusutkan
                 USER ||--o{ ACTIVITY : mencatat
                                 </x-mermaid>
@@ -488,12 +488,12 @@
                                 <x-mermaid caption="Hierarki Peran (RBAC)">
                                             flowchart TB
                                                 SA["super_admin — Super Admin SaaS (platform)"]
-                                                AD["admin — Admin (tenant)"]
+                                                AD["admin — Admin (perusahaan)"]
                                                 OP["owner — Owner (hanya lihat)"]
 
                                                 SA --> AD --> OP
 
-                                                SA -.->|"mengelola seluruh tenant + self-approve"| SA
+                                                SA -.->|"mengelola seluruh perusahaan + self-approve"| SA
                                                 AD -.->|"kelola user, pejabat TTD, branding, master data"| AD
                                                 OP -.->|"input jurnal harian"| OP
                                                                 </x-mermaid>
@@ -613,8 +613,8 @@
                                 <p>Strategi keamanan diterapkan berlapis di seluruh lapisan aplikasi:</p>
                                 <div class="grid gap-2 sm:grid-cols-2">
                                     @foreach ([
-                                        ['Autentikasi', 'Hanya Super Admin SaaS yang bisa login pertama kali; semua user lain didaftarkan oleh admin tenant (tidak ada register publik).'],
-                                        ['Isolasi Tenant', 'Global scope TenantScope otomatis menyaring data berdasarkan tenant_id; middleware SetTenantContext memilih konteks aktif.'],
+                                        ['Autentikasi', 'Hanya Super Admin SaaS yang bisa login pertama kali; semua user lain didaftarkan oleh admin perusahaan (tidak ada register publik).'],
+                                        ['Isolasi Perusahaan', 'Global scope TenantScope otomatis menyaring data berdasarkan tenant_id; middleware SetTenantContext memilih konteks aktif.'],
                                                                                 ['Otorisasi Peran', 'EnsureRole menegakkan hierarki super_admin (platform SaaS) dan admin > owner untuk tiap perusahaan.'],
                                                                                 ['Maker-Checker', 'canSelfApprove() hanya terbuka untuk super_admin; jurnal harus disetujui pihak lain sebelum masuk laporan.'],
                                         ['Keseimbangan Jurnal', 'isBalanced() memanfaatkan bccomp(2) untuk presisi desimal tanpa kesalahan floating-point.'],
@@ -645,12 +645,12 @@
                 participant DB as PostgreSQL
 
                 M->>A: POST /api/v1/auth/token (kredensial)
-                A->>DB: verifikasi user + tenant aktif
+                A->>DB: verifikasi user + perusahaan aktif
                 DB-->>A: user valid
                 A-->>M: token (Bearer)
                 M->>A: GET /api/v1/reports/summary
                 A->>A: auth:sanctum + SetTenantContext
-                A->>DB: ambil data tenant aktif
+                A->>DB: ambil data perusahaan aktif
                 DB-->>A: data laporan
                 A-->>M: JSON
                                 </x-mermaid>
