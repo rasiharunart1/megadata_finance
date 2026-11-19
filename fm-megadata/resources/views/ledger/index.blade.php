@@ -4,8 +4,8 @@
 <x-app-layout :title="'Buku Besar'">
     <div class="space-y-6">
         <div>
-            <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Buku Besar</h1>
-            <p class="text-sm text-slate-500 mt-0.5">
+            <h1 class="page-title">Buku Besar</h1>
+            <p class="text-sm text-muted-foreground mt-0.5">
                 Rincian transaksi seluruh akun periode {{ $months[$month] }} {{ $year }} (jurnal approved).
                 Klik kode akun untuk menelusuri mutasinya, atau nomor jurnal untuk melihat sumber transaksi.
             </p>
@@ -43,13 +43,13 @@
 
         @forelse ($sections as $section)
             <div class="card" id="akun-{{ $section->account->id }}">
-                <div class="px-4 py-3 border-b border-card-border flex flex-wrap items-center justify-between gap-2">
+                <div class="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <a href="{{ route('ledger.account', ['account' => $section->account, 'year' => $year, 'month' => $month]) }}" class="font-mono font-semibold text-brand-700 hover:underline">{{ $section->account->code }}</a>
-                        <span class="font-medium text-slate-800 ml-1">{{ $section->account->name }}</span>
-                        <span class="text-xs text-slate-400 ml-2">Saldo normal {{ $section->account->normal_balance }}</span>
+                        <a href="{{ route('ledger.account', ['account' => $section->account, 'year' => $year, 'month' => $month]) }}" class="font-mono font-semibold text-primary hover:underline">{{ $section->account->code }}</a>
+                        <span class="font-medium text-foreground ml-1">{{ $section->account->name }}</span>
+                        <span class="text-xs text-muted-foreground ml-2">Saldo normal {{ $section->account->normal_balance }}</span>
                     </div>
-                    <div class="text-xs text-slate-500">Saldo akhir <span class="font-mono font-semibold text-slate-900">{{ number_format($section->closing, 2, ',', '.') }}</span></div>
+                    <div class="text-xs text-muted-foreground">Saldo akhir <span class="font-mono font-semibold text-foreground">{{ number_format($section->closing, 2, ',', '.') }}</span></div>
                 </div>
                 <div class="sheet-scroll">
                     <table class="table-fin">
@@ -64,18 +64,18 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="bg-slate-50 font-medium">
-                                <td colspan="5" class="text-right text-xs uppercase tracking-wider text-slate-500 font-semibold">Saldo Awal</td>
-                                <td class="num font-mono font-semibold text-slate-900">{{ number_format($section->opening, 2, ',', '.') }}</td>
+                            <tr class="bg-muted font-medium">
+                                <td colspan="5" class="text-right text-xs text-muted-foreground font-semibold">Saldo Awal</td>
+                                <td class="num font-mono font-semibold text-foreground">{{ number_format($section->opening, 2, ',', '.') }}</td>
                             </tr>
                             @foreach ($section->rows as $row)
-                                <tr class="hover:bg-slate-50/70 transition-colors">
+                                <tr class="hover:bg-muted/70 transition-colors">
                                     <td class="font-mono text-xs">{{ $row->date ? \Carbon\Carbon::parse($row->date)->format('d/m/Y') : '—' }}</td>
-                                    <td><a href="{{ route('journals.show', $row->journal_id) }}" class="font-mono text-brand-600 hover:underline">{{ $row->journal_no }}</a></td>
-                                    <td class="max-w-md truncate text-slate-700">{{ $row->description ?? '—' }}</td>
+                                    <td><a href="{{ route('journals.show', $row->journal_id) }}" class="font-mono text-primary hover:underline">{{ $row->journal_no }}</a></td>
+                                    <td class="max-w-md truncate text-foreground">{{ $row->description ?? '—' }}</td>
                                     <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                                     <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>
-                                    <td class="num font-mono font-medium text-slate-900">{{ number_format($row->balance, 2, ',', '.') }}</td>
+                                    <td class="num font-mono font-medium text-foreground">{{ number_format($row->balance, 2, ',', '.') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -92,7 +92,7 @@
             </div>
         @empty
             @if ($periodExists)
-                <div class="card p-8 text-center text-slate-400 text-sm">Tidak ada mutasi atau saldo pada periode ini.</div>
+                <div class="card p-8 text-center text-muted-foreground text-sm">Tidak ada mutasi atau saldo pada periode ini.</div>
             @endif
         @endforelse
     </div>

@@ -2,7 +2,7 @@
 @php
     $initial = ($active || $default) ? 'true' : 'false';
 @endphp
-{{-- Grup menu sidebar yang bisa dibuka/ditutup; status tersimpan per grup di localStorage.
+{{-- Grup menu sidebar (Collapsible): status buka/tutup tersimpan per grup di localStorage.
      Grup yang berisi halaman aktif selalu terbuka. --}}
 <div class="nav-group"
      x-data="{
@@ -17,7 +17,7 @@
      x-init="$watch('open', value => { try { localStorage.setItem('nav:{{ $key }}', value ? '1' : '0'); } catch (e) {} })">
     <button type="button" class="nav-group-btn" @click="open = !open" :aria-expanded="open.toString()" aria-controls="nav-{{ $key }}">
         <span>{{ $title }}</span>
-        <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-150" :class="open ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        <x-icon name="chevron-right" class="h-3.5 w-3.5 transition-transform duration-150" ::class="open ? 'rotate-90' : ''" />
     </button>
     <div id="nav-{{ $key }}" x-show="open" x-cloak x-transition.opacity.duration.150ms class="nav-group-items">
         {{ $slot }}

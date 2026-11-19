@@ -2,8 +2,8 @@
     <div class="max-w-2xl mx-auto space-y-5">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Edit User</h2>
-                <p class="text-sm text-slate-500 font-mono">{{ $user->email }}</p>
+                <h2 class="text-xl font-semibold text-foreground tracking-tight">Edit User</h2>
+                <p class="text-sm text-muted-foreground font-mono">{{ $user->email }}</p>
             </div>
             <a href="{{ route('users.index') }}" class="btn-secondary">Kembali</a>
         </div>
@@ -16,19 +16,19 @@
                 <div>
                     <label for="name" class="label">Nama Lengkap</label>
                     <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required class="input {{ $errors->has('name') ? 'border-rose-500 focus:ring-rose-500' : '' }}">
-                    @error('name') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('name') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="email" class="label">Email</label>
                     <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required class="input font-mono {{ $errors->has('email') ? 'border-rose-500 focus:ring-rose-500' : '' }}">
-                    @error('email') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('email') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="password" class="label">Password Baru <span class="text-slate-400 font-normal text-xs">(kosongkan jika tidak diganti)</span></label>
+                    <label for="password" class="label">Password Baru <span class="text-muted-foreground font-normal text-xs">(kosongkan jika tidak diganti)</span></label>
                     <input id="password" type="password" name="password" class="input {{ $errors->has('password') ? 'border-rose-500 focus:ring-rose-500' : '' }}">
-                    @error('password') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('password') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -42,19 +42,19 @@
                         <option value="owner" @selected(old('role', $user->role) === 'owner')>Owner — hanya lihat (view only)</option>
                         <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin — approval &amp; laporan</option>
                     </select>
-                    @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('role') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 @include('partials.tenant-select', ['selectedTenantId' => old('tenant_id', $user->tenant_id)])
 
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active)) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                         Akun aktif (bisa login)
                     </label>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <div class="flex justify-end gap-2 pt-2 border-t border-border">
                     <a href="{{ route('users.index') }}" class="btn-secondary">Batal</a>
                     <button type="submit" class="btn-primary">Simpan Perubahan</button>
                 </div>
@@ -63,25 +63,25 @@
 
         @if (session('temporary_password'))
             <div class="card p-5 sm:p-6 border-l-4 border-amber-500 space-y-2" data-testid="temporary-password">
-                <h3 class="text-base font-heading font-semibold text-slate-900">Password sementara</h3>
-                <p class="text-sm text-slate-600">Berikan ke user lewat jalur aman. Password ini <strong>hanya tampil sekali</strong> dan tidak disimpan dalam bentuk yang bisa dibaca; user wajib menggantinya saat login.</p>
-                <div class="font-mono text-lg tracking-wide select-all rounded-lg border px-3 py-2 bg-surface-light" style="border-color: var(--input-border);">{{ session('temporary_password') }}</div>
+                <h3 class="text-base font-semibold text-foreground">Password sementara</h3>
+                <p class="text-sm text-muted-foreground">Berikan ke user lewat jalur aman. Password ini <strong>hanya tampil sekali</strong> dan tidak disimpan dalam bentuk yang bisa dibaca; user wajib menggantinya saat login.</p>
+                <div class="font-mono text-lg select-all rounded-lg border px-3 py-2 bg-surface-light" style="border-color: var(--input-border);">{{ session('temporary_password') }}</div>
             </div>
         @endif
 
         @if (auth()->user()->isSuperAdmin() && auth()->id() !== $user->id)
             <div class="card p-5 sm:p-6 space-y-4" data-testid="account-help">
                 <div>
-                    <h3 class="text-base font-heading font-semibold text-slate-900">Bantuan akun</h3>
-                    <p class="text-sm text-slate-500">Password user tidak pernah ditampilkan, bahkan untuk Super Admin. Gunakan salah satu cara berikut bila user bermasalah dengan akunnya. Semua tindakan tercatat di log platform.</p>
+                    <h3 class="text-base font-semibold text-foreground">Bantuan akun</h3>
+                    <p class="text-sm text-muted-foreground">Password user tidak pernah ditampilkan, bahkan untuk Super Admin. Gunakan salah satu cara berikut bila user bermasalah dengan akunnya. Semua tindakan tercatat di log platform.</p>
                 </div>
 
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">Email</dt><dd class="font-mono break-all">{{ $user->email }}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">Email</dt><dd class="font-mono break-all">{{ $user->email }}</dd></div>
                     @if (config('security.two_factor.enabled'))
-                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">2FA</dt><dd>{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Belum aktif' }}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">2FA</dt><dd>{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Belum aktif' }}</dd></div>
                     @endif
-                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">Password diganti</dt><dd>{{ $user->password_changed_at?->format('d/m/Y H:i') ?? ($user->must_change_password ? 'Menunggu diganti user' : '-') }}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">Password diganti</dt><dd>{{ $user->password_changed_at?->format('d/m/Y H:i') ?? ($user->must_change_password ? 'Menunggu diganti user' : '-') }}</dd></div>
                 </dl>
 
                 <div class="flex flex-wrap gap-2 border-t pt-4" style="border-color: var(--divider);">

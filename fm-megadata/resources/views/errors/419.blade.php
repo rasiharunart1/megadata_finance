@@ -8,8 +8,8 @@
 @section('dot-color', 'bg-amber-500')
 
 @section('icon')
-<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-sm relative group">
-    <div class="absolute inset-0 rounded-3xl bg-amber-400/20 blur-xl opacity-50 group-hover:opacity-80 transition-opacity"></div>
+<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-sm relative group">
+    <div class="absolute inset-0 rounded-lg bg-amber-400/20 blur-xl opacity-50 group-hover:opacity-80 transition-opacity"></div>
     <svg class="w-10 h-10 sm:w-12 sm:h-12 relative z-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>

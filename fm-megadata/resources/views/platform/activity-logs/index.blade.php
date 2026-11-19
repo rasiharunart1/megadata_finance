@@ -3,32 +3,32 @@
         <!-- Header -->
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-semibold text-brand-950 dark:text-slate-100">Log Aktivitas Platform &amp; Perusahaan</h2>
-                <p class="text-[13px] text-[#6B7A90] dark:text-slate-400">Pusat monitoring dan audit trail untuk seluruh aktivitas di tingkat SaaS Platform dan seluruh Perusahaan.</p>
+                <h2 class="text-lg font-semibold text-foreground dark:text-slate-100">Log Aktivitas Platform &amp; Perusahaan</h2>
+                <p class="text-[13px] text-muted-foreground dark:text-muted-foreground">Pusat monitoring dan audit trail untuk seluruh aktivitas di tingkat SaaS Platform dan seluruh Perusahaan.</p>
             </div>
         </div>
 
         <!-- KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Total Semua Log</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950 dark:text-slate-100">{{ number_format($stats['total'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">Riwayat lengkap audit trail</div>
+                <div class="text-xs text-muted-foreground font-semibold">Total Semua Log</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground dark:text-slate-100">{{ number_format($stats['total'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">Riwayat lengkap audit trail</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Platform SaaS</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950 dark:text-slate-100">{{ number_format($stats['platform'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas sistem &amp; superadmin</div>
+                <div class="text-xs text-muted-foreground font-semibold">Log Platform SaaS</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground dark:text-slate-100">{{ number_format($stats['platform'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">Aktivitas sistem &amp; superadmin</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Perusahaan</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950 dark:text-slate-100">{{ number_format($stats['tenant'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas admin &amp; owner perusahaan</div>
+                <div class="text-xs text-muted-foreground font-semibold">Log Perusahaan</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground dark:text-slate-100">{{ number_format($stats['tenant'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">Aktivitas admin &amp; owner perusahaan</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Hari Ini</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950 dark:text-slate-100">{{ number_format($stats['today'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas hari ini</div>
+                <div class="text-xs text-muted-foreground font-semibold">Log Hari Ini</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground dark:text-slate-100">{{ number_format($stats['today'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">Aktivitas hari ini</div>
             </div>
         </div>
 
@@ -114,7 +114,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border dark:border-slate-800">
                     <div class="flex-1 max-w-md">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari dalam deskripsi atau modul..." class="input text-[13px] w-full">
                     </div>
@@ -147,36 +147,36 @@
                     </thead>
                     <tbody>
                         @forelse ($activities as $activity)
-                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                            <td class="font-mono text-xs text-[#8B99AC]">{{ $activities->firstItem() + $loop->index }}</td>
+                        <tr class="hover:bg-muted/70 dark:hover:bg-slate-800/40 transition-colors">
+                            <td class="font-mono text-xs text-muted-foreground">{{ $activities->firstItem() + $loop->index }}</td>
                             <td class="whitespace-nowrap font-mono text-xs">
                                 <div>{{ $activity->created_at->format('d/m/Y H:i:s') }}</div>
-                                <div class="text-[11px] text-[#8B99AC]">{{ $activity->created_at->diffForHumans() }}</div>
+                                <div class="text-xs text-muted-foreground">{{ $activity->created_at->diffForHumans() }}</div>
                             </td>
                             <td>
                                 @if (is_null($activity->tenant_id))
-                                    <span class="chip !text-[10px] text-blue-700 bg-blue-100/70 dark:text-blue-300 dark:bg-blue-900/30">
+                                    <span class="chip !text-xs text-blue-700 bg-blue-100/70 dark:text-blue-300 dark:bg-blue-900/30">
                                         Platform SaaS
                                     </span>
                                 @else
-                                    <span class="chip !text-[10px] text-emerald-700 bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">
+                                    <span class="chip !text-xs text-success bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">
                                         {{ $activity->tenant?->name ?? 'Tenant #'.$activity->tenant_id }}
                                     </span>
                                 @endif
                             </td>
                             <td>
-                                <span class="chip !text-[10px] text-slate-700 bg-slate-100 dark:text-slate-300 dark:bg-slate-800 font-mono">
+                                <span class="chip !text-xs text-foreground bg-muted dark:text-slate-300 dark:bg-slate-800 font-mono">
                                     {{ $activity->log_name ?? '—' }}
                                 </span>
                             </td>
                             <td>
                                 @php
                                     $eventColor = match($activity->event) {
-                                        'created' => 'text-emerald-700 bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30',
+                                        'created' => 'text-success bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30',
                                         'updated' => 'text-amber-700 bg-amber-100/70 dark:text-amber-300 dark:bg-amber-900/30',
-                                        'deleted' => 'text-rose-700 bg-rose-100/70 dark:text-rose-300 dark:bg-rose-900/30',
+                                        'deleted' => 'text-destructive bg-rose-100/70 dark:text-rose-300 dark:bg-rose-900/30',
                                         'login' => 'text-blue-700 bg-blue-100/70 dark:text-blue-300 dark:bg-blue-900/30',
-                                        'logout' => 'text-slate-600 bg-slate-100 dark:text-slate-300 dark:bg-slate-800',
+                                        'logout' => 'text-muted-foreground bg-muted dark:text-slate-300 dark:bg-slate-800',
                                         default => 'text-purple-700 bg-purple-100/70 dark:text-purple-300 dark:bg-purple-900/30'
                                     };
                                 @endphp
@@ -186,13 +186,13 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 @if ($activity->causer)
-                                    <div class="font-medium text-slate-900 dark:text-slate-100">{{ $activity->causer->name }}</div>
-                                    <div class="text-[11px] text-[#8B99AC]">{{ method_exists($activity->causer, 'roleLabel') ? $activity->causer->roleLabel() : '' }}</div>
+                                    <div class="font-medium text-foreground dark:text-slate-100">{{ $activity->causer->name }}</div>
+                                    <div class="text-xs text-muted-foreground">{{ method_exists($activity->causer, 'roleLabel') ? $activity->causer->roleLabel() : '' }}</div>
                                 @else
-                                    <span class="text-xs text-slate-400 italic">Sistem</span>
+                                    <span class="text-xs text-muted-foreground italic">Sistem</span>
                                 @endif
                             </td>
-                            <td class="text-slate-700 dark:text-slate-300 max-w-xs truncate" title="{{ $activity->description }}">
+                            <td class="text-foreground dark:text-slate-300 max-w-xs truncate" title="{{ $activity->description }}">
                                 {{ $activity->description }}
                             </td>
                             <td class="text-right">
@@ -203,7 +203,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="text-center py-8 text-slate-400">
+                            <td colspan="8" class="text-center py-8 text-muted-foreground">
                                 Tidak ada log aktivitas yang cocok dengan kriteria filter.
                             </td>
                         </tr>
@@ -213,7 +213,7 @@
             </div>
 
             @if ($activities->hasPages())
-                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="mt-4 pt-4 border-t border-border dark:border-slate-800">
                     {{ $activities->links() }}
                 </div>
             @endif

@@ -2,8 +2,8 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Tarif Pajak</h2>
-                <p class="text-sm text-slate-500">Tarif PPN/PPh aktif untuk kalkulasi otomatis di pencatatan jurnal.</p>
+                <h2 class="text-xl font-semibold text-foreground tracking-tight">Tarif Pajak</h2>
+                <p class="text-sm text-muted-foreground">Tarif PPN/PPh aktif untuk kalkulasi otomatis di pencatatan jurnal.</p>
             </div>
             @if (auth()->user()->isAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-tax-rate')" class="btn-primary">
@@ -29,12 +29,12 @@
                     </thead>
                     <tbody>
                         @forelse ($taxRates as $taxRate)
-                            <tr class="hover:bg-slate-50/70 transition-colors">
+                            <tr class="hover:bg-muted/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $taxRate->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $taxRates->firstItem() + $loop->index }}</td>
-                                <td class="font-medium text-slate-900">{{ $taxRate->name }}</td>
-                                <td class="num font-mono font-medium text-slate-900">{{ number_format((float) $taxRate->rate, 2) }}%</td>
-                                <td class="font-mono text-xs text-slate-600">{{ $taxRate->effective_from->format('d M Y') }}</td>
+                                <td class="font-medium text-foreground">{{ $taxRate->name }}</td>
+                                <td class="num font-mono font-medium text-foreground">{{ number_format((float) $taxRate->rate, 2) }}%</td>
+                                <td class="font-mono text-xs text-muted-foreground">{{ $taxRate->effective_from->format('d M Y') }}</td>
                                 <td class="text-center">
                                     @if ($taxRate->is_active)
                                         <span class="badge-approved">Aktif</span>
@@ -58,7 +58,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-slate-400 py-10">Belum ada tarif pajak.</td>
+                                <td colspan="7" class="text-center text-muted-foreground py-10">Belum ada tarif pajak.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -70,7 +70,7 @@
                 <span>Halaman {{ $taxRates->currentPage() }} dari {{ $taxRates->lastPage() }}</span>
             </div>
             @if ($taxRates->hasPages())
-                <div class="p-3 border-t border-slate-200 bg-slate-50/50">
+                <div class="p-3 border-t border-border bg-muted/50">
                     {{ $taxRates->links() }}
                 </div>
             @endif
@@ -114,13 +114,13 @@
                     </div>
 
                     <div>
-                        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                        <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                             Tarif aktif
                         </label>
                     </div>
 
-                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <div class="flex justify-end gap-2 pt-2 border-t border-border">
                         <button type="submit" class="btn-primary">Simpan</button>
                     </div>
                 </form>

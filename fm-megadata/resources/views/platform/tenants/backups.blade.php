@@ -2,15 +2,15 @@
     <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-semibold text-brand-950">Backup Perusahaan: {{ $tenant->name }}</h2>
-                <p class="text-[13px] text-[#6B7A90]">Backup dibuat otomatis setiap kali data perusahaan di-reset. Semua backup disimpan (tidak dihapus otomatis).</p>
+                <h2 class="text-lg font-semibold text-foreground">Backup Perusahaan: {{ $tenant->name }}</h2>
+                <p class="text-[13px] text-muted-foreground">Backup dibuat otomatis setiap kali data perusahaan di-reset. Semua backup disimpan (tidak dihapus otomatis).</p>
             </div>
             <a href="{{ route('platform.tenants.show', $tenant) }}" class="btn-secondary !py-2 !px-4 text-[13px]">Kembali</a>
         </div>
 
         <div class="card p-4 sm:p-5">
             @if (count($backups) === 0)
-            <p class="text-[13px] text-[#8B99AC] py-6 text-center">Belum ada backup. Backup dibuat otomatis saat perusahaan di-reset.</p>
+            <p class="text-[13px] text-muted-foreground py-6 text-center">Belum ada backup. Backup dibuat otomatis saat perusahaan di-reset.</p>
             @else
             <div class="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
                 <table class="table-spread w-full text-[13px]">

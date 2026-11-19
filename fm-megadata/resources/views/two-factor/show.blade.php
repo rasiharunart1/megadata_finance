@@ -1,8 +1,8 @@
 <x-app-layout :title="'Keamanan Akun'">
     <div class="max-w-2xl mx-auto space-y-6">
         <div>
-            <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Autentikasi Dua Faktor (2FA)</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Lapisan keamanan kedua saat login memakai kode dari aplikasi autentikator (Google Authenticator, Microsoft Authenticator, Authy, 1Password, dan sejenisnya).</p>
+            <h1 class="page-title">Autentikasi Dua Faktor (2FA)</h1>
+            <p class="text-sm text-muted-foreground mt-0.5">Lapisan keamanan kedua saat login memakai kode dari aplikasi autentikator (Google Authenticator, Microsoft Authenticator, Authy, 1Password, dan sejenisnya).</p>
         </div>
 
         @if ($required && ! $enabled)
@@ -13,8 +13,8 @@
 
         @if ($recoveryCodes)
             <div class="card p-5 sm:p-6 border-l-4 border-emerald-500 space-y-3" data-testid="recovery-codes">
-                <h2 class="text-base font-heading font-semibold text-slate-900">Kode pemulihan</h2>
-                <p class="text-sm text-slate-600">Simpan kode ini di tempat aman (mis. password manager). Kode ini <strong>hanya tampil sekali</strong> dan dipakai bila ponsel Anda hilang. Setiap kode berlaku satu kali.</p>
+                <h2 class="text-base font-semibold text-foreground">Kode pemulihan</h2>
+                <p class="text-sm text-muted-foreground">Simpan kode ini di tempat aman (mis. password manager). Kode ini <strong>hanya tampil sekali</strong> dan dipakai bila ponsel Anda hilang. Setiap kode berlaku satu kali.</p>
                 <div class="grid grid-cols-2 gap-2 font-mono text-sm">
                     @foreach ($recoveryCodes as $code)
                         <div class="rounded-lg border px-3 py-1.5 bg-surface-light" style="border-color: var(--input-border);">{{ $code }}</div>
@@ -27,8 +27,8 @@
             <div class="card p-5 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-heading font-semibold text-slate-900">Status</h2>
-                        <p class="text-sm text-slate-500">Aktif sejak {{ $user->two_factor_confirmed_at?->format('d/m/Y H:i') }}. Sisa kode pemulihan: <strong>{{ count($user->two_factor_recovery_codes ?? []) }}</strong>.</p>
+                        <h2 class="text-base font-semibold text-foreground">Status</h2>
+                        <p class="text-sm text-muted-foreground">Aktif sejak {{ $user->two_factor_confirmed_at?->format('d/m/Y H:i') }}. Sisa kode pemulihan: <strong>{{ count($user->two_factor_recovery_codes ?? []) }}</strong>.</p>
                     </div>
                     <span class="badge-approved">Aktif</span>
                 </div>
@@ -53,23 +53,23 @@
                         <button type="submit" class="btn-danger">Nonaktifkan 2FA</button>
                     </form>
                 @endunless
-                @error('password') <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
+                @error('password') <p class="text-xs text-destructive">{{ $message }}</p> @enderror
             </div>
         @elseif ($pendingSecret)
             <div class="card p-5 sm:p-6 space-y-4">
-                <h2 class="text-base font-heading font-semibold text-slate-900">1. Pindai kode QR</h2>
-                <p class="text-sm text-slate-600">Buka aplikasi autentikator, pilih tambah akun, lalu pindai kode berikut.</p>
+                <h2 class="text-base font-semibold text-foreground">1. Pindai kode QR</h2>
+                <p class="text-sm text-muted-foreground">Buka aplikasi autentikator, pilih tambah akun, lalu pindai kode berikut.</p>
 
                 <div class="flex flex-wrap items-center gap-5">
-                    <div id="qr" class="bg-white p-3 rounded-xl border" style="border-color: var(--input-border);" data-uri="{{ $otpAuthUri }}"></div>
+                    <div id="qr" class="bg-white p-3 rounded-md border" style="border-color: var(--input-border);" data-uri="{{ $otpAuthUri }}"></div>
                     <div class="space-y-1 min-w-0">
-                        <div class="text-xs text-slate-500">Atau masukkan kunci ini secara manual:</div>
+                        <div class="text-xs text-muted-foreground">Atau masukkan kunci ini secara manual:</div>
                         <div class="font-mono text-sm break-all select-all" data-testid="setup-key">{{ $pendingSecret }}</div>
-                        <div class="text-xs text-slate-400">Jenis: berbasis waktu · 6 digit · 30 detik</div>
+                        <div class="text-xs text-muted-foreground">Jenis: berbasis waktu · 6 digit · 30 detik</div>
                     </div>
                 </div>
 
-                <h2 class="text-base font-heading font-semibold text-slate-900 pt-2">2. Masukkan kode untuk konfirmasi</h2>
+                <h2 class="text-base font-semibold text-foreground pt-2">2. Masukkan kode untuk konfirmasi</h2>
                 <form method="POST" action="{{ route('two-factor.confirm') }}" class="flex flex-wrap items-end gap-2">
                     @csrf
                     <div>
@@ -79,7 +79,7 @@
                     </div>
                     <button type="submit" class="btn-primary">Aktifkan</button>
                 </form>
-                @error('code') <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
+                @error('code') <p class="text-xs text-destructive">{{ $message }}</p> @enderror
             </div>
 
             <script src="{{ asset('js/vendor/qrcode.js') }}"></script>
@@ -99,8 +99,8 @@
             <div class="card p-5 sm:p-6 space-y-3">
                 <div class="flex items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-heading font-semibold text-slate-900">Belum aktif</h2>
-                        <p class="text-sm text-slate-500">Akun Anda hanya dilindungi password. Aktifkan 2FA agar akun tetap aman walau password bocor.</p>
+                        <h2 class="text-base font-semibold text-foreground">Belum aktif</h2>
+                        <p class="text-sm text-muted-foreground">Akun Anda hanya dilindungi password. Aktifkan 2FA agar akun tetap aman walau password bocor.</p>
                     </div>
                     <span class="badge-rejected">Nonaktif</span>
                 </div>

@@ -11,19 +11,13 @@
     <div class="space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Periode Akuntansi</h1>
-                <p class="text-sm text-slate-500">Kelola siklus bulanan pembukuan. Jurnal hanya bisa diinput pada periode open/adjustment.</p>
+                <h1 class="page-title">Periode Akuntansi</h1>
+                <p class="text-sm text-muted-foreground">Kelola siklus bulanan pembukuan. Jurnal hanya bisa diinput pada periode open/adjustment.</p>
             </div>
         </div>
 
-        @if (session('success'))
-            <div class="card border-l-4 border-emerald-500 text-sm text-emerald-700 p-4">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="card border-l-4 border-rose-500 text-sm text-rose-700 p-4">{{ session('error') }}</div>
-        @endif
         @if ($errors->any())
-            <div class="card border-l-4 border-rose-500 text-sm text-rose-700 p-4 space-y-1">
+            <div class="card border-l-4 border-rose-500 text-sm text-destructive p-4 space-y-1">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
@@ -121,7 +115,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-slate-400 py-8">Belum ada periode. Buat periode pertama di atas.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted-foreground py-8">Belum ada periode. Buat periode pertama di atas.</td></tr>
                     @endforelse
                 </tbody>
             </table>

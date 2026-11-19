@@ -1,11 +1,11 @@
 ﻿<x-guest-layout>
     <div class="card !p-6">
-        <div class="mb-4 text-sm text-[#64748B]">
+        <div class="mb-4 text-sm text-muted-foreground">
             Terima kasih telah mendaftar! Sebelum mulai, mohon verifikasi email Anda dengan mengklik link yang baru saja kami kirim ke alamat email Anda. Jika tidak menerima email tersebut, kami dengan senang hati mengirimkannya kembali.
         </div>
 
         @if (session('status') == 'verification-link-sent')
-            <div class="mb-4 p-3 rounded-md bg-[#D1FAE5] text-[#047857] text-sm font-medium">
+            <div class="mb-4 p-3 rounded-md bg-[#D1FAE5] text-success text-sm font-medium">
                 Link verifikasi baru telah dikirim ke email Anda.
             </div>
         @endif

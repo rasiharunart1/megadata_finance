@@ -5,12 +5,12 @@
 <x-app-layout :title="'Neraca Saldo'">
     <div class="space-y-6">
         <div>
-            <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Neraca Saldo</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Seluruh akun COA aktif dengan saldo kumulatif s.d. {{ $months[$month] }} {{ $year }} (jurnal approved). Klik Detail untuk melihat semua transaksi pada akun.</p>
+            <h1 class="page-title">Neraca Saldo</h1>
+            <p class="text-sm text-muted-foreground mt-0.5">Seluruh akun COA aktif dengan saldo kumulatif s.d. {{ $months[$month] }} {{ $year }} (jurnal approved). Klik Detail untuk melihat semua transaksi pada akun.</p>
         </div>
 
         <div class="card overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-card-border">
+            <div class="p-4 sm:p-5 border-b border-border">
                 <form method="GET" action="{{ route('ledger.trial-balance') }}" class="flex flex-wrap items-end gap-3">
                     <div>
                         <label class="label" for="year">Tahun</label>
@@ -46,24 +46,24 @@
                 </thead>
                 <tbody>
                     @forelse ($rows as $row)
-                        <tr class="hover:bg-slate-50/70 transition-colors">
+                        <tr class="hover:bg-muted/70 transition-colors">
                             <td class="rownum">{{ $loop->iteration }}</td>
-                            <td class="font-mono font-semibold text-brand-700 text-xs"><a href="{{ route('ledger.account', ['account' => $row->id, 'year' => $year, 'month' => $month, 'scope' => 'all']) }}" class="hover:underline">{{ $row->code }}</a></td>
-                            <td class="text-slate-900">{{ $row->name }}</td>
-                            <td><span class="text-xs text-slate-500">{{ $categoryLabels[$row->category] ?? $row->category }}</span></td>
+                            <td class="font-mono font-semibold text-primary text-xs"><a href="{{ route('ledger.account', ['account' => $row->id, 'year' => $year, 'month' => $month, 'scope' => 'all']) }}" class="hover:underline">{{ $row->code }}</a></td>
+                            <td class="text-foreground">{{ $row->name }}</td>
+                            <td><span class="text-xs text-muted-foreground">{{ $categoryLabels[$row->category] ?? $row->category }}</span></td>
                             <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>
                             <td class="text-center"><a href="{{ route('ledger.account', ['account' => $row->id, 'year' => $year, 'month' => $month, 'scope' => 'all']) }}" class="btn-secondary !px-2.5 !py-1 text-xs" title="Lihat semua transaksi akun {{ $row->code }}">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-slate-400 py-8">Belum ada akun. Buat akun di Chart of Accounts dulu.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted-foreground py-8">Belum ada akun. Buat akun di Chart of Accounts dulu.</td></tr>
                     @endforelse
                 </tbody>
                 <tfoot>
                     <tr class="total-row">
-                        <td colspan="4" class="text-right text-xs uppercase tracking-wider font-bold">TOTAL</td>
-                        <td class="num font-mono font-bold">{{ number_format($totalDebit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold">{{ number_format($totalCredit, 2, ',', '.') }}</td>
+                        <td colspan="4" class="text-right text-xs font-semibold">TOTAL</td>
+                        <td class="num font-mono font-semibold">{{ number_format($totalDebit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-semibold">{{ number_format($totalCredit, 2, ',', '.') }}</td>
                         <td></td>
                     </tr>
                 </tfoot>
@@ -75,12 +75,12 @@
                 <span>&Sigma; Debit: <strong class="font-mono">{{ number_format($totalDebit, 2, ',', '.') }}</strong></span>
                 <span>&Sigma; Kredit: <strong class="font-mono">{{ number_format($totalCredit, 2, ',', '.') }}</strong></span>
                 @if (abs($totalDebit - $totalCredit) > 0.005)
-                    <span class="text-rose-600 font-semibold flex items-center gap-1">
+                    <span class="text-destructive font-semibold flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         PERINGATAN: tidak balance!
                     </span>
                 @else
-                    <span class="text-emerald-700 font-semibold flex items-center gap-1">
+                    <span class="text-success font-semibold flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         Balance
                     </span>

@@ -2,8 +2,8 @@
     <div class="max-w-2xl mx-auto space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-                <h1 class="text-2xl font-bold font-heading tracking-tight text-brand-950">Akun Baru</h1>
-                <p class="text-sm text-slate-500 mt-1">Tambahkan akun baru ke bagan akun (Chart of Accounts).</p>
+                <h1 class="page-title">Akun Baru</h1>
+                <p class="text-sm text-muted-foreground mt-1">Tambahkan akun baru ke bagan akun (Chart of Accounts).</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
@@ -19,14 +19,14 @@
                     <div>
                         <label for="code" class="label">Kode Akun <span class="text-rose-500">*</span></label>
                         <input id="code" type="text" name="code" value="{{ old('code') }}" required placeholder="Contoh: 1-10100" class="input font-mono {{ $errors->has('code') ? '!border-rose-500' : '' }}">
-                        @error('code') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-slate-500">Awalan harus sesuai kategori (1=Aset Lancar/Tidak Lancar, 2=Hutang, dll).</p>
+                        @error('code') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-xs text-muted-foreground">Awalan harus sesuai kategori (1=Aset Lancar/Tidak Lancar, 2=Hutang, dll).</p>
                     </div>
 
                     <div>
                         <label for="name" class="label">Nama Akun <span class="text-rose-500">*</span></label>
                         <input id="name" type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Kas Operasional" class="input {{ $errors->has('name') ? '!border-rose-500' : '' }}">
-                        @error('name') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('name') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -39,7 +39,7 @@
                                 <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Models\Account::CATEGORY_PREFIX[$value] }})</option>
                             @endforeach
                         </select>
-                        @error('category') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('category') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -48,37 +48,37 @@
                             <option value="D" @selected(old('normal_balance') === 'D')>D — Debit (Aset & Biaya)</option>
                             <option value="K" @selected(old('normal_balance') === 'K')>K — Kredit (Hutang, Ekuitas & Pendapatan)</option>
                         </select>
-                        @error('normal_balance') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('normal_balance') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="opening_balance" class="label">Saldo Awal <span class="text-slate-500 font-normal">(neraca saldo, opsional)</span></label>
+                        <label for="opening_balance" class="label">Saldo Awal <span class="text-muted-foreground font-normal">(neraca saldo, opsional)</span></label>
                         <input id="opening_balance" type="text" name="opening_balance" value="{{ old('opening_balance') }}" data-money data-money-negative class="input font-mono" placeholder="0,00">
-                        @error('opening_balance') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-slate-500">Diisi pada sisi saldo normal akun. Selisih D/K otomatis masuk Laba Ditahan.</p>
+                        @error('opening_balance') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-xs text-muted-foreground">Diisi pada sisi saldo normal akun. Selisih D/K otomatis masuk Laba Ditahan.</p>
                     </div>
 
                     <div>
-                        <label for="report_note" class="label">Catatan Laporan <span class="text-slate-500 font-normal">(opsional)</span></label>
+                        <label for="report_note" class="label">Catatan Laporan <span class="text-muted-foreground font-normal">(opsional)</span></label>
                         <input id="report_note" type="text" name="report_note" value="{{ old('report_note') }}" class="input" placeholder="mis. Termasuk saldo belum dikonfirmasi">
-                        @error('report_note') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('report_note') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div class="pt-1">
-                    <label class="flex items-center gap-2 text-sm text-brand-950 cursor-pointer">
-                        <input type="checkbox" name="is_cash" value="1" @checked(old('is_cash', false)) class="rounded border-card-border text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_cash" value="1" @checked(old('is_cash', false)) class="rounded border-border text-primary focus:ring-brand-500">
                         Akun kas / bank (dipakai Laporan Arus Kas)
                     </label>
-                    <label class="flex items-center gap-2 text-sm text-brand-950 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-card-border text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-border text-primary focus:ring-brand-500">
                         Akun aktif
                     </label>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-3 border-t border-card-border">
+                <div class="flex justify-end gap-2 pt-3 border-t border-border">
                     <a href="{{ route('accounts.index') }}" class="btn-secondary">Batal</a>
                     <button type="submit" class="btn-primary">Simpan</button>
                 </div>

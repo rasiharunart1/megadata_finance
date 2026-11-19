@@ -1,7 +1,7 @@
 <x-platform-layout>
     <div class="max-w-xl mx-auto space-y-4">
         <div>
-            <h2 class="text-lg font-semibold text-brand-950">Paket Baru</h2>
+            <h2 class="text-lg font-semibold text-foreground">Paket Baru</h2>
         </div>
 
         <form method="POST" action="{{ route('platform.plans.store') }}" class="card p-5 space-y-4">

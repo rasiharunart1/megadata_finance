@@ -2,8 +2,8 @@
     <div class="max-w-2xl mx-auto space-y-5">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">User Baru</h2>
-                <p class="text-sm text-slate-500">Tambah akun karyawan baru dan tetapkan hak aksesnya.</p>
+                <h2 class="text-xl font-semibold text-foreground tracking-tight">User Baru</h2>
+                <p class="text-sm text-muted-foreground">Tambah akun karyawan baru dan tetapkan hak aksesnya.</p>
             </div>
             <div class="flex gap-2">
                 <button type="button" id="bulk-toggle" class="btn-secondary text-xs">Bulk (Paste dari Excel)</button>
@@ -18,20 +18,20 @@
                 <div>
                     <label for="name" class="label">Nama Lengkap</label>
                     <input id="name" type="text" name="name" value="{{ old('name') }}" required class="input {{ $errors->has('name') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="mis. Budi Santoso">
-                    @error('name') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('name') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="email" class="label">Email</label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}" required class="input font-mono {{ $errors->has('email') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="user@megadata.net.id">
-                    @error('email') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('email') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="password" class="label">Password</label>
                         <input id="password" type="password" name="password" required class="input {{ $errors->has('password') ? 'border-rose-500 focus:ring-rose-500' : '' }}">
-                        @error('password') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                        @error('password') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -46,19 +46,19 @@
                         <option value="owner" @selected(old('role') === 'owner')>Owner — hanya lihat (view only)</option>
                         <option value="admin" @selected(old('role') === 'admin')>Admin — approval &amp; laporan</option>
                     </select>
-                    @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('role') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 @include('partials.tenant-select', ['selectedTenantId' => old('tenant_id')])
 
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                         Akun aktif (bisa login)
                     </label>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <div class="flex justify-end gap-2 pt-2 border-t border-border">
                     <a href="{{ route('users.index') }}" class="btn-secondary">Batal</a>
                     <button type="submit" class="btn-primary">Simpan</button>
                 </div>

@@ -2,8 +2,8 @@
     <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-semibold text-brand-950">Paket Langganan</h2>
-                <p class="text-[13px] text-[#6B7A90]">Batas paket diterapkan otomatis saat user & jurnal dibuat.</p>
+                <h2 class="text-lg font-semibold text-foreground">Paket Langganan</h2>
+                <p class="text-[13px] text-muted-foreground">Batas paket diterapkan otomatis saat user & jurnal dibuat.</p>
             </div>
             <a href="{{ route('platform.plans.create') }}" class="btn-primary !py-2 !px-4 text-[13px]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -34,9 +34,9 @@
                             <td class="text-right font-mono">Rp {{ number_format($plan->price_monthly, 0, ',', '.') }}</td>
                             <td>
                                 @if ($plan->is_active)
-                                    <span class="chip !text-[10px] text-emerald-700 bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">Aktif</span>
+                                    <span class="chip !text-xs text-success bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">Aktif</span>
                                 @else
-                                    <span class="chip !text-[10px] text-[#6B7A90]">Nonaktif</span>
+                                    <span class="chip !text-xs text-muted-foreground">Nonaktif</span>
                                 @endif
                             </td>
                             <td class="text-right font-mono">{{ $plan->tenants_count ?? 0 }}</td>
@@ -51,7 +51,7 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-[#8B99AC] py-6">Belum ada paket.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted-foreground py-6">Belum ada paket.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

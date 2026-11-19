@@ -2,8 +2,8 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Pejabat Tanda Tangan</h2>
-                <p class="text-sm text-slate-500">Nama &amp; jabatan penanda tangan laporan keuangan (blok "Menyetujui / Dibuat oleh").</p>
+                <h2 class="text-xl font-semibold text-foreground tracking-tight">Pejabat Tanda Tangan</h2>
+                <p class="text-sm text-muted-foreground">Nama &amp; jabatan penanda tangan laporan keuangan (blok "Menyetujui / Dibuat oleh").</p>
             </div>
             <button type="button" x-data @click="$dispatch('open-modal', 'create-signatory')" class="btn-primary">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -27,11 +27,11 @@
                     </thead>
                     <tbody>
                         @forelse ($signatories as $signatory)
-                            <tr class="hover:bg-slate-50/70 transition-colors">
+                            <tr class="hover:bg-muted/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $signatory->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $loop->index + 1 }}</td>
-                                <td class="font-medium text-slate-900">{{ $signatory->name }}</td>
-                                <td class="text-slate-700">{{ $signatory->position }}</td>
+                                <td class="font-medium text-foreground">{{ $signatory->name }}</td>
+                                <td class="text-foreground">{{ $signatory->position }}</td>
                                 <td>
                                     @if ($signatory->role_type === 'approver')
                                         <span class="badge-approved">Menyetujui (Approver)</span>
@@ -60,7 +60,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-slate-400 py-10">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
+                                <td colspan="7" class="text-center text-muted-foreground py-10">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -102,12 +102,12 @@
                     </select>
                 </div>
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                         Aktif (tampil di laporan)
                     </label>
                 </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <div class="flex justify-end gap-2 pt-2 border-t border-border">
                     <button type="submit" class="btn-primary">Simpan</button>
                 </div>
             </form>
@@ -141,12 +141,12 @@
                     </select>
                 </div>
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked($signatory->is_active) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked($signatory->is_active) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                         Aktif (tampil di laporan)
                     </label>
                 </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <div class="flex justify-end gap-2 pt-2 border-t border-border">
                     <button type="submit" class="btn-primary">Simpan Perubahan</button>
                 </div>
             </form>

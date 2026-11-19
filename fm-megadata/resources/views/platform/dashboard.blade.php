@@ -3,24 +3,24 @@
         <!-- KPI cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Total Perusahaan</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950">{{ number_format($stats['total_tenants'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">{{ $stats['active_tenants'] }} aktif &middot; {{ $stats['suspended_tenants'] }} suspended</div>
+                <div class="text-xs text-muted-foreground font-semibold">Total Perusahaan</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground">{{ number_format($stats['total_tenants'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">{{ $stats['active_tenants'] }} aktif &middot; {{ $stats['suspended_tenants'] }} suspended</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Total User</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950">{{ number_format($stats['total_users'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">di {{ $stats['total_tenants'] }} perusahaan</div>
+                <div class="text-xs text-muted-foreground font-semibold">Total User</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground">{{ number_format($stats['total_users'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">di {{ $stats['total_tenants'] }} perusahaan</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Total Jurnal</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950">{{ number_format($stats['total_journals'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">semua perusahaan</div>
+                <div class="text-xs text-muted-foreground font-semibold">Total Jurnal</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground">{{ number_format($stats['total_journals'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">semua perusahaan</div>
             </div>
             <div class="card p-4 sm:p-5">
-                <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">MRR</div>
-                <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950">Rp {{ number_format($stats['mrr'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">{{ $stats['trial_tenants'] }} perusahaan trial</div>
+                <div class="text-xs text-muted-foreground font-semibold">MRR</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-semibold font-mono text-foreground">Rp {{ number_format($stats['mrr'], 0, ',', '.') }}</div>
+                <div class="mt-1 text-[12px] text-muted-foreground">{{ $stats['trial_tenants'] }} perusahaan trial</div>
             </div>
         </div>
 
@@ -28,20 +28,20 @@
         <div class="card p-4 sm:p-5">
             <div class="flex items-center justify-between mb-3">
                 <div>
-                    <h2 class="text-[15px] font-semibold text-brand-950">Peta Lokasi Perusahaan</h2>
-                    <p class="text-[12px] text-[#6B7A90]">{{ $mapCompanies->count() }} dari {{ $tenants->count() }} perusahaan memiliki koordinat.</p>
+                    <h2 class="text-[15px] font-semibold text-foreground">Peta Lokasi Perusahaan</h2>
+                    <p class="text-[12px] text-muted-foreground">{{ $mapCompanies->count() }} dari {{ $tenants->count() }} perusahaan memiliki koordinat.</p>
                 </div>
             </div>
-            <div id="company-map" class="w-full rounded-xl border border-slate-200 z-0" style="height: 380px;" data-companies="{{ $mapCompanies->values()->toJson() }}"></div>
+            <div id="company-map" class="w-full rounded-md border border-border z-0" style="height: 380px;" data-companies="{{ $mapCompanies->values()->toJson() }}"></div>
             @if ($mapCompanies->isEmpty())
-                <p class="text-[12px] text-[#8B99AC] mt-2">Belum ada perusahaan dengan koordinat. Isi alamat dan koordinat pada profil perusahaan.</p>
+                <p class="text-[12px] text-muted-foreground mt-2">Belum ada perusahaan dengan koordinat. Isi alamat dan koordinat pada profil perusahaan.</p>
             @endif
         </div>
 
         <!-- Perusahaan terbaru -->
         <div class="card p-4 sm:p-5">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-[15px] font-semibold text-brand-950">Perusahaan Terbaru</h2>
+                <h2 class="text-[15px] font-semibold text-foreground">Perusahaan Terbaru</h2>
                 <a href="{{ route('platform.tenants.index') }}" class="btn-secondary !py-1.5 !px-3 text-[12px]">Lihat Semua</a>
             </div>
             <div class="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
@@ -60,23 +60,23 @@
                         @forelse ($recentTenants as $t)
                         <tr>
                             <td>
-                                <a href="{{ route('platform.tenants.show', $t) }}" class="font-medium text-brand-800 hover:underline">{{ $t->name }}</a>
-                                <div class="text-[11px] text-[#8B99AC] font-mono">{{ $t->slug }}</div>
+                                <a href="{{ route('platform.tenants.show', $t) }}" class="font-medium text-primary hover:underline">{{ $t->name }}</a>
+                                <div class="text-xs text-muted-foreground font-mono">{{ $t->slug }}</div>
                             </td>
                             <td>{{ $t->plan?->name ?? '-' }}</td>
                             <td>
                                 @if ($t->is_active)
-                                    <span class="chip !text-[10px] text-emerald-700 bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">Aktif</span>
+                                    <span class="chip !text-xs text-success bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">Aktif</span>
                                 @else
-                                    <span class="chip !text-[10px] text-rose-700 bg-rose-100/70 dark:text-rose-300 dark:bg-rose-900/30">Suspended</span>
+                                    <span class="chip !text-xs text-destructive bg-rose-100/70 dark:text-rose-300 dark:bg-rose-900/30">Suspended</span>
                                 @endif
                             </td>
                             <td class="text-right font-mono">{{ $t->users_count ?? 0 }}</td>
                             <td class="text-right font-mono">{{ $t->journals_count ?? 0 }}</td>
-                            <td class="text-[12px] text-[#6B7A90]">{{ $t->created_at->format('d M Y') }}</td>
+                            <td class="text-[12px] text-muted-foreground">{{ $t->created_at->format('d M Y') }}</td>
                         </tr>
                         @empty
-                        <tr><td colspan="6" class="text-center text-[#8B99AC] py-6">Belum ada perusahaan.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted-foreground py-6">Belum ada perusahaan.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

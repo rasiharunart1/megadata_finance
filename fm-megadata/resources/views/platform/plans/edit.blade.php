@@ -1,7 +1,7 @@
 <x-platform-layout>
     <div class="max-w-xl mx-auto space-y-4">
         <div>
-            <h2 class="text-lg font-semibold text-brand-950">Edit Paket: {{ $plan->name }}</h2>
+            <h2 class="text-lg font-semibold text-foreground">Edit Paket: {{ $plan->name }}</h2>
         </div>
 
         <form method="POST" action="{{ route('platform.plans.update', $plan) }}" class="card p-5 space-y-4">

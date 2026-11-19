@@ -8,6 +8,6 @@
                 </option>
             @endforeach
         </select>
-        @error('tenant_id') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+        @error('tenant_id') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
     </div>
 @endif

@@ -2,7 +2,7 @@
 <x-app-layout title="{{ $editMode ? 'Edit Aset' : 'Aset Baru' }}">
     <div class="max-w-3xl mx-auto space-y-5">
         <div class="flex items-center justify-between">
-            <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">{{ $editMode ? 'Edit Aset: '.$asset->code : 'Aset Baru' }}</h2>
+            <h2 class="text-xl font-semibold text-foreground tracking-tight">{{ $editMode ? 'Edit Aset: '.$asset->code : 'Aset Baru' }}</h2>
             <div class="flex gap-2">
                 @if (! $editMode)
                     <button type="button" id="bulk-toggle" class="btn-secondary">Bulk (Paste dari Excel)</button>
@@ -20,12 +20,12 @@
                     <div>
                         <label for="code" class="label">Kode Aset</label>
                         <input id="code" type="text" name="code" value="{{ old('code', $editMode ? $asset->code : '') }}" required class="input font-mono font-medium {{ $errors->has('code') ? 'border-rose-500' : '' }}" placeholder="AST-001">
-                        @error('code') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('code') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="name" class="label">Nama Aset</label>
                         <input id="name" type="text" name="name" value="{{ old('name', $editMode ? $asset->name : '') }}" required class="input {{ $errors->has('name') ? 'border-rose-500' : '' }}" placeholder="Router Core">
-                        @error('name') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('name') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -37,7 +37,7 @@
                             <option value="{{ $account->id }}" @selected(old('asset_account_id', $editMode ? $asset->asset_account_id : '') == $account->id)>{{ $account->code }} — {{ $account->name }}</option>
                         @endforeach
                     </select>
-                    @error('asset_account_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @error('asset_account_id') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -48,7 +48,7 @@
                             <option value="{{ $account->id }}" @selected(old('accumulated_depreciation_account_id', $editMode ? $asset->accumulated_depreciation_account_id : '') == $account->id)>{{ $account->code }} — {{ $account->name }}</option>
                         @endforeach
                     </select>
-                    @error('accumulated_depreciation_account_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @error('accumulated_depreciation_account_id') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -59,37 +59,37 @@
                             <option value="{{ $account->id }}" @selected(old('expense_account_id', $editMode ? $asset->expense_account_id : '') == $account->id)>{{ $account->code }} — {{ $account->name }}</option>
                         @endforeach
                     </select>
-                    @error('expense_account_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @error('expense_account_id') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="acquisition_date" class="label">Tanggal Perolehan</label>
                         <input id="acquisition_date" type="date" name="acquisition_date" value="{{ old('acquisition_date', $editMode ? $asset->acquisition_date?->format('Y-m-d') : '') }}" required class="input {{ $errors->has('acquisition_date') ? 'border-rose-500' : '' }}">
-                        @error('acquisition_date') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('acquisition_date') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="acquisition_cost" class="label">Harga Perolehan (Total)</label>
                         <input id="acquisition_cost" type="text" data-money name="acquisition_cost" value="{{ old('acquisition_cost', $editMode ? $asset->acquisition_cost : '') }}" required class="input font-mono {{ $errors->has('acquisition_cost') ? 'border-rose-500' : '' }}">
-                        @error('acquisition_cost') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('acquisition_cost') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="quantity" class="label">Kuantitas <span class="text-slate-400 font-normal">(ops.)</span></label>
+                        <label for="quantity" class="label">Kuantitas <span class="text-muted-foreground font-normal">(ops.)</span></label>
                         <input id="quantity" type="text" data-money name="quantity" value="{{ old('quantity', $editMode ? $asset->quantity : '') }}" class="input font-mono" placeholder="1">
-                        @error('quantity') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('quantity') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="unit" class="label">Satuan <span class="text-slate-400 font-normal">(ops.)</span></label>
+                        <label for="unit" class="label">Satuan <span class="text-muted-foreground font-normal">(ops.)</span></label>
                         <input id="unit" type="text" name="unit" value="{{ old('unit', $editMode ? $asset->unit : '') }}" class="input" placeholder="unit / pcs">
-                        @error('unit') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('unit') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="unit_price" class="label">Harga Satuan <span class="text-slate-400 font-normal">(ops.)</span></label>
+                        <label for="unit_price" class="label">Harga Satuan <span class="text-muted-foreground font-normal">(ops.)</span></label>
                         <input id="unit_price" type="text" data-money name="unit_price" value="{{ old('unit_price', $editMode ? $asset->unit_price : '') }}" class="input font-mono">
-                        @error('unit_price') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('unit_price') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -97,30 +97,30 @@
                     <div>
                         <label for="useful_life_months" class="label">Umur Ekonomis (bulan)</label>
                         <input id="useful_life_months" type="number" min="1" max="600" name="useful_life_months" value="{{ old('useful_life_months', $editMode ? $asset->useful_life_months : '') }}" required class="input font-mono {{ $errors->has('useful_life_months') ? 'border-rose-500' : '' }}">
-                        @error('useful_life_months') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('useful_life_months') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="salvage_value" class="label">Nilai Residu <span class="text-slate-400 font-normal">(opsional)</span></label>
+                        <label for="salvage_value" class="label">Nilai Residu <span class="text-muted-foreground font-normal">(opsional)</span></label>
                         <input id="salvage_value" type="text" data-money name="salvage_value" value="{{ old('salvage_value', $editMode ? $asset->salvage_value : 0) }}" class="input font-mono">
-                        @error('salvage_value') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        @error('salvage_value') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div>
-                    <label for="monthly_depreciation" class="label">Penyusutan per Bulan <span class="text-slate-400 font-normal">(opsional — default: (cost - residu) / umur)</span></label>
+                    <label for="monthly_depreciation" class="label">Penyusutan per Bulan <span class="text-muted-foreground font-normal">(opsional — default: (cost - residu) / umur)</span></label>
                     <input id="monthly_depreciation" type="text" data-money name="monthly_depreciation" value="{{ old('monthly_depreciation', $editMode ? $asset->monthly_depreciation : '') }}" class="input font-mono" placeholder="Otomatis jika kosong">
-                    @error('monthly_depreciation') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @error('monthly_depreciation') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="notes" class="label">Catatan <span class="text-slate-400 font-normal">(opsional)</span></label>
+                    <label for="notes" class="label">Catatan <span class="text-muted-foreground font-normal">(opsional)</span></label>
                     <textarea id="notes" name="notes" rows="2" class="input">{{ old('notes', $editMode ? $asset->notes : '') }}</textarea>
-                    @error('notes') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @error('notes') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $editMode ? $asset->is_active : true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $editMode ? $asset->is_active : true)) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                         Aset aktif
                     </label>
                 </div>

@@ -16,12 +16,12 @@
             <input id="lp-search" type="text" data-lp-search class="input" placeholder="Nama tempat, jalan, atau desa. Contoh: Purwokerto Banyumas" autocomplete="off">
             <button type="button" data-lp-search-btn class="btn-secondary shrink-0">Cari</button>
         </div>
-        <div data-lp-results hidden class="mt-1 rounded-xl border overflow-hidden bg-card" style="border-color: var(--input-border);"></div>
+        <div data-lp-results hidden class="mt-1 rounded-md border overflow-hidden bg-card" style="border-color: var(--input-border);"></div>
     </div>
 
     <div>
-        <div data-lp-map class="w-full rounded-xl border overflow-hidden z-0" style="height: 300px; border-color: var(--input-border);"></div>
-        <p class="mt-1.5 text-xs text-slate-500" data-lp-status aria-live="polite">Klik peta atau seret pin untuk menentukan titik lokasi.</p>
+        <div data-lp-map class="w-full rounded-md border overflow-hidden z-0" style="height: 300px; border-color: var(--input-border);"></div>
+        <p class="mt-1.5 text-xs text-muted-foreground" data-lp-status aria-live="polite">Klik peta atau seret pin untuk menentukan titik lokasi.</p>
     </div>
 
     <div>
@@ -64,6 +64,6 @@
     <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-lp-fill class="btn-secondary !py-1.5 text-xs">Isi alamat dari titik peta</button>
         <button type="button" data-lp-clear class="btn-secondary !py-1.5 text-xs">Hapus lokasi</button>
-        <span class="text-xs text-slate-400">Koordinat boleh diketik manual.</span>
+        <span class="text-xs text-muted-foreground">Koordinat boleh diketik manual.</span>
     </div>
 </div>

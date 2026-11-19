@@ -5,9 +5,9 @@
     <div class="space-y-6">
         <div class="flex items-start justify-between flex-wrap gap-3">
             <div>
-                <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Buku Besar</h1>
-                <p class="text-sm text-slate-500 mt-0.5">
-                    <span class="font-mono font-semibold text-brand-700">{{ $account->code }}</span> — {{ $account->name }}
+                <h1 class="page-title">Buku Besar</h1>
+                <p class="text-sm text-muted-foreground mt-0.5">
+                    <span class="font-mono font-semibold text-primary">{{ $account->code }}</span> — {{ $account->name }}
                     &middot; {{ $allTransactions ? 'Semua transaksi s.d. '.$months[$month].' '.$year : $months[$month].' '.$year }}
                 </p>
             </div>
@@ -62,23 +62,23 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="bg-slate-50 font-medium">
+                    <tr class="bg-muted font-medium">
                         <td class="rownum"></td>
-                        <td colspan="5" class="text-right text-xs uppercase tracking-wider text-slate-500 font-semibold">Saldo Awal</td>
-                        <td class="num font-mono font-semibold text-slate-900">{{ number_format($openingBalance, 2, ',', '.') }}</td>
+                        <td colspan="5" class="text-right text-xs text-muted-foreground font-semibold">Saldo Awal</td>
+                        <td class="num font-mono font-semibold text-foreground">{{ number_format($openingBalance, 2, ',', '.') }}</td>
                     </tr>
                     @forelse ($rows as $row)
-                        <tr class="hover:bg-slate-50/70 transition-colors">
+                        <tr class="hover:bg-muted/70 transition-colors">
                             <td class="rownum">{{ $loop->iteration }}</td>
                             <td class="font-mono text-xs">{{ $row->date ? \Carbon\Carbon::parse($row->date)->format('d/m/Y') : '—' }}</td>
-                            <td><a href="{{ route('journals.show', $row->journal_id) }}" class="font-mono text-brand-600 hover:underline">{{ $row->journal_no }}</a></td>
-                            <td class="max-w-md truncate text-slate-700">{{ $row->description ?? '—' }}</td>
+                            <td><a href="{{ route('journals.show', $row->journal_id) }}" class="font-mono text-primary hover:underline">{{ $row->journal_no }}</a></td>
+                            <td class="max-w-md truncate text-foreground">{{ $row->description ?? '—' }}</td>
                             <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono font-medium text-slate-900">{{ number_format($row->balance, 2, ',', '.') }}</td>
+                            <td class="num font-mono font-medium text-foreground">{{ number_format($row->balance, 2, ',', '.') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-slate-400 py-8">Tidak ada mutasi pada periode ini.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted-foreground py-8">Tidak ada mutasi pada periode ini.</td></tr>
                     @endforelse
                 </tbody>
                 <tfoot>

@@ -8,11 +8,11 @@
     $bulkTenants = $bulkTenants ?? null;
     $bulkSelectedTenantId = $bulkSelectedTenantId ?? null;
 @endphp
-<div id="bulk-panel" class="rounded-xl border border-card-border bg-surface-light/40 p-4 sm:p-5 hidden">
+<div id="bulk-panel" class="rounded-md border border-border bg-surface-light/40 p-4 sm:p-5 hidden">
     <div class="space-y-4">
         <div>
-            <h3 class="font-heading font-semibold text-brand-950 text-base">Bulk Input (Paste dari Excel)</h3>
-            <p class="mt-1 text-xs text-slate-500">{{ $bulkHint }}</p>
+            <h3 class="font-semibold text-foreground text-base">Bulk Input (Paste dari Excel)</h3>
+            <p class="mt-1 text-xs text-muted-foreground">{{ $bulkHint }}</p>
         </div>
 
         @if($bulkTenants !== null && $bulkTenants->isNotEmpty())
@@ -38,9 +38,9 @@
 
         <div id="bulk-preview-wrap" class="hidden space-y-2">
             <div class="flex items-center justify-between">
-                <h4 class="text-sm font-semibold text-brand-950 font-heading">Preview <span id="bulk-count" class="font-normal font-mono text-xs text-slate-500"></span></h4>
+                <h4 class="text-sm font-semibold text-foreground">Preview <span id="bulk-count" class="font-normal font-mono text-xs text-muted-foreground"></span></h4>
             </div>
-            <div class="overflow-x-auto max-h-72 border border-card-border rounded-xl">
+            <div class="overflow-x-auto max-h-72 border border-border rounded-md">
                 <table class="table-fin min-w-[720px] whitespace-nowrap" id="bulk-preview-table">
                     <thead>
                         <tr>
@@ -56,9 +56,9 @@
             </div>
         </div>
 
-        <div id="bulk-errors" class="hidden rounded-lg border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-rose-700 dark:text-rose-300 px-4 py-2 space-y-1 font-medium"></div>
+        <div id="bulk-errors" class="hidden rounded-lg border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-destructive dark:text-rose-300 px-4 py-2 space-y-1 font-medium"></div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-card-border">
+        <div class="flex justify-end gap-2 pt-2 border-t border-border">
             <button type="button" id="bulk-submit" class="btn-primary">Simpan Semua (Bulk)</button>
         </div>
     </div>

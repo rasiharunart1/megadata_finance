@@ -2,8 +2,8 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
-                <h2 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Manajemen User</h2>
-                <p class="text-sm text-slate-500">Kelola akun pengguna, hak akses, dan otorisasi sistem.</p>
+                <h2 class="text-xl font-semibold text-foreground tracking-tight">Manajemen User</h2>
+                <p class="text-sm text-muted-foreground">Kelola akun pengguna, hak akses, dan otorisasi sistem.</p>
             </div>
             @if (auth()->user()->isSuperAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-user')" class="btn-primary">
@@ -14,7 +14,7 @@
         </div>
 
         <div class="card p-0 overflow-hidden">
-            <form method="GET" action="{{ route('users.index') }}" class="sheet-toolbar p-3 bg-slate-50/70 border-b border-slate-200">
+            <form method="GET" action="{{ route('users.index') }}" class="sheet-toolbar p-3 bg-muted/70 border-b border-border">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / email..." class="input !w-64">
                 <select name="role" class="input !w-40">
                     <option value="">Semua Role</option>
@@ -39,11 +39,11 @@
                     </thead>
                     <tbody>
                         @forelse ($users as $user)
-                            <tr class="hover:bg-slate-50/70 transition-colors">
+                            <tr class="hover:bg-muted/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $user->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $users->firstItem() + $loop->index }}</td>
-                                <td class="font-medium text-slate-900">{{ $user->name }}</td>
-                                <td class="text-slate-500 font-mono text-xs">{{ $user->email }}</td>
+                                <td class="font-medium text-foreground">{{ $user->name }}</td>
+                                <td class="text-muted-foreground font-mono text-xs">{{ $user->email }}</td>
                                 <td><span class="badge-adjustment">{{ $user->roleLabel() }}</span></td>
                                 <td>
                                     @if ($user->is_active)
@@ -66,7 +66,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-slate-400 py-10">Tidak ada user ditemukan.</td>
+                                <td colspan="7" class="text-center text-muted-foreground py-10">Tidak ada user ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -78,7 +78,7 @@
                 <span>Halaman {{ $users->currentPage() }} dari {{ $users->lastPage() }}</span>
             </div>
             @if ($users->hasPages())
-                <div class="p-3 border-t border-slate-200 bg-slate-50/50">
+                <div class="p-3 border-t border-border bg-muted/50">
                     {{ $users->links() }}
                 </div>
             @endif
@@ -139,8 +139,8 @@
                     @include('partials.tenant-select', ['selectedTenantId' => old('tenant_id')])
 
                     <div>
-                        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                        <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) class="rounded border-slate-300 text-primary focus:ring-brand-500">
                             Akun aktif (bisa login)
                         </label>
                     </div>
