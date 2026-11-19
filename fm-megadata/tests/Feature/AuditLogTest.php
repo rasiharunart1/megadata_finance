@@ -377,7 +377,7 @@ test('exports_are_logged', function () {
 
     expect(Activity::where('log_name', 'export')->count())->toBe(5);
 
-    expect(Activity::where('log_name', 'platform')
+    expect(Activity::withoutGlobalScopes()->where('log_name', 'platform')
         ->where('description', 'LIKE', '%Mengunduh backup tenant%')
         ->count())->toBe(1);
 });

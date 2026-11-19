@@ -11,21 +11,55 @@ class Activity extends SpatieActivity
 {
     use BelongsToTenant;
 
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['is_platform' => 'boolean']);
+    }
+
     /**
-     * Scope untuk menyembunyikan aktivitas super admin dan log platform dari log tenant.
+     * Isolasi log platform:
+     * - saat log dibuat, tandai is_platform bila pelakunya Super Admin SaaS atau modul 'platform';
+     * - setiap query oleh pengguna non-Super Admin otomatis hanya melihat log non-platform,
+     *   sehingga admin/owner perusahaan tidak bisa melacak aktivitas Super Admin lewat halaman mana pun.
+     * Super Admin (dan proses tanpa pengguna login, mis. console) tidak dibatasi.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $activity) {
+            if (! $activity->is_platform) {
+                $activity->is_platform = $activity->log_name === 'platform' || static::causerIsSuperAdmin($activity);
+            }
+        });
+
+        static::addGlobalScope('hide_platform_actor', function (Builder $builder) {
+            $viewer = auth()->user();
+
+            if ($viewer !== null && ! $viewer->isSuperAdmin()) {
+                $builder->where($builder->getModel()->getTable().'.is_platform', false);
+            }
+        });
+    }
+
+    protected static function causerIsSuperAdmin(self $activity): bool
+    {
+        if ($activity->causer_type !== User::class || $activity->causer_id === null) {
+            return false;
+        }
+
+        $viewer = auth()->user();
+        if ($viewer !== null && (int) $viewer->getAuthIdentifier() === (int) $activity->causer_id) {
+            return $viewer->isSuperAdmin();
+        }
+
+        return User::withoutGlobalScopes()->whereKey($activity->causer_id)->value('role') === 'super_admin';
+    }
+
+    /**
+     * Scope eksplisit (defense-in-depth) untuk menyembunyikan log platform dari log perusahaan.
      */
     public function scopeHideSuperAdmin(Builder $query): Builder
     {
-        $superAdminIds = User::withoutGlobalScopes()
-            ->where('role', 'super_admin')
-            ->pluck('id');
-
-        return $query->where('log_name', '!=', 'platform')
-            ->where(function ($q) use ($superAdminIds) {
-                $q->whereNull('causer_id')
-                    ->orWhere('causer_type', '!=', User::class)
-                    ->orWhereNotIn('causer_id', $superAdminIds);
-            });
+        return $query->where($this->getTable().'.is_platform', false);
     }
 
     /**
