@@ -26,6 +26,8 @@ class Activity extends SpatieActivity
     protected static function booted(): void
     {
         static::creating(function (self $activity) {
+            $activity->properties = static::slimProperties($activity->properties?->toArray() ?? []);
+
             if (! $activity->is_platform) {
                 $activity->is_platform = $activity->log_name === 'platform' || static::causerIsSuperAdmin($activity);
             }
@@ -38,6 +40,51 @@ class Activity extends SpatieActivity
                 $builder->where($builder->getModel()->getTable().'.is_platform', false);
             }
         });
+    }
+
+    public const MAX_STRING_LENGTH = 500;
+
+    public const MAX_ARRAY_ITEMS = 50;
+
+    public const MAX_PROPERTIES_BYTES = 16000;
+
+    /**
+     * Mencegah tabel log membengkak: teks panjang dipotong, daftar besar dipangkas,
+     * dan payload yang masih terlalu besar diringkas menjadi daftar kunci saja.
+     *
+     * @param  array<string|int, mixed>  $properties
+     * @return array<string|int, mixed>
+     */
+    public static function slimProperties(array $properties): array
+    {
+        $slim = static::slimValue($properties);
+
+        if (strlen((string) json_encode($slim)) > self::MAX_PROPERTIES_BYTES) {
+            return ['_dipotong' => true, 'kunci' => array_slice(array_keys($properties), 0, self::MAX_ARRAY_ITEMS)];
+        }
+
+        return $slim;
+    }
+
+    private static function slimValue(mixed $value): mixed
+    {
+        if (is_string($value) && mb_strlen($value) > self::MAX_STRING_LENGTH) {
+            return mb_substr($value, 0, self::MAX_STRING_LENGTH).'…[dipotong]';
+        }
+
+        if (is_array($value)) {
+            $total = count($value);
+            $items = array_slice($value, 0, self::MAX_ARRAY_ITEMS, true);
+            $items = array_map(fn ($item) => static::slimValue($item), $items);
+
+            if ($total > self::MAX_ARRAY_ITEMS) {
+                $items['_dipotong'] = $total - self::MAX_ARRAY_ITEMS;
+            }
+
+            return $items;
+        }
+
+        return $value;
     }
 
     protected static function causerIsSuperAdmin(self $activity): bool

@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Arsip log aktivitas (config/archive.php). Sebaiknya ARCHIVE_PATH menunjuk ke volume terpisah
+        // dari database; pindah ke object storage cukup dengan ARCHIVE_DISK=s3.
+        'archive' => [
+            'driver' => 'local',
+            'root' => env('ARCHIVE_PATH', storage_path('app/archive')),
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
