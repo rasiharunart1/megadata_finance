@@ -100,9 +100,6 @@
         @endif
         </x-nav-group>
         @endif
-        <x-nav-group title="Bantuan" key="bantuan" :active="request()->routeIs('docs.*')">
-            <a href="{{ route('docs.index') }}" class="nav-sub {{ request()->routeIs('docs.*') ? 'active' : '' }}">Panduan Pengguna</a>
-        </x-nav-group>
     </nav>
 
     <!-- User info bottom -->

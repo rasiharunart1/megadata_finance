@@ -6,7 +6,6 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
-use App\Http\Controllers\DocsController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
@@ -37,9 +36,6 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 Route::get('/dashboard/data', [DashboardController::class, 'data'])
     ->middleware(['auth', 'verified'])->name('dashboard.data');
-
-Route::get('/docs', [DocsController::class, 'index'])
-    ->middleware(['auth'])->name('docs.index');
 
 Route::middleware('auth')->prefix('two-factor')->name('two-factor.')->group(function () {
     Route::get('/', [TwoFactorController::class, 'show'])->name('show');

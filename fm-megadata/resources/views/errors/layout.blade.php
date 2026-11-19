@@ -180,8 +180,6 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     Sistem Beroperasi
                 </span>
-                <span class="text-slate-300 dark:text-slate-700">•</span>
-                <a href="{{ route('docs.index') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Panduan Sistem</a>
             </div>
         </footer>
     </body>
