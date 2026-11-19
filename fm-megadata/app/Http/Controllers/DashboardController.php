@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -54,7 +56,7 @@ class DashboardController extends Controller
                 ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
                 ->where('journals.period_id', $currentPeriod->id)
                 ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', ['pendapatan', 'pendapatan_lain'])
+                ->whereIn('accounts.category', Account::INCOME_CATEGORIES)
                 ->sum('journal_lines.credit');
 
             $expenseThisMonth = (float) JournalLine::query()
@@ -62,7 +64,7 @@ class DashboardController extends Controller
                 ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
                 ->where('journals.period_id', $currentPeriod->id)
                 ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', ['biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso'])
+                ->whereIn('accounts.category', Account::EXPENSE_CATEGORIES)
                 ->sum('journal_lines.debit');
 
             $pendingApprovals = Journal::where('period_id', $currentPeriod->id)
@@ -87,11 +89,11 @@ class DashboardController extends Controller
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->whereIn('journals.period_id', $trendPeriods->pluck('id'))
             ->where('journals.status', 'approved')
-            ->whereIn('accounts.category', ['pendapatan', 'pendapatan_lain', 'biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso'])
+            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES)
             ->selectRaw("
                 journals.period_id,
                 sum(case when accounts.category in ('pendapatan','pendapatan_lain') then journal_lines.credit else 0 end) as revenue,
-                sum(case when accounts.category in ('biaya_produksi','biaya_operasional','beban_lain','beban_bhp_uso') then journal_lines.debit else 0 end) as expense
+                sum(case when accounts.category in ('biaya_produksi','biaya_operasional','beban_lain') then journal_lines.debit else 0 end) as expense
             ")
             ->groupBy('journals.period_id')
             ->get()
@@ -183,14 +185,14 @@ class DashboardController extends Controller
     /**
      * Top 5 akun beban (debit) untuk satu periode — jurnal approved saja.
      */
-    private function topExpensesFor(int $periodId): \Illuminate\Support\Collection
+    private function topExpensesFor(int $periodId): Collection
     {
         return JournalLine::query()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->where('journals.period_id', $periodId)
             ->where('journals.status', 'approved')
-            ->whereIn('accounts.category', ['biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso'])
+            ->whereIn('accounts.category', Account::EXPENSE_CATEGORIES)
             ->selectRaw('accounts.code, accounts.name, sum(journal_lines.debit) as total')
             ->groupBy('accounts.code', 'accounts.name')
             ->orderByDesc('total')

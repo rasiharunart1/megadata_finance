@@ -192,14 +192,14 @@
                         </div>
                         <div>
                             <label for="acquisition_cost" class="label">Harga Perolehan (Total)</label>
-                            <input id="acquisition_cost" type="number" step="0.01" min="0" name="acquisition_cost" value="{{ old('acquisition_cost') }}" required class="input font-mono">
+                            <input id="acquisition_cost" type="text" data-money name="acquisition_cost" value="{{ old('acquisition_cost') }}" required class="input font-mono">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="quantity" class="label">Kuantitas <span class="text-slate-400 font-normal">(ops.)</span></label>
-                            <input id="quantity" type="number" step="0.01" min="0" name="quantity" value="{{ old('quantity') }}" class="input font-mono" placeholder="1">
+                            <input id="quantity" type="text" data-money name="quantity" value="{{ old('quantity') }}" class="input font-mono" placeholder="1">
                         </div>
                         <div>
                             <label for="unit" class="label">Satuan <span class="text-slate-400 font-normal">(ops.)</span></label>
@@ -207,7 +207,7 @@
                         </div>
                         <div>
                             <label for="unit_price" class="label">Harga Satuan <span class="text-slate-400 font-normal">(ops.)</span></label>
-                            <input id="unit_price" type="number" step="0.01" min="0" name="unit_price" value="{{ old('unit_price') }}" class="input font-mono">
+                            <input id="unit_price" type="text" data-money name="unit_price" value="{{ old('unit_price') }}" class="input font-mono">
                         </div>
                     </div>
 
@@ -218,13 +218,13 @@
                         </div>
                         <div>
                             <label for="salvage_value" class="label">Nilai Residu <span class="text-slate-400 font-normal">(opsional)</span></label>
-                            <input id="salvage_value" type="number" step="0.01" min="0" name="salvage_value" value="{{ old('salvage_value', 0) }}" class="input font-mono">
+                            <input id="salvage_value" type="text" data-money name="salvage_value" value="{{ old('salvage_value', 0) }}" class="input font-mono">
                         </div>
                     </div>
 
                     <div>
                         <label for="monthly_depreciation" class="label">Penyusutan per Bulan <span class="text-slate-400 font-normal">(opsional — default: (cost - residu) / umur)</span></label>
-                        <input id="monthly_depreciation" type="number" step="0.01" min="0" name="monthly_depreciation" value="{{ old('monthly_depreciation') }}" class="input font-mono" placeholder="Otomatis jika kosong">
+                        <input id="monthly_depreciation" type="text" data-money name="monthly_depreciation" value="{{ old('monthly_depreciation') }}" class="input font-mono" placeholder="Otomatis jika kosong">
                     </div>
 
                     <div>

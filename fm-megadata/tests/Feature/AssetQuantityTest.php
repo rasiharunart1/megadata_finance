@@ -7,8 +7,8 @@ use App\Models\User;
 beforeEach(function () {
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
 
-    $this->assetAccount = Account::create(['code' => '1-13100', 'name' => 'Peralatan', 'category' => 'aset', 'normal_balance' => 'D']);
-    $this->accumAccount = Account::create(['code' => '1-13900', 'name' => 'Akum. Penyusutan', 'category' => 'aset', 'normal_balance' => 'K']);
+    $this->assetAccount = Account::create(['code' => '1-13100', 'name' => 'Peralatan', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
+    $this->accumAccount = Account::create(['code' => '1-13900', 'name' => 'Akum. Penyusutan', 'category' => 'aset_lancar', 'normal_balance' => 'K']);
     $this->expenseAccount = Account::create(['code' => '6-11100', 'name' => 'Beban Penyusutan', 'category' => 'biaya_operasional', 'normal_balance' => 'D']);
 });
 

@@ -37,7 +37,7 @@
         <div class="card overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="table-fin min-w-[500px]">
-                    @if ($revenue == 0 && $cogs == 0 && $opex == 0 && $otherIncome == 0 && $otherExpense == 0 && $usoExpense == 0)
+                    @if ($revenue == 0 && $cogs == 0 && $opex == 0 && $otherIncome == 0 && $otherExpense == 0)
                         <tbody>
                             <tr>
                                 <td colspan="2" class="text-center py-10 text-slate-400">
@@ -88,11 +88,7 @@
                             <td class="pl-8 text-slate-600 dark:text-slate-300">Beban Lain-lain</td>
                             <td class="num font-mono">({{ number_format($otherExpense, 2, ',', '.') }})</td>
                         </tr>
-                        <tr>
-                            <td class="pl-8 text-slate-600 dark:text-slate-300">Beban BHP USO</td>
-                            <td class="num font-mono">({{ number_format($usoExpense, 2, ',', '.') }})</td>
-                        </tr>
-                        <tr class="total-row">
+                                                <tr class="total-row">
                             <td class="font-heading font-bold text-brand-950">LABA / (RUGI) BERSIH (YTD {{ $year }})</td>
                             <td class="num font-mono font-bold text-base {{ $netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format($netProfit, 2, ',', '.') }}</td>
                         </tr>

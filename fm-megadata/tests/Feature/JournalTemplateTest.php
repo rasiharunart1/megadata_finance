@@ -1,13 +1,14 @@
 <?php
 
 use App\Models\Account;
+use App\Models\JournalTemplate;
 use App\Models\User;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
     $this->operator = User::factory()->create();
     $this->cash = Account::create([
-        'code' => '1010', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->expense = Account::create([
@@ -15,7 +16,7 @@ beforeEach(function () {
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->ppn = Account::create([
-        'code' => '1410', 'name' => 'PPN Masukan', 'category' => 'aset',
+        'code' => '1410', 'name' => 'PPN Masukan', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->ap = Account::create([
@@ -71,7 +72,7 @@ test('template ratio must balance debit vs credit', function () {
 
 test('admin can update template', function () {
     $this->actingAs($this->admin)->post('/journal-templates', templatePayload($this->cash, $this->expense, $this->ppn, $this->ap));
-    $template = \App\Models\JournalTemplate::first();
+    $template = JournalTemplate::first();
 
     $payload = templatePayload($this->cash, $this->expense, $this->ppn, $this->ap);
     $payload['name'] = 'Template Revisi';
@@ -84,12 +85,12 @@ test('admin can update template', function () {
 
 test('delete template removes it permanently with its lines', function () {
     $this->actingAs($this->admin)->post('/journal-templates', templatePayload($this->cash, $this->expense, $this->ppn, $this->ap));
-    $template = \App\Models\JournalTemplate::first();
+    $template = JournalTemplate::first();
 
     $response = $this->actingAs($this->admin)->delete("/journal-templates/{$template->id}");
 
     $response->assertRedirect();
-    expect(\App\Models\JournalTemplate::find($template->id))->toBeNull();
+    expect(JournalTemplate::find($template->id))->toBeNull();
     $this->assertDatabaseCount('journal_templates', 0);
     $this->assertDatabaseCount('journal_template_lines', 0);
 });

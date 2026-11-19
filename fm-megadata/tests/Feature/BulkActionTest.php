@@ -1,11 +1,13 @@
-﻿<?php
+<?php
 
 use App\Models\Account;
 use App\Models\Asset;
 use App\Models\Journal;
 use App\Models\JournalTemplate;
+use App\Models\JournalTemplateLine;
 use App\Models\Period;
 use App\Models\Plan;
+use App\Models\Reconciliation;
 use App\Models\Signatory;
 use App\Models\TaxRate;
 use App\Models\Tenant;
@@ -15,12 +17,12 @@ use App\Support\TenantContext;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->superAdmin()->create();
-        $this->admin = User::factory()->admin()->create();
-        $this->operator = User::factory()->create();
+    $this->admin = User::factory()->admin()->create();
+    $this->operator = User::factory()->create();
 
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
-        'code' => '1010', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->revenue = Account::create([
@@ -140,8 +142,8 @@ test('bulk journals requires ids', function () {
 // ---------- ACCOUNTS BULK ----------
 
 test('bulk update accounts deactivates', function () {
-    $a1 = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D']);
-    $a2 = Account::create(['code' => '1-10110', 'name' => 'Bank', 'category' => 'aset', 'normal_balance' => 'D']);
+    $a1 = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
+    $a2 = Account::create(['code' => '1-10110', 'name' => 'Bank', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
 
     $response = $this->actingAs($this->admin)->post('/accounts/bulk-update', [
         'ids' => [$a1->id, $a2->id],
@@ -153,21 +155,8 @@ test('bulk update accounts deactivates', function () {
     expect($a2->fresh()->is_active)->toBeFalsy();
 });
 
-test('bulk update accounts skips parent with active children', function () {
-    $parent = Account::create(['code' => '1-10000', 'name' => 'Aset Lancar', 'category' => 'aset', 'normal_balance' => 'D']);
-    $child = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'parent_id' => $parent->id]);
-
-    $response = $this->actingAs($this->admin)->post('/accounts/bulk-update', [
-        'ids' => [$parent->id],
-        'action' => 'deactivate',
-    ]);
-
-    $response->assertRedirect();
-    expect($parent->fresh()->is_active)->toBeTruthy(); // dilewati karena child aktif
-});
-
 test('bulk destroy accounts deletes leaf without journal lines', function () {
-    $a1 = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D']);
+    $a1 = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
 
     $response = $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', [
         'ids' => [$a1->id],
@@ -187,18 +176,6 @@ test('bulk destroy accounts deactivates account with journal lines', function ()
     $response->assertRedirect();
     expect(Account::find($this->cash->id))->not->toBeNull();
     expect($this->cash->fresh()->is_active)->toBeFalsy(); // dinonaktifkan, bukan dihapus
-});
-
-test('bulk destroy accounts skips parent with children', function () {
-    $parent = Account::create(['code' => '1-10000', 'name' => 'Aset Lancar', 'category' => 'aset', 'normal_balance' => 'D']);
-    $child = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'parent_id' => $parent->id]);
-
-    $response = $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', [
-        'ids' => [$parent->id],
-    ]);
-
-    $response->assertRedirect();
-    expect(Account::find($parent->id))->not->toBeNull();
 });
 
 test('bulk destroy accounts deactivates account referenced by journal template line', function () {
@@ -240,7 +217,7 @@ test('single destroy deactivates account referenced by journal template line', f
 });
 
 test('bulk destroy accounts deactivates account referenced by asset', function () {
-    $depAccount = Account::create(['code' => '1090', 'name' => 'Akumulasi Penyusutan', 'category' => 'aset', 'normal_balance' => 'K']);
+    $depAccount = Account::create(['code' => '1090', 'name' => 'Akumulasi Penyusutan', 'category' => 'aset_lancar', 'normal_balance' => 'K']);
     $expenseAccount = Account::create(['code' => '6010', 'name' => 'Beban Penyusutan', 'category' => 'beban', 'normal_balance' => 'D']);
 
     Asset::create([
@@ -268,7 +245,7 @@ test('bulk destroy accounts deactivates account referenced by reconciliation tar
     $journal = makeDraftJournal($this->period, $this->cash, $this->revenue, $this->operator->id, 'J-2026-0001');
     $line = $journal->lines()->first();
 
-    \App\Models\Reconciliation::create([
+    Reconciliation::create([
         'journal_line_id' => $line->id,
         'target_account_id' => $this->cash->id,
         'status' => 'pending',
@@ -302,23 +279,23 @@ test('bulk update users activates', function () {
 
 test('bulk update users skips self', function () {
     $response = $this->actingAs($this->superAdmin)->post('/users/bulk-update', [
-            'ids' => [$this->superAdmin->id],
+        'ids' => [$this->superAdmin->id],
         'action' => 'deactivate',
     ]);
 
     $response->assertRedirect();
-        expect($this->superAdmin->fresh()->is_active)->toBeTruthy(); // self selalu dilewati
+    expect($this->superAdmin->fresh()->is_active)->toBeTruthy(); // self selalu dilewati
 });
 
-    test('bulk destroy users skips self', function () {
+test('bulk destroy users skips self', function () {
     $u1 = User::factory()->create();
 
-        $response = $this->actingAs($this->superAdmin)->delete('/users/bulk-destroy', [
-            'ids' => [$this->superAdmin->id, $u1->id],
+    $response = $this->actingAs($this->superAdmin)->delete('/users/bulk-destroy', [
+        'ids' => [$this->superAdmin->id, $u1->id],
     ]);
 
     $response->assertRedirect();
-        expect(User::find($this->superAdmin->id))->not->toBeNull(); // self dilewati
+    expect(User::find($this->superAdmin->id))->not->toBeNull(); // self dilewati
     expect(User::find($u1->id))->toBeNull(); // user biasa dihapus
 });
 
@@ -477,10 +454,10 @@ test('bulk actions are scoped to current tenant', function () {
     $tenantB = Tenant::create(['name' => 'B', 'slug' => 'b', 'plan_id' => $plan->id, 'is_active' => true]);
 
     TenantContext::set($tenantA->id);
-    $a1 = Account::create(['code' => '1-10100', 'name' => 'Kas A', 'category' => 'aset', 'normal_balance' => 'D']);
+    $a1 = Account::create(['code' => '1-10100', 'name' => 'Kas A', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
 
     TenantContext::set($tenantB->id);
-    $b1 = Account::create(['code' => '1-10100', 'name' => 'Kas B', 'category' => 'aset', 'normal_balance' => 'D']);
+    $b1 = Account::create(['code' => '1-10100', 'name' => 'Kas B', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
     $adminB = User::factory()->forTenant($tenantB->id)->admin()->create();
 
     // Admin tenant B mencoba bulk-deactivate id milik tenant A
@@ -524,9 +501,9 @@ test('bulk ids must be integers', function () {
 
 test('browser form spoofing reaches bulk destroy routes', function (string $url, string $guard) {
     $user = match ($guard) {
-            'super_admin' => $this->superAdmin,
-            'admin' => $this->admin,
-        };
+        'super_admin' => $this->superAdmin,
+        'admin' => $this->admin,
+    };
 
     $response = $this->actingAs($user)->post($url, [
         '_method' => 'DELETE',
@@ -555,7 +532,7 @@ test('delete journal template permanently removes template and lines', function 
 
     $response->assertRedirect();
     expect(JournalTemplate::find($template->id))->toBeNull();
-    expect(\App\Models\JournalTemplateLine::where('journal_template_id', $template->id)->count())->toBe(0);
+    expect(JournalTemplateLine::where('journal_template_id', $template->id)->count())->toBe(0);
 });
 
 test('bulk destroy journal templates as admin', function () {
@@ -741,7 +718,7 @@ test('bulk destroy assets with depreciation history deactivates instead', functi
     ]);
     $journal->lines()->createMany([
         ['account_id' => $this->revenue->id, 'debit' => 20000, 'credit' => 0, 'line_order' => 1],
-        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 20000, 'line_order' 	=> 2],
+        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 20000, 'line_order' => 2],
     ]);
 
     $response = $this->actingAs($this->admin)->delete('/assets/bulk-destroy', [

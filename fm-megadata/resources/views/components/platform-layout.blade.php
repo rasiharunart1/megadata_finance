@@ -11,6 +11,7 @@
         <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700|space-grotesk:500,600,700|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <script src="{{ asset('js/money-input.js') }}"></script>
 
         <script>
             (function () {

@@ -9,11 +9,13 @@ use App\Models\Period;
 use App\Models\TaxRate;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\TenantBackupService;
 use App\Services\TenantOnboardingService;
 use App\Services\TenantResetService;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -38,7 +40,7 @@ beforeEach(function () {
 
     // Buat akun CoA manual untuk test (onboarding tidak lagi seed CoA)
     $cash = Account::create([
-        'code' => '1-10001', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1-10001', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $income = Account::create([
@@ -56,7 +58,7 @@ beforeEach(function () {
         'status' => 'approved',
         'period_id' => $this->period->id,
         'created_by' => $this->tenantAdmin->id,
-                'approved_by' => $this->tenantAdmin->id,
+        'approved_by' => $this->tenantAdmin->id,
     ]);
 
     JournalLine::create([
@@ -100,7 +102,7 @@ test('reset service wipes data, creates backup, and re-seeds defaults', function
         'admin_name' => 'New Admin',
         'admin_email' => 'new@reset.test',
         'admin_password' => 'NewPass#123',
-        ], $this->superAdminSaaS);
+    ], $this->superAdminSaaS);
 
     // Backup file dibuat dan berisi data lama.
     Storage::disk('local')->assertExists($result['backup']['path']);
@@ -125,18 +127,18 @@ test('reset service wipes data, creates backup, and re-seeds defaults', function
     // Super admin baru bisa dipakai.
     $newAdmin = User::where('email', 'new@reset.test')->first();
     expect($newAdmin)->not->toBeNull();
-        expect($newAdmin->role)->toBe('admin');
+    expect($newAdmin->role)->toBe('admin');
     expect($newAdmin->tenant_id)->toBe($this->tenant->id);
     expect(Hash::check('NewPass#123', $newAdmin->password))->toBeTrue();
 
     // Audit log tercatat setelah reset.
-    expect(\Spatie\Activitylog\Models\Activity::where('description', 'like', '%direset%')->exists())->toBeTrue();
+    expect(Activity::where('description', 'like', '%direset%')->exists())->toBeTrue();
 });
 
 test('reset aborts when backup fails', function () {
-    $mock = Mockery::mock(\App\Services\TenantBackupService::class);
-    $mock->shouldReceive('create')->andThrow(new \RuntimeException('disk penuh'));
-    app()->instance(\App\Services\TenantBackupService::class, $mock);
+    $mock = Mockery::mock(TenantBackupService::class);
+    $mock->shouldReceive('create')->andThrow(new RuntimeException('disk penuh'));
+    app()->instance(TenantBackupService::class, $mock);
 
     $service = app(TenantResetService::class);
 
@@ -144,7 +146,7 @@ test('reset aborts when backup fails', function () {
         'admin_name' => 'New Admin',
         'admin_email' => 'new@reset.test',
         'admin_password' => 'NewPass#123',
-        ], $this->superAdminSaaS))->toThrow(\RuntimeException::class);
+    ], $this->superAdminSaaS))->toThrow(RuntimeException::class);
 
     // Data masih utuh — reset tidak jalan.
     expect(User::where('email', 'old@reset.test')->exists())->toBeTrue();
@@ -223,7 +225,7 @@ test('reset does not touch other tenants', function () {
         'admin_name' => 'New Admin',
         'admin_email' => 'new@reset.test',
         'admin_password' => 'NewPass#123',
-        ], $this->superAdminSaaS);
+    ], $this->superAdminSaaS);
 
     // Tenant lain tidak tersentuh.
     expect(User::where('email', 'other@reset.test')->first()->id)->toBe($otherAdmin->id);
@@ -231,7 +233,7 @@ test('reset does not touch other tenants', function () {
 });
 
 test('backup download protected against path traversal', function () {
-    $service = app(\App\Services\TenantBackupService::class);
+    $service = app(TenantBackupService::class);
     $service->create($this->tenant);
 
     $response = $this->actingAs($this->superAdminSaaS)
@@ -240,11 +242,11 @@ test('backup download protected against path traversal', function () {
     $response->assertNotFound();
 });
 
-    test('super admin SaaS can view backups page', function () {
-    $service = app(\App\Services\TenantBackupService::class);
+test('super admin SaaS can view backups page', function () {
+    $service = app(TenantBackupService::class);
     $service->create($this->tenant);
 
-        $response = $this->actingAs($this->superAdminSaaS)
+    $response = $this->actingAs($this->superAdminSaaS)
         ->get("/platform/tenants/{$this->tenant->id}/backups");
 
     $response->assertOk();

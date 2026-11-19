@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Account;
+use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
 
@@ -13,7 +14,7 @@ test('account report note is stored', function () {
         ->post('/accounts', [
             'code' => '1-10100',
             'name' => 'Kas',
-            'category' => 'aset',
+            'category' => 'aset_lancar',
             'normal_balance' => 'D',
             'report_note' => 'Termasuk saldo belum dikonfirmasi',
         ])
@@ -29,7 +30,7 @@ test('account report note is updatable', function () {
     $account = Account::create([
         'code' => '1-10100',
         'name' => 'Kas',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => true,
     ]);
@@ -38,7 +39,7 @@ test('account report note is updatable', function () {
         ->put("/accounts/{$account->id}", [
             'code' => '1-10100',
             'name' => 'Kas',
-            'category' => 'aset',
+            'category' => 'aset_lancar',
             'normal_balance' => 'D',
             'report_note' => 'Catatan baru',
         ])
@@ -66,7 +67,7 @@ test('report note appears in balance sheet', function () {
     $account = Account::create([
         'code' => '1-10100',
         'name' => 'Kas',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => true,
         'report_note' => 'Termasuk saldo belum dikonfirmasi',
@@ -75,7 +76,7 @@ test('report note appears in balance sheet', function () {
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $revenue = Account::create(['code' => '4-40100', 'name' => 'Pendapatan', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
 
-    $journal = \App\Models\Journal::create([
+    $journal = Journal::create([
         'journal_no' => 'J-2026-0001',
         'period_id' => $period->id,
         'transaction_date' => '2026-01-15',

@@ -13,6 +13,7 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <script src="{{ asset('js/money-input.js') }}"></script>
 
         <!-- Anti-FOUC: pasang tema sebelum paint -->
         <script>

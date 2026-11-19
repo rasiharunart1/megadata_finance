@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,9 +16,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ClosingService
 {
-    public function __construct(private readonly JournalService $journalService)
-    {
-    }
+    public function __construct(private readonly JournalService $journalService) {}
 
     /**
      * @param  int  $userId  user super admin yang mengeksekusi
@@ -29,7 +28,7 @@ class ClosingService
         return DB::transaction(function () use ($period, $userId, $retainedEarningsAccountId) {
             if ($period->status === 'closed' || $period->status === 'archived') {
                 throw ValidationException::withMessages([
-                    'period' => 'Periode sudah ' . $period->status . '.',
+                    'period' => 'Periode sudah '.$period->status.'.',
                 ]);
             }
 
@@ -57,10 +56,10 @@ class ClosingService
 
             // Saldo akun nominal s.d. akhir periode ini (approved)
             $until = sprintf('%04d-%02d-01', $period->year, $period->month);
-            $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+            $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
 
             $nominalAccounts = Account::where('is_active', true)
-                ->whereIn('category', ['pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso'])
+                ->whereIn('category', Account::NOMINAL_CATEGORIES)
                 ->withSum(['journalLines as total_debit' => fn ($q) => $q
                     ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                     ->where('journals.status', 'approved')
@@ -112,9 +111,9 @@ class ClosingService
             }
 
             $journal = $this->journalService->create([
-                'transaction_date' => \Carbon\Carbon::parse($until)->endOfMonth()->toDateString(), // tanggal terakhir periode
+                'transaction_date' => Carbon::parse($until)->endOfMonth()->toDateString(), // tanggal terakhir periode
                 'type' => 'closing',
-                'description' => 'Jurnal penutup periode ' . sprintf('%04d-%02d', $period->year, $period->month),
+                'description' => 'Jurnal penutup periode '.sprintf('%04d-%02d', $period->year, $period->month),
                 'year' => $period->year,
                 'month' => $period->month,
                 'lines' => $lines,
@@ -142,20 +141,7 @@ class ClosingService
             }
         }
 
-        // Cari akun laba ditahan berdasar nama, fallback akun ekuitas pertama
-        $account = Account::where('category', 'ekuitas')
-            ->where(fn ($q) => $q->where('name', 'like', '%laba ditahan%')->orWhere('name', 'like', '%laba tahun%'))
-            ->first();
-
-        if ($account === null) {
-            $account = Account::where('category', 'ekuitas')->where('is_active', true)->orderBy('code')->first();
-        }
-
-        if ($account === null) {
-            throw ValidationException::withMessages([
-                'period' => 'Belum ada akun ekuitas. Buat akun ekuitas (misalnya Laba Ditahan) di Chart of Accounts sebelum tutup buku.',
-            ]);
-        }
+        $account = Account::retainedEarnings();
 
         return $account;
     }

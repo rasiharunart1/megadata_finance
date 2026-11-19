@@ -9,7 +9,7 @@ beforeEach(function () {
     $this->user = User::factory()->create();
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
-        'code' => '1010', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->revenue = Account::create([
@@ -21,7 +21,7 @@ beforeEach(function () {
 function createApprovedJournal($period, $cash, $revenue, $debit = 1000000)
 {
     $journal = Journal::create([
-        'journal_no' => 'J-2026-' . sprintf('%04d', Journal::count() + 1),
+        'journal_no' => 'J-2026-'.sprintf('%04d', Journal::count() + 1),
         'period_id' => $period->id,
         'transaction_date' => '2026-01-15',
         'type' => 'transaction',

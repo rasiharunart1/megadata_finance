@@ -26,7 +26,7 @@
 
             <div>
                 <label for="price_monthly" class="form-label">Harga / Bulan (Rp)</label>
-                <input id="price_monthly" name="price_monthly" type="number" min="0" step="0.01" value="{{ old('price_monthly', 0) }}" class="form-input @error('price_monthly') input-error @enderror">
+                <input id="price_monthly" name="price_monthly" type="text" data-money value="{{ old('price_monthly', 0) }}" class="form-input @error('price_monthly') input-error @enderror">
                 @error('price_monthly')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 

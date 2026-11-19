@@ -5,13 +5,14 @@ use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
 use App\Services\ClosingService;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
     $this->admin = User::factory()->create(['role' => 'admin']);
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
 
-    $this->cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
     $this->revenue = Account::create(['code' => '4010', 'name' => 'Pendapatan Internet', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
     $this->expense = Account::create(['code' => '5010', 'name' => 'Biaya Upstream', 'category' => 'biaya_produksi', 'normal_balance' => 'D', 'is_active' => true]);
     $this->retained = Account::create(['code' => '3020', 'name' => 'Laba Ditahan', 'category' => 'ekuitas', 'normal_balance' => 'K', 'is_active' => true]);
@@ -20,7 +21,7 @@ beforeEach(function () {
 function createClosingJournal($period, $lines, $status = 'approved')
 {
     $journal = Journal::create([
-        'journal_no' => 'J-2026-' . sprintf('%04d', Journal::count() + 1),
+        'journal_no' => 'J-2026-'.sprintf('%04d', Journal::count() + 1),
         'period_id' => $period->id,
         'transaction_date' => '2026-01-15',
         'type' => 'transaction',
@@ -73,7 +74,7 @@ test('close book creates closing journal and closes period', function () {
     $revenueBalance = $this->revenue->journalLines()
         ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
         ->where('journals.status', 'approved')
-        ->sum(\DB::raw('journal_lines.credit - journal_lines.debit'));
+        ->sum(DB::raw('journal_lines.credit - journal_lines.debit'));
     expect((float) $revenueBalance)->toBe(0.0);
 });
 
@@ -86,7 +87,7 @@ test('close book blocks when draft journals exist', function () {
     $service = app(ClosingService::class);
 
     expect(fn () => $service->closePeriod($this->period, $this->superAdmin->id))
-        ->toThrow(\Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
     expect($this->period->fresh()->status)->toBe('open');
 });
 
@@ -123,7 +124,7 @@ test('close book refuses already closed period', function () {
     $service = app(ClosingService::class);
 
     expect(fn () => $service->closePeriod($this->period, $this->superAdmin->id))
-        ->toThrow(\Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
 });
 
 test('close book twice creates only one closing journal', function () {
@@ -139,5 +140,5 @@ test('close book twice creates only one closing journal', function () {
     $this->period->update(['status' => 'open']);
 
     expect(fn () => $service->closePeriod($this->period, $this->superAdmin->id))
-        ->toThrow(\Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
 });

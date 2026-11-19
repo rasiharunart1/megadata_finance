@@ -5,6 +5,7 @@ use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
@@ -14,7 +15,7 @@ beforeEach(function () {
     $this->period = Period::create(['year' => 2026, 'month' => 10, 'status' => 'open']);
 
     $this->cashAccount = Account::create([
-        'code' => '1100', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1100', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->revenueAccount = Account::create([
@@ -138,7 +139,7 @@ test('api journal creation is logged in activity log', function () {
     $this->withToken($token)
         ->postJson('/api/v1/journals', apiJournalPayload($this->cashAccount, $this->revenueAccount));
 
-    expect(\Spatie\Activitylog\Models\Activity::where('log_name', 'jurnal')->where('description', 'like', '%(API)%')->count())->toBe(1);
+    expect(Activity::where('log_name', 'jurnal')->where('description', 'like', '%(API)%')->count())->toBe(1);
 });
 
 test('operator cannot approve journal via api', function () {

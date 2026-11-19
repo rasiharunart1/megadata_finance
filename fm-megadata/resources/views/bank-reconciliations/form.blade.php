@@ -60,7 +60,7 @@
                     </div>
                     <div>
                         <label class="label" for="bank_balance">Saldo Bank (Statement)</label>
-                        <input id="bank_balance" name="bank_balance" type="number" step="0.01" value="{{ old('bank_balance', $editMode ? $reconciliation->bank_balance : '') }}" class="input text-right font-mono" required placeholder="0.00">
+                        <input id="bank_balance" name="bank_balance" type="text" data-money data-money-negative value="{{ old('bank_balance', $editMode ? $reconciliation->bank_balance : '') }}" class="input text-right font-mono" required placeholder="0.00">
                         @error('bank_balance') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>

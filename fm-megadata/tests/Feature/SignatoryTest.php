@@ -40,7 +40,7 @@ test('signatory appears in income statement signature block', function () {
         ]);
 
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
-    Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
 
     $response = $this->actingAs($this->superAdmin)->get('/reports/income-statement?year=2026&month=1');
 

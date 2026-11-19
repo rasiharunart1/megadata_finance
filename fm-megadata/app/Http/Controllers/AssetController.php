@@ -114,11 +114,13 @@ class AssetController extends Controller
 
             if ($code === '' || $name === '') {
                 $errors[] = ['row' => $row, 'message' => 'Kode dan nama aset wajib diisi.'];
+
                 continue;
             }
 
             if (isset($seenCodes[$code]) || Asset::where('code', $code)->exists()) {
                 $errors[] = ['row' => $row, 'message' => "Kode '{$code}' sudah ada (duplikat)."];
+
                 continue;
             }
             $seenCodes[$code] = true;
@@ -126,47 +128,55 @@ class AssetController extends Controller
             $cost = BulkParser::normalizeNumber($costRaw);
             if ($cost === null || $cost < 0) {
                 $errors[] = ['row' => $row, 'message' => "Harga perolehan '{$costRaw}' tidak valid."];
+
                 continue;
             }
 
             $qty = $qtyRaw === '' ? null : BulkParser::normalizeNumber($qtyRaw);
             if ($qty === null && $qtyRaw !== '') {
                 $errors[] = ['row' => $row, 'message' => "Kuantitas '$qtyRaw' tidak valid."];
+
                 continue;
             }
             $unitPrice = $unitPriceRaw === '' ? null : BulkParser::normalizeNumber($unitPriceRaw);
             if ($unitPrice === null && $unitPriceRaw !== '') {
                 $errors[] = ['row' => $row, 'message' => "Harga satuan '$unitPriceRaw' tidak valid."];
+
                 continue;
             }
 
             $date = BulkParser::normalizeDate($dateRaw);
             if ($date === null) {
                 $errors[] = ['row' => $row, 'message' => "Tanggal perolehan '{$dateRaw}' tidak valid."];
+
                 continue;
             }
 
             $life = BulkParser::normalizeNumber($lifeRaw);
             if ($life === null || $life < 1 || $life > 600 || floor($life) != $life) {
                 $errors[] = ['row' => $row, 'message' => "Umur ekonomis '{$lifeRaw}' tidak valid (bulan, 1-600)."];
+
                 continue;
             }
 
             $salvage = $salvageRaw === '' ? 0 : BulkParser::normalizeNumber($salvageRaw);
             if ($salvage === null || $salvage < 0) {
                 $errors[] = ['row' => $row, 'message' => "Nilai residu '{$salvageRaw}' tidak valid."];
+
                 continue;
             }
 
             $monthly = $monthlyRaw === '' ? null : BulkParser::normalizeNumber($monthlyRaw);
             if ($monthly === null && $monthlyRaw !== '') {
                 $errors[] = ['row' => $row, 'message' => "Penyusutan per bulan '{$monthlyRaw}' tidak valid."];
+
                 continue;
             }
 
             $startDate = $startDateRaw === '' ? null : BulkParser::normalizeDate($startDateRaw);
             if ($startDate === null && $startDateRaw !== '') {
                 $errors[] = ['row' => $row, 'message' => "Tanggal mulai penyusutan '{$startDateRaw}' tidak valid."];
+
                 continue;
             }
 
@@ -198,12 +208,14 @@ class AssetController extends Controller
                 if ($code === '') {
                     $errors[] = ['row' => $v['row'], 'message' => 'Kode akun aset / akumulasi / beban wajib diisi.'];
                     $v['invalid'] = true;
+
                     continue 2;
                 }
                 $account = Account::where('code', $code)->first();
                 if (! $account) {
                     $errors[] = ['row' => $v['row'], 'message' => "Kode akun '{$code}' tidak ditemukan."];
                     $v['invalid'] = true;
+
                     continue 2;
                 }
                 $accountIds[$v['code']][$field] = $account->id;
@@ -336,6 +348,7 @@ class AssetController extends Controller
             foreach ($assets as $asset) {
                 if ($asset->is_active === $activate) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -386,6 +399,7 @@ class AssetController extends Controller
                         ->log("Menonaktifkan aset {$asset->code} (memiliki histori penyusutan)");
 
                     $deactivated++;
+
                     continue;
                 }
 
@@ -436,9 +450,9 @@ class AssetController extends Controller
             ])
             ->log('Generate jurnal penyusutan bulanan');
 
-        $msg = count($result['created']) . ' jurnal penyusutan dibuat (draft).';
+        $msg = count($result['created']).' jurnal penyusutan dibuat (draft).';
         if ($result['skipped']) {
-            $msg .= ' Dilewati: ' . implode('; ', $result['skipped']);
+            $msg .= ' Dilewati: '.implode('; ', $result['skipped']);
         }
 
         return redirect()->route('journals.index', ['type' => 'depreciation'])
@@ -448,7 +462,7 @@ class AssetController extends Controller
     private function validateAsset(Request $request, ?int $assetId = null): array
     {
         return $request->validate([
-            'code' => ['required', 'string', 'max:50', 'unique:assets,code' . ($assetId ? ',' . $assetId : '')],
+            'code' => ['required', 'string', 'max:50', 'unique:assets,code'.($assetId ? ','.$assetId : '')],
             'name' => ['required', 'string', 'max:255'],
             'asset_account_id' => ['required', 'exists:accounts,id'],
             'accumulated_depreciation_account_id' => ['required', 'exists:accounts,id'],
@@ -470,9 +484,9 @@ class AssetController extends Controller
     private function formOptions(): array
     {
         return [
-            'assetAccounts' => Account::where('category', 'aset')->where('is_active', true)->orderBy('code')->get(),
-            'contraAccounts' => Account::where('category', 'aset')->where('is_active', true)->orderBy('code')->get(),
-            'expenseAccounts' => Account::whereIn('category', ['biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso'])->where('is_active', true)->orderBy('code')->get(),
+            'assetAccounts' => Account::whereIn('category', Account::ASSET_CATEGORIES)->where('is_active', true)->orderBy('code')->get(),
+            'contraAccounts' => Account::whereIn('category', Account::ASSET_CATEGORIES)->where('is_active', true)->orderBy('code')->get(),
+            'expenseAccounts' => Account::whereIn('category', Account::EXPENSE_CATEGORIES)->where('is_active', true)->orderBy('code')->get(),
         ];
     }
 }

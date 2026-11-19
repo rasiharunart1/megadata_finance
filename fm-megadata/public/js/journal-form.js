@@ -69,9 +69,8 @@
 
         var tdDebit = document.createElement('td');
         var debitInput = document.createElement('input');
-        debitInput.type = 'number';
-        debitInput.step = '0.01';
-        debitInput.min = '0';
+        debitInput.setAttribute('data-money', '');
+        if (window.MoneyInput) { window.MoneyInput.enhance(debitInput); }
         debitInput.name = 'lines[' + idx + '][debit]';
         debitInput.className = 'input text-right font-mono';
         debitInput.value = line.debit || '';
@@ -85,9 +84,8 @@
 
         var tdCredit = document.createElement('td');
         var creditInput = document.createElement('input');
-        creditInput.type = 'number';
-        creditInput.step = '0.01';
-        creditInput.min = '0';
+        creditInput.setAttribute('data-money', '');
+        if (window.MoneyInput) { window.MoneyInput.enhance(creditInput); }
         creditInput.name = 'lines[' + idx + '][credit]';
         creditInput.className = 'input text-right font-mono';
         creditInput.value = line.credit || '';

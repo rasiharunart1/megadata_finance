@@ -20,7 +20,7 @@
                         <label for="code" class="label">Kode Akun <span class="text-rose-500">*</span></label>
                         <input id="code" type="text" name="code" value="{{ old('code') }}" required placeholder="Contoh: 1-10100" class="input font-mono {{ $errors->has('code') ? '!border-rose-500' : '' }}">
                         @error('code') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-slate-500">Awalan harus sesuai kategori (1=Aset, 2=Hutang, dll).</p>
+                        <p class="mt-1 text-xs text-slate-500">Awalan harus sesuai kategori (1=Aset Lancar/Tidak Lancar, 2=Hutang, dll).</p>
                     </div>
 
                     <div>
@@ -35,8 +35,8 @@
                         <label for="category" class="label">Kategori <span class="text-rose-500">*</span></label>
                         <select id="category" name="category" required class="input">
                             <option value="">— Pilih Kategori —</option>
-                            @foreach (\App\Http\Controllers\AccountController::CATEGORY_LABEL as $value => $label)
-                                <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Http\Controllers\AccountController::CATEGORY_PREFIX[$value] }})</option>
+                            @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
+                                <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Models\Account::CATEGORY_PREFIX[$value] }})</option>
                             @endforeach
                         </select>
                         @error('category') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
@@ -54,14 +54,10 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="parent_id" class="label">Parent Akun <span class="text-slate-500 font-normal">(opsional)</span></label>
-                        <select id="parent_id" name="parent_id" class="input">
-                            <option value="">— Tanpa Parent (akun induk) —</option>
-                            @foreach ($parents as $parent)
-                                <option value="{{ $parent->id }}" @selected(old('parent_id') == $parent->id)>{{ $parent->code }} — {{ $parent->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('parent_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        <label for="opening_balance" class="label">Saldo Awal <span class="text-slate-500 font-normal">(neraca saldo, opsional)</span></label>
+                        <input id="opening_balance" type="text" name="opening_balance" value="{{ old('opening_balance') }}" data-money data-money-negative class="input font-mono" placeholder="0,00">
+                        @error('opening_balance') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-xs text-slate-500">Diisi pada sisi saldo normal akun. Selisih D/K otomatis masuk Laba Ditahan.</p>
                     </div>
 
                     <div>
@@ -86,26 +82,26 @@
         </div>
 
         @include('partials.bulk-panel', [
-            'bulkColumns' => ['Kode', 'Nama', 'Kategori', 'Saldo Normal (D/K)', 'Kode Induk (ops.)'],
-            'bulkExample' => "1-10100\tKas\taset\tD\n1-10110\tBank BCA\taset\tD\t1-10100",
-            'bulkHint' => 'Paste baris dari Excel: kode, nama, kategori (Aset, Hutang, Ekuitas, Pendapatan, Biaya Produksi, Biaya Operasional, dll. atau ketik "Biaya" untuk kode awalan 5/6/8), saldo normal D/K (opsional, otomatis dari kategori), kode induk (opsional). Kolom dipisah TAB.',
+            'bulkColumns' => ['Kode', 'Nama', 'Kategori', 'Saldo Normal (D/K)', 'Saldo Awal (ops.)'],
+            'bulkExample' => "1-10100\tKas\taset lancar\tD\t5000000\n1-20100\tPeralatan\taset tidak lancar\tD\t12500000",
+            'bulkHint' => 'Paste baris dari Excel: kode, nama, kategori (Aset Lancar, Aset Tidak Lancar, Hutang, Ekuitas, Pendapatan, Biaya Produksi, Biaya Operasional, Pendapatan Lain, Beban Lain), saldo normal D/K (opsional, otomatis dari kategori), saldo awal (opsional). Kolom dipisah TAB.',
         ])
     </div>
 
     <script>
         window.bulkConfig = {
             url: '{{ route('accounts.bulk') }}',
-            example: "1-10100\tKas\taset\tD\n1-10110\tBank BCA\taset\tD\t1-10100",
+            example: "1-10100\tKas\taset lancar\tD\t5000000\n1-20100\tPeralatan\taset tidak lancar\tD\t12500000",
             columns: [
                 { label: 'Kode', type: 'text', required: true },
                 { label: 'Nama', type: 'text', required: true },
                 { label: 'Kategori', type: 'select', required: true, options: [
-                    'aset', 'hutang', 'ekuitas', 'pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso',
-                    'Aset', 'Hutang', 'Ekuitas', 'Pendapatan', 'Biaya Produksi', 'Biaya Operasional', 'Pendapatan Lain', 'Beban Lain', 'Beban BHP USO',
-                    'Biaya', 'Beban', 'HPP', 'Aktiva', 'Modal', 'Kewajiban', 'Liabilitas', 'Beban Usaha', 'Biaya Usaha', 'Beban Pokok', 'Pendapatan Usaha', 'Penjualan', 'Operasional'
+                    'aset_lancar', 'aset_tidak_lancar', 'hutang', 'ekuitas', 'pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain',
+                        'Aset Lancar', 'Aset Tidak Lancar', 'Hutang', 'Ekuitas', 'Pendapatan', 'Biaya Produksi (HPP)', 'Biaya Operasional (Beban Usaha)', 'Pendapatan Lain', 'Beban Lain',
+                        'Aset', 'Biaya', 'Beban', 'HPP', 'Aktiva', 'Modal', 'Kewajiban', 'Liabilitas', 'Beban Usaha', 'Biaya Usaha', 'Beban Pokok', 'Pendapatan Usaha', 'Penjualan', 'Operasional'
                 ] },
                 { label: 'Saldo Normal', type: 'select', required: false, options: ['D', 'K'] },
-                { label: 'Kode Induk', type: 'text', required: false }
+                { label: 'Saldo Awal', type: 'number', required: false }
             ]
         };
     </script>

@@ -7,6 +7,7 @@ use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\Signatory;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,8 +22,8 @@ class ReportController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
 
-        [$revenue, $cogs, $opex, $otherIncome, $otherExpense, $usoExpense] = $this->incomeStatementData($year, $month);
-        $netProfit = $revenue - $cogs - $opex + $otherIncome - $otherExpense - $usoExpense;
+        [$revenue, $cogs, $opex, $otherIncome, $otherExpense] = $this->incomeStatementData($year, $month);
+        $netProfit = $revenue - $cogs - $opex + $otherIncome - $otherExpense;
 
         [$totalAssets, $totalLiabilities, $totalEquity] = $this->balanceTotals($year, $month);
 
@@ -45,11 +46,11 @@ class ReportController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
 
-        [$revenue, $cogs, $opex, $otherIncome, $otherExpense, $usoExpense] = $this->incomeStatementData($year, $month);
+        [$revenue, $cogs, $opex, $otherIncome, $otherExpense] = $this->incomeStatementData($year, $month);
 
         $grossProfit = $revenue - $cogs;
         $operatingProfit = $grossProfit - $opex;
-        $netProfit = $operatingProfit + $otherIncome - $otherExpense - $usoExpense;
+        $netProfit = $operatingProfit + $otherIncome - $otherExpense;
 
         // Definisi NET: laba bersih kumulatif dari saldo nominal (credit - debit)
         // s.d. akhir bulan — dipakai di neraca sebagai laba ditahan. Selisih
@@ -59,15 +60,15 @@ class ReportController extends Controller
         $profitReconciliation = $netProfitCumulative - $netProfit;
 
         // YoY: bulan sama tahun lalu
-        [$prevRevenue, $prevCogs, $prevOpex, $prevOtherIncome, $prevOtherExpense, $prevUsoExpense] = $this->incomeStatementData($year - 1, $month);
-        $prevNet = $prevRevenue - $prevCogs - $prevOpex + $prevOtherIncome - $prevOtherExpense - $prevUsoExpense;
+        [$prevRevenue, $prevCogs, $prevOpex, $prevOtherIncome, $prevOtherExpense] = $this->incomeStatementData($year - 1, $month);
+        $prevNet = $prevRevenue - $prevCogs - $prevOpex + $prevOtherIncome - $prevOtherExpense;
 
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
         return view('reports.income-statement', [
             'year' => $year, 'month' => $month,
             'revenue' => $revenue, 'cogs' => $cogs, 'opex' => $opex,
-            'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense, 'usoExpense' => $usoExpense,
+            'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense,
             'grossProfit' => $grossProfit, 'operatingProfit' => $operatingProfit, 'netProfit' => $netProfit,
             'netProfitCumulative' => $netProfitCumulative,
             'profitReconciliation' => $profitReconciliation,
@@ -86,11 +87,11 @@ class ReportController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $accounts = Account::where('is_active', true)
-            ->whereIn('category', ['aset', 'hutang', 'ekuitas'])
+            ->whereIn('category', Account::BALANCE_CATEGORIES)
             ->withSum(['journalLines as total_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
@@ -109,11 +110,11 @@ class ReportController extends Controller
         // YoY: saldo per akun s.d. bulan sama tahun lalu (NERACA kolom E-F: SELISIH 2024 / PERUBAHAN 2025)
         $prevYear = $year - 1;
         $prevUntil = sprintf('%04d-%02d-01', $prevYear, $month);
-        $prevNextMonth = \Carbon\Carbon::parse($prevUntil)->addMonth()->format('Y-m-d');
+        $prevNextMonth = Carbon::parse($prevUntil)->addMonth()->format('Y-m-d');
         $prevPeriod = Period::where('year', $prevYear)->where('month', $month)->first();
 
         $prevAccounts = Account::where('is_active', true)
-            ->whereIn('category', ['aset', 'hutang', 'ekuitas'])
+            ->whereIn('category', Account::BALANCE_CATEGORIES)
             ->withSum(['journalLines as prev_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
@@ -149,7 +150,7 @@ class ReportController extends Controller
             return $row;
         };
 
-        $assets = $accounts->where('category', 'aset')->map(fn ($a) => $mapRow($a, 'D'))->filter(fn ($r) => abs($r->balance) > 0.005);
+        $assets = $accounts->whereIn('category', Account::ASSET_CATEGORIES)->map(fn ($a) => $mapRow($a, 'D'))->filter(fn ($r) => abs($r->balance) > 0.005);
         $liabilities = $accounts->where('category', 'hutang')->map(fn ($a) => $mapRow($a, 'K'))->filter(fn ($r) => abs($r->balance) > 0.005);
 
         // Laba rugi bersih kumulatif dari awal buku (NET nominal balances) —
@@ -191,7 +192,7 @@ class ReportController extends Controller
     private function balanceTotals(int $year, int $month): array
     {
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $row = JournalLine::query()
@@ -200,10 +201,10 @@ class ReportController extends Controller
             ->where('journals.status', 'approved')
             ->where('journals.transaction_date', '<', $nextMonth)
             ->where('accounts.is_active', true)
-            ->whereIn('accounts.category', ['aset', 'hutang', 'ekuitas'])
+            ->whereIn('accounts.category', Account::BALANCE_CATEGORIES)
             ->when($period, fn ($q) => Journal::applyBookBoundary($q, $period))
             ->selectRaw("
-                SUM(CASE WHEN accounts.category = 'aset' THEN journal_lines.debit - journal_lines.credit ELSE 0 END) as total_assets,
+                SUM(CASE WHEN accounts.category in ('aset_lancar','aset_tidak_lancar') THEN journal_lines.debit - journal_lines.credit ELSE 0 END) as total_assets,
                 SUM(CASE WHEN accounts.category = 'hutang' THEN journal_lines.credit - journal_lines.debit ELSE 0 END) as total_liabilities,
                 SUM(CASE WHEN accounts.category = 'ekuitas' THEN journal_lines.credit - journal_lines.debit ELSE 0 END) as total_equity_accounts
             ")
@@ -224,7 +225,7 @@ class ReportController extends Controller
     private function incomeStatementData(int $year, int $month): array
     {
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $sumByCategory = function (array $categories, string $column) use ($year, $nextMonth, $period) {
@@ -246,7 +247,6 @@ class ReportController extends Controller
             $sumByCategory(['biaya_operasional'], 'debit'),              // beban operasional
             $sumByCategory(['pendapatan_lain'], 'credit'),               // pendapatan lain
             $sumByCategory(['beban_lain'], 'debit'),                     // beban lain
-            $sumByCategory(['beban_bhp_uso'], 'debit'),                  // beban BHP USO
         ];
     }
 
@@ -258,14 +258,14 @@ class ReportController extends Controller
     private function netNominalBalance(int $year, int $month, ?Period $period): float
     {
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
 
         $query = JournalLine::query()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->where('journals.status', 'approved')
             ->where('journals.transaction_date', '<', $nextMonth)
-            ->whereIn('accounts.category', ['pendapatan', 'pendapatan_lain', 'biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso']);
+            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
         Journal::applyBookBoundary($query, $period);
 
         $net = (float) $query->sum(\DB::raw('journal_lines.credit - journal_lines.debit'));

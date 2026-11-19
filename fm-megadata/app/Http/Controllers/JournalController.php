@@ -13,15 +13,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class JournalController extends Controller
 {
     use HandlesBulkActions;
 
-    public function __construct(private JournalService $journalService)
-    {
-    }
+    public function __construct(private JournalService $journalService) {}
 
     public function index(Request $request): View
     {
@@ -54,8 +53,6 @@ class JournalController extends Controller
             ->withQueryString();
 
         $accounts = Account::where('is_active', true)
-            ->whereNull('parent_id')
-            ->with('children.children')
             ->orderBy('code')
             ->get();
 
@@ -70,8 +67,6 @@ class JournalController extends Controller
     public function create(): View
     {
         $accounts = Account::where('is_active', true)
-            ->whereNull('parent_id')
-            ->with('children.children')
             ->orderBy('code')
             ->get();
 
@@ -117,7 +112,7 @@ class JournalController extends Controller
                 (int) $validated['main_account_id'],
                 isset($validated['payment_account_id']) ? (int) $validated['payment_account_id'] : null,
             );
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json(['ok' => false, 'errors' => $e->errors()], 422);
         }
 
@@ -145,7 +140,7 @@ class JournalController extends Controller
 
         try {
             $journal = $service->create($validated, $request->user()->id);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             if ($request->expectsJson()) {
                 throw $e;
             }
@@ -185,8 +180,6 @@ class JournalController extends Controller
         $journal->load('lines.account');
 
         $accounts = Account::where('is_active', true)
-            ->whereNull('parent_id')
-            ->with('children.children')
             ->orderBy('code')
             ->get();
 
@@ -221,7 +214,7 @@ class JournalController extends Controller
 
         try {
             $service->updateDraft($journal, $validated);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors())->withInput();
         }
 
@@ -334,7 +327,7 @@ class JournalController extends Controller
 
         try {
             $reversal = $service->reverse($journal, $request->user()->id, $validated['reason'] ?? null);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return redirect()->route('journals.show', $journal)->withErrors($e->errors());
         }
 
@@ -391,11 +384,13 @@ class JournalController extends Controller
             foreach ($journals as $journal) {
                 if ($journal->status !== 'draft' || ! $journal->isBalanced()) {
                     $skipped++;
+
                     continue;
                 }
 
                 if ($journal->created_by === $request->user()->id && ! $request->user()->canSelfApprove()) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -446,6 +441,7 @@ class JournalController extends Controller
             foreach ($journals as $journal) {
                 if ($journal->status !== 'draft') {
                     $skipped++;
+
                     continue;
                 }
 
@@ -488,6 +484,7 @@ class JournalController extends Controller
             foreach ($journals as $journal) {
                 if ($journal->status !== 'draft') {
                     $skipped++;
+
                     continue;
                 }
 

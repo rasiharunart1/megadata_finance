@@ -13,13 +13,13 @@ beforeEach(function () {
 
     $this->suspense = Account::create(['code' => '2-20601', 'name' => 'Dana Belum Konfirmasi', 'category' => 'hutang', 'normal_balance' => 'K', 'is_active' => true]);
     $this->revenue = Account::create(['code' => '4-40100', 'name' => 'Pendapatan Internet', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
-    $this->cash = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->cash = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
 });
 
 function createSuspenseJournal($period, $suspense, $cash, $amount)
 {
     $journal = Journal::create([
-        'journal_no' => 'J-2026-' . sprintf('%04d', Journal::count() + 1),
+        'journal_no' => 'J-2026-'.sprintf('%04d', Journal::count() + 1),
         'period_id' => $period->id,
         'transaction_date' => '2026-01-15',
         'type' => 'transaction',

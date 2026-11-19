@@ -3,7 +3,6 @@
 use App\Models\Account;
 use App\Models\Activity;
 use App\Models\Journal;
-use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\Plan;
 use App\Models\Tenant;
@@ -43,7 +42,7 @@ test('tenant scope isolates data between tenants', function () {
 
     $periodA = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $accountA = Account::create([
-        'code' => '1010', 'name' => 'Kas A', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas A', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
 
@@ -51,7 +50,7 @@ test('tenant scope isolates data between tenants', function () {
 
     $periodB = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $accountB = Account::create([
-        'code' => '1010', 'name' => 'Kas B', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas B', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
 
@@ -70,7 +69,7 @@ test('creating model auto-assigns tenant id from context', function () {
     TenantContext::set($this->tenantA->id);
 
     $account = Account::create([
-        'code' => '1010', 'name' => 'Kas Auto', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas Auto', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
 
@@ -82,12 +81,12 @@ test('creating model auto-assigns tenant id from context', function () {
 test('null context sees all data (backward compat for tests)', function () {
     TenantContext::set($this->tenantA->id);
     Account::create([
-        'code' => '1010', 'name' => 'Kas A', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas A', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     TenantContext::set($this->tenantB->id);
     Account::create([
-        'code' => '1010', 'name' => 'Kas B', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas B', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     TenantContext::forget();
@@ -118,23 +117,23 @@ test('user of tenant A cannot access tenant B journal', function () {
     $response->assertNotFound();
 });
 
-    test('activity_logs_are_tenant_scoped', function () {
-        TenantContext::set($this->tenantA->id);
+test('activity_logs_are_tenant_scoped', function () {
+    TenantContext::set($this->tenantA->id);
 
-        activity('jurnal')
-            ->causedBy($this->adminA)
-            ->log('Aktivitas rahasia tenant A');
+    activity('jurnal')
+        ->causedBy($this->adminA)
+        ->log('Aktivitas rahasia tenant A');
 
-        TenantContext::forget();
+    TenantContext::forget();
 
-        expect(Activity::count())->toBe(1);
+    expect(Activity::count())->toBe(1);
 
-        TenantContext::set($this->tenantB->id);
-        expect(Activity::count())->toBe(0);
+    TenantContext::set($this->tenantB->id);
+    expect(Activity::count())->toBe(0);
 
-        TenantContext::set($this->tenantA->id);
-        expect(Activity::count())->toBe(1);
-        expect(Activity::first()->description)->toBe('Aktivitas rahasia tenant A');
+    TenantContext::set($this->tenantA->id);
+    expect(Activity::count())->toBe(1);
+    expect(Activity::first()->description)->toBe('Aktivitas rahasia tenant A');
 
-        TenantContext::forget();
-    });
+    TenantContext::forget();
+});

@@ -28,8 +28,8 @@
                 <div>
                     <label for="category" class="label">Kategori <span class="text-rose-500">*</span></label>
                     <select id="category" name="category" required class="input">
-                        @foreach (\App\Http\Controllers\AccountController::CATEGORY_LABEL as $value => $label)
-                            <option value="{{ $value }}" @selected(old('category', $account->category) === $value)>{{ $label }} (awalan {{ \App\Http\Controllers\AccountController::CATEGORY_PREFIX[$value] }})</option>
+                        @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
+                            <option value="{{ $value }}" @selected(old('category', $account->category) === $value)>{{ $label }} (awalan {{ \App\Models\Account::CATEGORY_PREFIX[$value] }})</option>
                         @endforeach
                     </select>
                     @error('category') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
@@ -45,14 +45,14 @@
                 </div>
 
                 <div>
-                    <label for="parent_id" class="label">Parent Akun <span class="text-slate-500 font-normal">(opsional — untuk sub-akun)</span></label>
-                    <select id="parent_id" name="parent_id" class="input">
-                        <option value="">— Tanpa Parent (akun induk) —</option>
-                        @foreach ($parents as $parent)
-                            <option value="{{ $parent->id }}" @selected(old('parent_id', $account->parent_id) == $parent->id)>{{ $parent->code }} — {{ $parent->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('parent_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    <label for="opening_balance" class="label">Saldo Awal <span class="text-slate-500 font-normal">(neraca saldo)</span></label>
+                    @if ($account->is_retained_earnings)
+                        <input id="opening_balance" type="text" value="{{ number_format((float) $account->opening_balance, 2, ',', '.') }}" class="input font-mono text-right" disabled>
+                        <p class="mt-1 text-xs text-slate-500">Akun sistem Laba Ditahan: saldo awal dihitung otomatis untuk menyeimbangkan debit dan kredit saldo awal.</p>
+                    @else
+                        <input id="opening_balance" type="text" name="opening_balance" value="{{ old('opening_balance', (float) $account->opening_balance) }}" data-money data-money-negative class="input font-mono">
+                        @error('opening_balance') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @endif
                 </div>
 
                 <div>

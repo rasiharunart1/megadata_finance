@@ -70,7 +70,7 @@
                     </div>
                     <div>
                         <label for="acquisition_cost" class="label">Harga Perolehan (Total)</label>
-                        <input id="acquisition_cost" type="number" step="0.01" min="0" name="acquisition_cost" value="{{ old('acquisition_cost', $editMode ? $asset->acquisition_cost : '') }}" required class="input font-mono {{ $errors->has('acquisition_cost') ? 'border-rose-500' : '' }}">
+                        <input id="acquisition_cost" type="text" data-money name="acquisition_cost" value="{{ old('acquisition_cost', $editMode ? $asset->acquisition_cost : '') }}" required class="input font-mono {{ $errors->has('acquisition_cost') ? 'border-rose-500' : '' }}">
                         @error('acquisition_cost') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -78,7 +78,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label for="quantity" class="label">Kuantitas <span class="text-slate-400 font-normal">(ops.)</span></label>
-                        <input id="quantity" type="number" step="0.01" min="0" name="quantity" value="{{ old('quantity', $editMode ? $asset->quantity : '') }}" class="input font-mono" placeholder="1">
+                        <input id="quantity" type="text" data-money name="quantity" value="{{ old('quantity', $editMode ? $asset->quantity : '') }}" class="input font-mono" placeholder="1">
                         @error('quantity') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
@@ -88,7 +88,7 @@
                     </div>
                     <div>
                         <label for="unit_price" class="label">Harga Satuan <span class="text-slate-400 font-normal">(ops.)</span></label>
-                        <input id="unit_price" type="number" step="0.01" min="0" name="unit_price" value="{{ old('unit_price', $editMode ? $asset->unit_price : '') }}" class="input font-mono">
+                        <input id="unit_price" type="text" data-money name="unit_price" value="{{ old('unit_price', $editMode ? $asset->unit_price : '') }}" class="input font-mono">
                         @error('unit_price') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -101,14 +101,14 @@
                     </div>
                     <div>
                         <label for="salvage_value" class="label">Nilai Residu <span class="text-slate-400 font-normal">(opsional)</span></label>
-                        <input id="salvage_value" type="number" step="0.01" min="0" name="salvage_value" value="{{ old('salvage_value', $editMode ? $asset->salvage_value : 0) }}" class="input font-mono">
+                        <input id="salvage_value" type="text" data-money name="salvage_value" value="{{ old('salvage_value', $editMode ? $asset->salvage_value : 0) }}" class="input font-mono">
                         @error('salvage_value') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div>
                     <label for="monthly_depreciation" class="label">Penyusutan per Bulan <span class="text-slate-400 font-normal">(opsional — default: (cost - residu) / umur)</span></label>
-                    <input id="monthly_depreciation" type="number" step="0.01" min="0" name="monthly_depreciation" value="{{ old('monthly_depreciation', $editMode ? $asset->monthly_depreciation : '') }}" class="input font-mono" placeholder="Otomatis jika kosong">
+                    <input id="monthly_depreciation" type="text" data-money name="monthly_depreciation" value="{{ old('monthly_depreciation', $editMode ? $asset->monthly_depreciation : '') }}" class="input font-mono" placeholder="Otomatis jika kosong">
                     @error('monthly_depreciation') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 

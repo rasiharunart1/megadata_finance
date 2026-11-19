@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -32,10 +34,10 @@ class LedgerController extends Controller
                 ->where('journal_lines.account_id', $account->id)
                 ->where('journals.status', 'approved')
                 ->where('journals.transaction_date', '<', sprintf('%04d-%02d-01', $year, $month));
-            \App\Models\Journal::applyBookBoundary($openingQuery, $period);
+            Journal::applyBookBoundary($openingQuery, $period);
 
             $openingBalance = $openingQuery
-                ->selectRaw("COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance")
+                ->selectRaw('COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance')
                 ->value('balance') ?? 0;
 
             $lines = JournalLine::query()
@@ -90,22 +92,22 @@ class LedgerController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $accounts = Account::where('is_active', true)
-            ->whereNotIn('category', ['pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso'])
+            ->whereNotIn('category', Account::NOMINAL_CATEGORIES)
             ->withSum(['journalLines as total_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
                 ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => \App\Models\Journal::applyBookBoundary($q, $period))],
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
                 'debit')
             ->withSum(['journalLines as total_credit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
                 ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => \App\Models\Journal::applyBookBoundary($q, $period))],
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
                 'credit')
             ->orderBy('code')
             ->get();

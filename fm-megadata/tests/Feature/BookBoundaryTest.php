@@ -19,7 +19,7 @@ beforeEach(function () {
     // Buku berjalan 2025 (closed) — sumber saldo berjalan
     $this->newPeriod = Period::create(['year' => 2025, 'month' => 10, 'status' => 'closed']);
 
-    $this->cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
     $this->revenue = Account::create(['code' => '4010', 'name' => 'Pendapatan Internet', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
     $this->expense = Account::create(['code' => '5010', 'name' => 'Biaya Upstream', 'category' => 'biaya_produksi', 'normal_balance' => 'D', 'is_active' => true]);
     $this->equity = Account::create(['code' => '3010', 'name' => 'Modal', 'category' => 'ekuitas', 'normal_balance' => 'K', 'is_active' => true]);
@@ -28,7 +28,7 @@ beforeEach(function () {
 function createBoundaryJournal($period, $lines, $date, $type = 'transaction', $status = 'approved')
 {
     $journal = Journal::create([
-        'journal_no' => 'J-' . $period->year . '-' . sprintf('%04d', Journal::count() + 1),
+        'journal_no' => 'J-'.$period->year.'-'.sprintf('%04d', Journal::count() + 1),
         'period_id' => $period->id,
         'transaction_date' => $date,
         'type' => $type,

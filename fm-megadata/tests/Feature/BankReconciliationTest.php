@@ -13,18 +13,18 @@ beforeEach(function () {
 
     $this->bank = Account::create([
         'code' => '1-10001', 'name' => 'Bank BCA Operasional',
-        'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true,
+        'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->cash = Account::create([
         'code' => '1-10100', 'name' => 'Kas',
-        'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true,
+        'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true,
     ]);
 });
 
 function createApprovedBankJournal(Period $period, Account $bank, Account $counter, float $amount): void
 {
     $journal = Journal::create([
-        'journal_no' => 'J-' . sprintf('%04d', Journal::count() + 1),
+        'journal_no' => 'J-'.sprintf('%04d', Journal::count() + 1),
         'period_id' => $period->id,
         'transaction_date' => '2026-01-10',
         'type' => 'transaction',

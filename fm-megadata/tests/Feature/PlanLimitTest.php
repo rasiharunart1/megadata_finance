@@ -1,12 +1,15 @@
 <?php
 
+use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Models\Plan;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\JournalService;
+use App\Services\PlanLimitService;
 use App\Support\TenantContext;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->plan = Plan::create([
@@ -31,7 +34,7 @@ beforeEach(function () {
 test('user limit blocks adding beyond max', function () {
     TenantContext::set($this->tenant->id);
 
-    $service = app(\App\Services\PlanLimitService::class);
+    $service = app(PlanLimitService::class);
 
     // 1 admin sudah ada, max 2 → masih bisa 1 lagi
     expect($service->canAddUser())->toBeTrue();
@@ -48,11 +51,11 @@ test('journal limit blocks creating beyond max per month', function () {
     TenantContext::set($this->tenant->id);
 
     $period = Period::create(['year' => 2026, 'month' => 10, 'status' => 'open']);
-    $cash = \App\Models\Account::create([
-        'code' => '1010', 'name' => 'Kas', 'category' => 'aset',
+    $cash = Account::create([
+        'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
-    $revenue = \App\Models\Account::create([
+    $revenue = Account::create([
         'code' => '4010', 'name' => 'Pendapatan', 'category' => 'pendapatan',
         'normal_balance' => 'K', 'is_active' => true,
     ]);
@@ -78,7 +81,7 @@ test('journal limit blocks creating beyond max per month', function () {
     try {
         $service->create($data, $this->admin->id);
         $this->fail('ValidationException seharisnya dilempar.');
-    } catch (\Illuminate\Validation\ValidationException $e) {
+    } catch (ValidationException $e) {
         expect($e->getMessage())->toContain('Limit jurnal');
     }
 
@@ -100,7 +103,7 @@ test('null plan limit means unlimited', function () {
 
     TenantContext::set($this->tenant->id);
 
-    $service = app(\App\Services\PlanLimitService::class);
+    $service = app(PlanLimitService::class);
     expect($service->canAddUser())->toBeTrue();
     expect($service->canCreateJournal())->toBeTrue();
 
@@ -110,7 +113,7 @@ test('null plan limit means unlimited', function () {
 test('null context means unlimited (platform mode)', function () {
     TenantContext::forget();
 
-    $service = app(\App\Services\PlanLimitService::class);
+    $service = app(PlanLimitService::class);
     expect($service->canAddUser())->toBeTrue();
     expect($service->canCreateJournal())->toBeTrue();
 });

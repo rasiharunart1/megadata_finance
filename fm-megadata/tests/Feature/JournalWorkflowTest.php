@@ -10,7 +10,7 @@ beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
-        'code' => '1010', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->revenue = Account::create([
@@ -137,7 +137,7 @@ test('operator cannot create closing or depreciation journal', function () {
         $response = $this->actingAs($this->operator)->post('/journals', [
             'transaction_date' => '2026-01-20',
             'type' => $type,
-            'description' => 'Test ' . $type,
+            'description' => 'Test '.$type,
             'year' => 2026,
             'month' => 1,
             'lines' => [

@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
                 <h1 class="text-2xl font-bold font-heading tracking-tight text-brand-950">Chart of Accounts</h1>
-                <p class="text-sm text-slate-500 mt-1">{{ number_format($total) }} akun — hierarki bagan akun sesuai standar pembukuan.</p>
+                <p class="text-sm text-slate-500 mt-1">{{ number_format($total) }} akun — daftar bagan akun beserta saldo awal neraca saldo.</p>
             </div>
             @if (auth()->user()->isAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-account')" class="btn-primary">+ Akun Baru</button>
@@ -16,7 +16,7 @@
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode / nama akun..." class="input !w-64">
                     <select name="category" class="input !w-48">
                         <option value="">Semua Kategori</option>
-                        @foreach (\App\Http\Controllers\AccountController::CATEGORY_LABEL as $value => $label)
+                        @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
                             <option value="{{ $value }}" @selected(request('category') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -38,42 +38,43 @@
                             <th class="text-left font-heading">Nama Akun</th>
                             <th class="text-left font-heading">Kategori</th>
                             <th class="text-center font-heading">D/K</th>
+                            <th class="text-right font-heading">Saldo Awal</th>
                             <th class="text-center font-heading">Status</th>
                             <th class="text-right font-heading">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @php
-                            $rowIndex = 0;
-                            $renderNode = function ($node, $depth) use (&$renderNode, &$rowIndex) {
-                                $account = $node['account'];
-                                $rowIndex++;
-                                echo '<tr>';
-                                echo '<td class="rownum"><input type="checkbox" name="ids[]" value="' . $account->id . '" form="bulk-form"></td>';
-                                echo '<td class="rownum font-mono text-slate-400">' . $rowIndex . '</td>';
-                                echo '<td class="font-mono font-medium text-brand-700">' . str_repeat('&nbsp;&nbsp;&nbsp;', $depth) . $account->code . '</td>';
-                                echo '<td class="text-brand-950 font-medium">' . str_repeat('&nbsp;&nbsp;&nbsp;', $depth) . ($depth > 0 ? '↳ ' : '') . e($account->name) . '</td>';
-                                echo '<td><span class="badge-adjustment">' . \App\Http\Controllers\AccountController::CATEGORY_LABEL[$account->category] . '</span></td>';
-                                echo '<td class="text-center font-mono font-semibold">' . $account->normal_balance . '</td>';
-                                echo '<td class="text-center">' . ($account->is_active ? '<span class="badge-approved">Aktif</span>' : '<span class="badge-rejected">Nonaktif</span>') . '</td>';
-                                echo '<td class="text-right whitespace-nowrap space-x-1">';
-                                echo '<a href="' . route('ledger.account', $account) . '" class="btn-secondary !px-2.5 !py-1 text-xs">Buku Besar</a> ';
-                                echo '<a href="' . route('accounts.edit', $account) . '" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</a> ';
-                                echo '<form method="POST" action="' . route('accounts.destroy', $account) . '" class="inline" onsubmit="return confirm(\'Nonaktifkan/hapus akun ' . addslashes($account->name) . '?\');">';
-                                echo csrf_field() . method_field('DELETE');
-                                echo '<button type="submit" class="btn-danger !px-2.5 !py-1 text-xs">Hapus</button></form>';
-                                echo '</td></tr>';
-                                foreach ($node['children'] as $child) {
-                                    $renderNode($child, $depth + 1);
-                                }
-                            };
-                        @endphp
-                        @forelse ($tree as $node)
-                            @php $renderNode($node, 0); @endphp
+                        @forelse ($accounts as $account)
+                            <tr>
+                                <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $account->id }}" form="bulk-form"></td>
+                                <td class="rownum font-mono text-slate-400">{{ $loop->iteration }}</td>
+                                <td class="font-mono font-medium text-brand-700">{{ $account->code }}</td>
+                                <td class="text-brand-950 font-medium">
+                                    {{ $account->name }}
+                                    @if ($account->is_retained_earnings)
+                                        <span class="badge-adjustment ml-1">Akun sistem</span>
+                                    @endif
+                                </td>
+                                <td><span class="badge-adjustment">{{ \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category }}</span></td>
+                                <td class="text-center font-mono font-semibold">{{ $account->normal_balance }}</td>
+                                <td class="num font-mono">{{ number_format((float) $account->opening_balance, 2, ',', '.') }}</td>
+                                <td class="text-center">{!! $account->is_active ? '<span class="badge-approved">Aktif</span>' : '<span class="badge-rejected">Nonaktif</span>' !!}</td>
+                                <td class="text-right whitespace-nowrap space-x-1">
+                                    <a href="{{ route('ledger.account', $account) }}" class="btn-secondary !px-2.5 !py-1 text-xs">Buku Besar</a>
+                                    <a href="{{ route('accounts.edit', $account) }}" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</a>
+                                    @unless ($account->is_retained_earnings)
+                                        <form method="POST" action="{{ route('accounts.destroy', $account) }}" class="inline" onsubmit="return confirm('Nonaktifkan/hapus akun {{ addslashes($account->name) }}?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-danger !px-2.5 !py-1 text-xs">Hapus</button>
+                                        </form>
+                                    @endunless
+                                </td>
+                            </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-slate-400 py-10">
-                                    Belum ada akun. Mulai dengan membuat akun induk per kategori (1=Aset, 2=Hutang, 3=Ekuitas, 4=Pendapatan, 5-6=Biaya, 7-8=Lain-lain, 9=BHP USO).
+                                <td colspan="9" class="text-center text-slate-400 py-10">
+                                    Belum ada akun. Mulai dengan membuat akun per kategori (1=Aset, 2=Hutang, 3=Ekuitas, 4=Pendapatan, 5=Biaya Produksi, 6=Biaya Operasional, 7=Pendapatan Lain, 8=Beban Lain).
                                 </td>
                             </tr>
                         @endforelse
@@ -82,7 +83,7 @@
             </div>
             <div class="sheet-statusbar">
                 <span>{{ number_format($total) }} akun terdaftar</span>
-                <span>Hierarki bagan akun tersusun</span>
+                <span>Saldo awal membentuk jurnal saldo awal otomatis</span>
             </div>
         </div>
     </div>
@@ -124,8 +125,8 @@
                             <label for="category" class="label">Kategori <span class="text-rose-500">*</span></label>
                             <select id="category" name="category" required class="input">
                                 <option value="">-- Pilih Kategori --</option>
-                                @foreach (\App\Http\Controllers\AccountController::CATEGORY_LABEL as $value => $label)
-                                    <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Http\Controllers\AccountController::CATEGORY_PREFIX[$value] }})</option>
+                                @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Models\Account::CATEGORY_PREFIX[$value] }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -141,13 +142,9 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="parent_id" class="label">Parent Akun <span class="text-slate-500 font-normal">(opsional)</span></label>
-                            <select id="parent_id" name="parent_id" class="input">
-                                <option value="">-- Tanpa Parent (akun induk) --</option>
-                                @foreach ($parents as $parent)
-                                    <option value="{{ $parent->id }}" @selected(old('parent_id') == $parent->id)>{{ $parent->code }} — {{ $parent->name }}</option>
-                                @endforeach
-                            </select>
+                            <label for="opening_balance" class="label">Saldo Awal <span class="text-slate-500 font-normal">(neraca saldo, opsional)</span></label>
+                            <input id="opening_balance" type="text" name="opening_balance" value="{{ old('opening_balance') }}" data-money data-money-negative class="input font-mono" placeholder="0,00">
+                            <p class="mt-1 text-xs text-slate-500">Diisi pada sisi saldo normal akun. Selisih D/K otomatis masuk Laba Ditahan.</p>
                         </div>
 
                         <div>
@@ -170,26 +167,26 @@
             </div>
 
             @include('partials.bulk-panel', [
-                'bulkColumns' => ['Kode', 'Nama', 'Kategori', 'Saldo Normal (D/K)', 'Kode Induk (ops.)', 'Catatan Laporan (ops.)'],
-                'bulkExample' => "1-10100\tKas\taset\tD\n1-10110\tBank BCA\taset\tD\t1-10100",
-                'bulkHint' => 'Paste baris dari Excel: kode, nama, kategori (Aset, Hutang, Ekuitas, Pendapatan, Biaya Produksi, Biaya Operasional, dll. atau ketik "Biaya" untuk kode awalan 5/6/8), saldo normal D/K (opsional), kode induk (opsional). Kolom dipisah TAB.',
+                'bulkColumns' => ['Kode', 'Nama', 'Kategori', 'Saldo Normal (D/K)', 'Saldo Awal (ops.)', 'Catatan Laporan (ops.)'],
+                'bulkExample' => "1-10100\tKas\taset lancar\tD\t5000000\n1-20100\tPeralatan\taset tidak lancar\tD\t12500000",
+                'bulkHint' => 'Paste baris dari Excel: kode, nama, kategori (Aset Lancar, Aset Tidak Lancar, Hutang, Ekuitas, Pendapatan, Biaya Produksi, Biaya Operasional, Pendapatan Lain, Beban Lain), saldo normal D/K (opsional), saldo awal (opsional). Kolom dipisah TAB.',
             ])
         </x-form-modal>
 
         <script>
             window.bulkConfig = {
                 url: '{{ route('accounts.bulk') }}',
-                example: "1-10100\tKas\taset\tD\n1-10110\tBank BCA\taset\tD\t1-10100",
+                example: "1-10100\tKas\taset lancar\tD\t5000000\n1-20100\tPeralatan\taset tidak lancar\tD\t12500000",
                 columns: [
                     { label: 'Kode', type: 'text', required: true },
                     { label: 'Nama', type: 'text', required: true },
                     { label: 'Kategori', type: 'select', required: true, options: [
-                        'aset', 'hutang', 'ekuitas', 'pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso',
-                        'Aset', 'Hutang', 'Ekuitas', 'Pendapatan', 'Biaya Produksi', 'Biaya Operasional', 'Pendapatan Lain', 'Beban Lain', 'Beban BHP USO',
-                        'Biaya', 'Beban', 'HPP', 'Aktiva', 'Modal', 'Kewajiban', 'Liabilitas', 'Beban Usaha', 'Biaya Usaha', 'Beban Pokok', 'Pendapatan Usaha', 'Penjualan', 'Operasional'
+                        'aset_lancar', 'aset_tidak_lancar', 'hutang', 'ekuitas', 'pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain',
+                        'Aset Lancar', 'Aset Tidak Lancar', 'Hutang', 'Ekuitas', 'Pendapatan', 'Biaya Produksi (HPP)', 'Biaya Operasional (Beban Usaha)', 'Pendapatan Lain', 'Beban Lain',
+                        'Aset', 'Biaya', 'Beban', 'HPP', 'Aktiva', 'Modal', 'Kewajiban', 'Liabilitas', 'Beban Usaha', 'Biaya Usaha', 'Beban Pokok', 'Pendapatan Usaha', 'Penjualan', 'Operasional'
                     ] },
                     { label: 'Saldo Normal', type: 'select', required: false, options: ['D', 'K'] },
-                    { label: 'Kode Induk', type: 'text', required: false }
+                    { label: 'Saldo Awal', type: 'number', required: false }
                 ]
             };
         </script>

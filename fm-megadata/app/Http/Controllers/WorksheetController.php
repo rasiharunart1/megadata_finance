@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\Journal;
 use App\Models\Period;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -22,7 +24,7 @@ class WorksheetController extends Controller
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
 
         // Saldo kumulatif s.d. akhir periode (neraca saldo) + mutasi adjustment periode ini.
         // Neraca saldo MENGECUALIKAN jurnal adjustment/depreciation periode berjalan agar
@@ -36,7 +38,7 @@ class WorksheetController extends Controller
                     ->whereIn('journals.type', ['adjustment', 'depreciation'])
                     ->where('journals.transaction_date', '>=', $until)
                     ->where('journals.transaction_date', '<', $nextMonth))
-                ->tap(fn ($q) => \App\Models\Journal::applyBookBoundary($q, $period))],
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
                 'debit')
             ->withSum(['journalLines as total_credit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
@@ -46,7 +48,7 @@ class WorksheetController extends Controller
                     ->whereIn('journals.type', ['adjustment', 'depreciation'])
                     ->where('journals.transaction_date', '>=', $until)
                     ->where('journals.transaction_date', '<', $nextMonth))
-                ->tap(fn ($q) => \App\Models\Journal::applyBookBoundary($q, $period))],
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
                 'credit')
             ->withSum(['journalLines as adj_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
@@ -54,7 +56,7 @@ class WorksheetController extends Controller
                 ->whereIn('journals.type', ['adjustment', 'depreciation'])
                 ->where('journals.transaction_date', '>=', $until)
                 ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => \App\Models\Journal::applyBookBoundary($q, $period))],
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
                 'debit')
             ->withSum(['journalLines as adj_credit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
@@ -62,7 +64,7 @@ class WorksheetController extends Controller
                 ->whereIn('journals.type', ['adjustment', 'depreciation'])
                 ->where('journals.transaction_date', '>=', $until)
                 ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => \App\Models\Journal::applyBookBoundary($q, $period))],
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
                 'credit')
             ->orderBy('code')
             ->get();
@@ -77,7 +79,7 @@ class WorksheetController extends Controller
             $adjNet = $adjDebit - $adjCredit;   // mutasi adjustment periode ini
             $finalNet = $net + $adjNet;         // saldo disesuaikan
 
-            $isNominal = in_array($a->category, ['pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain', 'beban_bhp_uso']);
+            $isNominal = in_array($a->category, Account::NOMINAL_CATEGORIES);
 
             return (object) [
                 'code' => $a->code,

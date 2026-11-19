@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -33,7 +35,7 @@ class ReportApiController extends Controller
                 ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
                 ->where('journals.period_id', $currentPeriod->id)
                 ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', ['pendapatan', 'pendapatan_lain'])
+                ->whereIn('accounts.category', Account::INCOME_CATEGORIES)
                 ->sum('journal_lines.credit');
 
             $expense = (float) JournalLine::query()
@@ -41,7 +43,7 @@ class ReportApiController extends Controller
                 ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
                 ->where('journals.period_id', $currentPeriod->id)
                 ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', ['biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso'])
+                ->whereIn('accounts.category', Account::EXPENSE_CATEGORIES)
                 ->sum('journal_lines.debit');
 
             $pendingApprovals = Journal::where('period_id', $currentPeriod->id)
@@ -55,7 +57,7 @@ class ReportApiController extends Controller
             'period' => $currentPeriod ? [
                 'year' => $currentPeriod->year,
                 'month' => $currentPeriod->month,
-                'label' => $months[$currentPeriod->month] . ' ' . $currentPeriod->year,
+                'label' => $months[$currentPeriod->month].' '.$currentPeriod->year,
                 'status' => $currentPeriod->status,
             ] : null,
             'revenue' => $revenue,
@@ -74,11 +76,11 @@ class ReportApiController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
 
-        [$revenue, $cogs, $opex, $otherIncome, $otherExpense, $usoExpense] = $this->incomeStatementData($year, $month);
+        [$revenue, $cogs, $opex, $otherIncome, $otherExpense] = $this->incomeStatementData($year, $month);
 
         $grossProfit = $revenue - $cogs;
         $operatingProfit = $grossProfit - $opex;
-        $netProfit = $operatingProfit + $otherIncome - $otherExpense - $usoExpense;
+        $netProfit = $operatingProfit + $otherIncome - $otherExpense;
 
         return response()->json([
             'year' => $year,
@@ -90,7 +92,6 @@ class ReportApiController extends Controller
             'operating_profit' => $operatingProfit,
             'other_income' => $otherIncome,
             'other_expense' => $otherExpense,
-            'uso_expense' => $usoExpense,
             'net_profit' => $netProfit,
         ]);
     }
@@ -104,11 +105,11 @@ class ReportApiController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
 
-        $accounts = \App\Models\Account::where('is_active', true)
-            ->whereIn('category', ['aset', 'hutang', 'ekuitas'])
+        $accounts = Account::where('is_active', true)
+            ->whereIn('category', Account::BALANCE_CATEGORIES)
             ->withSum(['journalLines as total_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
@@ -124,7 +125,7 @@ class ReportApiController extends Controller
             ->orderBy('code')
             ->get();
 
-        $assets = $accounts->where('category', 'aset')
+        $assets = $accounts->whereIn('category', Account::ASSET_CATEGORIES)
             ->map(fn ($a) => ['code' => $a->code, 'name' => $a->name, 'balance' => (float) $a->total_debit - (float) $a->total_credit])
             ->filter(fn ($r) => abs($r['balance']) > 0.005)
             ->values();
@@ -162,7 +163,7 @@ class ReportApiController extends Controller
     private function incomeStatementData(int $year, int $month): array
     {
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $sumByCategory = function (array $categories, string $column) use ($year, $nextMonth, $period) {
@@ -184,7 +185,6 @@ class ReportApiController extends Controller
             $sumByCategory(['biaya_operasional'], 'debit'),
             $sumByCategory(['pendapatan_lain'], 'credit'),
             $sumByCategory(['beban_lain'], 'debit'),
-            $sumByCategory(['beban_bhp_uso'], 'debit'),
         ];
     }
 
@@ -196,14 +196,14 @@ class ReportApiController extends Controller
     private function netNominalBalance(int $year, int $month, ?Period $period): float
     {
         $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = \Carbon\Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
 
         $query = JournalLine::query()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->where('journals.status', 'approved')
             ->where('journals.transaction_date', '<', $nextMonth)
-            ->whereIn('accounts.category', ['pendapatan', 'pendapatan_lain', 'biaya_produksi', 'biaya_operasional', 'beban_lain', 'beban_bhp_uso']);
+            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
         Journal::applyBookBoundary($query, $period);
 
         return (float) $query->sum(\DB::raw('journal_lines.credit - journal_lines.debit'));

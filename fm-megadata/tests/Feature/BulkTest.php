@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\Account;
-use App\Models\Asset;
-use App\Models\TaxRate;
+use App\Models\Journal;
+use App\Models\JournalLine;
+use App\Models\Period;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Models\Vendor;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->superAdmin()->create();
@@ -51,7 +51,7 @@ test('bulk accounts detects duplicate within batch', function () {
 });
 
 test('bulk accounts detects duplicate against database', function () {
-    Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D']);
+    Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
 
     $data = "1-10100\tKas Baru\taset";
 
@@ -122,7 +122,7 @@ test('bulk accounts accepts common accounting aliases like HPP, Aktiva, Kewajiba
     $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
 
     $response->assertOk();
-    $this->assertDatabaseHas('accounts', ['code' => '1-10001', 'category' => 'aset']);
+    $this->assertDatabaseHas('accounts', ['code' => '1-10001', 'category' => 'aset_lancar']);
     $this->assertDatabaseHas('accounts', ['code' => '2-10001', 'category' => 'hutang']);
     $this->assertDatabaseHas('accounts', ['code' => '3-10001', 'category' => 'ekuitas']);
     $this->assertDatabaseHas('accounts', ['code' => '5-10002', 'category' => 'biaya_produksi']);
@@ -135,17 +135,6 @@ test('bulk accounts rejects generic Biaya when code prefix is not expense-relate
 
     $response->assertStatus(422);
     $this->assertDatabaseMissing('accounts', ['code' => '1-10100']);
-});
-
-test('bulk accounts resolves parent code', function () {
-    $parent = Account::create(['code' => '1-10000', 'name' => 'Aset Lancar', 'category' => 'aset', 'normal_balance' => 'D']);
-
-    $data = "1-10100\tKas\taset\tD\t1-10000";
-
-    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
-
-    $response->assertOk();
-    $this->assertDatabaseHas('accounts', ['code' => '1-10100', 'parent_id' => $parent->id]);
 });
 
 test('bulk accounts accepts dot notation in code', function () {
@@ -180,7 +169,7 @@ test('bulk accounts reactivates inactive account without journal history', funct
     $inactive = Account::create([
         'code' => '1-10001',
         'name' => 'Kas Lama Nonaktif',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => false,
     ]);
@@ -202,18 +191,18 @@ test('bulk accounts rejects inactive account if it has journal transaction histo
     $inactive = Account::create([
         'code' => '1-10001',
         'name' => 'Kas Historis',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => false,
     ]);
 
     // Create period, journal, and journal line
-    $period = \App\Models\Period::create([
+    $period = Period::create([
         'year' => 2026,
         'month' => 1,
         'status' => 'open',
     ]);
-    $journal = \App\Models\Journal::create([
+    $journal = Journal::create([
         'period_id' => $period->id,
         'journal_no' => 'JU-001',
         'transaction_date' => '2026-01-01',
@@ -221,7 +210,7 @@ test('bulk accounts rejects inactive account if it has journal transaction histo
         'status' => 'posted',
         'created_by' => $this->superAdmin->id,
     ]);
-    \App\Models\JournalLine::create([
+    JournalLine::create([
         'journal_id' => $journal->id,
         'account_id' => $inactive->id,
         'debit' => 100000,
@@ -235,26 +224,6 @@ test('bulk accounts rejects inactive account if it has journal transaction histo
 
     $response->assertStatus(422);
     $this->assertDatabaseMissing('accounts', ['name' => 'Kas Timpa']);
-});
-
-test('bulk accounts resolves parent-child even when child appears before parent in batch', function () {
-    $data = "1-10110\tBank BCA Child\taset\tD\t1-10100\n1-10100\tKas Induk Parent\taset\tD";
-
-    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
-
-    $response->assertOk()->assertJsonPath('created', 2);
-    $parent = Account::where('code', '1-10100')->first();
-    $child = Account::where('code', '1-10110')->first();
-    expect($child->parent_id)->toBe($parent->id);
-});
-
-test('bulk accounts rejects unknown parent code', function () {
-    $data = "1-10100\tKas\taset\tD\t9-99999";
-
-    $response = $this->actingAs($this->superAdmin)->postJson('/accounts/bulk', ['data' => $data]);
-
-    $response->assertStatus(422);
-    $this->assertDatabaseMissing('accounts', ['code' => '1-10100']);
 });
 
 test('operator cannot bulk create accounts', function () {
@@ -320,8 +289,8 @@ test('bulk tax rates rejects invalid rate', function () {
 // ---------- ASSETS BULK ----------
 
 test('bulk assets creates valid rows with account codes', function () {
-    $assetAccount = Account::create(['code' => '1-13100', 'name' => 'Peralatan', 'category' => 'aset', 'normal_balance' => 'D']);
-    $accumAccount = Account::create(['code' => '1-13900', 'name' => 'Akum. Penyusutan', 'category' => 'aset', 'normal_balance' => 'K']);
+    $assetAccount = Account::create(['code' => '1-13100', 'name' => 'Peralatan', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
+    $accumAccount = Account::create(['code' => '1-13900', 'name' => 'Akum. Penyusutan', 'category' => 'aset_lancar', 'normal_balance' => 'K']);
     $expenseAccount = Account::create(['code' => '6-11100', 'name' => 'Beban Penyusutan', 'category' => 'biaya_operasional', 'normal_balance' => 'D']);
 
     $data = "AST-001\tRouter Core\t1-13100\t1-13900\t6-11100\t15.000.000\t15/01/2025\t60\t500.000";

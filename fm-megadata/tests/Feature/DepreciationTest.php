@@ -2,10 +2,11 @@
 
 use App\Models\Account;
 use App\Models\Asset;
-use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
 use App\Services\DepreciationService;
+use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
@@ -15,11 +16,11 @@ beforeEach(function () {
     $this->period = Period::create(['year' => 2026, 'month' => 10, 'status' => 'open']);
 
     $this->assetAccount = Account::create([
-        'code' => '1100', 'name' => 'Peralatan', 'category' => 'aset',
+        'code' => '1100', 'name' => 'Peralatan', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->accumAccount = Account::create([
-        'code' => '1200', 'name' => 'Akumulasi Penyusutan Peralatan', 'category' => 'aset',
+        'code' => '1200', 'name' => 'Akumulasi Penyusutan Peralatan', 'category' => 'aset_lancar',
         'normal_balance' => 'K', 'is_active' => true,
     ]);
     $this->expenseAccount = Account::create([
@@ -111,7 +112,7 @@ test('generate depreciation twice for same period is rejected', function () {
     $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
 
     $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
-})->throws(Illuminate\Validation\ValidationException::class);
+})->throws(ValidationException::class);
 
 test('generate via HTTP for all assets skips fully depreciated', function () {
     $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
@@ -157,7 +158,7 @@ test('asset activity is logged', function () {
     ]);
 
     expect(
-        Spatie\Activitylog\Models\Activity::where('log_name', 'aset')
+        Activity::where('log_name', 'aset')
             ->where('description', 'like', '%AST-001%')
             ->where('causer_id', $this->admin->id)
             ->exists()

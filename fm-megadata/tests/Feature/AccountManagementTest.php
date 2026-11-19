@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Account;
+use App\Models\Journal;
 use App\Models\User;
 
 beforeEach(function () {
@@ -19,7 +20,7 @@ test('super admin can create account with valid prefix', function () {
     $response = $this->actingAs($this->superAdmin)->post('/accounts', [
         'code' => '1-10100',
         'name' => 'Kas',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => true,
     ]);
@@ -35,7 +36,7 @@ test('account code prefix must match category', function () {
     $response = $this->actingAs($this->superAdmin)->post('/accounts', [
         'code' => '2-10100',
         'name' => 'Kas Salah Kategori',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => true,
     ]);
@@ -48,43 +49,19 @@ test('account code must be unique', function () {
     Account::create([
         'code' => '1-10100',
         'name' => 'Kas',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
     ]);
 
     $response = $this->actingAs($this->superAdmin)->post('/accounts', [
         'code' => '1-10100',
         'name' => 'Kas Duplikat',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => true,
     ]);
 
     $response->assertSessionHasErrors('code');
-});
-
-test('child account can be created with parent', function () {
-    $parent = Account::create([
-        'code' => '1-10000',
-        'name' => 'Aset Lancar',
-        'category' => 'aset',
-        'normal_balance' => 'D',
-    ]);
-
-    $response = $this->actingAs($this->superAdmin)->post('/accounts', [
-        'code' => '1-10100',
-        'name' => 'Kas',
-        'category' => 'aset',
-        'normal_balance' => 'D',
-        'parent_id' => $parent->id,
-        'is_active' => true,
-    ]);
-
-    $response->assertRedirect(route('accounts.index', absolute: false));
-    $this->assertDatabaseHas('accounts', [
-        'code' => '1-10100',
-        'parent_id' => $parent->id,
-    ]);
 });
 
 test('operator can view but not create accounts', function () {
@@ -96,7 +73,7 @@ test('operator can view but not create accounts', function () {
     $createResponse = $this->actingAs($operator)->post('/accounts', [
         'code' => '1-10100',
         'name' => 'Kas',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
         'is_active' => true,
     ]);
@@ -108,12 +85,12 @@ test('account with journal lines is deactivated not deleted', function () {
     $account = Account::create([
         'code' => '1-10100',
         'name' => 'Kas',
-        'category' => 'aset',
+        'category' => 'aset_lancar',
         'normal_balance' => 'D',
     ]);
 
     // Simulate journal line existence via direct relation
-    $journal = App\Models\Journal::factory()->create();
+    $journal = Journal::factory()->create();
     $account->journalLines()->create([
         'journal_id' => $journal->id,
         'debit' => 100000,

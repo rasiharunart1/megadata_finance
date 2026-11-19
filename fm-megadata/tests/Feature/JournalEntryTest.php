@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Account;
+use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
 
@@ -8,7 +9,7 @@ beforeEach(function () {
     $this->operator = User::factory()->create();
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
-        'code' => '1010', 'name' => 'Kas', 'category' => 'aset',
+        'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',
         'normal_balance' => 'D', 'is_active' => true,
     ]);
     $this->revenue = Account::create([
@@ -108,7 +109,7 @@ test('line with both debit and credit is rejected', function () {
 
 test('draft journal can be edited', function () {
     $this->actingAs($this->operator)->post('/journals', journalPayload($this->period, $this->cash, $this->revenue));
-    $journal = \App\Models\Journal::first();
+    $journal = Journal::first();
 
     $payload = journalPayload($this->period, $this->cash, $this->revenue);
     $payload['description'] = 'Deskripsi baru';
@@ -124,7 +125,7 @@ test('draft journal can be edited', function () {
 
 test('draft journal can be deleted', function () {
     $this->actingAs($this->operator)->post('/journals', journalPayload($this->period, $this->cash, $this->revenue));
-    $journal = \App\Models\Journal::first();
+    $journal = Journal::first();
 
     $response = $this->actingAs($this->operator)->delete("/journals/{$journal->id}");
 

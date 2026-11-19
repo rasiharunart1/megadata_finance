@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Account;
+use App\Models\Activity;
 use App\Models\Journal;
 use App\Models\JournalTemplate;
 use App\Models\Period;
@@ -9,9 +10,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\TenantBackupService;
 use App\Support\TenantContext;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Activity;
 
 beforeEach(function () {
     config(['activitylog.enabled' => true]);
@@ -19,7 +18,7 @@ beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
 
-    $this->cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
     $this->revenue = Account::create(['code' => '4010', 'name' => 'Pendapatan Internet', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
 });
 
@@ -91,7 +90,7 @@ test('audit log page filters by causer', function () {
     activity('jurnal')->causedBy($this->operator)->log('Aktivitas operator');
     activity('jurnal')->causedBy($this->admin)->log('Aktivitas admin');
 
-    $response = $this->actingAs($this->admin)->get('/audit-logs?causer=' . $this->operator->id);
+    $response = $this->actingAs($this->admin)->get('/audit-logs?causer='.$this->operator->id);
 
     $response->assertOk();
     $response->assertSee('Aktivitas operator');
@@ -224,7 +223,7 @@ test('account_update_and_destroy_is_logged', function () {
         ->post('/accounts', [
             'code' => '1020',
             'name' => 'Bank Mandiri',
-            'category' => 'aset',
+            'category' => 'aset_lancar',
             'normal_balance' => 'D',
             'is_active' => true,
         ])

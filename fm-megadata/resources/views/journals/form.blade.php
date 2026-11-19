@@ -7,17 +7,11 @@
         : ['opening' => $typeLabels['opening'], 'transaction' => $typeLabels['transaction']];
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 
-    // Flatten account tree to options grouped by top-level parent
+    // Daftar akun datar dikelompokkan per kategori
     $accountOptions = [];
-    foreach ($accounts as $parent) {
-        $group = $parent->code . ' - ' . $parent->name;
-        $accountOptions[$group][$parent->id] = $parent->code . ' - ' . $parent->name;
-        foreach ($parent->children as $child) {
-            $accountOptions[$group][$child->id] = str_repeat('&nbsp;&nbsp;', 1) . $child->code . ' - ' . $child->name;
-            foreach ($child->children as $grandchild) {
-                $accountOptions[$group][$grandchild->id] = str_repeat('&nbsp;&nbsp;', 2) . $grandchild->code . ' - ' . $grandchild->name;
-            }
-        }
+    foreach ($accounts as $account) {
+        $group = \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category;
+        $accountOptions[$group][$account->id] = $account->code . ' - ' . $account->name;
     }
 
     $existingLines = $editMode ? $journal->lines->map(fn ($l) => ['account_id' => $l->account_id, 'debit' => (float) $l->debit, 'credit' => (float) $l->credit, 'ref' => $l->ref])->toArray() : [];
@@ -115,7 +109,7 @@
                     </div>
                     <div>
                         <label class="label" for="calc-amount">Nilai Nota (Rp)</label>
-                        <input id="calc-amount" type="number" step="0.01" min="0" class="input font-mono" placeholder="Contoh: 1110000">
+                        <input id="calc-amount" type="text" data-money class="input font-mono" placeholder="Contoh: 1110000">
                     </div>
                     <div>
                         <label class="label" for="calc-main-account">Akun Utama (beban/aset/pendapatan)</label>
@@ -194,7 +188,7 @@
 <script>
     window.accountOptions = {!! json_encode($accountOptions) !!};
     window.existingLines = {!! $jsLines !!};
-    window.accountByCode = {!! json_encode($accounts->flatMap(fn ($p) => collect([$p])->merge($p->children)->flatMap(fn ($a) => collect([$a])->merge($a->children))->mapWithKeys(fn ($a) => [$a->code => $a->id]))->all()) !!};
+    window.accountByCode = {!! json_encode($accounts->mapWithKeys(fn ($a) => [$a->code => $a->id])->all()) !!};
     window.taxCalcConfig = {
         urls: {
             taxConfig: '{{ route('journals.tax-config') }}',

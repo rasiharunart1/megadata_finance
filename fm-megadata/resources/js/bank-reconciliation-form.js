@@ -45,9 +45,8 @@
 
         var tdAmount = document.createElement('td');
         var amountInput = document.createElement('input');
-        amountInput.type = 'number';
-        amountInput.step = '0.01';
-        amountInput.min = '0';
+        amountInput.setAttribute('data-money', '');
+        if (window.MoneyInput) { window.MoneyInput.enhance(amountInput); }
         amountInput.name = 'items[][amount]';
         amountInput.className = 'input text-right font-mono';
         amountInput.required = true;

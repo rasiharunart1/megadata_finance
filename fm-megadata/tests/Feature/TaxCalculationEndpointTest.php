@@ -11,12 +11,12 @@ beforeEach(function () {
     TaxRate::create(['name' => 'BHP USO', 'rate' => 0.0175, 'effective_from' => '2023-01-01', 'is_active' => true]);
     TaxRate::create(['name' => 'USO', 'rate' => 0.005, 'effective_from' => '2023-01-01', 'is_active' => true]);
 
-    $this->ppnIn = Account::create(['code' => '1-10500', 'name' => 'PPN Masukan', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->ppnIn = Account::create(['code' => '1-10500', 'name' => 'PPN Masukan', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
     $this->ppnOut = Account::create(['code' => '2-20500', 'name' => 'PPN Keluaran', 'category' => 'hutang', 'normal_balance' => 'K', 'is_active' => true]);
     $this->bhpPayable = Account::create(['code' => '2-20400', 'name' => 'Hutang BHP USO', 'category' => 'hutang', 'normal_balance' => 'K', 'is_active' => true]);
     $this->bhpExpense = Account::create(['code' => '9-90000', 'name' => 'Beban BHP USO', 'category' => 'biaya_operasional', 'normal_balance' => 'D', 'is_active' => true]);
     $this->expense = Account::create(['code' => '9-11000', 'name' => 'Beban Operasional', 'category' => 'biaya_operasional', 'normal_balance' => 'D', 'is_active' => true]);
-    $this->cash = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->cash = Account::create(['code' => '1-10100', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
 });
 
 test('tax-config endpoint returns active rates', function () {

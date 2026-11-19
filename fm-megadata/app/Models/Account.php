@@ -3,27 +3,118 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'category', 'normal_balance', 'parent_id', 'is_active', 'report_note'])]
+#[Fillable(['code', 'name', 'category', 'normal_balance', 'opening_balance', 'is_retained_earnings', 'is_active', 'report_note'])]
 class Account extends Model
 {
     use BelongsToTenant, HasFactory;
 
-    public function parent(): BelongsTo
+    /** Awalan kode akun per kategori. Aset lancar & tidak lancar sama-sama berawalan 1. */
+    public const CATEGORY_PREFIX = [
+        'aset_lancar' => '1',
+        'aset_tidak_lancar' => '1',
+        'hutang' => '2',
+        'ekuitas' => '3',
+        'pendapatan' => '4',
+        'biaya_produksi' => '5',
+        'biaya_operasional' => '6',
+        'pendapatan_lain' => '7',
+        'beban_lain' => '8',
+    ];
+
+    public const CATEGORY_LABEL = [
+        'aset_lancar' => 'Aset Lancar',
+        'aset_tidak_lancar' => 'Aset Tidak Lancar',
+        'hutang' => 'Hutang',
+        'ekuitas' => 'Ekuitas',
+        'pendapatan' => 'Pendapatan',
+        'biaya_produksi' => 'Biaya Produksi (HPP)',
+        'biaya_operasional' => 'Biaya Operasional (Beban Usaha)',
+        'pendapatan_lain' => 'Pendapatan Lain',
+        'beban_lain' => 'Beban Lain',
+    ];
+
+    public const ASSET_CATEGORIES = ['aset_lancar', 'aset_tidak_lancar'];
+
+    public const INCOME_CATEGORIES = ['pendapatan', 'pendapatan_lain'];
+
+    public const EXPENSE_CATEGORIES = ['biaya_produksi', 'biaya_operasional', 'beban_lain'];
+
+    /** Akun neraca (riil): saldo dibawa ke periode berikutnya. */
+    public const BALANCE_CATEGORIES = ['aset_lancar', 'aset_tidak_lancar', 'hutang', 'ekuitas'];
+
+    /** Akun laba rugi (nominal): ditutup ke laba ditahan saat tutup buku. */
+    public const NOMINAL_CATEGORIES = ['pendapatan', 'biaya_produksi', 'biaya_operasional', 'pendapatan_lain', 'beban_lain'];
+
+    protected function casts(): array
     {
-        return $this->belongsTo(self::class, 'parent_id');
+        return [
+            'opening_balance' => 'decimal:2',
+            'is_retained_earnings' => 'boolean',
+            'is_active' => 'boolean',
+        ];
     }
 
-    public function children(): HasMany
+    /** Kategori default dari awalan kode akun (aset → lancar). */
+    public static function categoryForCode(string $code): ?string
     {
-        return $this->hasMany(self::class, 'parent_id');
+        $first = substr(ltrim($code), 0, 1);
+
+        foreach (self::CATEGORY_PREFIX as $category => $prefix) {
+            if ($prefix === $first) {
+                return $category;
+            }
+        }
+
+        return null;
+    }
+
+    /** Saldo normal default dari kategori: D untuk aset & biaya, K untuk sisanya. */
+    public static function normalBalanceFor(string $category): string
+    {
+        return in_array($category, [...self::ASSET_CATEGORIES, ...self::EXPENSE_CATEGORIES], true) ? 'D' : 'K';
+    }
+
+    /**
+     * Akun Laba Ditahan perusahaan aktif (akumulasi laba tahun-tahun sebelumnya
+     * yang tidak diambil). Dibuat otomatis bila belum ada.
+     */
+    public static function retainedEarnings(): self
+    {
+        $account = static::where('is_retained_earnings', true)->first();
+
+        if ($account !== null) {
+            return $account;
+        }
+
+        $account = static::where('category', 'ekuitas')
+            ->where('name', 'like', '%laba ditahan%')
+            ->first();
+
+        if ($account !== null) {
+            $account->update(['is_retained_earnings' => true]);
+
+            return $account;
+        }
+
+        $code = '3-30100';
+        $suffix = 0;
+        while (static::where('code', $code)->exists()) {
+            $code = '3-301'.str_pad((string) (++$suffix), 2, '0', STR_PAD_LEFT);
+        }
+
+        return static::create([
+            'code' => $code,
+            'name' => 'Laba Ditahan',
+            'category' => 'ekuitas',
+            'normal_balance' => 'K',
+            'is_retained_earnings' => true,
+            'is_active' => true,
+        ]);
     }
 
     public function journalLines(): HasMany

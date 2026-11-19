@@ -44,7 +44,6 @@
         <tr class="section"><td colspan="2">PENDAPATAN & BEBAN LAIN</td></tr>
         <tr><td style="padding-left: 24px">Pendapatan Lain-lain</td><td class="amount">{{ number_format($data['otherIncome'], 2, ',', '.') }}</td></tr>
         <tr><td style="padding-left: 24px">Beban Lain-lain</td><td class="amount">({{ number_format($data['otherExpense'], 2, ',', '.') }})</td></tr>
-        <tr><td style="padding-left: 24px">Beban BHP USO</td><td class="amount">({{ number_format($data['usoExpense'], 2, ',', '.') }})</td></tr>
         <tr class="grand-total">
             <td>LABA / RUGI BERSIH (YTD {{ $data['year'] }})</td>
             <td class="amount {{ $data['netProfit'] >= 0 ? 'positive' : 'negative' }}">{{ number_format($data['netProfit'], 2, ',', '.') }}</td>
