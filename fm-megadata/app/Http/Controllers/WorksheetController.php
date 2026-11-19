@@ -10,8 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Kertas Kerja (Worksheet): neraca saldo -> adjustment -> neraca saldo disesuaikan -> LR & Neraca.
- * Kolom adjustment diambil dari jurnal type=adjustment yang approved pada periode tsb.
+ * Kertas Kerja (Worksheet): Saldo Awal -> Mutasi -> Saldo Akhir -> Neraca & Laba Rugi.
+ * Saldo awal = saldo kumulatif sebelum periode; mutasi = seluruh jurnal approved
+ * di dalam periode; saldo akhir = saldo awal + mutasi.
  */
 class WorksheetController extends Controller
 {
@@ -26,84 +27,67 @@ class WorksheetController extends Controller
         $until = sprintf('%04d-%02d-01', $year, $month);
         $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
 
-        // Saldo kumulatif s.d. akhir periode (neraca saldo) + mutasi adjustment periode ini.
-        // Neraca saldo MENGECUALIKAN jurnal adjustment/depreciation periode berjalan agar
-        // kolom adjustment tidak terhitung dobel di saldo disesuaikan (final = TB + adj).
+        $approved = fn ($q) => $q
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->where('journals.status', 'approved')
+            ->tap(fn ($q) => Journal::applyBookBoundary($q, $period));
+
         $accounts = Account::where('is_active', true)
-            ->withSum(['journalLines as total_debit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->whereNot(fn ($q) => $q
-                    ->whereIn('journals.type', ['adjustment', 'depreciation'])
-                    ->where('journals.transaction_date', '>=', $until)
-                    ->where('journals.transaction_date', '<', $nextMonth))
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'debit')
-            ->withSum(['journalLines as total_credit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->whereNot(fn ($q) => $q
-                    ->whereIn('journals.type', ['adjustment', 'depreciation'])
-                    ->where('journals.transaction_date', '>=', $until)
-                    ->where('journals.transaction_date', '<', $nextMonth))
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'credit')
-            ->withSum(['journalLines as adj_debit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->whereIn('journals.type', ['adjustment', 'depreciation'])
+            ->withSum(['journalLines as open_debit' => fn ($q) => $approved($q)->where('journals.transaction_date', '<', $until)], 'debit')
+            ->withSum(['journalLines as open_credit' => fn ($q) => $approved($q)->where('journals.transaction_date', '<', $until)], 'credit')
+            ->withSum(['journalLines as mut_debit' => fn ($q) => $approved($q)
                 ->where('journals.transaction_date', '>=', $until)
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'debit')
-            ->withSum(['journalLines as adj_credit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->whereIn('journals.type', ['adjustment', 'depreciation'])
+                ->where('journals.transaction_date', '<', $nextMonth)], 'debit')
+            ->withSum(['journalLines as mut_credit' => fn ($q) => $approved($q)
                 ->where('journals.transaction_date', '>=', $until)
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'credit')
+                ->where('journals.transaction_date', '<', $nextMonth)], 'credit')
             ->orderBy('code')
             ->get();
 
-        $rows = $accounts->map(function ($a) {
-            $debit = (float) $a->total_debit;
-            $credit = (float) $a->total_credit;
-            $adjDebit = (float) $a->adj_debit;
-            $adjCredit = (float) $a->adj_credit;
+        $split = fn (float $net): array => [
+            $net > 0.005 ? $net : 0,
+            $net < -0.005 ? abs($net) : 0,
+        ];
 
-            $net = $debit - $credit;            // neraca saldo (kumulatif)
-            $adjNet = $adjDebit - $adjCredit;   // mutasi adjustment periode ini
-            $finalNet = $net + $adjNet;         // saldo disesuaikan
+        $rows = $accounts->map(function ($a) use ($split) {
+            $openNet = (float) $a->open_debit - (float) $a->open_credit;
+            $mutDebit = (float) $a->mut_debit;
+            $mutCredit = (float) $a->mut_credit;
+            $endNet = $openNet + $mutDebit - $mutCredit;
 
-            $isNominal = in_array($a->category, Account::NOMINAL_CATEGORIES);
+            $isNominal = in_array($a->category, Account::NOMINAL_CATEGORIES, true);
+
+            [$openDebit, $openCredit] = $split($openNet);
+            [$endDebit, $endCredit] = $split($endNet);
 
             return (object) [
+                'id' => $a->id,
                 'code' => $a->code,
                 'name' => $a->name,
                 'category' => $a->category,
                 'is_nominal' => $isNominal,
-                'tb_debit' => $net > 0.005 ? $net : 0,
-                'tb_credit' => $net < -0.005 ? abs($net) : 0,
-                'adj_debit' => $adjNet > 0.005 ? $adjNet : 0,
-                'adj_credit' => $adjNet < -0.005 ? abs($adjNet) : 0,
-                'adj_final_debit' => $isNominal ? 0 : ($finalNet > 0.005 ? $finalNet : 0),
-                'adj_final_credit' => $isNominal ? 0 : ($finalNet < -0.005 ? abs($finalNet) : 0),
-                'lr_debit' => $isNominal ? ($finalNet > 0.005 ? $finalNet : 0) : 0,
-                'lr_credit' => $isNominal ? ($finalNet < -0.005 ? abs($finalNet) : 0) : 0,
+                'open_debit' => $openDebit,
+                'open_credit' => $openCredit,
+                'mut_debit' => $mutDebit,
+                'mut_credit' => $mutCredit,
+                'end_debit' => $endDebit,
+                'end_credit' => $endCredit,
+                'bs_debit' => $isNominal ? 0 : $endDebit,
+                'bs_credit' => $isNominal ? 0 : $endCredit,
+                'lr_debit' => $isNominal ? $endDebit : 0,
+                'lr_credit' => $isNominal ? $endCredit : 0,
             ];
-        })->filter(fn ($r) => abs($r->tb_debit) + abs($r->tb_credit) + abs($r->adj_debit) + abs($r->adj_credit) > 0.005)->values();
+        })->filter(fn ($r) => abs($r->open_debit) + abs($r->open_credit) + abs($r->mut_debit) + abs($r->mut_credit) > 0.005)->values();
 
         $totals = (object) [
-            'tb_debit' => $rows->sum('tb_debit'),
-            'tb_credit' => $rows->sum('tb_credit'),
-            'adj_debit' => $rows->sum('adj_debit'),
-            'adj_credit' => $rows->sum('adj_credit'),
-            'adj_final_debit' => $rows->sum('adj_final_debit'),
-            'adj_final_credit' => $rows->sum('adj_final_credit'),
+            'open_debit' => $rows->sum('open_debit'),
+            'open_credit' => $rows->sum('open_credit'),
+            'mut_debit' => $rows->sum('mut_debit'),
+            'mut_credit' => $rows->sum('mut_credit'),
+            'end_debit' => $rows->sum('end_debit'),
+            'end_credit' => $rows->sum('end_credit'),
+            'bs_debit' => $rows->sum('bs_debit'),
+            'bs_credit' => $rows->sum('bs_credit'),
             'lr_debit' => $rows->sum('lr_debit'),
             'lr_credit' => $rows->sum('lr_credit'),
         ];

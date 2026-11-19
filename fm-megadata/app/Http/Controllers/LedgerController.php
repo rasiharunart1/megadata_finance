@@ -13,6 +13,96 @@ use Illuminate\View\View;
 class LedgerController extends Controller
 {
     /**
+     * Buku besar umum: rincian transaksi seluruh akun dalam satu periode (bulan).
+     * Kode akun menaut ke buku besar akun tersebut untuk penelusuran lebih lanjut.
+     */
+    public function index(Request $request): View
+    {
+        $default = Period::defaultReportPeriod();
+        $year = (int) $request->input('year', $default->year);
+        $month = (int) $request->input('month', $default->month);
+        $search = trim((string) $request->input('search', ''));
+
+        $period = Period::where('year', $year)->where('month', $month)->first();
+        $until = sprintf('%04d-%02d-01', $year, $month);
+
+        $accounts = Account::where('is_active', true)
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('code', 'like', "%{$search}%")
+                ->orWhere('name', 'like', "%{$search}%")))
+            ->orderBy('code')
+            ->get();
+
+        $opening = collect();
+        $linesByAccount = collect();
+
+        if ($period) {
+            $openingQuery = JournalLine::query()
+                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+                ->where('journals.status', 'approved')
+                ->where('journals.transaction_date', '<', $until);
+            Journal::applyBookBoundary($openingQuery, $period);
+
+            $opening = $openingQuery
+                ->groupBy('journal_lines.account_id')
+                ->selectRaw('journal_lines.account_id, COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance')
+                ->pluck('balance', 'account_id');
+
+            $linesByAccount = JournalLine::query()
+                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+                ->where('journals.status', 'approved')
+                ->where('journals.period_id', $period->id)
+                ->orderBy('journals.transaction_date')
+                ->orderBy('journals.id')
+                ->orderBy('journal_lines.line_order')
+                ->select('journal_lines.account_id', 'journal_lines.debit', 'journal_lines.credit', 'journal_lines.ref', 'journals.id as journal_id', 'journals.journal_no', 'journals.transaction_date', 'journals.description as journal_description')
+                ->get()
+                ->groupBy('account_id');
+        }
+
+        $sections = $accounts->map(function (Account $account) use ($opening, $linesByAccount) {
+            $sign = $account->normal_balance === 'D' ? 1 : -1;
+            $openingBalance = (float) ($opening[$account->id] ?? 0) * $sign;
+            $running = $openingBalance;
+
+            $rows = ($linesByAccount[$account->id] ?? collect())->map(function ($line) use (&$running, $sign) {
+                $running += ((float) $line->debit - (float) $line->credit) * $sign;
+
+                return (object) [
+                    'journal_id' => $line->journal_id,
+                    'journal_no' => $line->journal_no,
+                    'date' => $line->transaction_date,
+                    'description' => $line->journal_description,
+                    'ref' => $line->ref,
+                    'debit' => (float) $line->debit,
+                    'credit' => (float) $line->credit,
+                    'balance' => $running,
+                ];
+            });
+
+            return (object) [
+                'account' => $account,
+                'opening' => $openingBalance,
+                'rows' => $rows,
+                'total_debit' => $rows->sum('debit'),
+                'total_credit' => $rows->sum('credit'),
+                'closing' => $running,
+            ];
+        })->filter(fn ($section) => $section->rows->isNotEmpty() || abs($section->opening) > 0.005)->values();
+
+        $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
+
+        return view('ledger.index', [
+            'sections' => $sections,
+            'year' => $year,
+            'month' => $month,
+            'search' => $search,
+            'periods' => $periods,
+            'periodExists' => (bool) $period,
+        ]);
+    }
+
+    /**
      * Buku besar: mutasi per akun dalam satu periode (bulan).
      */
     public function accountLedger(Request $request, Account $account): View
@@ -47,7 +137,7 @@ class LedgerController extends Controller
                 ->where('journals.period_id', $period->id)
                 ->orderBy('journals.transaction_date')
                 ->orderBy('journals.id')
-                ->select('journal_lines.*', 'journals.journal_no', 'journals.transaction_date', 'journals.description as journal_description')
+                ->select('journal_lines.*', 'journals.id as journal_id', 'journals.journal_no', 'journals.transaction_date', 'journals.description as journal_description')
                 ->get();
         }
 
@@ -60,6 +150,7 @@ class LedgerController extends Controller
             $running += $movement;
 
             return (object) [
+                'journal_id' => $line->journal_id,
                 'journal_no' => $line->journal_no,
                 'date' => $line->transaction_date,
                 'description' => $line->journal_description,

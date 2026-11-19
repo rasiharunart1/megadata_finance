@@ -39,7 +39,7 @@ function createWorksheetJournal($period, $lines, $type = 'transaction', $status 
     return $journal;
 }
 
-test('worksheet shows trial balance and adjustment columns', function () {
+test('worksheet shows opening, mutation and ending balance columns', function () {
     // Transaksi biasa: kas 2jt, pendapatan 2jt
     createWorksheetJournal($this->period, [
         ['account_id' => $this->cash->id, 'debit' => 2000000, 'credit' => 0],
@@ -57,8 +57,53 @@ test('worksheet shows trial balance and adjustment columns', function () {
 
     $response->assertOk();
     $response->assertSee('Kertas Kerja');
-    $response->assertSee('2.000.000,00'); // kas di neraca saldo
-    $response->assertSee('500.000,00');   // adjustment
+    $response->assertSee('Saldo Awal');
+    $response->assertSee('Mutasi');
+    $response->assertSee('Saldo Akhir');
+    $response->assertDontSee('Saldo Disesuaikan');
+    $response->assertSee('2.000.000,00'); // mutasi kas
+    $response->assertSee('500.000,00');   // mutasi biaya
+});
+
+test('worksheet carries prior balance into opening and keeps period movement separate', function () {
+    $december = Period::create(['year' => 2025, 'month' => 12, 'status' => 'open']);
+    $prior = createWorksheetJournal($december, [
+        ['account_id' => $this->cash->id, 'debit' => 3000000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 3000000],
+    ]);
+    $prior->update(['transaction_date' => '2025-12-20']);
+
+    createWorksheetJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 1000000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000000],
+    ]);
+
+    $rows = $this->actingAs($this->user)->get('/reports/worksheet?year=2026&month=1')
+        ->assertOk()
+        ->viewData('rows');
+
+    $cash = $rows->firstWhere('code', '1010');
+    expect($cash->open_debit)->toBe(3000000.0)
+        ->and($cash->mut_debit)->toBe(1000000.0)
+        ->and($cash->end_debit)->toBe(4000000.0)
+        ->and($cash->bs_debit)->toBe(4000000.0)
+        ->and($cash->lr_debit)->toBe(0);
+
+    $revenue = $rows->firstWhere('code', '4010');
+    expect($revenue->end_credit)->toBe(4000000.0)
+        ->and($revenue->lr_credit)->toBe(4000000.0)
+        ->and($revenue->bs_credit)->toBe(0);
+});
+
+test('worksheet account code links to the account ledger', function () {
+    createWorksheetJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 1000000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000000],
+    ]);
+
+    $this->actingAs($this->user)->get('/reports/worksheet?year=2026&month=1')
+        ->assertOk()
+        ->assertSee(route('ledger.account', $this->cash->id), false);
 });
 
 test('worksheet ignores draft adjustment journals', function () {

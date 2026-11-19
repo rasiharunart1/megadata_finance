@@ -1,4 +1,4 @@
-﻿@php
+@php
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 @endphp
 <x-app-layout :title="'Buku Besar - ' . $account->name">
@@ -64,7 +64,7 @@
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="rownum">{{ $loop->iteration }}</td>
                             <td class="font-mono text-xs">{{ $row->date ? \Carbon\Carbon::parse($row->date)->format('d/m/Y') : '—' }}</td>
-                            <td><a href="{{ route('journals.index', ['search' => $row->journal_no]) }}" class="font-mono text-brand-600 hover:underline">{{ $row->journal_no }}</a></td>
+                            <td><a href="{{ route('journals.show', $row->journal_id) }}" class="font-mono text-brand-600 hover:underline">{{ $row->journal_no }}</a></td>
                             <td class="max-w-md truncate text-slate-700">{{ $row->description ?? '—' }}</td>
                             <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>

@@ -4,17 +4,16 @@ namespace App\Exports;
 
 use App\Http\Controllers\WorksheetController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 class WorksheetExport implements FromCollection, WithHeadings, WithMapping
 {
-    public function __construct(private readonly int $year, private readonly int $month)
-    {
-    }
+    public function __construct(private readonly int $year, private readonly int $month) {}
 
-    public function collection(): \Illuminate\Support\Collection
+    public function collection(): Collection
     {
         $controller = app(WorksheetController::class);
         $view = $controller->index(new Request(['year' => $this->year, 'month' => $this->month]));
@@ -27,11 +26,11 @@ class WorksheetExport implements FromCollection, WithHeadings, WithMapping
     {
         return [
             'Kode', 'Nama Akun',
-            'NS Debit', 'NS Kredit',
-            'Adj Debit', 'Adj Kredit',
-            'Saldo Adj Debit', 'Saldo Adj Kredit',
-            'LR Debit', 'LR Kredit',
+            'Saldo Awal Debit', 'Saldo Awal Kredit',
+            'Mutasi Debit', 'Mutasi Kredit',
+            'Saldo Akhir Debit', 'Saldo Akhir Kredit',
             'Neraca Debit', 'Neraca Kredit',
+            'Laba Rugi Debit', 'Laba Rugi Kredit',
         ];
     }
 
@@ -40,16 +39,16 @@ class WorksheetExport implements FromCollection, WithHeadings, WithMapping
         return [
             $row->code,
             $row->name,
-            $row->tb_debit,
-            $row->tb_credit,
-            $row->adj_debit,
-            $row->adj_credit,
-            $row->adj_final_debit,
-            $row->adj_final_credit,
+            $row->open_debit,
+            $row->open_credit,
+            $row->mut_debit,
+            $row->mut_credit,
+            $row->end_debit,
+            $row->end_credit,
+            $row->bs_debit,
+            $row->bs_credit,
             $row->lr_debit,
             $row->lr_credit,
-            $row->adj_final_debit,
-            $row->adj_final_credit,
         ];
     }
 }

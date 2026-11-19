@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'category', 'normal_balance', 'opening_balance', 'is_retained_earnings', 'is_active', 'report_note'])]
+#[Fillable(['code', 'name', 'category', 'normal_balance', 'opening_balance', 'is_retained_earnings', 'is_cash', 'is_active', 'report_note'])]
 class Account extends Model
 {
     use BelongsToTenant, HasFactory;
@@ -55,8 +55,16 @@ class Account extends Model
         return [
             'opening_balance' => 'decimal:2',
             'is_retained_earnings' => 'boolean',
+            'is_cash' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    /** Tebakan akun kas/bank dari nama, dipakai saat bulk import (tanpa kolom penanda). */
+    public static function looksLikeCash(string $name, string $category): bool
+    {
+        return $category === 'aset_lancar'
+            && (bool) preg_match('/\b(kas|bank|giro|bca|bri|bni|mandiri)\b/i', $name);
     }
 
     /** Kategori default dari awalan kode akun (aset → lancar). */

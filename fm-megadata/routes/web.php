@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BankReconciliationController;
+use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
 use App\Http\Controllers\DocsController;
@@ -92,9 +93,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/exports/trial-balance.xlsx', [ExportController::class, 'trialBalanceExcel'])->name('exports.trial-balance');
     Route::get('/exports/income-statement.pdf', [ExportController::class, 'incomeStatementPdf'])->name('exports.income-statement');
     Route::get('/exports/balance-sheet.pdf', [ExportController::class, 'balanceSheetPdf'])->name('exports.balance-sheet');
+    Route::get('/reports/cash-flow', [CashFlowController::class, 'index'])->name('reports.cash-flow');
     Route::get('/reports/worksheet', [WorksheetController::class, 'index'])->name('reports.worksheet');
     Route::get('/exports/worksheet.xlsx', [ExportController::class, 'worksheetExcel'])->name('exports.worksheet');
 
+    Route::get('/ledger', [LedgerController::class, 'index'])->name('ledger.index');
     Route::get('/ledger/accounts/{account}', [LedgerController::class, 'accountLedger'])->name('ledger.account');
     Route::get('/ledger/trial-balance', [LedgerController::class, 'trialBalance'])->name('ledger.trial-balance');
 

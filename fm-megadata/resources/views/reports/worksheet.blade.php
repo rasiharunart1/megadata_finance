@@ -1,4 +1,4 @@
-﻿@php
+@php
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 @endphp
 <x-app-layout :title="'Kertas Kerja'">
@@ -6,8 +6,8 @@
         <div>
             <h1 class="text-2xl font-bold font-heading tracking-tight text-brand-950">Kertas Kerja (Worksheet)</h1>
             <p class="text-sm text-slate-500 mt-1">
-                Neraca Saldo &rarr; Adjustment &rarr; Saldo Disesuaikan &rarr; Laba Rugi &amp; Neraca.
-                Kolom adjustment hanya jurnal tipe <strong>Adjustment</strong> berstatus approved pada periode {{ $months[$month] }} {{ $year }}.
+                Saldo Awal &rarr; Mutasi &rarr; Saldo Akhir &rarr; Neraca &amp; Laba Rugi.
+                Mutasi memuat seluruh jurnal approved pada periode {{ $months[$month] }} {{ $year }}; klik kode akun untuk melihat rincian transaksinya.
             </p>
         </div>
 
@@ -43,15 +43,15 @@
             </div>
 
             <div class="overflow-x-auto sheet-scroll">
-            <table class="table-fin min-w-[960px]">
+            <table class="table-fin min-w-[1100px]">
                 <thead>
                     <tr>
                         <th rowspan="2" class="sticky-col text-left font-heading">Akun</th>
-                        <th colspan="2" class="text-center border-l border-card-border font-heading">Neraca Saldo</th>
-                        <th colspan="2" class="text-center border-l border-card-border font-heading">Adjustment</th>
-                        <th colspan="2" class="text-center border-l border-card-border font-heading">Saldo Disesuaikan</th>
-                        <th colspan="2" class="text-center border-l border-card-border font-heading">Laba Rugi</th>
+                        <th colspan="2" class="text-center border-l border-card-border font-heading">Saldo Awal</th>
+                        <th colspan="2" class="text-center border-l border-card-border font-heading">Mutasi</th>
+                        <th colspan="2" class="text-center border-l border-card-border font-heading">Saldo Akhir</th>
                         <th colspan="2" class="text-center border-l border-card-border font-heading">Neraca</th>
+                        <th colspan="2" class="text-center border-l border-card-border font-heading">Laba Rugi</th>
                     </tr>
                     <tr>
                         <th class="num border-l border-card-border">Debit</th>
@@ -69,17 +69,17 @@
                 <tbody>
                     @forelse ($rows as $row)
                         <tr>
-                            <td class="sticky-col whitespace-nowrap"><span class="font-mono text-xs text-brand-700 mr-1.5 font-medium">{{ $row->code }}</span> {{ $row->name }}</td>
-                            <td class="num font-mono border-l border-card-border">{{ $row->tb_debit > 0 ? number_format($row->tb_debit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono">{{ $row->tb_credit > 0 ? number_format($row->tb_credit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono border-l border-card-border text-emerald-600 font-medium">{{ $row->adj_debit > 0 ? number_format($row->adj_debit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono text-emerald-600 font-medium">{{ $row->adj_credit > 0 ? number_format($row->adj_credit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono border-l border-card-border">{{ $row->adj_final_debit > 0 ? number_format($row->adj_final_debit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono">{{ $row->adj_final_credit > 0 ? number_format($row->adj_final_credit, 2, ',', '.') : '' }}</td>
+                            <td class="sticky-col whitespace-nowrap"><a href="{{ route('ledger.account', $row->id) }}" class="font-mono text-xs text-brand-700 mr-1.5 font-medium hover:underline">{{ $row->code }}</a> {{ $row->name }}</td>
+                            <td class="num font-mono border-l border-card-border">{{ $row->open_debit > 0 ? number_format($row->open_debit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono">{{ $row->open_credit > 0 ? number_format($row->open_credit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono border-l border-card-border text-emerald-600 font-medium">{{ $row->mut_debit > 0 ? number_format($row->mut_debit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono text-emerald-600 font-medium">{{ $row->mut_credit > 0 ? number_format($row->mut_credit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono border-l border-card-border">{{ $row->end_debit > 0 ? number_format($row->end_debit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono">{{ $row->end_credit > 0 ? number_format($row->end_credit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono border-l border-card-border">{{ $row->bs_debit > 0 ? number_format($row->bs_debit, 2, ',', '.') : '' }}</td>
+                            <td class="num font-mono">{{ $row->bs_credit > 0 ? number_format($row->bs_credit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono border-l border-card-border">{{ $row->lr_debit > 0 ? number_format($row->lr_debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->lr_credit > 0 ? number_format($row->lr_credit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono border-l border-card-border">{{ $row->adj_final_debit > 0 && ! $row->is_nominal ? number_format($row->adj_final_debit, 2, ',', '.') : '' }}</td>
-                            <td class="num font-mono">{{ $row->adj_final_credit > 0 && ! $row->is_nominal ? number_format($row->adj_final_credit, 2, ',', '.') : '' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="11" class="text-center text-slate-400 py-10">Belum ada data jurnal.</td></tr>
@@ -88,16 +88,16 @@
                 <tfoot>
                     <tr class="total-row">
                         <td class="sticky-col font-bold">TOTAL</td>
-                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->tb_debit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold">{{ number_format($totals->tb_credit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->adj_debit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold">{{ number_format($totals->adj_credit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->adj_final_debit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold">{{ number_format($totals->adj_final_credit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->open_debit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold">{{ number_format($totals->open_credit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->mut_debit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold">{{ number_format($totals->mut_credit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->end_debit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold">{{ number_format($totals->end_credit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->bs_debit, 2, ',', '.') }}</td>
+                        <td class="num font-mono font-bold">{{ number_format($totals->bs_credit, 2, ',', '.') }}</td>
                         <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->lr_debit, 2, ',', '.') }}</td>
                         <td class="num font-mono font-bold">{{ number_format($totals->lr_credit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold border-l border-card-border">{{ number_format($totals->adj_final_debit, 2, ',', '.') }}</td>
-                        <td class="num font-mono font-bold">{{ number_format($totals->adj_final_credit, 2, ',', '.') }}</td>
                     </tr>
                     <tr class="subtotal-row bg-surface-light/70 font-semibold">
                         <td class="sticky-col text-right font-heading font-bold" colspan="7">LABA / (RUGI) BERSIH</td>
