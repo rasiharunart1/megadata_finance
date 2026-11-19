@@ -3,7 +3,6 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AuditLogController;
-use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
@@ -18,7 +17,6 @@ use App\Http\Controllers\PlatformActivityLogController;
 use App\Http\Controllers\PlatformBrandingController;
 use App\Http\Controllers\PlatformDashboardController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\TaxRateController;
@@ -139,16 +137,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/assets/bulk', [AssetController::class, 'bulkStore'])->name('assets.bulk');
     Route::post('/assets/bulk-update', [AssetController::class, 'bulkUpdate'])->name('assets.bulk-update');
     Route::post('/assets/generate-depreciation', [AssetController::class, 'generateDepreciation'])->name('assets.generate-depreciation');
-
-    Route::get('/reconciliations', [ReconciliationController::class, 'index'])->name('reconciliations.index');
-    Route::post('/reconciliations', [ReconciliationController::class, 'store'])->name('reconciliations.store');
-    Route::post('/reconciliations/{reconciliation}/confirm', [ReconciliationController::class, 'confirm'])->name('reconciliations.confirm');
-    Route::post('/reconciliations/{reconciliation}/cancel', [ReconciliationController::class, 'cancel'])->name('reconciliations.cancel');
-
-    Route::get('/bank-reconciliations/book-balance', [BankReconciliationController::class, 'bookBalance'])->name('bank-reconciliations.book-balance');
-    Route::resource('bank-reconciliations', BankReconciliationController::class)->except(['show']);
-    Route::get('/bank-reconciliations/{bank_reconciliation}', [BankReconciliationController::class, 'show'])->name('bank-reconciliations.show');
-    Route::post('/bank-reconciliations/{bank_reconciliation}/confirm', [BankReconciliationController::class, 'confirm'])->name('bank-reconciliations.confirm');
 
     Route::get('/periods', [PeriodController::class, 'index'])->name('periods.index');
     Route::post('/periods', [PeriodController::class, 'store'])->name('periods.store');

@@ -30,7 +30,6 @@ class TenantBackupService
         ['journal_lines', 'tenant_id'],
         ['assets', 'tenant_id'],
         ['signatories', 'tenant_id'],
-        ['reconciliations', 'tenant_id'],
         ['activity_log', 'tenant_id'],
     ];
 

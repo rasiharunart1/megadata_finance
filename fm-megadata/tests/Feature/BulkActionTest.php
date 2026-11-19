@@ -7,7 +7,6 @@ use App\Models\JournalTemplate;
 use App\Models\JournalTemplateLine;
 use App\Models\Period;
 use App\Models\Plan;
-use App\Models\Reconciliation;
 use App\Models\Signatory;
 use App\Models\TaxRate;
 use App\Models\Tenant;
@@ -238,26 +237,6 @@ test('bulk destroy accounts deactivates account referenced by asset', function (
     expect($this->cash->fresh()->is_active)->toBeFalsy();
     expect($depAccount->fresh()->is_active)->toBeFalsy();
     expect($expenseAccount->fresh()->is_active)->toBeFalsy();
-});
-
-test('bulk destroy accounts deactivates account referenced by reconciliation target', function () {
-    $journal = makeDraftJournal($this->period, $this->cash, $this->revenue, $this->operator->id, 'J-2026-0001');
-    $line = $journal->lines()->first();
-
-    Reconciliation::create([
-        'journal_line_id' => $line->id,
-        'target_account_id' => $this->cash->id,
-        'status' => 'pending',
-        'note' => 'Dana belum dikonfirmasi',
-    ]);
-
-    $response = $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', [
-        'ids' => [$this->cash->id],
-    ]);
-
-    $response->assertRedirect();
-    expect(Account::find($this->cash->id))->not->toBeNull();
-    expect($this->cash->fresh()->is_active)->toBeFalsy();
 });
 
 // ---------- USERS BULK ----------

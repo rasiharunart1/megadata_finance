@@ -44,10 +44,6 @@
             'title' => 'Kertas Kerja',
             'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
         ],
-        'rekonsiliasi' => [
-            'title' => 'Rekonsiliasi',
-            'icon' => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
-        ],
         'coa' => [
             'title' => 'Chart of Accounts',
             'icon' => 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z',
@@ -277,7 +273,7 @@
                 <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
                     <p>Buku Besar menampilkan riwayat mutasi per akun secara kronologis. Pilih periode dan akun untuk melihat saldo awal, seluruh debit/kredit, dan saldo berjalan.</p>
                     <div class="rounded-lg bg-surface border p-3 text-[13px]">
-                        <strong>Tips:</strong> Gunakan Buku Besar untuk menelusuri asal-usul sebuah saldo sebelum melakukan rekonsiliasi.
+                        <strong>Tips:</strong> Gunakan Buku Besar untuk menelusuri asal-usul sebuah saldo untuk memeriksa saldo.
                     </div>
                 </div>
             </x-docs-section>
@@ -306,20 +302,6 @@
                     <p>Kertas Kerja (Worksheet) membantu proses penyusunan laporan akhir periode, memadukan neraca saldo, penyesuaian, dan saldo setelah penyesuaian dalam satu tampilan.</p>
                     <div class="rounded-lg bg-surface border p-3 text-[13px]">
                         <strong>Tips:</strong> Gunakan Kertas Kerja sebelum menutup periode untuk memverifikasi seluruh penyesuaian sudah tercatat.
-                    </div>
-                </div>
-            </x-docs-section>
-
-            {{-- Rekonsiliasi --}}
-            <x-docs-section id="rekonsiliasi" :title="$sections['rekonsiliasi']['title']" :icon="$sections['rekonsiliasi']['icon']" :roles="['admin']">
-                <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
-                    <div>
-                        <p class="font-semibold text-brand-950">Rekonsiliasi Bank</p>
-                        <p class="mt-1">Cocokkan saldo kas di sistem dengan rekening koran bank. Tambahkan item penyesuaian (biaya admin bank, bunga, setoran belum tercatat) hingga selisih menjadi nol.</p>
-                    </div>
-                    <div>
-                        <p class="font-semibold text-brand-950">Rekonsiliasi Dana (antar periode)</p>
-                        <p class="mt-1">Memastikan dana yang dialihkan antar periode tercatat konsisten sehingga tidak terjadi selisih saldo.</p>
                     </div>
                 </div>
             </x-docs-section>

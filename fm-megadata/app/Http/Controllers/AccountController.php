@@ -305,7 +305,7 @@ class AccountController extends Controller
                 ->log("Menonaktifkan akun {$account->code} (dipakai master data)");
 
             return redirect()->route('accounts.index')
-                ->with('success', 'Akun masih dipakai master data (template jurnal / aset / rekonsiliasi) — dinonaktifkan, bukan dihapus.');
+                ->with('success', 'Akun masih dipakai master data (template jurnal / aset) — dinonaktifkan, bukan dihapus.');
         }
 
         $code = $account->code;
@@ -372,7 +372,7 @@ class AccountController extends Controller
 
     /**
      * Bulk hapus akun mengikuti semantics destroy tunggal:
-     * dipakai jurnal/template/aset/rekonsiliasi → dinonaktifkan (FK restrict);
+     * dipakai jurnal/template/aset → dinonaktifkan (FK restrict);
      * akun Laba Ditahan dilewati; sisanya dihapus permanen.
      */
     public function bulkDestroy(Request $request): RedirectResponse
@@ -389,7 +389,6 @@ class AccountController extends Controller
                 'assets',
                 'depreciationAssets',
                 'expenseAssets',
-                'reconciliationTargets',
             ])->get();
 
             foreach ($accounts as $account) {
@@ -403,8 +402,7 @@ class AccountController extends Controller
                     || $account->journalTemplateLines->isNotEmpty()
                     || $account->assets->isNotEmpty()
                     || $account->depreciationAssets->isNotEmpty()
-                    || $account->expenseAssets->isNotEmpty()
-                    || $account->reconciliationTargets->isNotEmpty();
+                    || $account->expenseAssets->isNotEmpty();
 
                 if ($inUse) {
                     $account->update(['is_active' => false]);
@@ -414,7 +412,7 @@ class AccountController extends Controller
                         ->performedOn($account)
                         ->causedBy($request->user())
                         ->withProperties(['code' => $account->code])
-                        ->log("Menonaktifkan akun {$account->code} (dipakai jurnal/template/aset/rekonsiliasi)");
+                        ->log("Menonaktifkan akun {$account->code} (dipakai jurnal/template/aset)");
 
                     continue;
                 }
@@ -434,7 +432,7 @@ class AccountController extends Controller
             return [$deleted, $deactivated, $skipped];
         });
 
-        $message = "Bulk hapus: {$deleted} akun dihapus, {$deactivated} dinonaktifkan (dipakai jurnal/template/aset/rekonsiliasi).";
+        $message = "Bulk hapus: {$deleted} akun dihapus, {$deactivated} dinonaktifkan (dipakai jurnal/template/aset).";
         if ($skipped > 0) {
             $message .= " {$skipped} dilewati (akun sistem Laba Ditahan).";
         }

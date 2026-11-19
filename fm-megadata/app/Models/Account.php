@@ -150,14 +150,8 @@ class Account extends Model
         return $this->hasMany(Asset::class, 'expense_account_id');
     }
 
-    public function reconciliationTargets(): HasMany
-    {
-        return $this->hasMany(Reconciliation::class, 'target_account_id');
-    }
-
     /**
-     * Akun masih direferensikan master data lain (template jurnal, aset,
-     * rekonsiliasi) — FK restrict sehingga tidak boleh dihapus permanen.
+     * Akun masih direferensikan master data lain (template jurnal, aset) — FK restrict sehingga tidak boleh dihapus permanen.
      * Semantik: dinonaktifkan agar referensi tetap utuh.
      */
     public function isReferencedByMasterData(): bool
@@ -165,7 +159,6 @@ class Account extends Model
         return $this->journalTemplateLines()->exists()
             || $this->assets()->exists()
             || $this->depreciationAssets()->exists()
-            || $this->expenseAssets()->exists()
-            || $this->reconciliationTargets()->exists();
+            || $this->expenseAssets()->exists();
     }
 }
