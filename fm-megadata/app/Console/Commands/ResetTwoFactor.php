@@ -26,7 +26,7 @@ class ResetTwoFactor extends Command
             return self::FAILURE;
         }
 
-        if (! $user->hasTwoFactorEnabled()) {
+        if (! $user->hasTwoFactorConfigured()) {
             $this->info('2FA pengguna ini memang belum aktif.');
 
             return self::SUCCESS;

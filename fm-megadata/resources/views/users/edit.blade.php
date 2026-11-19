@@ -78,7 +78,9 @@
 
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div><dt class="text-xs uppercase tracking-wide text-slate-500">Email</dt><dd class="font-mono break-all">{{ $user->email }}</dd></div>
+                    @if (config('security.two_factor.enabled'))
                     <div><dt class="text-xs uppercase tracking-wide text-slate-500">2FA</dt><dd>{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Belum aktif' }}</dd></div>
+                    @endif
                     <div><dt class="text-xs uppercase tracking-wide text-slate-500">Password diganti</dt><dd>{{ $user->password_changed_at?->format('d/m/Y H:i') ?? ($user->must_change_password ? 'Menunggu diganti user' : '-') }}</dd></div>
                 </dl>
 
@@ -87,7 +89,7 @@
                         @csrf
                         <button type="submit" class="btn-secondary">Reset password (sementara)</button>
                     </form>
-                    @if ($user->hasTwoFactorEnabled())
+                    @if (config('security.two_factor.enabled') && $user->hasTwoFactorConfigured())
                         <form method="POST" action="{{ route('users.reset-two-factor', $user) }}" onsubmit="return confirm('Reset 2FA {{ addslashes($user->email) }}?')">
                             @csrf
                             <button type="submit" class="btn-danger">Reset 2FA</button>

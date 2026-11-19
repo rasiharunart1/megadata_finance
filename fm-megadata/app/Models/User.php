@@ -114,7 +114,18 @@ class User extends Authenticatable
         return $this->isAdmin();
     }
 
+    /**
+     * 2FA berlaku untuk akun ini: fitur dinyalakan (TWO_FACTOR_ENABLED) dan pengguna sudah mengaktifkannya.
+     */
     public function hasTwoFactorEnabled(): bool
+    {
+        return config('security.two_factor.enabled') && $this->hasTwoFactorConfigured();
+    }
+
+    /**
+     * Pengguna pernah menyelesaikan pengaturan 2FA (terlepas dari saklar fitur). Dipakai untuk membersihkan/mereset.
+     */
+    public function hasTwoFactorConfigured(): bool
     {
         return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
     }
@@ -124,7 +135,7 @@ class User extends Authenticatable
      */
     public function requiresTwoFactor(): bool
     {
-        return in_array($this->role, (array) config('security.two_factor.required_roles', []), true);
+        return config('security.two_factor.enabled') && in_array($this->role, (array) config('security.two_factor.required_roles', []), true);
     }
 
     public function roleLabel(): string

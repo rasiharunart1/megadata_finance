@@ -46,7 +46,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Autentikasi dua faktor (TOTP)
+    | Autentikasi dua faktor (TOTP) — saat ini NONAKTIF (TWO_FACTOR_ENABLED=false)
     |--------------------------------------------------------------------------
     |
     | Role yang WAJIB mengaktifkan 2FA (dipisah koma). Pengguna role ini akan
@@ -56,6 +56,11 @@ return [
     */
 
     'two_factor' => [
+        // Saklar utama fitur 2FA. false = 2FA tidak diminta di mana pun (login web, API, kewajiban role),
+        // menu 2FA tersembunyi, dan halaman /two-factor tidak tersedia. Data 2FA yang sudah ada tetap tersimpan
+        // dan berlaku lagi saat saklar dinyalakan.
+        'enabled' => (bool) env('TWO_FACTOR_ENABLED', false),
+
         'required_roles' => array_values(array_filter(array_map('trim', explode(',', (string) env('TWO_FACTOR_REQUIRED_ROLES', 'super_admin,admin'))))),
         'issuer' => env('TWO_FACTOR_ISSUER', 'MEGADATA Finance'),
         'window' => 1,

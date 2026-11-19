@@ -26,6 +26,7 @@ use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorksheetController;
+use App\Http\Middleware\EnsureTwoFactorFeature;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -44,7 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/password/change', [ForcePasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('password.force.update');
 });
 
-Route::middleware('auth')->prefix('two-factor')->name('two-factor.')->group(function () {
+Route::middleware(['auth', EnsureTwoFactorFeature::class])->prefix('two-factor')->name('two-factor.')->group(function () {
     Route::get('/', [TwoFactorController::class, 'show'])->name('show');
     Route::post('/start', [TwoFactorController::class, 'start'])->name('start');
     Route::post('/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('confirm');

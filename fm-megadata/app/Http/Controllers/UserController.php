@@ -314,7 +314,7 @@ class UserController extends Controller
             return $blocked;
         }
 
-        if (! $user->hasTwoFactorEnabled()) {
+        if (! $user->hasTwoFactorConfigured()) {
             return redirect()->route('users.edit', $user)->with('error', 'User ini belum mengaktifkan 2FA.');
         }
 
