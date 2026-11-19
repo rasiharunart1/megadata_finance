@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -288,7 +287,7 @@ class UserController extends Controller
 
     /**
      * Bantuan akun (khusus Super Admin): administrator TIDAK pernah melihat password. Ia hanya bisa mengganti
-     * password dengan password sementara (tampil sekali, wajib diganti user), mengirim tautan reset, atau mereset 2FA.
+     * password dengan password sementara (tampil sekali, wajib diganti user) atau mereset 2FA.
      */
     public function resetPassword(Request $request, User $user, AccountSecurityService $security): RedirectResponse
     {
@@ -307,28 +306,6 @@ class UserController extends Controller
         return redirect()->route('users.edit', $user)
             ->with('temporary_password', $temporary)
             ->with('success', 'Password direset. Berikan password sementara ke user lewat jalur aman; user wajib menggantinya saat login.');
-    }
-
-    public function sendResetLink(Request $request, User $user): RedirectResponse
-    {
-        if ($blocked = $this->guardAccountHelp($request, $user)) {
-            return $blocked;
-        }
-
-        $status = Password::sendResetLink(['email' => $user->email]);
-
-        activity('user')
-            ->performedOn($user)
-            ->causedBy($request->user())
-            ->withProperties(['email' => $user->email, 'status' => $status])
-            ->log("Mengirim tautan reset password ke {$user->email}");
-
-        return redirect()->route('users.edit', $user)->with(
-            $status === Password::RESET_LINK_SENT ? 'success' : 'error',
-            $status === Password::RESET_LINK_SENT
-                ? 'Tautan reset password dikirim ke email user (berlaku 60 menit).'
-                : 'Tautan belum bisa dikirim: '.__($status),
-        );
     }
 
     public function resetTwoFactor(Request $request, User $user, TwoFactorService $twoFactor): RedirectResponse

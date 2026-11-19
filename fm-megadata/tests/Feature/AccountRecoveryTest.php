@@ -5,174 +5,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\TwoFactorService;
 use App\Support\Totp;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
-
-function configureGoogle(): void
-{
-    config([
-        'services.google.client_id' => 'client-id-test',
-        'services.google.client_secret' => 'client-secret-test',
-        'services.google.redirect' => null,
-    ]);
-}
-
-function fakeGoogle(string $email, bool $verified = true, string $sub = 'google-sub-1'): void
-{
-    Http::fake([
-        'oauth2.googleapis.com/token' => Http::response(['access_token' => 'token-abc'], 200),
-        'openidconnect.googleapis.com/*' => Http::response(['sub' => $sub, 'email' => $email, 'email_verified' => $verified], 200),
-    ]);
-}
-
-function googleCallback($test, string $state = 'state-123', string $query = 'code=kode-otorisasi')
-{
-    return $test->withSession(['google.state' => 'state-123'])->get("/auth/google/callback?{$query}&state={$state}");
-}
-
-// ---------- Login Google ----------
-
-test('the google button only appears when credentials are configured', function () {
-    $this->get('/login')->assertOk()->assertDontSee('Masuk dengan Google');
-
-    configureGoogle();
-    $this->get('/login')->assertOk()->assertSee('Masuk dengan Google')->assertSee('data-testid="google-login"', false);
-});
-
-test('google routes are not available when not configured', function () {
-    $this->get('/auth/google')->assertNotFound();
-    $this->get('/auth/google/callback?code=x&state=y')->assertNotFound();
-});
-
-test('the redirect sends the user to google with a state value', function () {
-    configureGoogle();
-
-    $response = $this->get('/auth/google');
-
-    $location = $response->headers->get('Location');
-    expect($location)->toStartWith('https://accounts.google.com/o/oauth2/v2/auth?')
-        ->and($location)->toContain('client_id=client-id-test')
-        ->and($location)->toContain('response_type=code')
-        ->and($location)->toContain('scope=openid+email+profile')
-        ->and(session('google.state'))->toBeString()->and($location)->toContain('state='.session('google.state'));
-});
-
-test('an existing active user logs in with google and the account gets linked', function () {
-    configureGoogle();
-    $user = User::factory()->owner()->create(['email' => 'budi@contoh.test']);
-    fakeGoogle('Budi@Contoh.test');
-
-    googleCallback($this)->assertRedirect(route('dashboard', absolute: false));
-
-    $this->assertAuthenticatedAs($user);
-    expect($user->fresh()->google_id)->toBe('google-sub-1');
-});
-
-test('google login by the linked google id still works if the email later changes', function () {
-    configureGoogle();
-    $user = User::factory()->owner()->create(['email' => 'lama@contoh.test']);
-    $user->forceFill(['google_id' => 'google-sub-1'])->save();
-    fakeGoogle('baru@gmail.test');
-
-    googleCallback($this)->assertRedirect();
-
-    $this->assertAuthenticatedAs($user);
-});
-
-test('unknown google accounts are rejected and nothing is auto registered', function () {
-    configureGoogle();
-    fakeGoogle('orang.asing@gmail.test');
-
-    googleCallback($this)->assertRedirect(route('login'))->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-    expect(User::where('email', 'orang.asing@gmail.test')->exists())->toBeFalse();
-});
-
-test('unverified google emails are rejected', function () {
-    configureGoogle();
-    User::factory()->owner()->create(['email' => 'budi@contoh.test']);
-    fakeGoogle('budi@contoh.test', verified: false);
-
-    googleCallback($this)->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-});
-
-test('inactive accounts cannot log in with google', function () {
-    configureGoogle();
-    User::factory()->owner()->create(['email' => 'budi@contoh.test', 'is_active' => false]);
-    fakeGoogle('budi@contoh.test');
-
-    googleCallback($this)->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-});
-
-test('an account linked to a different google identity is refused', function () {
-    configureGoogle();
-    $user = User::factory()->owner()->create(['email' => 'budi@contoh.test']);
-    $user->forceFill(['google_id' => 'milik-orang-lain'])->save();
-    fakeGoogle('budi@contoh.test', sub: 'google-sub-1');
-
-    googleCallback($this)->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-    expect($user->fresh()->google_id)->toBe('milik-orang-lain');
-});
-
-test('a wrong or missing state is rejected before contacting google', function () {
-    configureGoogle();
-    User::factory()->owner()->create(['email' => 'budi@contoh.test']);
-    Http::fake();
-
-    googleCallback($this, state: 'state-palsu')->assertSessionHasErrors('email');
-    $this->get('/auth/google/callback?code=x&state=apa-saja')->assertSessionHasErrors('email');
-
-    Http::assertNothingSent();
-    $this->assertGuest();
-});
-
-test('a cancelled or failed google exchange keeps the user out', function () {
-    configureGoogle();
-    User::factory()->owner()->create(['email' => 'budi@contoh.test']);
-
-    googleCallback($this, query: 'error=access_denied')->assertSessionHasErrors('email');
-
-    Http::fake(['oauth2.googleapis.com/token' => Http::response(['error' => 'invalid_grant'], 400)]);
-    googleCallback($this)->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-});
-
-test('google login still requires the app 2fa code when it is enabled', function () {
-    configureGoogle();
-    $user = User::factory()->admin()->create(['email' => 'admin@contoh.test']);
-    $secret = Totp::generateSecret();
-    app(TwoFactorService::class)->enable($user, $secret, Totp::code($secret, now()->timestamp));
-    fakeGoogle('admin@contoh.test');
-
-    googleCallback($this)->assertRedirect(route('two-factor.challenge'));
-
-    $this->assertGuest();
-
-    $this->travel(30)->seconds();
-    $this->post('/two-factor-challenge', ['code' => Totp::code($secret, now()->timestamp)])->assertRedirect();
-    $this->assertAuthenticatedAs($user);
-});
-
-test('google login records the method in the activity log', function () {
-    configureGoogle();
-    $user = User::factory()->owner()->create(['email' => 'budi@contoh.test']);
-    fakeGoogle('budi@contoh.test');
-
-    googleCallback($this);
-
-    expect(Activity::withoutGlobalScopes()->where('causer_id', $user->id)->where('description', 'like', '%Google%')->exists())->toBeTrue();
-});
 
 // ---------- Bantuan akun oleh Super Admin ----------
 
@@ -249,7 +82,7 @@ test('only a super admin can use the account help actions', function () {
     $admin = User::factory()->admin()->create();
     $target = User::factory()->owner()->create();
 
-    foreach (['users.reset-password', 'users.password-link', 'users.reset-two-factor'] as $route) {
+    foreach (['users.reset-password', 'users.reset-two-factor'] as $route) {
         $this->actingAs($admin)->post(route($route, $target))->assertForbidden();
     }
     $this->actingAs(User::factory()->owner()->create())->post(route('users.reset-password', $target))->assertForbidden();
@@ -263,16 +96,6 @@ test('a super admin cannot use the help actions on their own account', function 
     $this->actingAs($master)->post(route('users.reset-password', $master))->assertSessionHas('error');
 
     expect($master->fresh()->must_change_password)->toBeFalse();
-});
-
-test('super admin can send a reset link to the user email', function () {
-    Notification::fake();
-    $master = User::factory()->superAdmin()->create();
-    $user = User::factory()->owner()->create(['email' => 'lupa@contoh.test']);
-
-    $this->actingAs($master)->post(route('users.password-link', $user))->assertSessionHas('success');
-
-    Notification::assertSentTo($user, ResetPassword::class);
 });
 
 test('super admin can reset the 2fa of a user', function () {
@@ -327,23 +150,6 @@ test('setting a password from the edit form forces a change and revokes old acce
     expect($user->must_change_password)->toBeTrue()
         ->and($user->tokens()->count())->toBe(0)
         ->and(Hash::check('DiatasOlehAdmin#1', $user->password))->toBeTrue();
-});
-
-test('resetting through the emailed link revokes tokens and clears the forced change', function () {
-    $user = User::factory()->owner()->create(['email' => 'lupa@contoh.test']);
-    $user->forceFill(['must_change_password' => true])->save();
-    $user->createToken('hp');
-    $token = Password::createToken($user);
-
-    $this->post('/reset-password', [
-        'token' => $token, 'email' => 'lupa@contoh.test',
-        'password' => 'DariEmail#2026', 'password_confirmation' => 'DariEmail#2026',
-    ])->assertRedirect(route('login'));
-
-    $user->refresh();
-    expect(Hash::check('DariEmail#2026', $user->password))->toBeTrue()
-        ->and($user->must_change_password)->toBeFalse()
-        ->and($user->tokens()->count())->toBe(0);
 });
 
 test('changing the password from the profile marks it as changed by the owner', function () {

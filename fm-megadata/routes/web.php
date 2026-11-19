@@ -11,6 +11,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
 use App\Http\Controllers\LedgerController;
+use App\Http\Controllers\PasswordResetRequestAdminController;
 use App\Http\Controllers\PeriodController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PlatformActivityLogController;
@@ -62,7 +63,6 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/users/bulk-update', [UserController::class, 'bulkUpdate'])->name('users.bulk-update');
     Route::delete('/users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->middleware('throttle:20,1')->name('users.reset-password');
-    Route::post('/users/{user}/password-link', [UserController::class, 'sendResetLink'])->middleware('throttle:20,1')->name('users.password-link');
     Route::post('/users/{user}/reset-two-factor', [UserController::class, 'resetTwoFactor'])->middleware('throttle:20,1')->name('users.reset-two-factor');
     Route::resource('users', UserController::class)->except(['show']);
 
@@ -185,6 +185,10 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platf
     Route::get('/plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
     Route::put('/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
     Route::post('/plans/{plan}/toggle', [PlanController::class, 'toggle'])->name('plans.toggle');
+
+    Route::get('/password-requests', [PasswordResetRequestAdminController::class, 'index'])->name('password-requests.index');
+    Route::post('/password-requests/{passwordRequest}/process', [PasswordResetRequestAdminController::class, 'process'])->middleware('throttle:30,1')->name('password-requests.process');
+    Route::post('/password-requests/{passwordRequest}/reject', [PasswordResetRequestAdminController::class, 'reject'])->middleware('throttle:30,1')->name('password-requests.reject');
 
     Route::get('/activity-logs', [PlatformActivityLogController::class, 'index'])->name('activity-logs.index');
     Route::get('/activity-logs/{id}', [PlatformActivityLogController::class, 'show'])->name('activity-logs.show');

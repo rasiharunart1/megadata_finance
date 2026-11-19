@@ -78,7 +78,6 @@
 
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div><dt class="text-xs uppercase tracking-wide text-slate-500">Email</dt><dd class="font-mono break-all">{{ $user->email }}</dd></div>
-                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">Login Google</dt><dd>{{ $user->google_id ? 'Terhubung' : 'Belum terhubung' }}</dd></div>
                     <div><dt class="text-xs uppercase tracking-wide text-slate-500">2FA</dt><dd>{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Belum aktif' }}</dd></div>
                     <div><dt class="text-xs uppercase tracking-wide text-slate-500">Password diganti</dt><dd>{{ $user->password_changed_at?->format('d/m/Y H:i') ?? ($user->must_change_password ? 'Menunggu diganti user' : '-') }}</dd></div>
                 </dl>
@@ -87,10 +86,6 @@
                     <form method="POST" action="{{ route('users.reset-password', $user) }}" onsubmit="return confirm('Reset password {{ addslashes($user->email) }}? Semua sesi dan token API user akan dicabut.')">
                         @csrf
                         <button type="submit" class="btn-secondary">Reset password (sementara)</button>
-                    </form>
-                    <form method="POST" action="{{ route('users.password-link', $user) }}">
-                        @csrf
-                        <button type="submit" class="btn-secondary">Kirim tautan reset ke email</button>
                     </form>
                     @if ($user->hasTwoFactorEnabled())
                         <form method="POST" action="{{ route('users.reset-two-factor', $user) }}" onsubmit="return confirm('Reset 2FA {{ addslashes($user->email) }}?')">

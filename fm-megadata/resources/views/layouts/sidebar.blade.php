@@ -23,6 +23,11 @@
             <a href="{{ route('platform.tenants.index') }}" class="nav-sub {{ request()->routeIs('platform.tenants.*') ? 'active' : '' }}">Perusahaan</a>
             <a href="{{ route('platform.plans.index') }}" class="nav-sub {{ request()->routeIs('platform.plans.*') ? 'active' : '' }}">Paket Langganan</a>
             <a href="{{ route('platform.activity-logs.index') }}" class="nav-sub {{ request()->routeIs('platform.activity-logs.*') ? 'active' : '' }}">Log Aktivitas Platform</a>
+            @php $pendingResets = \App\Models\PasswordResetRequest::openCount(); @endphp
+            <a href="{{ route('platform.password-requests.index') }}" class="nav-sub flex items-center justify-between {{ request()->routeIs('platform.password-requests.*') ? 'active' : '' }}">
+                <span>Permintaan Reset Password</span>
+                @if ($pendingResets > 0)<span class="ml-2 rounded-full bg-rose-500 px-1.5 text-[10px] font-semibold text-white" data-testid="reset-badge">{{ $pendingResets }}</span>@endif
+            </a>
         </x-nav-group>
         @endif
 
