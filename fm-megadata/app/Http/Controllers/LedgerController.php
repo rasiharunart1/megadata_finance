@@ -25,6 +25,7 @@ class LedgerController extends Controller
 
         $period = Period::where('year', $year)->where('month', $month)->first();
         $until = sprintf('%04d-%02d-01', $year, $month);
+        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
 
         $accounts = Account::where('is_active', true)
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
@@ -40,7 +41,10 @@ class LedgerController extends Controller
             $openingQuery = JournalLine::query()
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $until);
+                // Jurnal saldo awal (dari input COA) yang jatuh di periode ini dihitung sebagai saldo awal, bukan transaksi.
+                ->where(fn ($w) => $w
+                    ->where('journals.transaction_date', '<', $until)
+                    ->orWhere(fn ($o) => $o->where('journals.type', 'opening')->where('journals.transaction_date', '<', $nextMonth)));
             Journal::applyBookBoundary($openingQuery, $period);
 
             $opening = $openingQuery
@@ -51,6 +55,7 @@ class LedgerController extends Controller
             $linesByAccount = JournalLine::query()
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
+                ->where('journals.type', '!=', 'opening')
                 ->where('journals.period_id', $period->id)
                 ->orderBy('journals.transaction_date')
                 ->orderBy('journals.id')
@@ -132,21 +137,30 @@ class LedgerController extends Controller
         } elseif ($period) {
             // Saldo awal = semua jurnal approved sebelum periode ini (akun D/K),
             // dikecualikan dari buku historis terarsip (double-count guard).
+            $start = sprintf('%04d-%02d-01', $year, $month);
+            $end = Carbon::parse($start)->addMonth()->format('Y-m-d');
+
             $openingQuery = JournalLine::query()
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journal_lines.account_id', $account->id)
                 ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', sprintf('%04d-%02d-01', $year, $month));
+                // Jurnal saldo awal (dari input COA) di periode ini dihitung sebagai saldo awal, bukan transaksi.
+                ->where(fn ($w) => $w
+                    ->where('journals.transaction_date', '<', $start)
+                    ->orWhere(fn ($o) => $o->where('journals.type', 'opening')->where('journals.transaction_date', '<', $end)));
             Journal::applyBookBoundary($openingQuery, $period);
 
-            $openingBalance = $openingQuery
+            // Saldo sesuai saldo normal akun (debit-normal: D - K, kredit-normal: K - D)
+            $openingSigned = (float) ($openingQuery
                 ->selectRaw('COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance')
-                ->value('balance') ?? 0;
+                ->value('balance') ?? 0);
+            $openingBalance = $account->normal_balance === 'D' ? $openingSigned : -$openingSigned;
 
             $lines = JournalLine::query()
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journal_lines.account_id', $account->id)
                 ->where('journals.status', 'approved')
+                ->where('journals.type', '!=', 'opening')
                 ->where('journals.period_id', $period->id)
                 ->orderBy('journals.transaction_date')
                 ->orderBy('journals.id')

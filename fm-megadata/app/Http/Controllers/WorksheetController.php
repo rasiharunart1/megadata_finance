@@ -32,15 +32,22 @@ class WorksheetController extends Controller
             ->where('journals.status', 'approved')
             ->tap(fn ($q) => Journal::applyBookBoundary($q, $period));
 
+        // Saldo awal = semua jurnal sebelum periode + jurnal bertipe 'opening' (saldo awal dari input COA)
+        // yang tanggalnya jatuh di periode ini. Mutasi = jurnal biasa di dalam periode (tanpa jurnal saldo awal).
+        $openingScope = fn ($q) => $approved($q)->where(fn ($w) => $w
+            ->where('journals.transaction_date', '<', $until)
+            ->orWhere(fn ($o) => $o->where('journals.type', 'opening')->where('journals.transaction_date', '<', $nextMonth)));
+
+        $movementScope = fn ($q) => $approved($q)
+            ->where('journals.type', '!=', 'opening')
+            ->where('journals.transaction_date', '>=', $until)
+            ->where('journals.transaction_date', '<', $nextMonth);
+
         $accounts = Account::where('is_active', true)
-            ->withSum(['journalLines as open_debit' => fn ($q) => $approved($q)->where('journals.transaction_date', '<', $until)], 'debit')
-            ->withSum(['journalLines as open_credit' => fn ($q) => $approved($q)->where('journals.transaction_date', '<', $until)], 'credit')
-            ->withSum(['journalLines as mut_debit' => fn ($q) => $approved($q)
-                ->where('journals.transaction_date', '>=', $until)
-                ->where('journals.transaction_date', '<', $nextMonth)], 'debit')
-            ->withSum(['journalLines as mut_credit' => fn ($q) => $approved($q)
-                ->where('journals.transaction_date', '>=', $until)
-                ->where('journals.transaction_date', '<', $nextMonth)], 'credit')
+            ->withSum(['journalLines as open_debit' => $openingScope], 'debit')
+            ->withSum(['journalLines as open_credit' => $openingScope], 'credit')
+            ->withSum(['journalLines as mut_debit' => $movementScope], 'debit')
+            ->withSum(['journalLines as mut_credit' => $movementScope], 'credit')
             ->orderBy('code')
             ->get();
 
