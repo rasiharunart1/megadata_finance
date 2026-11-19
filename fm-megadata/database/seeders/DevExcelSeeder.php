@@ -25,7 +25,6 @@ class DevExcelSeeder extends Seeder
             OpeningBalancesSeeder::class,
             JournalsSeeder::class,
             AdjustmentJournalsSeeder::class,
-            VendorsSeeder::class,
             JournalTemplatesSeeder::class,
         ]);
     }

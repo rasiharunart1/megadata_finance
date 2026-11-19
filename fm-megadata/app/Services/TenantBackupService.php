@@ -24,7 +24,6 @@ class TenantBackupService
         ['accounts', 'tenant_id'],
         ['periods', 'tenant_id'],
         ['tax_rates', 'tenant_id'],
-        ['vendors', 'tenant_id'],
         ['journal_templates', 'tenant_id'],
         ['journal_template_lines', 'tenant_id'],
         ['journals', 'tenant_id'],

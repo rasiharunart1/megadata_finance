@@ -77,7 +77,7 @@
             <div class="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 p-3.5 text-[13px] text-rose-700 dark:text-rose-300 space-y-1.5">
                 <p class="font-semibold">Tindakan ini menghapus SEMUA data tenant:</p>
                 <ul class="list-disc pl-5 space-y-0.5">
-                    <li>Seluruh jurnal, aset, vendor, rekonsiliasi, dan penyesuaian</li>
+                    <li>Seluruh jurnal, aset, rekonsiliasi, dan penyesuaian</li>
                     <li>Semua user tenant (termasuk super admin saat ini)</li>
                     <li>Chart of Accounts, tarif pajak, template jurnal, dan periode</li>
                 </ul>

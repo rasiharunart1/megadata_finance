@@ -1,46 +1,6 @@
 <?php
 
-use App\Models\TaxRate;
 use App\Models\User;
-use App\Models\Vendor;
-
-test('admin can manage vendors', function () {
-    $admin = User::factory()->admin()->create();
-
-    $response = $this->actingAs($admin)->post('/vendors', [
-        'name' => 'PT Telkom Indonesia',
-        'type' => 'upstream',
-        'is_active' => true,
-    ]);
-
-    $response->assertRedirect(route('vendors.index', absolute: false));
-    $this->assertDatabaseHas('vendors', ['name' => 'PT Telkom Indonesia']);
-});
-
-test('operator cannot create vendors', function () {
-    $operator = User::factory()->create();
-
-    $response = $this->actingAs($operator)->post('/vendors', [
-        'name' => 'Vendor Baru',
-        'type' => 'upstream',
-        'is_active' => true,
-    ]);
-
-    $response->assertForbidden();
-});
-
-test('vendor name must be unique', function () {
-    $admin = User::factory()->admin()->create();
-    Vendor::create(['name' => 'Duplikat', 'type' => 'upstream']);
-
-    $response = $this->actingAs($admin)->post('/vendors', [
-        'name' => 'Duplikat',
-        'type' => 'upstream',
-        'is_active' => true,
-    ]);
-
-    $response->assertSessionHasErrors('name');
-});
 
 test('admin can manage tax rates', function () {
     $admin = User::factory()->admin()->create();

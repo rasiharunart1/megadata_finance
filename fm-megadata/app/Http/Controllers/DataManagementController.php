@@ -26,7 +26,6 @@ class DataManagementController extends Controller
             'journals' => \DB::table('journals')->where('tenant_id', $tenant->id)->count(),
             'journal_lines' => \DB::table('journal_lines')->where('tenant_id', $tenant->id)->count(),
             'assets' => \DB::table('assets')->where('tenant_id', $tenant->id)->count(),
-            'vendors' => \DB::table('vendors')->where('tenant_id', $tenant->id)->count(),
             'users' => \DB::table('users')->where('tenant_id', $tenant->id)->count(),
         ];
 

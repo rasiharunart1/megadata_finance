@@ -12,7 +12,6 @@ use App\Models\Signatory;
 use App\Models\TaxRate;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Models\Vendor;
 use App\Support\TenantContext;
 
 beforeEach(function () {
@@ -342,22 +341,6 @@ test('bulk update assets deactivates', function () {
     expect($a2->fresh()->is_active)->toBeFalsy();
 });
 
-// ---------- VENDORS BULK ----------
-
-test('bulk update vendors deactivates', function () {
-    $v1 = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
-    $v2 = Vendor::create(['name' => 'Vendor B', 'type' => 'supplier', 'is_active' => true]);
-
-    $response = $this->actingAs($this->admin)->post('/vendors/bulk-update', [
-        'ids' => [$v1->id, $v2->id],
-        'action' => 'deactivate',
-    ]);
-
-    $response->assertRedirect();
-    expect($v1->fresh()->is_active)->toBeFalsy();
-    expect($v2->fresh()->is_active)->toBeFalsy();
-});
-
 // ---------- TAX RATES BULK ----------
 
 test('bulk update tax rates deactivates', function () {
@@ -594,41 +577,6 @@ test('operator cannot bulk destroy tax rates', function () {
     expect(TaxRate::find($t1->id))->not->toBeNull();
 });
 
-// ---------- VENDORS DELETE (permanen) ----------
-
-test('delete vendor permanently', function () {
-    $vendor = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
-
-    $response = $this->actingAs($this->admin)->delete("/vendors/{$vendor->id}");
-
-    $response->assertRedirect();
-    expect(Vendor::find($vendor->id))->toBeNull();
-});
-
-test('bulk destroy vendors as admin', function () {
-    $v1 = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
-    $v2 = Vendor::create(['name' => 'Vendor B', 'type' => 'customer', 'is_active' => true]);
-
-    $response = $this->actingAs($this->admin)->delete('/vendors/bulk-destroy', [
-        'ids' => [$v1->id, $v2->id],
-    ]);
-
-    $response->assertRedirect();
-    expect(Vendor::find($v1->id))->toBeNull();
-    expect(Vendor::find($v2->id))->toBeNull();
-});
-
-test('operator cannot bulk destroy vendors', function () {
-    $v1 = Vendor::create(['name' => 'Vendor A', 'type' => 'supplier', 'is_active' => true]);
-
-    $response = $this->actingAs($this->operator)->delete('/vendors/bulk-destroy', [
-        'ids' => [$v1->id],
-    ]);
-
-    $response->assertForbidden();
-    expect(Vendor::find($v1->id))->not->toBeNull();
-});
-
 // ---------- ASSETS DELETE (dinamis: histori penyusutan → nonaktif) ----------
 
 function makeAsset($cash, $revenue, $code = 'AST-001')
@@ -757,6 +705,5 @@ test('browser form spoofing reaches new bulk destroy routes', function (string $
 })->with([
     'journal-templates' => ['/journal-templates/bulk-destroy', 'admin'],
     'tax-rates' => ['/tax-rates/bulk-destroy', 'admin'],
-    'vendors' => ['/vendors/bulk-destroy', 'admin'],
     'assets' => ['/assets/bulk-destroy', 'admin'],
 ]);

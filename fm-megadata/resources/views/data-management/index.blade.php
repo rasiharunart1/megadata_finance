@@ -50,7 +50,7 @@
             <div class="flex items-start justify-between flex-wrap gap-4">
                 <div>
                     <h3 class="text-base font-heading font-bold text-rose-600 mb-1">Zona Berbahaya: Reset Data</h3>
-                    <p class="text-sm text-slate-600 max-w-2xl">Reset menghapus seluruh data tenant (jurnal, aset, vendor, rekonsiliasi, akun, dan user) lalu mengisi ulang data default awal. Backup JSON otomatis dibuat sebelum proses penghapusan.</p>
+                    <p class="text-sm text-slate-600 max-w-2xl">Reset menghapus seluruh data tenant (jurnal, aset, rekonsiliasi, akun, dan user) lalu mengisi ulang data default awal. Backup JSON otomatis dibuat sebelum proses penghapusan.</p>
                 </div>
                 <button type="button" x-data @click="$dispatch('open-modal', 'reset-data')" class="btn-danger">Reset Data Tenant</button>
             </div>
@@ -64,7 +64,7 @@
             <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 space-y-1.5">
                 <p class="font-semibold text-rose-900 text-sm">Tindakan ini menghapus SEMUA data operasional tenant:</p>
                 <ul class="list-disc pl-5 space-y-1 text-rose-700">
-                    <li>Seluruh jurnal, aset, vendor, rekonsiliasi, dan penyesuaian</li>
+                    <li>Seluruh jurnal, aset, rekonsiliasi, dan penyesuaian</li>
                     <li>Semua user tenant (termasuk akun Anda saat ini)</li>
                     <li>Chart of Accounts, tarif pajak, template jurnal, dan periode</li>
                 </ul>

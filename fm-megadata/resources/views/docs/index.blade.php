@@ -370,7 +370,6 @@
             <x-docs-section id="master-data" :title="$sections['master-data']['title']" :icon="$sections['master-data']['icon']" :roles="['admin']">
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ([
-                        ['Vendor', 'Daftar pemasok/pihak ketiga yang menjadi lawan transaksi.'],
                         ['Tarif Pajak', 'Konfigurasi tarif pajak (PPN, BHP/USO) untuk kalkulator jurnal.'],
                     ] as $md)
                         <div class="rounded-lg bg-surface p-3">
@@ -483,7 +482,6 @@
                 ACCOUNT ||--o{ JOURNAL_LINE : dikenai
                 TENANT ||--o{ ASSET : memiliki
                 ASSET ||--o{ DEPRECIATION : disusutkan
-                TENANT ||--o{ VENDOR : memiliki
                 USER ||--o{ ACTIVITY : mencatat
                                 </x-mermaid>
 

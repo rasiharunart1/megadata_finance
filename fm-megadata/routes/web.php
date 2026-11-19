@@ -25,7 +25,6 @@ use App\Http\Controllers\TaxRateController;
 use App\Http\Controllers\TenantBrandingController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\VendorController;
 use App\Http\Controllers\WorksheetController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -131,10 +130,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/journal-templates/bulk-destroy', [JournalTemplateController::class, 'bulkDestroy'])->name('journal-templates.bulk-destroy');
     Route::resource('journal-templates', JournalTemplateController::class)->except(['show']);
     Route::post('/journal-templates/bulk-update', [JournalTemplateController::class, 'bulkUpdate'])->name('journal-templates.bulk-update');
-    Route::delete('/vendors/bulk-destroy', [VendorController::class, 'bulkDestroy'])->name('vendors.bulk-destroy');
-    Route::resource('vendors', VendorController::class)->except(['show']);
-    Route::post('/vendors/bulk', [VendorController::class, 'bulkStore'])->name('vendors.bulk');
-    Route::post('/vendors/bulk-update', [VendorController::class, 'bulkUpdate'])->name('vendors.bulk-update');
     Route::delete('/tax-rates/bulk-destroy', [TaxRateController::class, 'bulkDestroy'])->name('tax-rates.bulk-destroy');
     Route::resource('tax-rates', TaxRateController::class)->except(['show']);
     Route::post('/tax-rates/bulk', [TaxRateController::class, 'bulkStore'])->name('tax-rates.bulk');

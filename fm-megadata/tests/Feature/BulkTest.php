@@ -234,37 +234,6 @@ test('operator cannot bulk create accounts', function () {
     $response->assertForbidden();
 });
 
-// ---------- VENDORS BULK ----------
-
-test('bulk vendors creates valid rows', function () {
-    $data = "PT Nirkabel\tupstream\nCV Teknologi\toperasional";
-
-    $response = $this->actingAs($this->superAdmin)->postJson('/vendors/bulk', ['data' => $data]);
-
-    $response->assertOk()->assertJsonPath('created', 2);
-    $this->assertDatabaseHas('vendors', ['name' => 'PT Nirkabel', 'type' => 'upstream']);
-});
-
-test('bulk vendors resolves payable account code', function () {
-    $account = Account::create(['code' => '2-21000', 'name' => 'Hutang Usaha', 'category' => 'hutang', 'normal_balance' => 'K']);
-
-    $data = "PT Nirkabel\tupstream\t2-21000";
-
-    $response = $this->actingAs($this->superAdmin)->postJson('/vendors/bulk', ['data' => $data]);
-
-    $response->assertOk();
-    $this->assertDatabaseHas('vendors', ['name' => 'PT Nirkabel', 'payable_account_id' => $account->id]);
-});
-
-test('bulk vendors rejects unknown type', function () {
-    $data = "PT Nirkabel\ttipe-aneh";
-
-    $response = $this->actingAs($this->superAdmin)->postJson('/vendors/bulk', ['data' => $data]);
-
-    $response->assertStatus(422);
-    $this->assertDatabaseMissing('vendors', ['name' => 'PT Nirkabel']);
-});
-
 // ---------- TAX RATES BULK ----------
 
 test('bulk tax rates creates valid rows with ID number format', function () {

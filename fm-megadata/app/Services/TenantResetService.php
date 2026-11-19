@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Tenant;
 use App\Models\User;
-use App\Support\TenantContext;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * Urutan wipe mengikuti constraint FK:
  * reconciliations (confirmed_by RESTRICT) →
  * journal_lines → journals → assets → journal_template_lines →
- * journal_templates → signatories → vendors → tax_rates →
+ * journal_templates → signatories → tax_rates →
  * accounts → periods → personal_access_tokens → activity_log →
  * sessions → users.
  */
@@ -76,7 +75,6 @@ class TenantResetService
         DB::table('journal_template_lines')->where('tenant_id', $id)->delete();
         DB::table('journal_templates')->where('tenant_id', $id)->delete();
         DB::table('signatories')->where('tenant_id', $id)->delete();
-        DB::table('vendors')->where('tenant_id', $id)->delete();
         DB::table('tax_rates')->where('tenant_id', $id)->delete();
         DB::table('accounts')->where('tenant_id', $id)->delete();
         DB::table('periods')->where('tenant_id', $id)->delete();
@@ -84,7 +82,7 @@ class TenantResetService
         // personal_access_tokens tidak punya tenant_id — cari via tokenable.
         $userIds = DB::table('users')->where('tenant_id', $id)->pluck('id');
         DB::table('personal_access_tokens')
-            ->where('tokenable_type', (new \App\Models\User)->getMorphClass())
+            ->where('tokenable_type', (new User)->getMorphClass())
             ->whereIn('tokenable_id', $userIds)
             ->delete();
 
