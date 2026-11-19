@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
@@ -37,6 +38,11 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::get('/dashboard/data', [DashboardController::class, 'data'])
     ->middleware(['auth', 'verified'])->name('dashboard.data');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/password/change', [ForcePasswordChangeController::class, 'show'])->name('password.force');
+    Route::post('/password/change', [ForcePasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('password.force.update');
+});
+
 Route::middleware('auth')->prefix('two-factor')->name('two-factor.')->group(function () {
     Route::get('/', [TwoFactorController::class, 'show'])->name('show');
     Route::post('/start', [TwoFactorController::class, 'start'])->name('start');
@@ -55,6 +61,9 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/users/bulk', [UserController::class, 'bulkStore'])->name('users.bulk');
     Route::post('/users/bulk-update', [UserController::class, 'bulkUpdate'])->name('users.bulk-update');
     Route::delete('/users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
+    Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->middleware('throttle:20,1')->name('users.reset-password');
+    Route::post('/users/{user}/password-link', [UserController::class, 'sendResetLink'])->middleware('throttle:20,1')->name('users.password-link');
+    Route::post('/users/{user}/reset-two-factor', [UserController::class, 'resetTwoFactor'])->middleware('throttle:20,1')->name('users.reset-two-factor');
     Route::resource('users', UserController::class)->except(['show']);
 
     Route::get('/settings/platform-branding', [PlatformBrandingController::class, 'edit'])->name('settings.platform-branding');

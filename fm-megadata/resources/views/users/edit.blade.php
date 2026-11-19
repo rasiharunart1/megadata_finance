@@ -60,5 +60,46 @@
                 </div>
             </form>
         </div>
+
+        @if (session('temporary_password'))
+            <div class="card p-5 sm:p-6 border-l-4 border-amber-500 space-y-2" data-testid="temporary-password">
+                <h3 class="text-base font-heading font-semibold text-slate-900">Password sementara</h3>
+                <p class="text-sm text-slate-600">Berikan ke user lewat jalur aman. Password ini <strong>hanya tampil sekali</strong> dan tidak disimpan dalam bentuk yang bisa dibaca; user wajib menggantinya saat login.</p>
+                <div class="font-mono text-lg tracking-wide select-all rounded-lg border px-3 py-2 bg-surface-light" style="border-color: var(--input-border);">{{ session('temporary_password') }}</div>
+            </div>
+        @endif
+
+        @if (auth()->user()->isSuperAdmin() && auth()->id() !== $user->id)
+            <div class="card p-5 sm:p-6 space-y-4" data-testid="account-help">
+                <div>
+                    <h3 class="text-base font-heading font-semibold text-slate-900">Bantuan akun</h3>
+                    <p class="text-sm text-slate-500">Password user tidak pernah ditampilkan, bahkan untuk Super Admin. Gunakan salah satu cara berikut bila user bermasalah dengan akunnya. Semua tindakan tercatat di log platform.</p>
+                </div>
+
+                <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">Email</dt><dd class="font-mono break-all">{{ $user->email }}</dd></div>
+                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">Login Google</dt><dd>{{ $user->google_id ? 'Terhubung' : 'Belum terhubung' }}</dd></div>
+                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">2FA</dt><dd>{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Belum aktif' }}</dd></div>
+                    <div><dt class="text-xs uppercase tracking-wide text-slate-500">Password diganti</dt><dd>{{ $user->password_changed_at?->format('d/m/Y H:i') ?? ($user->must_change_password ? 'Menunggu diganti user' : '-') }}</dd></div>
+                </dl>
+
+                <div class="flex flex-wrap gap-2 border-t pt-4" style="border-color: var(--divider);">
+                    <form method="POST" action="{{ route('users.reset-password', $user) }}" onsubmit="return confirm('Reset password {{ addslashes($user->email) }}? Semua sesi dan token API user akan dicabut.')">
+                        @csrf
+                        <button type="submit" class="btn-secondary">Reset password (sementara)</button>
+                    </form>
+                    <form method="POST" action="{{ route('users.password-link', $user) }}">
+                        @csrf
+                        <button type="submit" class="btn-secondary">Kirim tautan reset ke email</button>
+                    </form>
+                    @if ($user->hasTwoFactorEnabled())
+                        <form method="POST" action="{{ route('users.reset-two-factor', $user) }}" onsubmit="return confirm('Reset 2FA {{ addslashes($user->email) }}?')">
+                            @csrf
+                            <button type="submit" class="btn-danger">Reset 2FA</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @endif
     </div>
 </x-app-layout>

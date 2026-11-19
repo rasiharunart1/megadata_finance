@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\LoginFlowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,17 +31,7 @@ class AuthenticatedSessionController extends Controller
 
         // Password benar tetapi 2FA aktif: jangan biarkan login selesai sebelum kode diverifikasi.
         if ($user->hasTwoFactorEnabled()) {
-            $remember = $request->boolean('remember');
-
-            Auth::guard('web')->logout();
-            $request->session()->regenerate();
-            $request->session()->put([
-                'two_factor.login_id' => $user->id,
-                'two_factor.remember' => $remember,
-                'two_factor.started_at' => now()->timestamp,
-            ]);
-
-            return redirect()->route('two-factor.challenge');
+            return app(LoginFlowService::class)->startTwoFactorChallenge($request, $user, $request->boolean('remember'));
         }
 
         $request->session()->regenerate();

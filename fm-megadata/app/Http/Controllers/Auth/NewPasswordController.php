@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountSecurityService;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,14 @@ class NewPasswordController extends Controller
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
                 ])->save();
+
+                app(AccountSecurityService::class)->markPasswordChangedByOwner($user);
+                app(AccountSecurityService::class)->revokeAccess($user);
+
+                activity('autentikasi')
+                    ->causedBy($user)
+                    ->withProperties(['ip' => $request->ip()])
+                    ->log('Password direset lewat tautan email');
 
                 event(new PasswordReset($user));
             }

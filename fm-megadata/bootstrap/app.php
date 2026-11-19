@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureTenantActive;
+use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\RequireTwoFactorSetup;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetTenantContext;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetTenantContext::class,
             EnsureTenantActive::class,
+            RequirePasswordChange::class,
             RequireTwoFactorSetup::class,
         ]);
         $middleware->priority([
@@ -45,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticatesRequests::class,
             SetTenantContext::class,
             EnsureTenantActive::class,
+            RequirePasswordChange::class,
             RequireTwoFactorSetup::class,
             SubstituteBindings::class,
         ]);
