@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('super_admin', fn (User $user) => $user->isSuperAdmin());
 
         // Branding dinamis: layout app (tenant) dan halaman error memakai nama + logo tenant aktif,
-        // fallback ke MEGADATA saat mode platform (atau context kosong).
+        // fallback ke nama merek bawaan saat mode platform (atau context kosong).
         View::composer(['layouts.app', 'errors.*', 'errors::*'], function ($view) {
             $tenant = TenantContext::tenant();
 

@@ -33,7 +33,7 @@ class PlatformDashboardController extends Controller
 
         $mapCompanies = $tenants->filter(fn (Tenant $t) => $t->hasLocation())->map(fn (Tenant $t) => [
             'id' => $t->id,
-            'name' => $t->brandName() !== 'MEGADATA' ? $t->brandName() : $t->name,
+            'name' => $t->brandName() !== config('brand.name') ? $t->brandName() : $t->name,
             'address' => $t->address,
             'city' => collect([$t->city, $t->province])->filter()->implode(', ') ?: null,
             'latitude' => $t->latitude,

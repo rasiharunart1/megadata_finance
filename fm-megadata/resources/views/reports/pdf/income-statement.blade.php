@@ -27,7 +27,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>FM MEGADATA</h1>
+        <h1>{{ config('brand.name') }}</h1>
         <p>LAPORAN LABA RUGI</p>
         <p>Untuk periode yang berakhir {{ $months[$data['month']] }} {{ $data['year'] }}</p>
     </div>
@@ -77,7 +77,7 @@
     </table>
 
     <p style="margin-top: 32px; font-size: 10px; color: #94a3b8;">
-        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; FM Megadata Accounting System
+        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; {{ config('brand.name') }}
     </p>
 </body>
 </html>

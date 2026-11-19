@@ -5,14 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>@yield('code', 'Error') · @yield('title', 'Terjadi Kesalahan') — {{ $brandName ?? config('app.name', 'MEGADATA') }}</title>
+        <title>@yield('code', 'Error') · @yield('title', 'Terjadi Kesalahan') — {{ $brandName ?? config('brand.name') }}</title>
 
 @include('layouts.head')
     </head>
     @php
         $tenant = \App\Support\TenantContext::tenant();
-        $brandName = $brandName ?? $tenant?->brandName() ?? config('app.name', 'MEGADATA');
-        $brandLogoUrl = $brandLogoUrl ?? $tenant?->brandLogoUrl() ?? asset('images/logo.png');
+        $brandName = $brandName ?? $tenant?->brandName() ?? config('brand.name');
+        $brandLogoUrl = $brandLogoUrl ?? $tenant?->brandLogoUrl() ?? asset('images/logo.svg');
         $brandHasCustomLogo = $brandHasCustomLogo ?? (bool) $tenant?->hasCustomLogo();
 
         // Tentukan link tujuan dashboard yang paling tepat
@@ -32,8 +32,8 @@
         <header class="w-full max-w-5xl mx-auto flex items-center justify-between py-2 sm:py-4">
             <a href="{{ $dashboardUrl }}" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-lg p-1" title="Menuju Beranda">
                 @if (! $brandHasCustomLogo)
-                    <img src="{{ asset('images/logo.png') }}" alt="{{ $brandName }}" class="h-9 sm:h-10 w-auto object-contain select-none dark:hidden" draggable="false">
-                    <img src="{{ asset('images/logo-light.png') }}" alt="{{ $brandName }}" class="h-9 sm:h-10 w-auto object-contain select-none hidden dark:block" draggable="false">
+                    <img src="{{ asset('images/logo.svg') }}" alt="{{ $brandName }}" class="h-9 sm:h-10 w-auto object-contain select-none dark:hidden" draggable="false">
+                    <img src="{{ asset('images/logo-light.svg') }}" alt="{{ $brandName }}" class="h-9 sm:h-10 w-auto object-contain select-none hidden dark:block" draggable="false">
                 @else
                     <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }}" class="h-9 sm:h-10 w-auto object-contain select-none rounded" draggable="false">
                 @endif
@@ -42,7 +42,7 @@
                         {{ $brandName }}
                     </span>
                     <span class="text-xs text-muted-foreground dark:text-muted-foreground font-semibold">
-                        ISP Finance Management
+                        {{ config('brand.tagline') }}
                     </span>
                 </div>
             </a>

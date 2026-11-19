@@ -2,7 +2,7 @@
     /** Shell aplikasi bersama (sidebar + topbar + konten). $platform = mode Super Admin SaaS. */
     $platform = $platform ?? false;
     $user = Auth::user();
-    $brandName = $platform ? 'MEGADATA' : ($brandName ?? config('app.name', 'MEGADATA'));
+    $brandName = $platform ? config('brand.name') : ($brandName ?? config('brand.name'));
     $brandSub = $platform ? 'Platform' : 'Finance';
     $groups = \App\Support\Navigation::groups($user, $platform);
     $dashboardItem = \App\Support\Navigation::dashboard($user, $platform);
@@ -26,7 +26,7 @@
         <meta name="robots" content="noindex, nofollow, noarchive">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $platform ? 'Platform — '.config('app.name', 'MEGADATA') : $brandName }}</title>
+        <title>{{ $platform ? 'Platform — '.config('brand.name') : $brandName }}</title>
 
         @include('layouts.head')
         <script src="{{ asset('js/money-input.js') }}"></script>
@@ -48,8 +48,8 @@
                     @if (! $platform && ($brandHasCustomLogo ?? false))
                         <img src="{{ $brandLogoUrl }}" alt="" class="h-8 w-8 object-contain select-none" draggable="false">
                     @else
-                        <img src="{{ ! $platform && ($brandLogoUrl ?? null) ? $brandLogoUrl : asset('images/logo.png') }}" alt="" class="h-8 w-8 object-contain select-none dark:hidden" draggable="false">
-                        <img src="{{ asset('images/logo-light.png') }}" alt="" class="hidden h-8 w-8 object-contain select-none dark:block" draggable="false">
+                        <img src="{{ ! $platform && ($brandLogoUrl ?? null) ? $brandLogoUrl : asset('images/logo.svg') }}" alt="" class="h-8 w-8 object-contain select-none dark:hidden" draggable="false">
+                        <img src="{{ asset('images/logo-light.svg') }}" alt="" class="hidden h-8 w-8 object-contain select-none dark:block" draggable="false">
                     @endif
                     <div class="min-w-0 leading-tight">
                         <div class="truncate text-sm font-semibold tracking-tight">{{ $brandName }}</div>
@@ -165,7 +165,7 @@
                 </main>
 
                 <footer class="px-4 pb-4 pt-2 text-xs text-muted-foreground sm:px-6">
-                    {{ $brandName }} {{ $platform ? 'Platform' : 'ISP Finance Management' }} &mdash; {{ now()->format('Y') }}
+                    {{ $brandName }} {{ $platform ? 'Platform' : config('brand.tagline') }} &mdash; {{ now()->format('Y') }}
                 </footer>
             </div>
 

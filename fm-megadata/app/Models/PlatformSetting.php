@@ -34,11 +34,11 @@ class PlatformSetting extends Model
     }
 
     /**
-     * Nama platform yang tampil di UI (fallback: MEGADATA).
+     * Nama platform yang tampil di UI (fallback: config brand.name).
      */
     public static function platformName(): string
     {
-        return static::getValue('platform_name') ?: 'MEGADATA';
+        return static::getValue('platform_name') ?: config('brand.name');
     }
 
     /**
@@ -52,7 +52,7 @@ class PlatformSetting extends Model
             return Storage::disk('public')->url($logo);
         }
 
-        return asset('images/logo.png');
+        return asset('images/logo.svg');
     }
 
     /**

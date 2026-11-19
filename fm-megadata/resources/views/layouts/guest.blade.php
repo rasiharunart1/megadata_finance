@@ -6,7 +6,7 @@
         <meta name="robots" content="noindex, nofollow, noarchive">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Masuk · {{ config('app.name', 'MEGADATA') }}</title>
+        <title>Masuk · {{ config('brand.name') }}</title>
 
         @include('layouts.head')
     </head>
@@ -19,16 +19,16 @@
 
         <div class="flex min-h-screen flex-col items-center justify-center p-4">
             <div class="mb-6 flex flex-col items-center text-center">
-                <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="mb-3 h-12 w-auto select-none object-contain dark:hidden" draggable="false">
-                <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="mb-3 hidden h-12 w-auto select-none object-contain dark:block" draggable="false">
-                <p class="text-sm text-muted-foreground">ISP Finance Management</p>
+                <img src="{{ asset('images/logo.svg') }}" alt="{{ config('brand.name') }}" class="mb-3 h-12 w-auto select-none object-contain dark:hidden" draggable="false">
+                <img src="{{ asset('images/logo-light.svg') }}" alt="{{ config('brand.name') }}" class="mb-3 hidden h-12 w-auto select-none object-contain dark:block" draggable="false">
+                <p class="text-sm text-muted-foreground">{{ config('brand.tagline') }}</p>
             </div>
 
             <div class="w-full max-w-sm">
                 {{ $slot }}
             </div>
 
-            <p class="mt-8 text-xs text-muted-foreground">&copy; {{ now()->format('Y') }} MEGADATA</p>
+            <p class="mt-8 text-xs text-muted-foreground">&copy; {{ now()->format('Y') }} {{ config('brand.name') }}</p>
         </div>
 
         <x-toaster />

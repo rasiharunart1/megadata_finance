@@ -12,7 +12,7 @@
             <div>
                 <label for="company_name" class="label">Nama Perusahaan</label>
                                 <input id="company_name" name="company_name" type="text" value="{{ old('company_name', $tenant->company_name) }}" class="input @error('company_name') border-rose-500 @enderror" placeholder="Contoh: PT Maju Bersama Finance">
-                <p class="text-xs text-muted-foreground mt-1">Kosongkan untuk memakai nama bawaan "MEGADATA".</p>
+                <p class="text-xs text-muted-foreground mt-1">Kosongkan untuk memakai nama bawaan "{{ config('brand.name') }}".</p>
                                 @error('company_name')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
             </div>
 

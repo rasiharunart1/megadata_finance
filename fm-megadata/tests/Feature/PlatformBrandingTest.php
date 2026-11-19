@@ -23,12 +23,12 @@ test('super admin can view platform branding page', function () {
 test('super admin can update platform name', function () {
     $this->actingAs($this->superAdmin)
         ->put('/settings/platform-branding', [
-            'platform_name' => 'MEGADATA ISP Finance',
+            'platform_name' => 'NHMedia Finance Test',
         ])
         ->assertRedirect(route('settings.platform-branding'))
         ->assertSessionHas('success');
 
-    expect(PlatformSetting::platformName())->toBe('MEGADATA ISP Finance');
+    expect(PlatformSetting::platformName())->toBe('NHMedia Finance Test');
 });
 
 test('super admin can upload platform logo', function () {
@@ -63,14 +63,14 @@ test('super admin can remove platform logo', function () {
     Storage::disk('public')->assertMissing($oldPath);
 });
 
-test('platform name fallback to MEGADATA when empty', function () {
-    expect(PlatformSetting::platformName())->toBe('MEGADATA');
+test('platform name fallback to the default brand when empty', function () {
+    expect(PlatformSetting::platformName())->toBe(config('brand.name'));
 
     PlatformSetting::setValue('platform_name', 'Custom Name');
     expect(PlatformSetting::platformName())->toBe('Custom Name');
 
     PlatformSetting::setValue('platform_name', null);
-    expect(PlatformSetting::platformName())->toBe('MEGADATA');
+    expect(PlatformSetting::platformName())->toBe(config('brand.name'));
 });
 
 test('admin tenant cannot access platform branding', function () {

@@ -23,7 +23,7 @@
 
                 <div>
                     <label for="email" class="label">Email</label>
-                    <input id="email" type="email" name="email" value="{{ old('email') }}" required class="input font-mono {{ $errors->has('email') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="user@megadata.net.id">
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required class="input font-mono {{ $errors->has('email') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="user@perusahaan.id">
                     @error('email') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 

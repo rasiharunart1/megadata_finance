@@ -11,8 +11,8 @@
 
             <div>
                 <label for="platform_name" class="label">Nama Platform</label>
-                <input id="platform_name" name="platform_name" type="text" value="{{ old('platform_name', $platformName) }}" class="input @error('platform_name') border-rose-500 @enderror" placeholder="Contoh: MEGADATA ISP Finance">
-                <p class="text-xs text-muted-foreground mt-1">Kosongkan untuk memakai nama bawaan "MEGADATA".</p>
+                <input id="platform_name" name="platform_name" type="text" value="{{ old('platform_name', $platformName) }}" class="input @error('platform_name') border-rose-500 @enderror" placeholder="Contoh: NHMedia Finance">
+                <p class="text-xs text-muted-foreground mt-1">Kosongkan untuk memakai nama bawaan "{{ config('brand.name') }}".</p>
                 @error('platform_name')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
             </div>
 

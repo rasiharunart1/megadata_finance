@@ -62,7 +62,7 @@ return [
         'enabled' => (bool) env('TWO_FACTOR_ENABLED', false),
 
         'required_roles' => array_values(array_filter(array_map('trim', explode(',', (string) env('TWO_FACTOR_REQUIRED_ROLES', 'super_admin,admin'))))),
-        'issuer' => env('TWO_FACTOR_ISSUER', 'MEGADATA Finance'),
+        'issuer' => env('TWO_FACTOR_ISSUER', env('BRAND_NAME', 'NHMedia Finance')),
         'window' => 1,
     ],
 

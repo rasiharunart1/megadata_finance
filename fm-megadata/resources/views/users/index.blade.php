@@ -112,7 +112,7 @@
 
                         <div>
                             <label for="email" class="label">Email</label>
-                            <input id="email" type="email" name="email" value="{{ old('email') }}" required class="input font-mono" placeholder="user@megadata.net.id">
+                            <input id="email" type="email" name="email" value="{{ old('email') }}" required class="input font-mono" placeholder="user@perusahaan.id">
                         </div>
                     </div>
 

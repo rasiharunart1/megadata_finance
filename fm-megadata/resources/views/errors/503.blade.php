@@ -17,7 +17,7 @@
 @endsection
 
 @section('message')
-Sistem MEGADATA saat ini sedang menjalani proses pemeliharaan rutin, optimasi basis data, atau peningkatan versi aplikasi.
+Sistem {{ config('brand.name') }} saat ini sedang menjalani proses pemeliharaan rutin, optimasi basis data, atau peningkatan versi aplikasi.
 @endsection
 
 @section('hint')

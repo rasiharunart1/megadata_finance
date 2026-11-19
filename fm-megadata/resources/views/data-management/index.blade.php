@@ -89,7 +89,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="reset-admin-email" class="label">Email Super Admin</label>
-                        <input id="reset-admin-email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="input font-mono @error('admin_email') border-rose-500 @enderror" required autocomplete="off" placeholder="admin@megadata.net.id">
+                        <input id="reset-admin-email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="input font-mono @error('admin_email') border-rose-500 @enderror" required autocomplete="off" placeholder="admin@perusahaan.id">
                         @error('admin_email')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
                     </div>
 

@@ -30,7 +30,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>FM MEGADATA</h1>
+        <h1>{{ config('brand.name') }}</h1>
         <p>LAPORAN POSISI KEUANGAN (NERACA)</p>
         <p>Posisi per {{ $months[$data['month']] }} {{ $data['year'] }}</p>
     </div>
@@ -107,7 +107,7 @@
     </table>
 
     <p style="margin-top: 16px; font-size: 9px; color: #94a3b8;">
-        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; FM Megadata Accounting System
+        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; {{ config('brand.name') }}
     </p>
 </body>
 </html>

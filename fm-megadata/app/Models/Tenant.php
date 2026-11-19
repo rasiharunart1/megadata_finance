@@ -56,11 +56,11 @@ class Tenant extends Model
 
     /**
      * Nama merek yang dipakai di seluruh UI tenant.
-     * Fallback ke "MEGADATA" bila tenant belum mengatur nama perusahaan.
+     * Fallback ke nama merek bawaan (config brand.name) bila tenant belum mengatur nama perusahaan.
      */
     public function brandName(): string
     {
-        return $this->company_name ?: 'MEGADATA';
+        return $this->company_name ?: config('brand.name');
     }
 
     public function hasCustomLogo(): bool
@@ -78,6 +78,6 @@ class Tenant extends Model
             return Storage::disk('public')->url($this->logo);
         }
 
-        return asset('images/logo.png');
+        return asset('images/logo.svg');
     }
 }
