@@ -16,7 +16,8 @@ use Illuminate\Support\Collection;
  * kontribusi baris lawan = kredit - debit (positif = kas masuk). Jumlah kontribusi
  * sama persis dengan mutasi kas jurnal karena jurnal selalu balance. Baris lawan
  * dikelompokkan ke aktivitas Operasi (pendapatan, biaya, aset lancar, hutang),
- * Investasi (aset tidak lancar), atau Pendanaan (ekuitas).
+ * Investasi (aset tidak lancar), atau Pendanaan (ekuitas). Kolom accounts.cash_flow_activity
+ * (bila diisi) menimpa pemetaan kategori, mis. pinjaman jangka panjang -> Pendanaan.
  * Jurnal saldo awal (type=opening) dihitung sebagai saldo kas awal, bukan arus.
  */
 class CashFlowService
@@ -27,8 +28,12 @@ class CashFlowService
         'pendanaan' => 'Aktivitas Pendanaan',
     ];
 
-    public static function activityFor(string $category): string
+    public static function activityFor(string $category, ?string $override = null): string
     {
+        if ($override !== null && isset(self::ACTIVITY_LABEL[$override])) {
+            return $override;
+        }
+
         return match (true) {
             $category === 'aset_tidak_lancar' => 'investasi',
             $category === 'ekuitas' => 'pendanaan',
@@ -76,8 +81,8 @@ class CashFlowService
                 ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
                 ->whereIn('journal_lines.journal_id', $cashJournalIds)
                 ->whereNotIn('journal_lines.account_id', $cashIds)
-                ->groupBy('accounts.id', 'accounts.code', 'accounts.name', 'accounts.category')
-                ->selectRaw('accounts.id, accounts.code, accounts.name, accounts.category, SUM(journal_lines.credit - journal_lines.debit) as flow')
+                ->groupBy('accounts.id', 'accounts.code', 'accounts.name', 'accounts.category', 'accounts.cash_flow_activity')
+                ->selectRaw('accounts.id, accounts.code, accounts.name, accounts.category, accounts.cash_flow_activity, SUM(journal_lines.credit - journal_lines.debit) as flow')
                 ->orderBy('accounts.code')
                 ->get();
 
@@ -87,7 +92,7 @@ class CashFlowService
                     continue;
                 }
 
-                $key = self::activityFor($line->category);
+                $key = self::activityFor($line->category, $line->cash_flow_activity);
                 $activities[$key]['lines'][] = [
                     'account_id' => $line->id,
                     'code' => $line->code,

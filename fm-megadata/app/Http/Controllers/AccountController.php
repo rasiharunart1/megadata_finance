@@ -55,6 +55,7 @@ class AccountController extends Controller
             'opening_balance' => ['nullable', 'numeric', 'between:-9999999999999,9999999999999'],
             'report_note' => ['nullable', 'string', 'max:500'],
             'is_cash' => ['boolean'],
+            'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
             'is_active' => ['boolean'],
         ]);
 
@@ -62,6 +63,7 @@ class AccountController extends Controller
 
         $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
+        $validated['cash_flow_activity'] = $validated['is_cash'] ? null : (($validated['cash_flow_activity'] ?? null) ?: null);
 
         $account = Account::create($validated + ['is_active' => $validated['is_active'] ?? false]);
         $this->openingBalances->sync($request->user()->id);
@@ -245,11 +247,13 @@ class AccountController extends Controller
             'opening_balance' => ['nullable', 'numeric', 'between:-9999999999999,9999999999999'],
             'report_note' => ['nullable', 'string', 'max:500'],
             'is_cash' => ['boolean'],
+            'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
             'is_active' => ['boolean'],
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
+        $validated['cash_flow_activity'] = $validated['is_cash'] ? null : (($validated['cash_flow_activity'] ?? null) ?: null);
 
         // Saldo awal Laba Ditahan dihitung otomatis sebagai penyeimbang.
         if ($account->is_retained_earnings) {

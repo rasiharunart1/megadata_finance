@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'category', 'normal_balance', 'opening_balance', 'is_retained_earnings', 'is_cash', 'is_active', 'report_note'])]
+#[Fillable(['code', 'name', 'category', 'normal_balance', 'opening_balance', 'is_retained_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
 class Account extends Model
 {
     use BelongsToTenant, HasFactory;
@@ -37,6 +37,9 @@ class Account extends Model
         'pendapatan_lain' => 'Pendapatan Lain',
         'beban_lain' => 'Beban Lain',
     ];
+
+    /** Penimpa aktivitas Laporan Arus Kas (kosong = ikut kategori). */
+    public const CASH_FLOW_ACTIVITIES = ['operasi', 'investasi', 'pendanaan'];
 
     public const ASSET_CATEGORIES = ['aset_lancar', 'aset_tidak_lancar'];
 

@@ -3,10 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -61,13 +59,13 @@ class Asset extends Model
     /**
      * Akumulasi penyusutan s.d. tanggal tertentu (approved jurnal penyusutan).
      */
-    public function accumulatedDepreciation(?string $until = null): float
+    public function accumulatedDepreciation(?string $until = null, array $statuses = ['approved']): float
     {
-        $q = \App\Models\JournalLine::where('account_id', $this->accumulated_depreciation_account_id)
+        $q = JournalLine::where('account_id', $this->accumulated_depreciation_account_id)
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->where('journals.status', 'approved')
+            ->whereIn('journals.status', $statuses)
             ->where('journals.type', 'depreciation')
-            ->where('journals.description', 'like', '%[' . $this->code . ']%');
+            ->where('journals.description', 'like', '%['.$this->code.']%');
 
         if ($until) {
             $q->where('journals.transaction_date', '<=', $until);

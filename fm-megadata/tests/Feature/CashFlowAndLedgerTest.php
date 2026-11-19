@@ -160,3 +160,31 @@ test('is_cash flag can be set from the account form and ignores non asset accoun
     expect(Account::where('code', '1-10050')->value('is_cash'))->toBeTrue()
         ->and(Account::where('code', '4-40050')->value('is_cash'))->toBeFalse();
 });
+
+test('long term loan with cash flow override is reported as financing activity', function () {
+    $loan = Account::create(['code' => '2-20500', 'name' => 'Pinjaman Bank', 'category' => 'hutang', 'normal_balance' => 'K', 'cash_flow_activity' => 'pendanaan', 'is_active' => true]);
+    $supplier = Account::create(['code' => '2-20100', 'name' => 'Hutang Usaha', 'category' => 'hutang', 'normal_balance' => 'K', 'is_active' => true]);
+
+    cashJournal($this->period, '2026-01-05', [
+        ['account_id' => $this->cash->id, 'debit' => 20000000, 'credit' => 0],
+        ['account_id' => $loan->id, 'debit' => 0, 'credit' => 20000000],
+    ]);
+    cashJournal($this->period, '2026-01-06', [
+        ['account_id' => $supplier->id, 'debit' => 1000000, 'credit' => 0],
+        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 1000000],
+    ]);
+
+    $report = app(CashFlowService::class)->forMonth(2026, 1);
+
+    expect($report['activities']['pendanaan']['net'])->toBe(20000000.0)
+        ->and($report['activities']['operasi']['net'])->toBe(-1000000.0);
+});
+
+test('cash flow activity can be saved from the account form', function () {
+    $this->actingAs($this->admin)->post('/accounts', [
+        'code' => '2-20600', 'name' => 'Pinjaman Leasing', 'category' => 'hutang',
+        'normal_balance' => 'K', 'cash_flow_activity' => 'pendanaan', 'is_active' => '1',
+    ])->assertRedirect();
+
+    expect(Account::where('code', '2-20600')->value('cash_flow_activity'))->toBe('pendanaan');
+});

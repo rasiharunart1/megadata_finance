@@ -67,6 +67,17 @@
                     </div>
                 </div>
 
+                <div>
+                    <label for="cash_flow_activity" class="label">Aktivitas Arus Kas <span class="text-muted-foreground font-normal">(opsional, penimpa kategori)</span></label>
+                    <select id="cash_flow_activity" name="cash_flow_activity" class="input">
+                        <option value="">Ikuti kategori akun</option>
+                        @foreach (\App\Models\Account::CASH_FLOW_ACTIVITIES as $activity)
+                            <option value="{{ $activity }}" @selected(old('cash_flow_activity', null) === $activity)>{{ ucfirst($activity) }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-muted-foreground">Mis. pinjaman bank jangka panjang &rarr; Pendanaan.</p>
+                </div>
+
                 <div class="pt-1">
                     <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
                         <input type="checkbox" name="is_cash" value="1" @checked(old('is_cash', false)) class="rounded border-border text-primary focus:ring-brand-500">

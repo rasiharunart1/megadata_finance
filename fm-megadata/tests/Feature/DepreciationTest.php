@@ -164,3 +164,33 @@ test('asset activity is logged', function () {
             ->exists()
     )->toBeTrue();
 });
+
+test('depreciation is rejected before the depreciation start date', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
+        'depreciation_start_date' => '2026-11-01',
+    ]);
+
+    app(DepreciationService::class)->createMonthlyJournal($asset, $this->period, $this->admin->id);
+})->throws(ValidationException::class);
+
+test('depreciation is allowed in the month of the start date', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
+        'depreciation_start_date' => '2026-10-15',
+    ]);
+
+    $journal = app(DepreciationService::class)->createMonthlyJournal($asset, $this->period, $this->admin->id);
+
+    expect($journal->type)->toBe('depreciation');
+});
+
+test('draft depreciation journals count toward the remaining depreciable amount', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
+        'acquisition_cost' => 150,
+        'useful_life_months' => 1,
+    ]);
+    $service = app(DepreciationService::class);
+    $service->createMonthlyJournal($asset, $this->period, $this->admin->id);
+
+    $november = Period::create(['year' => 2026, 'month' => 11, 'status' => 'open']);
+    $service->createMonthlyJournal($asset, $november, $this->admin->id);
+})->throws(ValidationException::class);

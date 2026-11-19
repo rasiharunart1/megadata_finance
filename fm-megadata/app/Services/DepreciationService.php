@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Asset;
 use App\Models\Journal;
 use App\Models\Period;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -16,9 +17,7 @@ use Illuminate\Validation\ValidationException;
  */
 class DepreciationService
 {
-    public function __construct(private readonly JournalService $journalService)
-    {
-    }
+    public function __construct(private readonly JournalService $journalService) {}
 
     /**
      * Buat jurnal penyusutan untuk satu aset pada periode tertentu.
@@ -36,7 +35,7 @@ class DepreciationService
 
             if (! in_array($period->status, ['open', 'adjustment'])) {
                 throw ValidationException::withMessages([
-                    'period' => 'Periode sudah ' . $period->status . '. Jurnal tidak bisa dibuat.',
+                    'period' => 'Periode sudah '.$period->status.'. Jurnal tidak bisa dibuat.',
                 ]);
             }
 
@@ -47,8 +46,18 @@ class DepreciationService
                 ]);
             }
 
-            // Cek aset sudah disusutkan penuh
-            $accumulated = $asset->accumulatedDepreciation();
+            $transactionDate = sprintf('%04d-%02d-01', $period->year, $period->month);
+            $lastDay = Carbon::parse($transactionDate)->endOfMonth()->toDateString();
+
+            // Penyusutan belum boleh dimulai sebelum tanggal mulai penyusutan
+            if ($asset->depreciation_start_date !== null && $lastDay < $asset->depreciation_start_date->toDateString()) {
+                throw ValidationException::withMessages([
+                    'asset' => "Aset {$asset->code} baru mulai disusutkan {$asset->depreciation_start_date->toDateString()}.",
+                ]);
+            }
+
+            // Cek aset sudah disusutkan penuh (draft ikut dihitung agar tidak berlebih)
+            $accumulated = $asset->accumulatedDepreciation(null, ['draft', 'approved']);
             $depreciable = (float) $asset->acquisition_cost - (float) $asset->salvage_value;
             $remaining = round($depreciable - $accumulated, 2);
             if ($remaining <= 0) {
@@ -62,7 +71,7 @@ class DepreciationService
             // Duplikasi: jurnal penyusutan aset ini pada periode ini sudah ada?
             $exists = Journal::where('period_id', $period->id)
                 ->where('type', 'depreciation')
-                ->where('description', 'like', '%[' . $asset->code . ']%')
+                ->where('description', 'like', '%['.$asset->code.']%')
                 ->whereIn('status', ['draft', 'approved'])
                 ->exists();
             if ($exists) {
@@ -71,13 +80,10 @@ class DepreciationService
                 ]);
             }
 
-            $transactionDate = sprintf('%04d-%02d-01', $period->year, $period->month);
-            $lastDay = \Carbon\Carbon::parse($transactionDate)->endOfMonth()->toDateString();
-
             $journal = $this->journalService->create([
                 'transaction_date' => $lastDay,
                 'type' => 'depreciation',
-                'description' => "Penyusutan aset [{$asset->code}] {$asset->name} periode " . sprintf('%04d-%02d', $period->year, $period->month),
+                'description' => "Penyusutan aset [{$asset->code}] {$asset->name} periode ".sprintf('%04d-%02d', $period->year, $period->month),
                 'year' => $period->year,
                 'month' => $period->month,
                 'lines' => [
@@ -105,7 +111,7 @@ class DepreciationService
             try {
                 $created[] = $this->createMonthlyJournal($asset, $period, $userId);
             } catch (ValidationException $e) {
-                $skipped[] = $asset->code . ': ' . collect($e->errors())->flatten()->first();
+                $skipped[] = $asset->code.': '.collect($e->errors())->flatten()->first();
             }
         }
 
