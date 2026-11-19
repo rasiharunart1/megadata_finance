@@ -19,7 +19,7 @@
                 <select name="role" class="input !w-40">
                     <option value="">Semua Role</option>
                     <option value="admin" @selected(request('role') === 'admin')>Admin</option>
-                    <option value="operator" @selected(request('role') === 'operator')>Operator</option>
+                    <option value="owner" @selected(request('role') === 'owner')>Owner</option>
                 </select>
                 <button type="submit" class="btn-secondary text-xs">Filter</button>
             </form>
@@ -131,7 +131,7 @@
                     <div>
                         <label for="role" class="label">Role</label>
                         <select id="role" name="role" required class="input">
-                            <option value="operator" @selected(old('role') === 'operator')>Operator — input jurnal &amp; data</option>
+                            <option value="owner" @selected(old('role') === 'owner')>Owner — hanya lihat (view only)</option>
                             <option value="admin" @selected(old('role') === 'admin')>Admin — approval &amp; laporan</option>
                         </select>
                     </div>
@@ -153,8 +153,8 @@
 
             @include('partials.bulk-panel', [
                 'bulkColumns' => ['Nama', 'Email', 'Role', 'Password (ops.)'],
-                'bulkExample' => "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
-                'bulkHint' => 'Paste baris dari Excel: nama, email, role (admin/operator), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
+                'bulkExample' => "Budi Santoso\tbudi@megadata.local\towner\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
+                'bulkHint' => 'Paste baris dari Excel: nama, email, role (admin/owner), password opsional (min 8 karakter; default Megadata#2025 — wajib diganti user saat login pertama). Kolom dipisah TAB.',
                 'bulkTenants' => $tenants,
                 'bulkSelectedTenantId' => old('tenant_id'),
             ])
@@ -164,11 +164,11 @@
             window.bulkConfig = {
                 url: '{{ route('users.bulk') }}',
                 tenantSelectId: 'bulk_tenant_id',
-                example: "Budi Santoso\tbudi@megadata.local\toperator\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
+                example: "Budi Santoso\tbudi@megadata.local\towner\nSari Dewi\tsari@megadata.local\tadmin\tSariKuat#2025",
                 columns: [
                     { label: 'Nama', type: 'text', required: true },
                     { label: 'Email', type: 'text', required: true },
-                    { label: 'Role', type: 'select', required: true, options: ['admin', 'operator'] },
+                    { label: 'Role', type: 'select', required: true, options: ['admin', 'owner'] },
                     { label: 'Password', type: 'text', required: false }
                 ]
             };

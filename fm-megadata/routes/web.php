@@ -1,32 +1,33 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataManagementController;
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
 use App\Http\Controllers\LedgerController;
 use App\Http\Controllers\PeriodController;
-use App\Http\Controllers\PlatformBrandingController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\ExportController;
-use App\Http\Controllers\WorksheetController;
-use App\Http\Controllers\AuditLogController;
-use App\Http\Controllers\TaxRateController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\VendorController;
-use App\Http\Controllers\AssetController;
-use App\Http\Controllers\BankReconciliationController;
-use App\Http\Controllers\ReconciliationController;
-use App\Http\Controllers\TenantBrandingController;
-use App\Http\Controllers\SignatoryController;
-use App\Http\Controllers\PlatformDashboardController;
-use App\Http\Controllers\TenantController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PlatformActivityLogController;
-use App\Http\Controllers\DataManagementController;
+use App\Http\Controllers\PlatformBrandingController;
+use App\Http\Controllers\PlatformDashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReconciliationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SignatoryController;
+use App\Http\Controllers\TaxRateController;
+use App\Http\Controllers\TenantBrandingController;
+use App\Http\Controllers\TenantController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VendorController;
+use App\Http\Controllers\WorksheetController;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
@@ -97,17 +98,27 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/ledger/accounts/{account}', [LedgerController::class, 'accountLedger'])->name('ledger.account');
     Route::get('/ledger/trial-balance', [LedgerController::class, 'trialBalance'])->name('ledger.trial-balance');
 
-    Route::post('/journals/bulk-approve', [JournalController::class, 'bulkApprove'])->name('journals.bulk-approve');
-    Route::post('/journals/bulk-reject', [JournalController::class, 'bulkReject'])->name('journals.bulk-reject');
-    Route::delete('/journals/bulk-destroy', [JournalController::class, 'bulkDestroy'])->name('journals.bulk-destroy');
-    Route::resource('journals', JournalController::class)->except(['show']);
-    Route::get('/journals/tax-config', [JournalController::class, 'taxConfig'])->name('journals.tax-config');
-    Route::post('/journals/calculate', [JournalController::class, 'calculate'])->name('journals.calculate');
+    // Owner hanya boleh melihat jurnal; seluruh aksi tulis khusus admin.
+    Route::get('/journals', [JournalController::class, 'index'])->name('journals.index');
+    Route::get('/journals/tax-config', [JournalController::class, 'taxConfig'])->name('journals.tax-config')->middleware('role:admin');
+
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/journals/bulk-approve', [JournalController::class, 'bulkApprove'])->name('journals.bulk-approve');
+        Route::post('/journals/bulk-reject', [JournalController::class, 'bulkReject'])->name('journals.bulk-reject');
+        Route::delete('/journals/bulk-destroy', [JournalController::class, 'bulkDestroy'])->name('journals.bulk-destroy');
+        Route::get('/journals/create', [JournalController::class, 'create'])->name('journals.create');
+        Route::post('/journals', [JournalController::class, 'store'])->name('journals.store');
+        Route::get('/journals/{journal}/edit', [JournalController::class, 'edit'])->name('journals.edit');
+        Route::put('/journals/{journal}', [JournalController::class, 'update'])->name('journals.update');
+        Route::delete('/journals/{journal}', [JournalController::class, 'destroy'])->name('journals.destroy');
+        Route::post('/journals/calculate', [JournalController::class, 'calculate'])->name('journals.calculate');
+        Route::post('/journals/{journal}/approve', [JournalController::class, 'approve'])->name('journals.approve');
+        Route::post('/journals/{journal}/reject', [JournalController::class, 'reject'])->name('journals.reject');
+        Route::post('/journals/{journal}/revise', [JournalController::class, 'revise'])->name('journals.revise');
+        Route::post('/journals/{journal}/reverse', [JournalController::class, 'reverse'])->name('journals.reverse');
+    });
+
     Route::get('/journals/{journal}', [JournalController::class, 'show'])->name('journals.show');
-    Route::post('/journals/{journal}/approve', [JournalController::class, 'approve'])->name('journals.approve');
-    Route::post('/journals/{journal}/reject', [JournalController::class, 'reject'])->name('journals.reject');
-    Route::post('/journals/{journal}/revise', [JournalController::class, 'revise'])->name('journals.revise');
-    Route::post('/journals/{journal}/reverse', [JournalController::class, 'reverse'])->name('journals.reverse');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -198,7 +209,7 @@ if (app()->environment('local', 'testing') || config('app.debug')) {
             '503' => 'Sistem sedang menjalani pemeliharaan rutin terjadwal.',
         ];
 
-        $exception = new \Symfony\Component\HttpKernel\Exception\HttpException(
+        $exception = new HttpException(
             (int) $code,
             $messages[$code] ?? ''
         );

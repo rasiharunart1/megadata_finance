@@ -27,7 +27,7 @@ test('halaman 404 kustom menampilkan tombol kembali ke dashboard saat pengguna l
         'name' => 'Staff Megadata',
         'email' => 'staff@megadata.local',
         'password' => bcrypt('password123'),
-        'role' => 'operator',
+        'role' => 'owner',
         'tenant_id' => $tenant->id,
         'is_active' => true,
     ]);
@@ -51,7 +51,7 @@ test('halaman 403 kustom tampil saat akses dilarang', function () {
         'name' => 'Operator Staff',
         'email' => 'op-err@test.local',
         'password' => bcrypt('password123'),
-        'role' => 'operator',
+        'role' => 'owner',
         'tenant_id' => $tenant->id,
         'is_active' => true,
     ]);

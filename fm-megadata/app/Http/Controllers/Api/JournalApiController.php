@@ -13,9 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class JournalApiController extends Controller
 {
-    public function __construct(private JournalService $journalService)
-    {
-    }
+    public function __construct(private JournalService $journalService) {}
 
     /**
      * GET /api/v1/journals — list dengan filter (status, type, period, search) + paginasi.
@@ -92,7 +90,7 @@ class JournalApiController extends Controller
     }
 
     /**
-     * POST /api/v1/journals — buat jurnal draft (operator/admin/super_admin).
+     * POST /api/v1/journals — buat jurnal draft (admin/super_admin).
      */
     public function store(Request $request): JsonResponse
     {

@@ -38,8 +38,17 @@ class User extends Authenticatable
     }
 
     /**
+     * Owner perusahaan: hanya boleh melihat (data, laporan, log). Tidak bisa
+     * membuat, mengubah, menghapus, atau menyetujui apa pun.
+     */
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
+    /**
      * Level hirarki role: makin kecil makin tinggi wewenang.
-     * super_admin(0) > admin(1) > operator(2)
+     * super_admin(0) > admin(1) > owner(2)
      */
     public function roleLevel(): int
     {
@@ -97,12 +106,12 @@ class User extends Authenticatable
 
     /**
      * Apakah user ini boleh menyetujui jurnal yang dibuatnya sendiri.
-     * Maker-checker: pembuat jurnal tidak boleh menyetujui jurnalnya
-     * sendiri. Super Admin SaaS boleh override (akun darurat platform).
+     * Satu perusahaan hanya punya admin (CRUD + approval) dan owner (lihat saja),
+     * jadi admin mengonfirmasi jurnal yang ia input sendiri.
      */
     public function canSelfApprove(): bool
     {
-        return $this->isSuperAdmin();
+        return $this->isAdmin();
     }
 
     public function roleLabel(): string
@@ -110,7 +119,7 @@ class User extends Authenticatable
         return match ($this->role) {
             'super_admin' => 'Super Admin SaaS',
             'admin' => 'Admin',
-            default => 'Operator',
+            default => 'Owner',
         };
     }
 

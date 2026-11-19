@@ -6,7 +6,7 @@ use App\Models\Period;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->operator = User::factory()->create();
+    $this->operator = User::factory()->admin()->create();
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
     $this->cash = Account::create([
         'code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar',

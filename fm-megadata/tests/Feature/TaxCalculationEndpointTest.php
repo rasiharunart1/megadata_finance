@@ -5,7 +5,7 @@ use App\Models\TaxRate;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->operator = User::factory()->create();
+    $this->operator = User::factory()->admin()->create();
 
     TaxRate::create(['name' => 'PPN', 'rate' => 0.11, 'effective_from' => '2022-04-01', 'is_active' => true]);
     TaxRate::create(['name' => 'BHP USO', 'rate' => 0.0175, 'effective_from' => '2023-01-01', 'is_active' => true]);

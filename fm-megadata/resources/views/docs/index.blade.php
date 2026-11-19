@@ -5,7 +5,7 @@
         $map = [
                     'super_admin' => ['Super Admin SaaS', 'bg-purple-100 text-purple-700 ring-purple-200'],
                     'admin' => ['Admin', 'bg-sky-100 text-sky-700 ring-sky-200'],
-                    'operator' => ['Operator', 'bg-amber-100 text-amber-700 ring-amber-200'],
+                    'owner' => ['Owner', 'bg-amber-100 text-amber-700 ring-amber-200'],
                 ];
         [$label, $cls] = $map[$r] ?? [$r, 'bg-slate-100 text-slate-600 ring-slate-200'];
         return "<span class='inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ring-1 uppercase tracking-wide {$cls}'>{$label}</span>";
@@ -153,7 +153,7 @@
                     @foreach ([
                         ['1', 'Buat Periode Akuntansi', 'Admin membuat periode (mis. Januari 2026) sebelum mulai mencatat transaksi. Periodelah yang menjadi patokan semua laporan.'],
                         ['2', 'Lengkapi Chart of Accounts', 'Pastikan akun-akun (Kas, Pendapatan, Beban, dll.) sudah tersedia. Admin dapat menambah akun baru sesuai kebutuhan BUMDes.'],
-                        ['3', 'Input Jurnal Transaksi', 'Operator atau admin mencatat transaksi harian melalui menu Input Jurnal, lengkap dengan debit dan kredit yang seimbang.'],
+                        ['3', 'Input Jurnal Transaksi', 'Admin mencatat transaksi harian melalui menu Input Jurnal, lengkap dengan debit dan kredit yang seimbang.'],
                         ['4', 'Approval Jurnal (Maker-Checker)', 'Jurnal yang dibuat wajib disetujui oleh pengguna lain dengan peran admin ke atas sebelum masuk ke laporan.'],
                         ['5', 'Generate Laporan', 'Setelah jurnal di-approve, laporan keuangan (Neraca, Laba Rugi) dapat langsung di-generate dan diekspor.'],
                         ['6', 'Tutup Periode', 'Di akhir periode, admin menutup periode dan membuat jurnal penutup agar siap dilaporkan ke pengurus BUMDes.'],
@@ -180,8 +180,8 @@
                                 <div class="grid gap-3 sm:grid-cols-2 mt-4">
                                     @foreach ([
                                         ['super_admin', 'Super Admin SaaS', 'Tingkat tertinggi (level platform). Mengelola seluruh tenant/pelanggan, paket langganan, dan dapat berpindah konteks antar tenant. Satu-satunya peran yang boleh self-approve jurnal.', ['Kelola tenant & paket', 'Pindah konteks tenant', 'Self-approve jurnal', 'Semua fitur tenant']],
-                                        ['admin', 'Admin', 'Pengelola tertinggi di dalam satu tenant. Mengelola user (admin & operator), pejabat TTD, branding tenant, dan seluruh fitur keuangan.', ['Manajemen user', 'Pejabat TTD', 'Branding tenant', 'Semua fitur keuangan']],
-                                        ['operator', 'Operator', 'Pencatatan transaksi harian. Dapat membuat jurnal jenis opening dan transaksi, serta melihat laporan.', ['Input jurnal (opening/transaksi)', 'Lihat semua laporan', 'Lihat akun (read-only)', 'Ekspor data']],
+                                        ['admin', 'Admin', 'Pengelola tertinggi di dalam satu tenant. Mengelola user (admin & owner), pejabat TTD, branding tenant, dan seluruh fitur keuangan.', ['Manajemen user', 'Pejabat TTD', 'Branding tenant', 'Semua fitur keuangan']],
+                                        ['owner', 'Owner', 'Pemilik perusahaan dengan akses hanya lihat: laporan, buku besar, log aktivitas, dan data master. Tidak dapat mengubah data apa pun.', ['Lihat semua laporan', 'Lihat buku besar & jurnal', 'Lihat log aktivitas', 'Ekspor data']],
                                     ] as $r)
                         <div class="card p-4">
                             <div class="flex items-center justify-between">
@@ -224,8 +224,8 @@
                     <p>Jurnal adalah catatan transaksi berpasangan (debit = kredit) sebagai dasar seluruh laporan keuangan. Jenis jurnal:</p>
                     <div class="grid gap-2 sm:grid-cols-2">
                         @foreach ([
-                            ['Opening', 'Saldo awal akun saat mulai menggunakan sistem.', 'operator'],
-                            ['Transaksi', 'Transaksi operasional harian (penjualan, pembayaran, dll).', 'operator'],
+                            ['Opening', 'Saldo awal akun saat mulai menggunakan sistem.', 'admin'],
+                            ['Transaksi', 'Transaksi operasional harian (penjualan, pembayaran, dll).', 'admin'],
                             ['Penyesuaian', 'Penyesuaian akhir periode (akrual, koreksi).', 'admin'],
                             ['Penutup', 'Menutup akun nominal ke laba ditahan di akhir periode.', 'admin'],
                             ['Penyusutan', 'Dibuat otomatis oleh modul Aset, tidak perlu input manual.', 'admin'],
@@ -329,7 +329,7 @@
                 <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
                     <p>Chart of Accounts (COA) adalah daftar seluruh akun dengan struktur hierarkis: <strong>induk → anak → cucu</strong>. Kode akun menentukan posisi dalam laporan keuangan.</p>
                     <ul class="space-y-2">
-                        <li class="flex gap-2"><x-docs-bullet/> <span><strong>Operator</strong> hanya dapat melihat daftar akun (read-only).</span></li>
+                        <li class="flex gap-2"><x-docs-bullet/> <span><strong>Owner</strong> hanya dapat melihat daftar akun (read-only).</span></li>
                         <li class="flex gap-2"><x-docs-bullet/> <span><strong>Admin ke atas</strong> dapat menambah, mengubah, dan menonaktifkan akun.</span></li>
                     </ul>
                     <div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-amber-800 text-[13px]">
@@ -384,9 +384,9 @@
             {{-- User --}}
             <x-docs-section id="user" :title="$sections['user']['title']" :icon="$sections['user']['icon']" :roles="['admin']">
                 <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
-                                <p>Admin tenant dapat mengelola pengguna di dalam tenant-nya: membuat akun admin/operator baru, mengubah peran, dan menonaktifkan akun.</p>
+                                <p>Admin tenant dapat mengelola pengguna di dalam tenant-nya: membuat akun admin/owner baru, mengubah peran, dan menonaktifkan akun.</p>
                     <div class="rounded-lg bg-surface border p-3 text-[13px]">
-                                    <strong>Aturan hierarki:</strong> Anda tidak dapat mengelola pengguna dengan peran lebih tinggi dari Anda. Sebagai Admin tenant, Anda dapat mengelola admin dan operator, tetapi bukan Super Admin SaaS.
+                                    <strong>Aturan hierarki:</strong> Anda tidak dapat mengelola pengguna dengan peran lebih tinggi dari Anda. Sebagai Admin tenant, Anda dapat mengelola admin dan owner, tetapi bukan Super Admin SaaS.
                     </div>
                 </div>
             </x-docs-section>
@@ -491,7 +491,7 @@
                                             flowchart TB
                                                 SA["super_admin — Super Admin SaaS (platform)"]
                                                 AD["admin — Admin (tenant)"]
-                                                OP["operator — Operator (tenant)"]
+                                                OP["owner — Owner (hanya lihat)"]
 
                                                 SA --> AD --> OP
 
@@ -617,7 +617,7 @@
                                     @foreach ([
                                         ['Autentikasi', 'Hanya Super Admin SaaS yang bisa login pertama kali; semua user lain didaftarkan oleh admin tenant (tidak ada register publik).'],
                                         ['Isolasi Tenant', 'Global scope TenantScope otomatis menyaring data berdasarkan tenant_id; middleware SetTenantContext memilih konteks aktif.'],
-                                                                                ['Otorisasi Peran', 'EnsureRole menegakkan hierarki super_admin (platform SaaS) dan admin > operator untuk tiap tenant.'],
+                                                                                ['Otorisasi Peran', 'EnsureRole menegakkan hierarki super_admin (platform SaaS) dan admin > owner untuk tiap perusahaan.'],
                                                                                 ['Maker-Checker', 'canSelfApprove() hanya terbuka untuk super_admin; jurnal harus disetujui pihak lain sebelum masuk laporan.'],
                                         ['Keseimbangan Jurnal', 'isBalanced() memanfaatkan bccomp(2) untuk presisi desimal tanpa kesalahan floating-point.'],
                                         ['Throttling API', 'Endpoint token dibatasi 10 percobaan/5 menit untuk mencegah brute-force.'],

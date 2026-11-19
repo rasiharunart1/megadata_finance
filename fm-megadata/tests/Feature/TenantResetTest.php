@@ -202,7 +202,7 @@ test('admin can reset own tenant and is logged out', function () {
 
 test('admin can access data management, operator cannot', function () {
     $admin = User::factory()->forTenant($this->tenant->id)->admin()->create();
-    $operator = User::factory()->forTenant($this->tenant->id)->operator()->create();
+    $operator = User::factory()->forTenant($this->tenant->id)->owner()->create();
 
     $this->actingAs($admin)->get('/data-management')->assertOk();
     $this->actingAs($operator)->get('/data-management')->assertForbidden();

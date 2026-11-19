@@ -21,6 +21,6 @@ Anda tidak memiliki hak wewenang atau izin untuk mengakses halaman, aksi, atau d
 @endsection
 
 @section('hint')
-Hirarki wewenang sistem: <strong>Super Admin SaaS</strong> &gt; <strong>Admin Tenant</strong> &gt; <strong>Operator Tenant</strong>.<br>
-Jika Anda staf Operator dan membutuhkan otorisasi approval/pengaturan, silakan ajukan ke <strong>Admin Tenant</strong> Anda.
+Hirarki wewenang sistem: <strong>Super Admin SaaS</strong> &gt; <strong>Admin Perusahaan</strong> &gt; <strong>Owner</strong>.<br>
+Jika Anda Owner (akses hanya lihat) dan membutuhkan otorisasi approval/pengaturan, silakan ajukan ke <strong>Admin Perusahaan</strong> Anda.
 @endsection

@@ -8,7 +8,7 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
-    $this->operator = User::factory()->create(['role' => 'operator']);
+    $this->operator = User::factory()->create(['role' => 'owner']);
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
 
     $this->suspense = Account::create(['code' => '2-20601', 'name' => 'Dana Belum Konfirmasi', 'category' => 'hutang', 'normal_balance' => 'K', 'is_active' => true]);

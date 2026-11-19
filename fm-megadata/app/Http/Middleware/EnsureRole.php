@@ -11,11 +11,11 @@ class EnsureRole
     /**
      * Handle an incoming request.
      *
-     * Hirarki role: super_admin (SaaS) > admin > operator.
+     * Hirarki role: super_admin (SaaS) > admin > owner.
      * Route menetapkan level minimum (role paling rendah yang boleh masuk);
      * semua role di atasnya otomatis lolos.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string  ...$roles  Role yang diizinkan (level minimum = role tertinggi di daftar)
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
@@ -35,7 +35,7 @@ class EnsureRole
         $levels = [
             'super_admin' => 0,
             'admin' => 1,
-            'operator' => 2,
+            'owner' => 2,
         ];
 
         // Bar minimum = role dengan wewenang terendah di daftar yang diizinkan.

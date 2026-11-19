@@ -10,7 +10,7 @@ beforeEach(function () {
 
     $this->superAdmin = User::factory()->superAdmin()->create();
     $this->admin = User::factory()->admin()->create();
-    $this->operator = User::factory()->operator()->create();
+    $this->operator = User::factory()->owner()->create();
 });
 
 test('super admin can view platform branding page', function () {

@@ -39,7 +39,7 @@
                 <div>
                     <label for="role" class="label">Role</label>
                     <select id="role" name="role" required class="input">
-                        <option value="operator" @selected(old('role', $user->role) === 'operator')>Operator — input jurnal &amp; data</option>
+                        <option value="owner" @selected(old('role', $user->role) === 'owner')>Owner — hanya lihat (view only)</option>
                         <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin — approval &amp; laporan</option>
                     </select>
                     @error('role') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror

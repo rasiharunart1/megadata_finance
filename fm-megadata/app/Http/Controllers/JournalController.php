@@ -173,9 +173,7 @@ class JournalController extends Controller
 
     public function edit(Journal $journal): View
     {
-        if ($journal->status !== 'draft') {
-            abort(403, 'Hanya jurnal draft yang bisa diedit.');
-        }
+        $this->abortUnlessEditable($journal);
 
         $journal->load('lines.account');
 
@@ -193,9 +191,9 @@ class JournalController extends Controller
 
     public function update(Request $request, Journal $journal, JournalService $service): RedirectResponse
     {
-        if ($journal->status !== 'draft') {
-            abort(403, 'Hanya jurnal draft yang bisa diedit.');
-        }
+        $this->abortUnlessEditable($journal);
+        $wasApproved = $journal->status === 'approved';
+        $before = ['total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count(), 'tanggal' => $journal->transaction_date?->toDateString()];
 
         $validated = $request->validate([
             'transaction_date' => ['required', 'date'],
@@ -218,14 +216,37 @@ class JournalController extends Controller
             return redirect()->back()->withErrors($e->errors())->withInput();
         }
 
+        $journal->refresh();
+        $properties = ['journal_no' => $journal->journal_no, 'total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count()];
+        if ($wasApproved) {
+            $properties['sebelum'] = $before;
+        }
+
         activity('jurnal')
             ->performedOn($journal)
             ->causedBy($request->user())
-            ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count()])
-            ->log("Memperbarui jurnal draft {$journal->journal_no}");
+            ->withProperties($properties)
+            ->log($wasApproved
+                ? "Mengubah jurnal terkonfirmasi {$journal->journal_no}"
+                : "Memperbarui jurnal draft {$journal->journal_no}");
 
         return redirect()->route('journals.show', $journal)
             ->with('success', "Jurnal {$journal->journal_no} berhasil diperbarui.");
+    }
+
+    /**
+     * Jurnal draft dan jurnal terkonfirmasi (approved) tetap bisa diedit selama
+     * periodenya masih open/adjustment. Reversed/rejected tidak bisa diedit.
+     */
+    private function abortUnlessEditable(Journal $journal): void
+    {
+        if (! in_array($journal->status, ['draft', 'approved'], true)) {
+            abort(403, 'Hanya jurnal draft atau terkonfirmasi yang bisa diedit.');
+        }
+
+        if ($journal->status === 'approved' && ! in_array($journal->period?->status, ['open', 'adjustment'], true)) {
+            abort(403, 'Periode jurnal sudah ditutup. Buka kembali periode untuk mengedit jurnal.');
+        }
     }
 
     public function destroy(Journal $journal): RedirectResponse

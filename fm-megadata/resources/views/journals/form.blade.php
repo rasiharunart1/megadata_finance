@@ -1,10 +1,8 @@
 @php
     $editMode = isset($journal);
     $typeLabels = ['opening' => 'Saldo Awal', 'transaction' => 'Transaksi', 'adjustment' => 'Adjustment', 'closing' => 'Penutup', 'depreciation' => 'Penyusutan'];
-    // SoD: operator hanya boleh membuat jurnal saldo awal/transaksi (keputusan workflow Gemini gap 1)
-    $typeOptions = auth()->user()->isAdmin()
-        ? $typeLabels
-        : ['opening' => $typeLabels['opening'], 'transaction' => $typeLabels['transaction']];
+    // Hanya admin yang boleh menginput jurnal (route dilindungi role:admin).
+    $typeOptions = $typeLabels;
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 
     // Daftar akun datar dikelompokkan per kategori
@@ -24,7 +22,20 @@
     @endif
 
     <div class="card p-5 sm:p-6 space-y-4">
-        <h2 class="font-heading font-semibold text-brand-950 text-base">Informasi Jurnal</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-heading font-semibold text-brand-950 text-base">Informasi Jurnal</h2>
+            <div class="text-xs text-slate-500" data-testid="journal-creator">
+                Dibuat oleh
+                <span class="font-semibold text-slate-700">{{ $editMode ? ($journal->creator?->name ?? '-') : auth()->user()->name }}</span>
+                <span class="text-slate-400">({{ $editMode ? ($journal->creator?->roleLabel() ?? '-') : auth()->user()->roleLabel() }})</span>
+                @if ($editMode)
+                    &middot; {{ $journal->created_at?->format('d/m/Y H:i') }}
+                    @if ($journal->status === 'approved')
+                        &middot; Dikonfirmasi oleh <span class="font-semibold text-slate-700">{{ $journal->approver?->name ?? '-' }}</span>
+                    @endif
+                @endif
+            </div>
+        </div>
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label class="label" for="transaction_date">Tanggal Transaksi</label>

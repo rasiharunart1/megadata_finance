@@ -15,7 +15,7 @@
                 <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Jurnal Umum</h1>
                 <p class="text-sm text-slate-500 mt-0.5">Semua transaksi keuangan tercatat di sini dengan jejak audit lengkap.</p>
             </div>
-            @if (Route::has('journals.create'))
+            @if (Route::has('journals.create') && auth()->user()->isAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-journal')" class="btn-primary text-xs">+ Jurnal Baru</button>
             @endif
         </div>
@@ -89,7 +89,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="11" class="text-center text-slate-400 py-8">Belum ada jurnal. {{ Route::has('journals.create') ? 'Klik "+ Jurnal Baru" untuk input transaksi pertama.' : '' }}</td></tr>
+                        <tr><td colspan="11" class="text-center text-slate-400 py-8">Belum ada jurnal. {{ auth()->user()->isAdmin() ? 'Klik "+ Jurnal Baru" untuk input transaksi pertama.' : '' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -129,7 +129,7 @@
         </x-form-modal>
     @endif
 
-    @if (Route::has('journals.create'))
+    @if (Route::has('journals.create') && auth()->user()->isAdmin())
         @php unset($journal); @endphp
         <x-form-modal name="create-journal" title="Jurnal Baru" maxWidth="6xl">
             @include('journals.form')

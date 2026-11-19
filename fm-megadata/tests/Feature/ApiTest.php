@@ -10,7 +10,7 @@ use Spatie\Activitylog\Models\Activity;
 beforeEach(function () {
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
     $this->admin = User::factory()->create(['role' => 'admin']);
-    $this->operator = User::factory()->create(['role' => 'operator']);
+    $this->operator = User::factory()->create(['role' => 'owner']);
 
     $this->period = Period::create(['year' => 2026, 'month' => 10, 'status' => 'open']);
 
@@ -97,7 +97,7 @@ test('auth me returns current user', function () {
     $this->withToken($token)
         ->getJson('/api/v1/auth/me')
         ->assertStatus(200)
-        ->assertJson(['email' => $this->operator->email, 'role' => 'operator']);
+        ->assertJson(['email' => $this->operator->email, 'role' => 'owner']);
 });
 
 test('revoke token logs out', function () {
@@ -120,8 +120,8 @@ test('operator can list journals via api', function () {
         ->assertJsonStructure(['data', 'current_page', 'total']);
 });
 
-test('operator can create journal draft via api', function () {
-    $token = apiLogin($this->operator);
+test('admin can create journal draft via api', function () {
+    $token = apiLogin($this->admin);
 
     $response = $this->withToken($token)
         ->postJson('/api/v1/journals', apiJournalPayload($this->cashAccount, $this->revenueAccount));
@@ -134,7 +134,7 @@ test('operator can create journal draft via api', function () {
 });
 
 test('api journal creation is logged in activity log', function () {
-    $token = apiLogin($this->operator);
+    $token = apiLogin($this->admin);
 
     $this->withToken($token)
         ->postJson('/api/v1/journals', apiJournalPayload($this->cashAccount, $this->revenueAccount));
@@ -142,13 +142,16 @@ test('api journal creation is logged in activity log', function () {
     expect(Activity::where('log_name', 'jurnal')->where('description', 'like', '%(API)%')->count())->toBe(1);
 });
 
-test('operator cannot approve journal via api', function () {
-    $token = apiLogin($this->operator);
+test('owner cannot approve journal via api', function () {
+    $adminToken = apiLogin($this->admin);
 
-    $this->withToken($token)
+    $this->withToken($adminToken)
         ->postJson('/api/v1/journals', apiJournalPayload($this->cashAccount, $this->revenueAccount));
 
     $journal = Journal::latest('id')->first();
+
+    $this->app['auth']->forgetGuards();
+    $token = apiLogin($this->operator);
 
     $this->withToken($token)
         ->postJson("/api/v1/journals/{$journal->id}/approve")
@@ -157,11 +160,10 @@ test('operator cannot approve journal via api', function () {
     expect($journal->fresh()->status)->toBe('draft');
 });
 
-test('operator cannot create adjustment journal via api', function () {
+test('owner cannot create any journal via api', function () {
     $token = apiLogin($this->operator);
 
     $payload = apiJournalPayload($this->cashAccount, $this->revenueAccount);
-    $payload['type'] = 'adjustment';
 
     $this->withToken($token)
         ->postJson('/api/v1/journals', $payload)
@@ -169,8 +171,9 @@ test('operator cannot create adjustment journal via api', function () {
 });
 
 test('admin can approve journal via api', function () {
-    // Operator membuat jurnal, admin lain yang approve (maker-checker)
-    $operatorToken = apiLogin($this->operator);
+    // Admin membuat jurnal, admin lain mengonfirmasi
+    $maker = User::factory()->admin()->create();
+    $operatorToken = apiLogin($maker);
 
     $createResponse = $this->withToken($operatorToken)
         ->postJson('/api/v1/journals', apiJournalPayload($this->cashAccount, $this->revenueAccount));
@@ -178,7 +181,7 @@ test('admin can approve journal via api', function () {
 
     $journal = Journal::latest('id')->first();
     expect($journal)->not->toBeNull();
-    expect($journal->created_by)->toBe($this->operator->id);
+    expect($journal->created_by)->toBe($maker->id);
 
     // Reset auth state agar Sanctum resolve user baru dari token admin
     $this->app['auth']->forgetGuards();
@@ -193,7 +196,7 @@ test('admin can approve journal via api', function () {
     expect($journal->fresh()->status)->toBe('approved');
 });
 
-test('admin cannot self-approve own journal via api', function () {
+test('admin can self-approve own journal via api', function () {
     $token = apiLogin($this->admin);
 
     $this->withToken($token)
@@ -201,12 +204,12 @@ test('admin cannot self-approve own journal via api', function () {
 
     $journal = Journal::latest('id')->first();
 
-    // Admin yang membuat jurnal tidak boleh approve sendiri (maker-checker)
+    // Satu perusahaan hanya punya admin + owner: admin mengonfirmasi jurnalnya sendiri
     $this->withToken($token)
         ->postJson("/api/v1/journals/{$journal->id}/approve")
-        ->assertStatus(403);
+        ->assertStatus(200);
 
-    expect($journal->fresh()->status)->toBe('draft');
+    expect($journal->fresh()->status)->toBe('approved');
 });
 
 test('admin can reject journal with reason via api', function () {
@@ -296,7 +299,7 @@ test('api income statement and balance sheet work', function () {
 });
 
 test('unbalanced journal via api returns 422', function () {
-    $token = apiLogin($this->operator);
+    $token = apiLogin($this->admin);
 
     $payload = apiJournalPayload($this->cashAccount, $this->revenueAccount);
     $payload['lines'][0]['debit'] = 400000; // tidak balance

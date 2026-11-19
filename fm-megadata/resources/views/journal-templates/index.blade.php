@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
                 <h1 class="text-2xl font-bold font-heading tracking-tight text-brand-950">Template Jurnal</h1>
-                <p class="text-sm text-slate-500 mt-1">Pola jurnal yang sering dipakai. Operator tinggal memilih template dan mengisi nominal transaksi.</p>
+                <p class="text-sm text-slate-500 mt-1">Pola jurnal yang sering dipakai. Admin tinggal memilih template dan mengisi nominal transaksi.</p>
             </div>
             @if (auth()->user()->isAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-template')" class="btn-primary">+ Template Baru</button>

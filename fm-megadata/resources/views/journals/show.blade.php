@@ -28,6 +28,8 @@
                         @method('DELETE')
                         <button type="submit" class="btn-danger text-xs">Hapus</button>
                     </form>
+                @elseif ($journal->status === 'approved' && auth()->user()->isAdmin() && in_array($journal->period->status, ['open', 'adjustment'], true))
+                    <a href="{{ route('journals.edit', $journal) }}" class="btn-secondary text-xs">Edit</a>
                 @elseif ($journal->status === 'rejected')
                     <form method="POST" action="{{ route('journals.revise', $journal) }}">
                         @csrf
@@ -72,7 +74,7 @@
                 <form method="POST" action="{{ route('journals.reject', $journal) }}" id="reject-form" class="hidden mt-3">
                     @csrf
                     <label class="label" for="rejection_reason">Alasan penolakan (wajib)</label>
-                    <textarea id="rejection_reason" name="rejection_reason" rows="2" class="input" required placeholder="Jelaskan apa yang harus direvisi operator"></textarea>
+                    <textarea id="rejection_reason" name="rejection_reason" rows="2" class="input" required placeholder="Jelaskan apa yang harus direvisi"></textarea>
                     @error('rejection_reason') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     <button type="submit" class="btn-danger mt-2">Konfirmasi Tolak</button>
                 </form>

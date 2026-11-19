@@ -3,7 +3,7 @@
 use App\Models\User;
 
 it('renders the docs page for an authenticated operator', function () {
-    $user = User::factory()->create(['role' => 'operator']);
+    $user = User::factory()->create(['role' => 'owner']);
 
     $response = $this->actingAs($user)->get(route('docs.index'));
 

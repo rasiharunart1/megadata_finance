@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     config(['activitylog.enabled' => true]);
-    $this->operator = User::factory()->create(['role' => 'operator']);
+    $this->operator = User::factory()->create(['role' => 'owner']);
     $this->admin = User::factory()->create(['role' => 'admin']);
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
 
@@ -23,7 +23,7 @@ beforeEach(function () {
 });
 
 test('creating journal logs activity', function () {
-    $this->actingAs($this->operator)
+    $this->actingAs($this->admin)
         ->post('/journals', [
             'transaction_date' => '2026-01-15',
             'type' => 'transaction',
@@ -40,7 +40,7 @@ test('creating journal logs activity', function () {
     $activity = Activity::where('log_name', 'jurnal')->latest('id')->first();
 
     expect($activity)->not->toBeNull();
-    expect($activity->causer_id)->toBe($this->operator->id);
+    expect($activity->causer_id)->toBe($this->admin->id);
     expect($activity->description)->toContain('Membuat jurnal');
     expect($activity->subject_type)->toBe(Journal::class);
 });
@@ -139,7 +139,7 @@ test('user_crud_is_logged', function () {
             'email' => 'anggota@fm-megadata.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'role' => 'operator',
+            'role' => 'owner',
             'is_active' => true,
             'tenant_id' => $tenant->id,
         ])
@@ -155,7 +155,7 @@ test('user_crud_is_logged', function () {
         ->put("/users/{$created->id}", [
             'name' => 'Anggota Diubah',
             'email' => 'anggota.baru@fm-megadata.test',
-            'role' => 'operator',
+            'role' => 'owner',
             'is_active' => true,
             'tenant_id' => $tenant->id,
         ])
@@ -261,14 +261,14 @@ test('journal_draft_update_is_logged', function () {
         'description' => 'Draft awal',
         'total_debit' => 100000,
         'total_credit' => 100000,
-        'created_by' => $this->operator->id,
+        'created_by' => $this->admin->id,
     ]);
     $journal->lines()->createMany([
         ['account_id' => $this->cash->id, 'debit' => 100000, 'credit' => 0, 'line_order' => 1],
         ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 100000, 'line_order' => 2],
     ]);
 
-    $this->actingAs($this->operator)
+    $this->actingAs($this->admin)
         ->put("/journals/{$journal->id}", [
             'transaction_date' => '2026-01-16',
             'type' => 'transaction',
@@ -386,9 +386,9 @@ test('bulk_store_logs_per_item', function () {
     $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Bulk Audit', 'slug' => 'bulk-audit', 'is_active' => true]);
 
-    $data = "User Satu\tuser1@fm-megadata.test\toperator\n"
-        ."User Dua\tuser2@fm-megadata.test\toperator\n"
-        ."User Tiga\tuser3@fm-megadata.test\toperator";
+    $data = "User Satu\tuser1@fm-megadata.test\towner\n"
+        ."User Dua\tuser2@fm-megadata.test\towner\n"
+        ."User Tiga\tuser3@fm-megadata.test\towner";
 
     $this->actingAs($superAdmin)
         ->postJson('/users/bulk', ['data' => $data, 'tenant_id' => $tenant->id])
@@ -431,7 +431,7 @@ test('platform activity logs are accessible by super admin and forbid non super 
     $superAdmin = User::factory()->superAdmin()->create();
     $tenant = Tenant::create(['name' => 'Demo Tenant', 'slug' => 'demo-tenant', 'is_active' => true]);
     $tenantAdmin = User::factory()->forTenant($tenant->id)->admin()->create();
-    $tenantOperator = User::factory()->forTenant($tenant->id)->operator()->create();
+    $tenantOperator = User::factory()->forTenant($tenant->id)->owner()->create();
 
     // Super admin can access
     $this->actingAs($superAdmin)

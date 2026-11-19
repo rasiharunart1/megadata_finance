@@ -16,12 +16,12 @@
                             $map = [
                                                             'super_admin' => 'bg-purple-100 text-purple-700 ring-purple-200',
                                                             'admin' => 'bg-sky-100 text-sky-700 ring-sky-200',
-                                                            'operator' => 'bg-amber-100 text-amber-700 ring-amber-200',
+                                                            'owner' => 'bg-amber-100 text-amber-700 ring-amber-200',
                                                         ];
                                                         $labels = [
                                                             'super_admin' => 'Super Admin SaaS',
                                                             'admin' => 'Admin',
-                                                            'operator' => 'Operator',
+                                                            'owner' => 'Owner',
                                                         ];
                             $cls = $map[$r] ?? 'bg-slate-100 text-slate-600 ring-slate-200';
                             $label = $labels[$r] ?? $r;

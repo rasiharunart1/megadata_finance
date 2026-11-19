@@ -19,7 +19,7 @@
                     <span id="live-dot" class="w-2 h-2 rounded-full bg-debit"></span>
                     LIVE &middot; update <span id="live-updated-at" class="font-mono">{{ $d['updatedAt'] }}</span>
                 </span>
-                @if (Route::has('journals.create'))
+                @if (Route::has('journals.create') && auth()->user()->isAdmin())
                     <a href="{{ route('journals.create') }}" class="btn-primary">+ Input Jurnal</a>
                 @endif
             </div>
@@ -157,7 +157,7 @@
             @else
                 <div class="text-center py-8">
                     <p class="text-slate-400">Belum ada jurnal.</p>
-                    @if (Route::has('journals.create'))
+                    @if (Route::has('journals.create') && auth()->user()->isAdmin())
                         <a href="{{ route('journals.create') }}" class="btn-primary inline-block mt-3">Input Jurnal Pertama</a>
                     @endif
                 </div>

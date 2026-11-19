@@ -21,7 +21,7 @@ Akses ke halaman ini memerlukan otentikasi. Anda belum masuk (login) atau kreden
 @endsection
 
 @section('hint')
-Silakan masuk menggunakan akun resmi (Super Admin SaaS, Admin Tenant, atau Operator Tenant) untuk mulai mengelola keuangan.
+Silakan masuk menggunakan akun resmi (Super Admin SaaS, Admin atau Owner perusahaan) untuk mulai mengelola keuangan.
 @endsection
 
 @section('extra-action')

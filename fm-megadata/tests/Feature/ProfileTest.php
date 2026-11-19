@@ -92,7 +92,7 @@ test('duplicate email is rejected on self-edit', function () {
 });
 
 test('role and status cannot be changed via self-edit', function () {
-    $user = User::factory()->create(['role' => 'operator']);
+    $user = User::factory()->create(['role' => 'owner']);
 
     $response = $this
         ->actingAs($user)
@@ -108,6 +108,6 @@ test('role and status cannot be changed via self-edit', function () {
 
     $user->refresh();
 
-    expect($user->role)->toBe('operator')
+    expect($user->role)->toBe('owner')
         ->and($user->is_active)->toBeTrue();
 });

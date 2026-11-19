@@ -23,7 +23,7 @@
             <div class="card p-4 sm:p-5">
                 <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Tenant</div>
                 <div class="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-brand-950 dark:text-slate-100">{{ number_format($stats['tenant'], 0, ',', '.') }}</div>
-                <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas admin &amp; operator tenant</div>
+                <div class="mt-1 text-[12px] text-[#6B7A90]">Aktivitas admin &amp; owner perusahaan</div>
             </div>
             <div class="card p-4 sm:p-5">
                 <div class="text-[11px] uppercase tracking-wider text-[#8B99AC] font-semibold">Log Hari Ini</div>

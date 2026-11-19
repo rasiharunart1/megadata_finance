@@ -29,7 +29,7 @@ beforeEach(function () {
 
     $this->superAdmin = User::factory()->superAdmin()->create();
     $this->admin = makeTenantUser($this->tenant, 'admin', 'guard-admin@test.local');
-    $this->operator = makeTenantUser($this->tenant, 'operator', 'guard-operator@test.local');
+    $this->operator = makeTenantUser($this->tenant, 'owner', 'guard-operator@test.local');
 });
 
 test('admin terakhir tidak boleh di-demote', function () {
@@ -38,7 +38,7 @@ test('admin terakhir tidak boleh di-demote', function () {
         ->put("/users/{$this->admin->id}", [
             'name' => $this->admin->name,
             'email' => $this->admin->email,
-            'role' => 'operator',
+            'role' => 'owner',
             'is_active' => true,
             'tenant_id' => $this->tenant->id,
         ])->assertRedirect("/users/{$this->admin->id}/edit");
@@ -76,12 +76,12 @@ test('admin boleh di-demote jika ada admin aktif lain', function () {
         ->put("/users/{$this->admin->id}", [
             'name' => $this->admin->name,
             'email' => $this->admin->email,
-            'role' => 'operator',
+            'role' => 'owner',
             'is_active' => true,
             'tenant_id' => $this->tenant->id,
         ])->assertRedirect('/users');
 
-    expect($this->admin->fresh()->role)->toBe('operator');
+    expect($this->admin->fresh()->role)->toBe('owner');
 });
 
 test('admin tidak dapat mengubah super admin SaaS', function () {

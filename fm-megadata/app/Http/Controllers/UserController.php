@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\PlanLimitService;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
@@ -47,7 +49,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'in:admin,operator'],
+            'role' => ['required', 'in:admin,owner'],
             'is_active' => ['boolean'],
             'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
         ]);
@@ -57,14 +59,16 @@ class UserController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['ok' => false, 'message' => $message], 422);
             }
+
             return redirect()->route('users.create')->with('error', $message);
         }
 
-        if (! app(\App\Services\PlanLimitService::class)->canAddUser()) {
+        if (! app(PlanLimitService::class)->canAddUser()) {
             $message = 'Limit pengguna paket sudah tercapai. Upgrade paket untuk menambah user.';
             if ($request->expectsJson()) {
                 return response()->json(['ok' => false, 'message' => $message], 422);
             }
+
             return redirect()->route('users.create')->with('error', $message);
         }
 
@@ -125,27 +129,32 @@ class UserController extends Controller
 
             if ($name === '' || $email === '') {
                 $errors[] = ['row' => $row, 'message' => 'Nama dan email wajib diisi.'];
+
                 continue;
             }
 
             if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $errors[] = ['row' => $row, 'message' => "Email '{$email}' tidak valid."];
+
                 continue;
             }
 
-            if (! in_array($role, ['admin', 'operator'])) {
-                $errors[] = ['row' => $row, 'message' => "Role '{$role}' tidak dikenal. Gunakan: admin, atau operator."];
+            if (! in_array($role, ['admin', 'owner'])) {
+                $errors[] = ['row' => $row, 'message' => "Role '{$role}' tidak dikenal. Gunakan: admin atau owner."];
+
                 continue;
             }
 
             if (isset($seenEmails[$email]) || User::where('email', $email)->exists()) {
                 $errors[] = ['row' => $row, 'message' => "Email '{$email}' sudah ada (duplikat)."];
+
                 continue;
             }
             $seenEmails[$email] = true;
 
             if ($password !== '' && strlen($password) < 8) {
                 $errors[] = ['row' => $row, 'message' => 'Password minimal 8 karakter.'];
+
                 continue;
             }
 
@@ -161,12 +170,13 @@ class UserController extends Controller
             return response()->json(['ok' => false, 'errors' => $errors], 422);
         }
 
-        $limitService = app(\App\Services\PlanLimitService::class);
+        $limitService = app(PlanLimitService::class);
         $tenant = Tenant::find($validated['tenant_id']);
         if ($tenant !== null) {
             $usage = $limitService->userUsage($tenant);
             if ($usage['max'] !== null && count($valid) > $usage['remaining']) {
                 $errors[] = ['row' => 0, 'message' => 'Limit pengguna paket tercapai (maks '.$usage['max'].', tersisa '.$usage['remaining'].'). Anda mencoba menambah '.count($valid).' user.'];
+
                 return response()->json(['ok' => false, 'errors' => $errors], 422);
             }
         }
@@ -214,7 +224,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'role' => ['required', 'in:admin,operator'],
+            'role' => ['required', 'in:admin,owner'],
             'is_active' => ['boolean'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
@@ -311,7 +321,7 @@ class UserController extends Controller
      * tenant. Role lain tidak butuh memilih tenant — otomatis mengikuti
      * tenant mereka sendiri.
      */
-    private function tenantOptions(): ?\Illuminate\Support\Collection
+    private function tenantOptions(): ?Collection
     {
         if (! auth()->user()?->isSuperAdmin()) {
             return null;
@@ -348,14 +358,17 @@ class UserController extends Controller
                 if (! $activate) {
                     if ($user->id === $request->user()->id) {
                         $skipped++;
+
                         continue;
                     }
                     if (! $request->user()->canManage($user)) {
                         $skipped++;
+
                         continue;
                     }
                     if ($user->role === 'admin' && $user->is_active && $this->activeAdminCount($user) === 0) {
                         $skipped++;
+
                         continue;
                     }
                 }
@@ -399,14 +412,17 @@ class UserController extends Controller
             foreach ($users as $user) {
                 if ($user->id === $request->user()->id) {
                     $skipped++;
+
                     continue;
                 }
                 if (! $request->user()->canManage($user)) {
                     $skipped++;
+
                     continue;
                 }
                 if ($user->role === 'admin' && $user->is_active && $this->activeAdminCount($user) === 0) {
                     $skipped++;
+
                     continue;
                 }
 

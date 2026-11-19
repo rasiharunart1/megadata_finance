@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Tenant;
 use App\Models\User;
 use App\Services\TenantOnboardingService;
 use Illuminate\Http\UploadedFile;
@@ -19,7 +18,7 @@ beforeEach(function () {
     ]);
 
     $this->admin = User::where('email', 'admin@brand.test')->first();
-    $this->operator = User::factory()->forTenant($this->tenant->id)->operator()->create();
+    $this->operator = User::factory()->forTenant($this->tenant->id)->owner()->create();
     $this->superAdmin = User::factory()->superAdmin()->create();
 });
 

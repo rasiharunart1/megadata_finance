@@ -38,7 +38,7 @@ test('super admin can create a user', function () {
         'email' => 'budi@megadata.local',
         'password' => 'password123',
         'password_confirmation' => 'password123',
-        'role' => 'operator',
+        'role' => 'owner',
         'is_active' => true,
         'tenant_id' => $tenant->id,
     ]);
@@ -46,7 +46,7 @@ test('super admin can create a user', function () {
     $response->assertRedirect(route('users.index', absolute: false));
     $this->assertDatabaseHas('users', [
         'email' => 'budi@megadata.local',
-        'role' => 'operator',
+        'role' => 'owner',
         'tenant_id' => $tenant->id,
     ]);
     $this->assertTrue(Hash::check('password123', User::where('email', 'budi@megadata.local')->first()->password));
@@ -92,7 +92,7 @@ test('invalid role is rejected', function () {
         'email' => 'hacker@megadata.local',
         'password' => 'password123',
         'password_confirmation' => 'password123',
-        'role' => 'owner',
+        'role' => 'manager',
         'is_active' => true,
         'tenant_id' => $tenant->id,
     ]);
