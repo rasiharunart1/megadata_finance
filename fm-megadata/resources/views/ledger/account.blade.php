@@ -8,7 +8,7 @@
                 <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Buku Besar</h1>
                 <p class="text-sm text-slate-500 mt-0.5">
                     <span class="font-mono font-semibold text-brand-700">{{ $account->code }}</span> — {{ $account->name }}
-                    &middot; {{ $months[$month] }} {{ $year }}
+                    &middot; {{ $allTransactions ? 'Semua transaksi s.d. '.$months[$month].' '.$year : $months[$month].' '.$year }}
                 </p>
             </div>
             <a href="{{ route('accounts.index') }}" class="btn-secondary text-xs">Kembali ke CoA</a>
@@ -26,6 +26,13 @@
                         @foreach ($months as $num => $name)
                             <option value="{{ $num }}" @selected($month == $num)>{{ $name }}</option>
                         @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="label" for="scope">Cakupan</label>
+                    <select id="scope" name="scope" class="input w-48">
+                        <option value="" @selected(! $allTransactions)>Periode ini saja</option>
+                        <option value="all" @selected($allTransactions)>Semua transaksi s.d. periode</option>
                     </select>
                 </div>
                 <div class="flex items-end">

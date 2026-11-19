@@ -19,6 +19,12 @@
                 <p class="text-sm text-slate-500 mt-1">
                     <span class="font-medium text-slate-700">{{ $typeLabels[$journal->type] }}</span> &middot; <span class="font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</span> &middot; Periode {{ $months[$journal->period->month] }} {{ $journal->period->year }}
                 </p>
+                <p class="text-xs text-slate-500 mt-1">
+                    Dibuat oleh <span class="font-semibold text-slate-700">{{ $journal->creator?->name ?? '-' }}</span> ({{ $journal->creator?->roleLabel() ?? '-' }})
+                    @if ($journal->editor)
+                        &middot; Terakhir diubah oleh <span class="font-semibold text-slate-700">{{ $journal->editor->name }}</span> ({{ $journal->editor->roleLabel() }})
+                    @endif
+                </p>
             </div>
             <div class="flex items-center gap-2">
                 @if ($journal->status === 'draft')

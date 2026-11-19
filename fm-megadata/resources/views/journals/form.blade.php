@@ -24,17 +24,32 @@
     <div class="card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-heading font-semibold text-brand-950 text-base">Informasi Jurnal</h2>
-            <div class="text-xs text-slate-500" data-testid="journal-creator">
-                Dibuat oleh
-                <span class="font-semibold text-slate-700">{{ $editMode ? ($journal->creator?->name ?? '-') : auth()->user()->name }}</span>
-                <span class="text-slate-400">({{ $editMode ? ($journal->creator?->roleLabel() ?? '-') : auth()->user()->roleLabel() }})</span>
-                @if ($editMode)
-                    &middot; {{ $journal->created_at?->format('d/m/Y H:i') }}
-                    @if ($journal->status === 'approved')
-                        &middot; Dikonfirmasi oleh <span class="font-semibold text-slate-700">{{ $journal->approver?->name ?? '-' }}</span>
+            <div class="text-xs text-slate-500 space-y-0.5 sm:text-right" data-testid="journal-creator">
+                <div>
+                    Dibuat oleh
+                    <span class="font-semibold text-slate-700">{{ $editMode ? ($journal->creator?->name ?? '-') : auth()->user()->name }}</span>
+                    <span class="badge-adjustment">{{ $editMode ? ($journal->creator?->roleLabel() ?? '-') : auth()->user()->roleLabel() }}</span>
+                    @if ($editMode)
+                        &middot; {{ $journal->created_at?->format('d/m/Y H:i') }}
                     @endif
+                </div>
+                @if ($editMode && $journal->editor)
+                    <div>
+                        Terakhir diubah oleh
+                        <span class="font-semibold text-slate-700">{{ $journal->editor->name }}</span>
+                        <span class="badge-adjustment">{{ $journal->editor->roleLabel() }}</span>
+                        &middot; {{ $journal->updated_at?->format('d/m/Y H:i') }}
+                    </div>
                 @endif
-            </div>
+                @if ($editMode && $journal->status === 'approved')
+                    <div>
+                        Dikonfirmasi oleh
+                        <span class="font-semibold text-slate-700">{{ $journal->approver?->name ?? '-' }}</span>
+                        @if ($journal->approver)
+                            <span class="badge-adjustment">{{ $journal->approver->roleLabel() }}</span>
+                        @endif
+                    </div>
+                @endif
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
             <div>

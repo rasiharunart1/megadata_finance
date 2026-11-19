@@ -22,7 +22,6 @@ class TrialBalanceExport implements FromCollection, WithHeadings, WithMapping
         $period = Period::where('year', $this->year)->where('month', $this->month)->first();
 
         return Account::where('is_active', true)
-            ->whereNotIn('category', Account::NOMINAL_CATEGORIES)
             ->withSum(['journalLines as total_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
@@ -47,7 +46,6 @@ class TrialBalanceExport implements FromCollection, WithHeadings, WithMapping
                     'credit' => $net < 0 ? abs($net) : 0,
                 ];
             })
-            ->filter(fn ($r) => $r->debit > 0 || $r->credit > 0)
             ->values();
     }
 

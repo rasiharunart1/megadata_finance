@@ -15,6 +15,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <script src="{{ asset('js/money-input.js') }}"></script>
+        <script src="{{ asset('js/sheet-swipe.js') }}" defer></script>
 
         <!-- Anti-FOUC: pasang tema sebelum paint -->
         <script>

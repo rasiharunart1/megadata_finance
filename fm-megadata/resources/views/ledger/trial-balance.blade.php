@@ -1,14 +1,12 @@
 @php
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
-    $categoryLabels = [
-        'aset_lancar' => 'Aset Lancar', 'aset_tidak_lancar' => 'Aset Tidak Lancar', 'hutang' => 'Hutang', 'ekuitas' => 'Ekuitas',
-    ];
+    $categoryLabels = \App\Models\Account::CATEGORY_LABEL;
 @endphp
 <x-app-layout :title="'Neraca Saldo'">
     <div class="space-y-6">
         <div>
             <h1 class="text-xl font-heading font-bold text-slate-900 tracking-tight">Neraca Saldo</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Saldo kumulatif akun riil (aset, hutang, ekuitas) s.d. {{ $months[$month] }} {{ $year }}. Hanya jurnal approved.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Seluruh akun COA aktif dengan saldo kumulatif s.d. {{ $months[$month] }} {{ $year }} (jurnal approved). Klik Detail untuk melihat semua transaksi pada akun.</p>
         </div>
 
         <div class="card overflow-hidden">
@@ -34,7 +32,7 @@
             </div>
 
             <div class="sheet-scroll overflow-x-auto">
-            <table class="table-fin min-w-[640px]">
+            <table class="table-fin">
                 <thead>
                     <tr>
                         <th class="rownum">#</th>
@@ -43,20 +41,22 @@
                         <th>Kategori</th>
                         <th class="num">Debit</th>
                         <th class="num">Kredit</th>
+                        <th class="text-center">Detail</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($rows as $row)
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="rownum">{{ $loop->iteration }}</td>
-                            <td class="font-mono font-semibold text-brand-700 text-xs">{{ $row->code }}</td>
+                            <td class="font-mono font-semibold text-brand-700 text-xs"><a href="{{ route('ledger.account', ['account' => $row->id, 'year' => $year, 'month' => $month, 'scope' => 'all']) }}" class="hover:underline">{{ $row->code }}</a></td>
                             <td class="text-slate-900">{{ $row->name }}</td>
                             <td><span class="text-xs text-slate-500">{{ $categoryLabels[$row->category] ?? $row->category }}</span></td>
                             <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>
+                            <td class="text-center"><a href="{{ route('ledger.account', ['account' => $row->id, 'year' => $year, 'month' => $month, 'scope' => 'all']) }}" class="btn-secondary !px-2.5 !py-1 text-xs" title="Lihat semua transaksi akun {{ $row->code }}">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-slate-400 py-8">Belum ada saldo. Input jurnal dulu.</td></tr>
+                        <tr><td colspan="7" class="text-center text-slate-400 py-8">Belum ada akun. Buat akun di Chart of Accounts dulu.</td></tr>
                     @endforelse
                 </tbody>
                 <tfoot>
@@ -64,6 +64,7 @@
                         <td colspan="4" class="text-right text-xs uppercase tracking-wider font-bold">TOTAL</td>
                         <td class="num font-mono font-bold">{{ number_format($totalDebit, 2, ',', '.') }}</td>
                         <td class="num font-mono font-bold">{{ number_format($totalCredit, 2, ',', '.') }}</td>
+                        <td></td>
                     </tr>
                 </tfoot>
             </table>

@@ -89,15 +89,14 @@ test('trial balance shows account balances', function () {
     $response->assertSee('1.000.000,00');
 });
 
-test('trial balance excludes nominal accounts', function () {
+test('trial balance includes nominal accounts too', function () {
     createApprovedJournal($this->period, $this->cash, $this->revenue, 1000000);
 
     $response = $this->actingAs($this->user)
         ->get('/ledger/trial-balance?year=2026&month=1');
 
     $response->assertOk();
-    // Pendapatan (nominal) tidak boleh muncul
-    $response->assertDontSee('4010');
+    $response->assertSee('4010');
 });
 
 test('ledger requires authentication', function () {

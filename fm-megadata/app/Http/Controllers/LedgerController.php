@@ -112,11 +112,24 @@ class LedgerController extends Controller
         $month = (int) $request->input('month', $default->month);
 
         $period = Period::where('year', $year)->where('month', $month)->first();
+        $allTransactions = $request->input('scope') === 'all';
 
         $lines = collect();
         $openingBalance = 0.0;
 
-        if ($period) {
+        if ($allTransactions) {
+            $nextMonth = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->addMonth()->format('Y-m-d');
+            $lines = JournalLine::query()
+                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+                ->where('journal_lines.account_id', $account->id)
+                ->where('journals.status', 'approved')
+                ->where('journals.transaction_date', '<', $nextMonth)
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))
+                ->orderBy('journals.transaction_date')
+                ->orderBy('journals.id')
+                ->select('journal_lines.*', 'journals.id as journal_id', 'journals.journal_no', 'journals.transaction_date', 'journals.description as journal_description')
+                ->get();
+        } elseif ($period) {
             // Saldo awal = semua jurnal approved sebelum periode ini (akun D/K),
             // dikecualikan dari buku historis terarsip (double-count guard).
             $openingQuery = JournalLine::query()
@@ -171,11 +184,12 @@ class LedgerController extends Controller
             'month' => $month,
             'periods' => $periods,
             'periodExists' => (bool) $period,
+            'allTransactions' => $allTransactions,
         ]);
     }
 
     /**
-     * Neraca saldo: semua akun dengan saldo kumulatif s.d. periode tertentu.
+     * Neraca saldo: seluruh akun COA aktif dengan saldo kumulatif s.d. periode tertentu.
      */
     public function trialBalance(Request $request): View
     {
@@ -187,7 +201,6 @@ class LedgerController extends Controller
         $period = Period::where('year', $year)->where('month', $month)->first();
 
         $accounts = Account::where('is_active', true)
-            ->whereNotIn('category', Account::NOMINAL_CATEGORIES)
             ->withSum(['journalLines as total_debit' => fn ($q) => $q
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journals.status', 'approved')
@@ -210,10 +223,12 @@ class LedgerController extends Controller
                 'code' => $account->code,
                 'name' => $account->name,
                 'category' => $account->category,
+                'id' => $account->id,
+                'normal_balance' => $account->normal_balance,
                 'debit' => $net > 0 ? abs($net) : 0,
                 'credit' => $net < 0 ? abs($net) : 0,
             ];
-        })->filter(fn ($r) => $r->debit > 0 || $r->credit > 0);
+        })->values();
 
         $totalDebit = $rows->sum('debit');
         $totalCredit = $rows->sum('credit');

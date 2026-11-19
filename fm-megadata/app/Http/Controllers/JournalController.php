@@ -166,7 +166,7 @@ class JournalController extends Controller
 
     public function show(Journal $journal): View
     {
-        $journal->load(['lines.account', 'period', 'creator', 'approver', 'reversedJournal', 'reversals']);
+        $journal->load(['lines.account', 'period', 'creator', 'editor', 'approver', 'reversedJournal', 'reversals']);
 
         return view('journals.show', compact('journal'));
     }
@@ -216,6 +216,7 @@ class JournalController extends Controller
             return redirect()->back()->withErrors($e->errors())->withInput();
         }
 
+        $journal->update(['updated_by' => $request->user()->id]);
         $journal->refresh();
         $properties = ['journal_no' => $journal->journal_no, 'total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count()];
         if ($wasApproved) {
