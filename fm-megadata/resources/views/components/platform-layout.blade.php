@@ -31,7 +31,7 @@
 
             <!-- Sidebar platform -->
             <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-                   class="fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-[#E8EEF5] dark:border-white/10 flex flex-col transition-transform duration-200 shrink-0">
+                   class="fixed inset-y-0 left-0 z-40 w-60 bg-card border-r border-[#E8EEF5] dark:border-white/10 flex flex-col transition-transform duration-200 shrink-0">
                 <div class="h-16 flex items-center gap-3 px-4 shrink-0">
                     <img src="{{ asset('images/logo.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none dark:hidden" draggable="false">
                     <img src="{{ asset('images/logo-light.png') }}" alt="MEGADATA" class="h-11 w-11 object-contain select-none hidden dark:block" draggable="false">
@@ -42,24 +42,13 @@
                 </div>
                 <div class="mx-4 mb-2 soft-divider shrink-0"></div>
 
-                <nav class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-0.5">
-                    <div class="pt-1 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Platform</div>
-                    <a href="{{ route('platform.dashboard') }}" class="nav-item {{ request()->routeIs('platform.dashboard') ? 'active' : '' }}">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></svg>
-                        Dashboard Platform
-                    </a>
-                    <a href="{{ route('platform.tenants.index') }}" class="nav-item {{ request()->routeIs('platform.tenants.*') ? 'active' : '' }}">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        Perusahaan
-                    </a>
-                    <a href="{{ route('platform.plans.index') }}" class="nav-item {{ request()->routeIs('platform.plans.*') ? 'active' : '' }}">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                        Paket Langganan
-                    </a>
-                    <a href="{{ route('platform.activity-logs.index') }}" class="nav-item {{ request()->routeIs('platform.activity-logs.*') ? 'active' : '' }}">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                        Log Aktivitas
-                    </a>
+                <nav class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1" aria-label="Menu platform">
+                    <x-nav-group title="Platform" key="platform" :active="request()->routeIs('platform.*')" :default="true">
+                        <a href="{{ route('platform.dashboard') }}" class="nav-sub {{ request()->routeIs('platform.dashboard') ? 'active' : '' }}">Dashboard Platform</a>
+                        <a href="{{ route('platform.tenants.index') }}" class="nav-sub {{ request()->routeIs('platform.tenants.*') ? 'active' : '' }}">Perusahaan</a>
+                        <a href="{{ route('platform.plans.index') }}" class="nav-sub {{ request()->routeIs('platform.plans.*') ? 'active' : '' }}">Paket Langganan</a>
+                        <a href="{{ route('platform.activity-logs.index') }}" class="nav-sub {{ request()->routeIs('platform.activity-logs.*') ? 'active' : '' }}">Log Aktivitas</a>
+                    </x-nav-group>
 
                     @if (session('tenant_context_id'))
                     <div class="pt-4 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#8B99AC]">Konteks Aktif</div>
@@ -85,7 +74,7 @@
                 </div>
             </aside>
 
-            <div class="flex-1 flex flex-col min-w-0 transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'">
+            <div class="flex-1 flex flex-col min-w-0 transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-60' : 'lg:ml-0'">
                 <header class="sticky top-0 z-20">
                     <div class="topbar px-4 sm:px-6 gap-3">
                         <button @click="sidebarOpen = !sidebarOpen" class="icon-btn" aria-label="Sembunyikan/tampilkan menu" :title="sidebarOpen ? 'Sembunyikan menu' : 'Tampilkan menu'">

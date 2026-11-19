@@ -1,0 +1,60 @@
+<?php
+
+use App\Models\User;
+
+test('sidebar groups the menu into collapsible dropdowns', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('class="nav-group"', false)
+        ->assertSee('nav-group-btn', false)
+        ->assertSee('aria-controls="nav-transaksi"', false)
+        ->assertSee('aria-controls="nav-laporan"', false)
+        ->assertSee('aria-controls="nav-master"', false)
+        ->assertSee('aria-controls="nav-administrasi"', false)
+        ->assertSee('Chart of Accounts')
+        ->assertSee('Pejabat TTD');
+});
+
+test('owner does not get the administration group', function () {
+    $owner = User::factory()->owner()->create();
+
+    $this->actingAs($owner)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('aria-controls="nav-laporan"', false)
+        ->assertDontSee('aria-controls="nav-administrasi"', false)
+        ->assertDontSee('Pejabat TTD');
+});
+
+test('super admin sees the platform group and company admin does not', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    foreach (['/platform', '/platform/tenants'] as $path) {
+        $this->actingAs($superAdmin)->get($path)
+            ->assertOk()
+            ->assertSee('aria-controls="nav-platform"', false)
+            ->assertSee('Paket Langganan');
+    }
+
+    $this->actingAs(User::factory()->admin()->create())->get('/dashboard')
+        ->assertOk()
+        ->assertDontSee('aria-controls="nav-platform"', false);
+});
+
+test('the group that contains the current page is forced open', function () {
+    $admin = User::factory()->admin()->create();
+
+    // Halaman Chart of Accounts berada di grup Master Data: status awal langsung true.
+    $html = $this->actingAs($admin)->get('/accounts')->assertOk()->getContent();
+
+    expect($html)->toMatch('/aria-controls="nav-master"/')
+        ->and($html)->toContain('if (true) { return true; }');
+});
+
+test('sidebar no longer shows removed features', function () {
+    $this->actingAs(User::factory()->admin()->create())->get('/dashboard')
+        ->assertOk()
+        ->assertDontSee('Rekonsiliasi')
+        ->assertDontSee('Vendor');
+});

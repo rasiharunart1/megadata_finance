@@ -36,7 +36,7 @@
 
             @include('layouts.sidebar')
 
-            <div class="flex-1 flex flex-col min-w-0 transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'">
+            <div class="flex-1 flex flex-col min-w-0 transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-60' : 'lg:ml-0'">
                 <!-- Topbar: bar flat full-width -->
                 <header class="sticky top-0 z-20">
                     <div class="topbar px-4 sm:px-6 gap-3">
