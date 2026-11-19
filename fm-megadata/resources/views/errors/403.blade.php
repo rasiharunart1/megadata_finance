@@ -21,6 +21,5 @@ Anda tidak memiliki hak wewenang atau izin untuk mengakses halaman, aksi, atau d
 @endsection
 
 @section('hint')
-Hirarki wewenang sistem: <strong>Super Admin SaaS</strong> &gt; <strong>Admin Perusahaan</strong> &gt; <strong>Owner</strong>.<br>
-Jika Anda Owner (akses hanya lihat) dan membutuhkan otorisasi approval/pengaturan, silakan ajukan ke <strong>Admin Perusahaan</strong> Anda.
+Jika Anda memerlukan akses atau persetujuan untuk tindakan ini, silakan hubungi administrator perusahaan Anda.
 @endsection
