@@ -1,79 +1,156 @@
 <x-platform-layout>
-    <div class="max-w-2xl mx-auto space-y-4">
-        <div>
-            <h2 class="text-lg font-semibold text-brand-950">Perusahaan Baru</h2>
-            <p class="text-[13px] text-[#6B7A90]">Onboarding otomatis: super admin, CoA, PPN, template jurnal, dan periode berjalan akan dibuat.</p>
+    <div class="max-w-3xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-semibold text-brand-950">Perusahaan Baru</h2>
+                <p class="text-[13px] text-[#6B7A90]">Setelah disimpan, sistem otomatis membuat akun admin, akun Laba Ditahan, tarif PPN, dan periode berjalan.</p>
+            </div>
+            <a href="{{ route('platform.tenants.index') }}" class="btn-secondary !py-2 !px-4 text-[13px]">Kembali</a>
         </div>
 
-        <form method="POST" action="{{ route('platform.tenants.store') }}" enctype="multipart/form-data" class="card p-5 space-y-4">
-            @csrf
-            <div>
-                <label for="name" class="form-label">Nama Perusahaan</label>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" class="form-input @error('name') input-error @enderror" required autofocus>
-                @error('name')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
+        @if ($errors->any())
+            <div class="flash-error px-4 py-2.5 text-[13px] font-medium">Periksa kembali isian yang bertanda merah.</div>
+        @endif
 
-            <div>
-                        <label for="company_name" class="form-label">Nama Perusahaan (opsional)</label>
-                        <input id="company_name" name="company_name" type="text" value="{{ old('company_name') }}" class="form-input @error('company_name') input-error @enderror" placeholder="Nama brand yang tampil di UI perusahaan">
+        <form method="POST" action="{{ route('platform.tenants.store') }}" enctype="multipart/form-data" class="space-y-5">
+            @csrf
+
+            {{-- 1. Identitas --}}
+            <section class="card p-5 sm:p-6 space-y-4">
+                <header>
+                    <h3 class="text-[15px] font-semibold text-brand-950">1. Identitas Perusahaan</h3>
+                    <p class="text-xs text-slate-500">Nama brand tampil di sidebar dan laporan perusahaan.</p>
+                </header>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="name" class="label">Nama Perusahaan <span class="text-rose-500">*</span></label>
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" class="input @error('name') input-error @enderror" required autofocus placeholder="PT Maju Bersama">
+                        @error('name')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="company_name" class="label">Nama Brand <span class="text-slate-400 font-normal normal-case">(opsional)</span></label>
+                        <input id="company_name" name="company_name" type="text" value="{{ old('company_name') }}" class="input @error('company_name') input-error @enderror" placeholder="Kosong = memakai nama perusahaan">
                         @error('company_name')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
-
-                    @include('partials.company-location-fields', ['company' => null, 'variant' => 'platform'])
-
                     <div>
-                        <label for="logo" class="form-label">Logo Perusahaan (opsional)</label>
-                        <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="form-input @error('logo') input-error @enderror">
-                        <p class="text-[12px] text-[#6B7A90] mt-1">JPG/PNG/WebP/SVG, maks 2 MB.</p>
+                        <label for="slug" class="label">Slug</label>
+                        <input id="slug" name="slug" type="text" value="{{ old('slug') }}" class="input font-mono @error('slug') input-error @enderror" placeholder="otomatis dari nama">
+                        @error('slug')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="logo" class="label">Logo <span class="text-slate-400 font-normal normal-case">(JPG/PNG/WebP/SVG, maks 2 MB)</span></label>
+                        <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="input !py-1.5 @error('logo') input-error @enderror">
                         @error('logo')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
-
                     <div>
-                        <label for="slug" class="form-label">Slug</label>
-                <input id="slug" name="slug" type="text" value="{{ old('slug') }}" class="form-input @error('slug') input-error @enderror" placeholder="otomatis dari nama" >
-                @error('slug')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
+                        <label for="contact_email" class="label">Email Kontak</label>
+                        <input id="contact_email" name="contact_email" type="email" value="{{ old('contact_email') }}" class="input @error('contact_email') input-error @enderror" placeholder="info@perusahaan.co.id">
+                        @error('contact_email')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="contact_phone" class="label">Telepon</label>
+                        <input id="contact_phone" name="contact_phone" type="text" inputmode="tel" value="{{ old('contact_phone') }}" class="input @error('contact_phone') input-error @enderror" placeholder="0812xxxxxxx">
+                        @error('contact_phone')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+            </section>
 
-            <div>
-                <label for="plan_id" class="form-label">Paket</label>
-                <select id="plan_id" name="plan_id" class="form-input @error('plan_id') input-error @enderror" required>
+            {{-- 2. Lokasi --}}
+            <section class="card p-5 sm:p-6 space-y-4">
+                <header>
+                    <h3 class="text-[15px] font-semibold text-brand-950">2. Alamat &amp; Lokasi</h3>
+                    <p class="text-xs text-slate-500">Cari alamat atau tandai titik di peta; kolom alamat terisi otomatis dan masih bisa diubah.</p>
+                </header>
+                @include('partials.company-location-fields', ['company' => null])
+            </section>
+
+            {{-- 3. Paket --}}
+            <section class="card p-5 sm:p-6 space-y-4">
+                <header>
+                    <h3 class="text-[15px] font-semibold text-brand-950">3. Paket Langganan</h3>
+                    <p class="text-xs text-slate-500">Batas pengguna dan jurnal per bulan diberlakukan otomatis sesuai paket.</p>
+                </header>
+
+                @php $selectedPlan = old('plan_id', $plans->firstWhere('slug', 'trial')?->id ?? $plans->first()?->id); @endphp
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     @foreach ($plans as $plan)
-                    <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>{{ $plan->name }}</option>
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="plan_id" value="{{ $plan->id }}" class="peer sr-only" @checked($selectedPlan == $plan->id) required>
+                            <div class="h-full rounded-xl border p-3.5 transition peer-checked:border-brand-500 peer-checked:ring-2 peer-checked:ring-brand-400/40 peer-focus-visible:ring-2 hover:border-brand-300" style="border-color: var(--input-border);">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <span class="font-semibold text-brand-950">{{ $plan->name }}</span>
+                                    <span class="font-mono text-[13px] text-brand-700">{{ $plan->price_monthly > 0 ? 'Rp '.number_format($plan->price_monthly, 0, ',', '.') : 'Gratis' }}</span>
+                                </div>
+                                <ul class="mt-2 space-y-0.5 text-xs text-slate-500">
+                                    <li>{{ $plan->max_users ? $plan->max_users.' pengguna' : 'Pengguna tak terbatas' }}</li>
+                                    <li>{{ $plan->max_journals_per_month ? number_format($plan->max_journals_per_month, 0, ',', '.').' jurnal/bulan' : 'Jurnal tak terbatas' }}</li>
+                                </ul>
+                                @if ($plan->description)
+                                    <p class="mt-2 text-[11px] text-slate-400">{{ $plan->description }}</p>
+                                @endif
+                            </div>
+                        </label>
                     @endforeach
-                </select>
+                </div>
                 @error('plan_id')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
 
-            <div>
-                <label for="trial_days" class="form-label">Masa Trial (hari, opsional)</label>
-                <input id="trial_days" name="trial_days" type="number" min="0" max="90" value="{{ old('trial_days', 14) }}" class="form-input @error('trial_days') input-error @enderror">
-                @error('trial_days')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
+                <div class="max-w-xs">
+                    <label for="trial_days" class="label">Masa Trial <span class="text-slate-400 font-normal normal-case">(hari, 0 = tanpa trial)</span></label>
+                    <input id="trial_days" name="trial_days" type="number" min="0" max="365" value="{{ old('trial_days', 14) }}" class="input font-mono @error('trial_days') input-error @enderror">
+                    @error('trial_days')<p class="form-error">{{ $message }}</p>@enderror
+                </div>
+            </section>
 
-            <div class="soft-divider"></div>
+            {{-- 4. Admin --}}
+            <section class="card p-5 sm:p-6 space-y-4">
+                <header>
+                    <h3 class="text-[15px] font-semibold text-brand-950">4. Akun Admin Perusahaan</h3>
+                    <p class="text-xs text-slate-500">Admin pertama yang memegang input data dan approval. Owner bisa ditambahkan kemudian.</p>
+                </header>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="admin_name" class="label">Nama Admin <span class="text-rose-500">*</span></label>
+                        <input id="admin_name" name="admin_name" type="text" value="{{ old('admin_name') }}" class="input @error('admin_name') input-error @enderror" required>
+                        @error('admin_name')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="admin_email" class="label">Email Admin <span class="text-rose-500">*</span></label>
+                        <input id="admin_email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="input @error('admin_email') input-error @enderror" required>
+                        @error('admin_email')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="admin_password" class="label">Password Awal <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal normal-case">(min. 8 karakter)</span></label>
+                        <div class="flex gap-2">
+                            <input id="admin_password" name="admin_password" type="text" value="{{ old('admin_password') }}" class="input font-mono @error('admin_password') input-error @enderror" autocomplete="new-password" required minlength="8">
+                            <button type="button" id="generate-password" class="btn-secondary shrink-0">Buat acak</button>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-400">Catat dan bagikan ke admin melalui jalur aman; password ini tidak ditampilkan lagi setelah disimpan.</p>
+                        @error('admin_password')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+            </section>
 
-            <div>
-                <label for="admin_name" class="form-label">Nama Super Admin</label>
-                <input id="admin_name" name="admin_name" type="text" value="{{ old('admin_name') }}" class="form-input @error('admin_name') input-error @enderror" required>
-                @error('admin_name')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
+            {{-- 5. Catatan --}}
+            <section class="card p-5 sm:p-6 space-y-3">
+                <h3 class="text-[15px] font-semibold text-brand-950">5. Catatan Internal <span class="text-slate-400 font-normal text-xs">(opsional, hanya terlihat super admin)</span></h3>
+                <textarea id="notes" name="notes" rows="2" class="input @error('notes') input-error @enderror" placeholder="Mis. sumber lead, kesepakatan harga, PIC">{{ old('notes') }}</textarea>
+                @error('notes')<p class="form-error">{{ $message }}</p>@enderror
+            </section>
 
-            <div>
-                <label for="admin_email" class="form-label">Email Super Admin</label>
-                <input id="admin_email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="form-input @error('admin_email') input-error @enderror" required>
-                @error('admin_email')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <label for="admin_password" class="form-label">Password Super Admin</label>
-                <input id="admin_password" name="admin_password" type="text" value="{{ old('admin_password') }}" class="form-input font-mono @error('admin_password') input-error @enderror" placeholder="kosongkan = acak 16 karakter" autocomplete="new-password">
-                @error('admin_password')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-2">
+            <div class="flex items-center justify-end gap-2">
                 <a href="{{ route('platform.tenants.index') }}" class="btn-secondary !py-2 !px-4 text-[13px]">Batal</a>
-                <button type="submit" class="btn-primary !py-2 !px-4 text-[13px]">Buat Perusahaan</button>
+                <button type="submit" class="btn-primary !py-2 !px-5 text-[13px]">Buat Perusahaan</button>
             </div>
         </form>
     </div>
+
+    <script>
+        document.getElementById('generate-password')?.addEventListener('click', function () {
+            var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+            var bytes = new Uint32Array(16);
+            crypto.getRandomValues(bytes);
+            document.getElementById('admin_password').value = Array.from(bytes, function (b) { return chars[b % chars.length]; }).join('');
+        });
+    </script>
 </x-platform-layout>

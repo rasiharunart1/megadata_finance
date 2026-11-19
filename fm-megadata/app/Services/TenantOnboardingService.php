@@ -29,6 +29,8 @@ class TenantOnboardingService
                 'company_name' => $data['company_name'] ?? null,
                 'address' => $data['address'] ?? null,
                 'city' => $data['city'] ?? null,
+                'province' => $data['province'] ?? null,
+                'postal_code' => $data['postal_code'] ?? null,
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
                 'slug' => $data['slug'] ?? Str::slug($data['name']).'-'.Str::lower(Str::random(4)),

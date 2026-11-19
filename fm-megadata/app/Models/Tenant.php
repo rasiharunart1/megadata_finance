@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class Tenant extends Model
 {
     protected $fillable = [
-        'name', 'company_name', 'address', 'city', 'latitude', 'longitude', 'logo', 'slug', 'plan_id', 'is_active', 'trial_ends_at',
+        'name', 'company_name', 'address', 'city', 'province', 'postal_code', 'latitude', 'longitude', 'logo', 'slug', 'plan_id', 'is_active', 'trial_ends_at',
         'contact_email', 'contact_phone', 'notes',
     ];
 

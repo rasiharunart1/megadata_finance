@@ -93,3 +93,86 @@ test('platform pages use the company wording instead of tenant', function () {
         ->assertSee('Daftar Perusahaan')
         ->assertDontSee('Daftar Tenant');
 });
+
+test('create company form shows the map picker, split address fields and plan cards', function () {
+    $this->actingAs($this->master)->get('/platform/tenants/create')
+        ->assertOk()
+        ->assertSee('data-location-picker', false)
+        ->assertSee('data-lp-map', false)
+        ->assertSee('js/location-picker.js', false)
+        ->assertSee('leaflet@1.9.4', false)
+        ->assertSee('name="province"', false)
+        ->assertSee('name="postal_code"', false)
+        ->assertSee('Cari lokasi di peta')
+        ->assertSee('Paket Langganan')
+        ->assertSee('Buat acak');
+});
+
+test('super admin saves province and postal code when creating and editing a company', function () {
+    $this->actingAs($this->master)->post('/platform/tenants', [
+        'name' => 'Perusahaan Peta',
+        'address' => 'Jl. Jenderal Sudirman 1',
+        'city' => 'Banyumas',
+        'province' => 'Jawa Tengah',
+        'postal_code' => '53111',
+        'latitude' => '-7.4243',
+        'longitude' => '109.2394',
+        'admin_name' => 'Admin Peta',
+        'admin_email' => 'admin@peta.test',
+        'admin_password' => 'Password#123',
+    ])->assertRedirect();
+
+    $company = Tenant::where('name', 'Perusahaan Peta')->firstOrFail();
+    expect($company->province)->toBe('Jawa Tengah')
+        ->and($company->postal_code)->toBe('53111');
+
+    $this->actingAs($this->master)->put("/platform/tenants/{$company->id}", [
+        'name' => 'Perusahaan Peta',
+        'company_name' => 'Peta Digital',
+        'province' => 'Jawa Barat',
+        'postal_code' => '40111',
+        'city' => 'Bandung',
+        'latitude' => '-6.9147',
+        'longitude' => '107.6098',
+    ])->assertRedirect(route('platform.tenants.show', $company));
+
+    $company->refresh();
+    expect($company->company_name)->toBe('Peta Digital')
+        ->and($company->province)->toBe('Jawa Barat')
+        ->and($company->postal_code)->toBe('40111')
+        ->and($company->city)->toBe('Bandung');
+});
+
+test('edit company form is prefilled with the saved location', function () {
+    $this->tenant->update(['address' => 'Jl. Contoh 9', 'city' => 'Solo', 'province' => 'Jawa Tengah', 'postal_code' => '57111', 'latitude' => -7.5561, 'longitude' => 110.8316]);
+
+    $this->actingAs($this->master)->get("/platform/tenants/{$this->tenant->id}/edit")
+        ->assertOk()
+        ->assertSee('Jl. Contoh 9')
+        ->assertSee('value="Solo"', false)
+        ->assertSee('value="57111"', false)
+        ->assertSee('value="-7.5561"', false)
+        ->assertSee('Zona Berbahaya');
+});
+
+test('invalid postal code is rejected', function () {
+    $this->actingAs($this->admin)->put('/settings/branding', ['postal_code' => '<script>'])
+        ->assertSessionHasErrors('postal_code');
+});
+
+test('company profile page also offers the map picker', function () {
+    $this->actingAs($this->admin)->get('/settings/branding')
+        ->assertOk()
+        ->assertSee('data-lp-map', false)
+        ->assertSee('name="province"', false);
+});
+
+test('platform form classes are styled', function () {
+    $css = collect(glob(public_path('build/assets/*.css')))->map(fn ($f) => file_get_contents($f))->implode('');
+
+    if ($css === '') {
+        $this->markTestSkipped('Asset belum di-build.');
+    }
+
+    expect($css)->toContain('.form-input')->and($css)->toContain('.form-label')->and($css)->toContain('.form-error');
+});

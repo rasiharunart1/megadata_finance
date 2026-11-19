@@ -35,7 +35,7 @@ class PlatformDashboardController extends Controller
             'id' => $t->id,
             'name' => $t->brandName() !== 'MEGADATA' ? $t->brandName() : $t->name,
             'address' => $t->address,
-            'city' => $t->city,
+            'city' => collect([$t->city, $t->province])->filter()->implode(', ') ?: null,
             'latitude' => $t->latitude,
             'longitude' => $t->longitude,
             'is_active' => (bool) $t->is_active,
