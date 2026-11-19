@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TwoFactorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +22,7 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
+            'otp' => ['nullable', 'string', 'max:30'],
         ]);
 
         $user = User::where('email', $validated['email'])->first();
@@ -35,6 +37,23 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'email' => 'Akun tidak aktif. Hubungi admin.',
             ]);
+        }
+
+        if ($user->requiresTwoFactor() && ! $user->hasTwoFactorEnabled()) {
+            throw ValidationException::withMessages([
+                'otp' => 'Role Anda wajib 2FA. Aktifkan 2FA di aplikasi web terlebih dahulu.',
+            ]);
+        }
+
+        if ($user->hasTwoFactorEnabled()) {
+            $otp = $validated['otp'] ?? '';
+            $service = app(TwoFactorService::class);
+
+            if ($otp === '' || ! $service->verifyAny($user, $otp, $otp)) {
+                throw ValidationException::withMessages([
+                    'otp' => 'Kode 2FA diperlukan atau tidak valid.',
+                ]);
+            }
         }
 
         $token = $user->createToken($validated['device_name'] ?? 'mobile-app');

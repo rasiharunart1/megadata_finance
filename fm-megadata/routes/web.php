@@ -22,6 +22,7 @@ use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\TaxRateController;
 use App\Http\Controllers\TenantBrandingController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorksheetController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,14 @@ Route::get('/dashboard/data', [DashboardController::class, 'data'])
 
 Route::get('/docs', [DocsController::class, 'index'])
     ->middleware(['auth'])->name('docs.index');
+
+Route::middleware('auth')->prefix('two-factor')->name('two-factor.')->group(function () {
+    Route::get('/', [TwoFactorController::class, 'show'])->name('show');
+    Route::post('/start', [TwoFactorController::class, 'start'])->name('start');
+    Route::post('/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('confirm');
+    Route::post('/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:10,1')->name('recovery');
+    Route::delete('/', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1')->name('disable');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

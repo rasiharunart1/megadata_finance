@@ -19,3 +19,5 @@ Schedule::command('logs:verify')
     ->weeklyOn(0, '03:30')
     ->withoutOverlapping()
     ->when(fn () => (bool) config('archive.enabled'));
+
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

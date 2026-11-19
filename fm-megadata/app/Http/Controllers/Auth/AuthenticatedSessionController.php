@@ -26,6 +26,23 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $user = $request->user();
+
+        // Password benar tetapi 2FA aktif: jangan biarkan login selesai sebelum kode diverifikasi.
+        if ($user->hasTwoFactorEnabled()) {
+            $remember = $request->boolean('remember');
+
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put([
+                'two_factor.login_id' => $user->id,
+                'two_factor.remember' => $remember,
+                'two_factor.started_at' => now()->timestamp,
+            ]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
 
         activity('autentikasi')

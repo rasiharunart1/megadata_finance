@@ -1,9 +1,21 @@
 <?php
 
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureTenantActive;
+use App\Http\Middleware\RequireTwoFactorSetup;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetTenantContext;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\URL;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,29 +26,31 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureRole::class,
+            'role' => EnsureRole::class,
         ]);
 
         // Tenant context + blokir tenant suspended untuk semua request web.
         // Priority: harus jalan SEBELUM SubstituteBindings agar route model
         // binding (jurnal, akun, dll.) sudah ter-scope tenant saat resolve.
         $middleware->web(append: [
-            \App\Http\Middleware\SetTenantContext::class,
-            \App\Http\Middleware\EnsureTenantActive::class,
+            SetTenantContext::class,
+            EnsureTenantActive::class,
+            RequireTwoFactorSetup::class,
         ]);
         $middleware->priority([
-            \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Session\Middleware\StartSession::class,
-            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
-            \App\Http\Middleware\SetTenantContext::class,
-            \App\Http\Middleware\EnsureTenantActive::class,
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            AuthenticatesRequests::class,
+            SetTenantContext::class,
+            EnsureTenantActive::class,
+            RequireTwoFactorSetup::class,
+            SubstituteBindings::class,
         ]);
 
         // Security headers untuk semua response (web + api)
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(SecurityHeaders::class);
 
         // Trust proxy headers (X-Forwarded-Proto, dll.) dari Cloudflare/nginx.
         // Tanpa ini Laravel menganggap request http (CF -> origin via http),
@@ -51,7 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Catatan: env() tidak boleh dipanggil sebelum konfigurasi dimuat
         // (bootstrap), jadi cek via variabel server yang aman.
         if (($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? 'local') === 'production') {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         // Rate limit global untuk API

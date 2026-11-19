@@ -1,0 +1,46 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Content-Security-Policy
+    |--------------------------------------------------------------------------
+    |
+    | CSP_MODE: 'enforce' (default), 'report-only' (hanya melaporkan pelanggaran di
+    | konsol browser, tidak memblokir), atau 'off'. Skrip inline dan eval masih
+    | diizinkan karena Alpine.js dan sebagian halaman memakainya; pembatasan utama
+    | ada pada asal sumber (script/style/font/img/connect), frame, base-uri,
+    | form-action, dan object.
+    |
+    */
+
+    'csp' => [
+        'mode' => env('CSP_MODE', 'enforce'),
+
+        // Asal eksternal yang dipakai aplikasi (Leaflet, font, peta OpenStreetMap, pencarian alamat).
+        'script_src' => ['https://unpkg.com'],
+        'style_src' => ['https://unpkg.com', 'https://fonts.bunny.net'],
+        'font_src' => ['https://fonts.bunny.net'],
+        'img_src' => ['https://unpkg.com', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
+        'connect_src' => ['https://nominatim.openstreetmap.org'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Autentikasi dua faktor (TOTP)
+    |--------------------------------------------------------------------------
+    |
+    | Role yang WAJIB mengaktifkan 2FA (dipisah koma). Pengguna role ini akan
+    | diarahkan ke halaman pengaturan 2FA sampai selesai. Kosongkan untuk
+    | menonaktifkan kewajiban (2FA tetap bisa diaktifkan sukarela oleh semua role).
+    |
+    */
+
+    'two_factor' => [
+        'required_roles' => array_values(array_filter(array_map('trim', explode(',', (string) env('TWO_FACTOR_REQUIRED_ROLES', 'super_admin,admin'))))),
+        'issuer' => env('TWO_FACTOR_ISSUER', 'MEGADATA Finance'),
+        'window' => 1,
+    ],
+
+];
