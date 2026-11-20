@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Account;
 use App\Models\Journal;
-use App\Models\JournalLine;
 use App\Models\Period;
+use App\Services\IncomeStatementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(private IncomeStatementService $incomeStatement) {}
+
     public function index(Request $request): View|RedirectResponse
     {
         if (auth()->user()->isSuperAdmin() && auth()->user()->tenant_id === null && ! session('tenant_context_id')) {
@@ -48,8 +48,8 @@ class DashboardController extends Controller
         $ytdTotals = ['revenue' => 0.0, 'expense' => 0.0];
 
         if ($currentPeriod) {
-            $monthTotals = $this->incomeTotals([$currentPeriod->id]);
-            $ytdTotals = $this->incomeTotals(Period::where('year', $currentPeriod->year)
+            $monthTotals = $this->incomeStatement->totalsForPeriods([$currentPeriod->id]);
+            $ytdTotals = $this->incomeStatement->totalsForPeriods(Period::where('year', $currentPeriod->year)
                 ->where('month', '<=', $currentPeriod->month)
                 ->pluck('id')
                 ->all());
@@ -72,26 +72,13 @@ class DashboardController extends Controller
             ->get()
             ->sortBy([['year', 'asc'], ['month', 'asc']]);
 
-        $trendRows = JournalLine::query()
-            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->whereIn('journals.period_id', $trendPeriods->pluck('id'))
-            ->where('journals.status', 'approved')
-            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES)
-            ->selectRaw("
-                journals.period_id,
-                sum(case when accounts.category in ('pendapatan','pendapatan_lain') then journal_lines.credit else 0 end) as revenue,
-                sum(case when accounts.category in ('biaya_produksi','biaya_operasional','beban_lain') then journal_lines.debit else 0 end) as expense
-            ")
-            ->groupBy('journals.period_id')
-            ->get()
-            ->keyBy('period_id');
+        $trendRows = $this->incomeStatement->totalsByPeriod($trendPeriods->pluck('id')->all());
 
         $monthsShort = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
         $monthly = $trendPeriods->map(fn ($p) => [
             'label' => ($monthsShort[(int) $p->month] ?? $p->month).' '.$p->year,
-            'revenue' => (float) ($trendRows[$p->id]->revenue ?? 0),
-            'expense' => (float) ($trendRows[$p->id]->expense ?? 0),
+            'revenue' => $trendRows[$p->id]['revenue'] ?? 0.0,
+            'expense' => $trendRows[$p->id]['expense'] ?? 0.0,
         ])->values()->all();
 
         // ===== Status jurnal: window tren (periode yang sama dengan chart tren) =====
@@ -106,11 +93,11 @@ class DashboardController extends Controller
         $expensePeriod = $currentPeriod;
         $topExpenses = collect();
         if ($expensePeriod) {
-            $topExpenses = $this->topExpensesFor($expensePeriod->id);
+            $topExpenses = $this->incomeStatement->topExpenses($expensePeriod->id);
         }
         if ($topExpenses->isEmpty() && $trendPeriods->isNotEmpty()) {
             $expensePeriod = $trendPeriods->last();
-            $topExpenses = $this->topExpensesFor($expensePeriod->id);
+            $topExpenses = $this->incomeStatement->topExpenses($expensePeriod->id);
         }
 
         // ===== Jurnal terbaru + antrian approval =====
@@ -192,54 +179,5 @@ class DashboardController extends Controller
             ->orderByDesc('year')->orderByDesc('month')->first()
             ?? Period::where('year', now()->year)->where('month', now()->month)->first()
             ?? Period::orderByDesc('year')->orderByDesc('month')->first();
-    }
-
-    /**
-     * Total pendapatan (kredit) dan beban (debit) jurnal approved untuk sekumpulan periode.
-     *
-     * @param  list<int>  $periodIds
-     * @return array{revenue: float, expense: float}
-     */
-    private function incomeTotals(array $periodIds): array
-    {
-        if ($periodIds === []) {
-            return ['revenue' => 0.0, 'expense' => 0.0];
-        }
-
-        $row = JournalLine::query()
-            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->whereIn('journals.period_id', $periodIds)
-            ->where('journals.status', 'approved')
-            ->selectRaw('
-                COALESCE(SUM(CASE WHEN accounts.category IN (?, ?) THEN journal_lines.credit ELSE 0 END), 0) as revenue,
-                COALESCE(SUM(CASE WHEN accounts.category IN (?, ?, ?) THEN journal_lines.debit ELSE 0 END), 0) as expense
-            ', [...Account::INCOME_CATEGORIES, ...Account::EXPENSE_CATEGORIES])
-            ->first();
-
-        return ['revenue' => (float) $row->revenue, 'expense' => (float) $row->expense];
-    }
-
-    /**
-     * Top 5 akun beban (debit) untuk satu periode — jurnal approved saja.
-     */
-    private function topExpensesFor(int $periodId): Collection
-    {
-        return JournalLine::query()
-            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.period_id', $periodId)
-            ->where('journals.status', 'approved')
-            ->whereIn('accounts.category', Account::EXPENSE_CATEGORIES)
-            ->selectRaw('accounts.code, accounts.name, sum(journal_lines.debit) as total')
-            ->groupBy('accounts.code', 'accounts.name')
-            ->orderByDesc('total')
-            ->limit(5)
-            ->get()
-            ->map(fn ($r) => [
-                'code' => $r->code,
-                'name' => $r->name,
-                'total' => (float) $r->total,
-            ]);
     }
 }

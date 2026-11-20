@@ -8,6 +8,7 @@ use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\Signatory;
 use App\Services\EquityChangeService;
+use App\Services\IncomeStatementService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -53,9 +54,8 @@ class ReportController extends Controller
         $operatingProfit = $grossProfit - $opex;
         $netProfit = $operatingProfit + $otherIncome - $otherExpense;
 
-        // Definisi NET: laba bersih kumulatif dari saldo nominal (credit - debit)
-        // s.d. akhir bulan — dipakai di neraca sebagai laba ditahan. Selisih
-        // dengan GROSS (YTD) berasal dari jurnal periode buku sebelumnya.
+        // Saldo nominal kumulatif s.d. akhir bulan (dipakai Neraca). Selisih terhadap laba YTD berasal dari
+        // laba tahun sebelumnya yang belum ditutup atau laba yang sudah dipindah lewat jurnal penutup.
         $period = Period::where('year', $year)->where('month', $month)->first();
         $netProfitCumulative = $this->netNominalBalance($year, $month, $period);
         $profitReconciliation = $netProfitCumulative - $netProfit;
@@ -67,7 +67,7 @@ class ReportController extends Controller
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
         return view('reports.income-statement', [
-            'details' => $this->incomeStatementDetails($year, $month),
+            'details' => app(IncomeStatementService::class)->ytdDetails($year, $month),
             'year' => $year, 'month' => $month,
             'revenue' => $revenue, 'cogs' => $cogs, 'opex' => $opex,
             'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense,
@@ -244,75 +244,13 @@ class ReportController extends Controller
     }
 
     /**
-     * Data laba rugi s.d. bulan tertentu (YTD, hanya jurnal approved).
-     */
-    /**
-     * Rincian per akun untuk Laba Rugi (YTD, jurnal approved, aturan periode buku yang sama
-     * dengan total). Jumlah per kategori sama persis dengan total di incomeStatementData:
-     * pendapatan memakai kredit, biaya memakai debit. Akun bernilai nol dilewati.
+     * Data laba rugi YTD neto: [pendapatan, HPP, beban operasional, pendapatan lain, beban lain].
      *
-     * @return array<string, list<array{id:int, code:string, name:string, amount:float}>>
+     * @return array{0: float, 1: float, 2: float, 3: float, 4: float}
      */
-    private function incomeStatementDetails(int $year, int $month): array
-    {
-        $nextMonth = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->addMonth()->format('Y-m-d');
-        $period = Period::where('year', $year)->where('month', $month)->first();
-        $creditCategories = ['pendapatan', 'pendapatan_lain'];
-
-        $query = JournalLine::query()
-            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.status', 'approved')
-            ->where('journals.transaction_date', '>=', "{$year}-01-01")
-            ->where('journals.transaction_date', '<', $nextMonth)
-            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
-        Journal::applyBookBoundary($query, $period);
-
-        $details = array_fill_keys(Account::NOMINAL_CATEGORIES, []);
-
-        $rows = $query
-            ->groupBy('accounts.id', 'accounts.code', 'accounts.name', 'accounts.category')
-            ->selectRaw('accounts.id, accounts.code, accounts.name, accounts.category, SUM(journal_lines.debit) as total_debit, SUM(journal_lines.credit) as total_credit')
-            ->orderBy('accounts.code')
-            ->get();
-
-        foreach ($rows as $row) {
-            $amount = (float) (in_array($row->category, $creditCategories, true) ? $row->total_credit : $row->total_debit);
-            if (abs($amount) < 0.005) {
-                continue;
-            }
-            $details[$row->category][] = ['id' => (int) $row->id, 'code' => $row->code, 'name' => $row->name, 'amount' => $amount];
-        }
-
-        return $details;
-    }
-
     private function incomeStatementData(int $year, int $month): array
     {
-        $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
-        $period = Period::where('year', $year)->where('month', $month)->first();
-
-        $sumByCategory = function (array $categories, string $column) use ($year, $nextMonth, $period) {
-            $query = JournalLine::query()
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '>=', "{$year}-01-01")
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->whereIn('accounts.category', $categories);
-            Journal::applyBookBoundary($query, $period);
-
-            return (float) $query->sum($column);
-        };
-
-        return [
-            $sumByCategory(['pendapatan'], 'credit'),                    // pendapatan usaha
-            $sumByCategory(['biaya_produksi'], 'debit'),                 // HPP / biaya produksi
-            $sumByCategory(['biaya_operasional'], 'debit'),              // beban operasional
-            $sumByCategory(['pendapatan_lain'], 'credit'),               // pendapatan lain
-            $sumByCategory(['beban_lain'], 'debit'),                     // beban lain
-        ];
+        return array_values(app(IncomeStatementService::class)->ytdTotals($year, $month));
     }
 
     /**

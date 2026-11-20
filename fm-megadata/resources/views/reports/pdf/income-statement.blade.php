@@ -51,7 +51,7 @@
 
     @if (abs($data['profitReconciliation']) > 0.005)
         <p class="note">
-            Catatan: laba bersih kumulatif sejak awal buku adalah {{ number_format($data['netProfitCumulative'], 2, ',', '.') }}. Selisih {{ number_format(abs($data['profitReconciliation']), 2, ',', '.') }} terhadap laba berjalan berasal dari jurnal periode buku sebelum tahun berjalan. Angka kumulatif dipakai di Neraca sebagai laba ditahan.
+            Catatan: laba bersih kumulatif sejak awal buku adalah {{ number_format($data['netProfitCumulative'], 2, ',', '.') }}. Selisih {{ number_format(abs($data['profitReconciliation']), 2, ',', '.') }} terhadap laba berjalan berasal dari laba/rugi tahun sebelumnya yang belum ditutup buku, atau laba yang sudah dipindahkan ke ekuitas lewat jurnal penutup. Angka kumulatif dipakai di Neraca.
         </p>
     @endif
 

@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Services\IncomeStatementService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,21 +31,7 @@ class ReportApiController extends Controller
         $pendingApprovals = 0;
 
         if ($currentPeriod) {
-            $revenue = (float) JournalLine::query()
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-                ->where('journals.period_id', $currentPeriod->id)
-                ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', Account::INCOME_CATEGORIES)
-                ->sum('journal_lines.credit');
-
-            $expense = (float) JournalLine::query()
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-                ->where('journals.period_id', $currentPeriod->id)
-                ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', Account::EXPENSE_CATEGORIES)
-                ->sum('journal_lines.debit');
+            ['revenue' => $revenue, 'expense' => $expense] = app(IncomeStatementService::class)->totalsForPeriods([$currentPeriod->id]);
 
             $pendingApprovals = Journal::where('period_id', $currentPeriod->id)
                 ->where('status', 'draft')
@@ -76,7 +63,10 @@ class ReportApiController extends Controller
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
 
-        [$revenue, $cogs, $opex, $otherIncome, $otherExpense] = $this->incomeStatementData($year, $month);
+        [
+            'revenue' => $revenue, 'cogs' => $cogs, 'opex' => $opex,
+            'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense,
+        ] = app(IncomeStatementService::class)->ytdTotals($year, $month);
 
         $grossProfit = $revenue - $cogs;
         $operatingProfit = $grossProfit - $opex;
@@ -155,37 +145,6 @@ class ReportApiController extends Controller
             'total_liabilities' => $liabilities->sum('balance'),
             'total_equity' => $equity->sum('balance'),
         ]);
-    }
-
-    /**
-     * Data laba rugi YTD (hanya jurnal approved) — sama dengan ReportController.
-     */
-    private function incomeStatementData(int $year, int $month): array
-    {
-        $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
-        $period = Period::where('year', $year)->where('month', $month)->first();
-
-        $sumByCategory = function (array $categories, string $column) use ($year, $nextMonth, $period) {
-            $query = JournalLine::query()
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '>=', "{$year}-01-01")
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->whereIn('accounts.category', $categories);
-            Journal::applyBookBoundary($query, $period);
-
-            return (float) $query->sum($column);
-        };
-
-        return [
-            $sumByCategory(['pendapatan'], 'credit'),
-            $sumByCategory(['biaya_produksi'], 'debit'),
-            $sumByCategory(['biaya_operasional'], 'debit'),
-            $sumByCategory(['pendapatan_lain'], 'credit'),
-            $sumByCategory(['beban_lain'], 'debit'),
-        ];
     }
 
     /**

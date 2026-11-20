@@ -15,4 +15,12 @@ Findings: ACC-01 (critical), ACC-02, ACC-03, CTL-01 (high), CTL-02, ACC-07, DATA
 
 Files added: `docs/finance-audit/*.md`, `tests/Feature/Audit/AccountingAuditTest.php`. No application code changed during the audit.
 
-Open blockers: none. Next recommended action: fix ACC-01 and re-enable AUD-D2.
+Open blockers: none.
+
+## Remediation
+
+| ID | Status |
+|---|---|
+| ACC-01 | Fixed: shared `IncomeStatementService` (net amounts, closing journals excluded) for web, PDF, dashboard and API; dev tenant 2025 loss now 140,882,129.75 = ledger. AUD-D2 re-enabled, AUD-D2b added. |
+
+Next: ACC-02.

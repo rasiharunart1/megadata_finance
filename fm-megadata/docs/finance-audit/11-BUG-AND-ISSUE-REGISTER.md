@@ -6,7 +6,7 @@ Severity per the audit rubric (CRITICAL: incorrect financial calculations / corr
 
 | ID | Severity | Feature | Status |
 |---|---|---|---|
-| ACC-01 | CRITICAL | P&L / dashboard / API income totals | Confirmed (AUD-D2, dev data) |
+| ACC-01 | CRITICAL | P&L / dashboard / API income totals | **Fixed** — `IncomeStatementService` (net, excludes closing journals); AUD-D2, AUD-D2b pass |
 | ACC-02 | HIGH | Account deactivation vs reports | Confirmed (AUD-B1) |
 | ACC-03 | HIGH | Journal date vs period | Confirmed (AUD-A7) |
 | CTL-01 | HIGH | Maker-checker | Confirmed (AUD-A8) — may be an intentional business decision |

@@ -132,7 +132,7 @@
             </div>
             @if (abs($profitReconciliation) > 0.005)
                 <p class="text-xs text-muted-foreground px-4 py-2.5 border-t border-border bg-surface-light/30">
-                    † Selisih {{ number_format(abs($profitReconciliation), 2, ',', '.') }} antara kedua definisi berasal dari jurnal periode buku sebelum tahun berjalan (belum termasuk YTD). Angka kumulatif dipakai di Neraca sebagai laba ditahan.
+                    † Selisih {{ number_format(abs($profitReconciliation), 2, ',', '.') }} antara laba YTD dan saldo kumulatif berasal dari laba/rugi tahun sebelumnya yang belum ditutup buku, atau laba yang sudah dipindahkan ke ekuitas lewat jurnal penutup. Angka kumulatif dipakai di Neraca.
                 </p>
             @endif
         </div>

@@ -158,8 +158,27 @@ test('AUD-D2 income statement nets contra entries (sales returns, expense refund
     expect($data['revenue'])->toBe(900.0)
         ->and($data['opex'])->toBe(350.0)
         ->and($data['netProfit'])->toBe(550.0)
-        ->and($data['netProfitCumulative'])->toBe(550.0);
-})->skip('Known defect ACC-01: revenue = SUM(credit), expense = SUM(debit); contra entries ignored (gross 1000/400, net profit 600 vs ledger 550).');
+        ->and($data['netProfitCumulative'])->toBe(550.0)
+        ->and($data['details']['pendapatan'][0]['amount'])->toBe(900.0);
+
+    $dashboard = $this->actingAs($this->admin)->getJson('/dashboard/data?year=2026&month=3')->json('kpi');
+    expect($dashboard['revenue'])->toEqual(900)
+        ->and($dashboard['expense'])->toEqual(350)
+        ->and($dashboard['profit'])->toEqual(550);
+});
+
+test('AUD-D2b closing journals do not zero out the income statement', function () {
+    ($this->post)('2026-03-01', [[$this->cash, 1000, 0], [$this->revenue, 0, 1000]]);
+    ($this->post)('2026-03-02', [[$this->expense, 400, 0], [$this->cash, 0, 400]]);
+    ($this->post)('2026-03-31', [[$this->revenue, 1000, 0], [$this->expense, 0, 400], [$this->capital, 0, 600]])
+        ->update(['type' => 'closing']);
+
+    $data = app(ReportController::class)->incomeStatement(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect($data['revenue'])->toBe(1000.0)
+        ->and($data['opex'])->toBe(400.0)
+        ->and($data['netProfit'])->toBe(600.0);
+});
 
 test('AUD-D3 net income reconciles with equity movement (statement of changes in equity)', function () {
     ($this->post)('2026-03-01', [[$this->cash, 10000, 0], [$this->capital, 0, 10000]]);
