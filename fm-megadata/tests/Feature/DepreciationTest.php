@@ -267,3 +267,55 @@ test('disposal requires a gain loss account when there is a difference and is ad
     ])->assertStatus(403);
     expect($asset->fresh()->isDisposed())->toBeFalse();
 });
+
+test('declining balance depreciation starts at double the straight line rate', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
+        'acquisition_cost' => 12000, 'useful_life_months' => 12, 'method' => 'declining_balance',
+    ]);
+
+    $journal = app(DepreciationService::class)->createMonthlyJournal($asset, $this->period, $this->admin->id);
+
+    // 12000 x 2 / 12 = 2000 (garis lurus hanya 1000)
+    expect((float) $journal->total_debit)->toBe(2000.0)
+        ->and($asset->nextMonthlyDepreciation())->toBe(1666.67);
+});
+
+test('declining balance depreciation fully depreciates to salvage within the useful life', function () {
+    $asset = createDepAsset($this->assetAccount, $this->accumAccount, $this->expenseAccount, [
+        'acquisition_cost' => 12000, 'salvage_value' => 1000, 'useful_life_months' => 12, 'method' => 'declining_balance',
+    ]);
+    $service = app(DepreciationService::class);
+
+    $month = 10;
+    $year = 2026;
+    for ($i = 0; $i < 12; $i++) {
+        $period = Period::firstOrCreate(['year' => $year, 'month' => $month], ['status' => 'open']);
+        $service->createMonthlyJournal($asset, $period, $this->admin->id);
+        $month++;
+        if ($month > 12) {
+            $month = 1;
+            $year++;
+        }
+    }
+
+    expect($asset->accumulatedDepreciation(null, ['draft', 'approved']))->toBe(11000.0)
+        ->and($asset->nextMonthlyDepreciation())->toBe(0.0)
+        ->and($asset->depreciatedMonths())->toBe(12);
+});
+
+test('asset form saves the depreciation method and defaults to straight line', function () {
+    $payload = [
+        'code' => 'AST-DB', 'name' => 'Mesin',
+        'asset_account_id' => $this->assetAccount->id,
+        'accumulated_depreciation_account_id' => $this->accumAccount->id,
+        'expense_account_id' => $this->expenseAccount->id,
+        'acquisition_cost' => 1000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 12,
+    ];
+
+    $this->actingAs($this->admin)->post('/assets', $payload + ['method' => 'declining_balance'])->assertRedirect();
+    $this->actingAs($this->admin)->post('/assets', array_merge($payload, ['code' => 'AST-SL']))->assertRedirect();
+    $this->actingAs($this->admin)->post('/assets', array_merge($payload, ['code' => 'AST-BAD', 'method' => 'x']))->assertSessionHasErrors('method');
+
+    expect(Asset::where('code', 'AST-DB')->value('method'))->toBe('declining_balance')
+        ->and(Asset::where('code', 'AST-SL')->value('method'))->toBe('straight_line');
+});

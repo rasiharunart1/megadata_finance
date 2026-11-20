@@ -500,7 +500,7 @@ class AssetController extends Controller
 
     private function validateAsset(Request $request, ?int $assetId = null): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'code' => ['required', 'string', 'max:50', 'unique:assets,code'.($assetId ? ','.$assetId : '')],
             'name' => ['required', 'string', 'max:255'],
             'asset_account_id' => ['required', 'exists:accounts,id'],
@@ -513,11 +513,16 @@ class AssetController extends Controller
             'acquisition_date' => ['required', 'date'],
             'useful_life_months' => ['required', 'integer', 'min:1', 'max:600'],
             'salvage_value' => ['nullable', 'numeric', 'min:0'],
+            'method' => ['nullable', 'in:'.implode(',', array_keys(Asset::METHODS))],
             'monthly_depreciation' => ['nullable', 'numeric', 'min:0'],
             'depreciation_start_date' => ['nullable', 'date'],
             'is_active' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        $validated['method'] ??= 'straight_line';
+
+        return $validated;
     }
 
     private function formOptions(): array

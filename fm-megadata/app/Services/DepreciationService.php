@@ -45,7 +45,7 @@ class DepreciationService
                 ]);
             }
 
-            $monthly = (float) ($asset->monthly_depreciation ?? $asset->straightLineMonthly());
+            $monthly = $asset->nextMonthlyDepreciation();
             if ($monthly <= 0) {
                 throw ValidationException::withMessages([
                     'asset' => "Penyusutan bulanan aset {$asset->code} nol. Periksa cost/salvage/umur.",

@@ -54,7 +54,7 @@
                                 <td class="num font-mono text-xs">{{ number_format($asset->acquisition_cost, 2, ',', '.') }}</td>
                                 <td class="text-center text-xs font-mono">{{ rtrim(rtrim(number_format((float) ($asset->quantity ?? 1), 2, '.', ''), '0'), '.') ?: '0' }}{{ $asset->unit ? ' ' . $asset->unit : '' }}</td>
                                 <td class="text-center font-mono text-xs">{{ $asset->useful_life_months }}</td>
-                                <td class="num font-mono text-xs">{{ number_format($asset->monthly_depreciation ?? $asset->straightLineMonthly(), 2, ',', '.') }}</td>
+                                <td class="num font-mono text-xs">{{ number_format($asset->nextMonthlyDepreciation(), 2, ',', '.') }}</td>
                                 <td class="num font-mono text-xs">{{ number_format($asset->accumulatedDepreciation(), 2, ',', '.') }}</td>
                                 <td class="num font-mono text-xs font-semibold text-foreground">{{ number_format($asset->bookValue(), 2, ',', '.') }}</td>
                                 <td class="text-center">
@@ -225,6 +225,16 @@
                             <label for="salvage_value" class="label">Nilai Residu <span class="text-muted-foreground font-normal">(opsional)</span></label>
                             <input id="salvage_value" type="text" data-money name="salvage_value" value="{{ old('salvage_value', 0) }}" class="input font-mono">
                         </div>
+                    </div>
+
+                    <div>
+                        <label for="method" class="label">Metode Penyusutan</label>
+                        <select id="method" name="method" class="input">
+                            @foreach (\App\Models\Asset::METHODS as $value => $label)
+                                <option value="{{ $value }}" @selected(old('method', 'straight_line') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-xs text-muted-foreground">Saldo menurun mengabaikan isian "Penyusutan per Bulan".</p>
                     </div>
 
                     <div>

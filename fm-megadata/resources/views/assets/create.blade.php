@@ -107,6 +107,17 @@
                 </div>
 
                 <div>
+                    <label for="method" class="label">Metode Penyusutan</label>
+                    <select id="method" name="method" class="input">
+                        @foreach (\App\Models\Asset::METHODS as $value => $label)
+                            <option value="{{ $value }}" @selected(old('method', $editMode ? $asset->method : 'straight_line') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-muted-foreground">Saldo menurun mengabaikan isian "Penyusutan per Bulan".</p>
+                    @error('method') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
                     <label for="monthly_depreciation" class="label">Penyusutan per Bulan <span class="text-muted-foreground font-normal">(opsional — default: (cost - residu) / umur)</span></label>
                     <input id="monthly_depreciation" type="text" data-money name="monthly_depreciation" value="{{ old('monthly_depreciation', $editMode ? $asset->monthly_depreciation : '') }}" class="input font-mono" placeholder="Otomatis jika kosong">
                     @error('monthly_depreciation') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror

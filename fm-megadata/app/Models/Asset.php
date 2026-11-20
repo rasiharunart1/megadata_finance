@@ -63,6 +63,54 @@ class Asset extends Model
         return round($depreciable / $months, 2);
     }
 
+    public const METHODS = [
+        'straight_line' => 'Garis Lurus',
+        'declining_balance' => 'Saldo Menurun (2x)',
+    ];
+
+    /**
+     * Penyusutan bulan berikutnya menurut metode aset.
+     *
+     * Garis lurus: nominal manual (monthly_depreciation) atau (cost - residu) / umur.
+     * Saldo menurun ganda: nilai buku (draft + approved) x 2 / umur bulan, lalu beralih ke
+     * garis lurus atas sisa bila hasilnya lebih besar, supaya nilai residu tepat tercapai.
+     * Hasil tidak pernah melebihi sisa yang boleh disusutkan.
+     */
+    public function nextMonthlyDepreciation(): float
+    {
+        if ($this->method !== 'declining_balance') {
+            return (float) ($this->monthly_depreciation ?? $this->straightLineMonthly());
+        }
+
+        $accumulated = $this->accumulatedDepreciation(null, ['draft', 'approved']);
+        $remaining = round((float) $this->acquisition_cost - (float) $this->salvage_value - $accumulated, 2);
+        if ($remaining <= 0) {
+            return 0.0;
+        }
+
+        $bookValue = (float) $this->acquisition_cost - $accumulated;
+        $months = max(1, $this->useful_life_months);
+        $remainingMonths = max(1, $months - $this->depreciatedMonths());
+
+        $decliningAmount = $bookValue * 2 / $months;
+        $straightLineAmount = $remaining / $remainingMonths;
+
+        return round(min($remaining, max($decliningAmount, $straightLineAmount)), 2);
+    }
+
+    /**
+     * Jumlah jurnal penyusutan (draft + approved) yang sudah dibuat untuk aset ini.
+     */
+    public function depreciatedMonths(): int
+    {
+        return (int) JournalLine::where('account_id', $this->accumulated_depreciation_account_id)
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->whereIn('journals.status', ['draft', 'approved'])
+            ->where('journals.type', 'depreciation')
+            ->where('journals.description', 'like', '%['.$this->code.']%')
+            ->count();
+    }
+
     /**
      * Akumulasi penyusutan s.d. tanggal tertentu (approved jurnal penyusutan).
      */
