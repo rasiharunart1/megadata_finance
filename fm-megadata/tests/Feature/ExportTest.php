@@ -1,9 +1,17 @@
 <?php
 
+use App\Exports\JournalExport;
+use App\Exports\TrialBalanceExport;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\TenantOnboardingService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Border;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
@@ -62,4 +70,67 @@ test('exports require authentication', function () {
     $this->get('/exports/trial-balance.xlsx')->assertRedirect('/login');
     $this->get('/exports/income-statement.pdf')->assertRedirect('/login');
     $this->get('/exports/balance-sheet.pdf')->assertRedirect('/login');
+});
+
+test('excel exports have grid borders, a styled frozen header and auto sized columns', function () {
+    $exports = [
+        new TrialBalanceExport(2026, 1),
+        new JournalExport,
+    ];
+
+    foreach ($exports as $export) {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, Maatwebsite\Excel\Facades\Excel::raw($export, Excel::XLSX));
+        $spreadsheet = IOFactory::load($path);
+        $sheet = $spreadsheet->getActiveSheet();
+        @unlink($path);
+
+        $last = $sheet->getHighestColumn().$sheet->getHighestRow();
+        $thin = Border::BORDER_THIN;
+
+        expect($sheet->getStyle('A1')->getBorders()->getLeft()->getBorderStyle())->toBe($thin)
+            ->and($sheet->getStyle($last)->getBorders()->getBottom()->getBorderStyle())->toBe($thin)
+            ->and($sheet->getStyle($last)->getBorders()->getRight()->getBorderStyle())->toBe($thin)
+            ->and($sheet->getStyle('A1')->getFont()->getBold())->toBeTrue()
+            ->and($sheet->getFreezePane())->toBe('A2')
+            ->and($sheet->getColumnDimension('B')->getWidth())->toBeGreaterThan(10.0);
+    }
+});
+
+test('pdf reports show the company name and city instead of the platform brand', function () {
+    app(TenantOnboardingService::class)->createTenant([
+        'name' => 'Toko Maju Jaya', 'slug' => 'toko-maju', 'city' => 'Purwokerto', 'plan_id' => null,
+        'admin_name' => 'Admin Maju', 'admin_email' => 'admin@majujaya.test', 'admin_password' => 'Password#123',
+    ]);
+    $admin = User::where('email', 'admin@majujaya.test')->first();
+
+    $captured = [];
+    $fake = Mockery::mock(Barryvdh\DomPDF\PDF::class);
+    $fake->shouldReceive('download')->andReturn(response('pdf'));
+    Pdf::shouldReceive('loadView')->twice()
+        ->withArgs(function ($view, $vars) use (&$captured) {
+            $captured[$view] = $vars['data'];
+
+            return true;
+        })->andReturn($fake);
+
+    $this->actingAs($admin)->get('/exports/balance-sheet.pdf?year=2026&month=1')->assertOk();
+    $this->actingAs($admin)->get('/exports/income-statement.pdf?year=2026&month=1')->assertOk();
+
+    foreach (['reports.pdf.balance-sheet', 'reports.pdf.income-statement'] as $view) {
+        expect($captured[$view]['companyName'])->toBe('Toko Maju Jaya')
+            ->and($captured[$view]['companyCity'])->toBe('Purwokerto');
+
+        $html = view($view, ['data' => $captured[$view]])->render();
+        expect($html)->toContain('Toko Maju Jaya')->toContain('Purwokerto, ')
+            ->not->toContain('NHMedia')->not->toContain('Banyumas');
+    }
+});
+
+test('a company without a brand name uses its company name, never the platform brand', function () {
+    $tenant = new Tenant(['name' => 'CV Tanpa Brand']);
+    expect($tenant->brandName())->toBe('CV Tanpa Brand');
+
+    $tenant->company_name = 'Brand Resmi';
+    expect($tenant->brandName())->toBe('Brand Resmi');
 });

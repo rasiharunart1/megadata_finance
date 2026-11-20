@@ -55,12 +55,12 @@ class Tenant extends Model
     }
 
     /**
-     * Nama merek yang dipakai di seluruh UI tenant.
-     * Fallback ke nama merek bawaan (config brand.name) bila tenant belum mengatur nama perusahaan.
+     * Nama merek yang dipakai di UI dan dokumen tenant (nama brand, bila kosong nama perusahaan).
+     * Merek platform tidak pernah dipakai sebagai pengganti nama perusahaan.
      */
     public function brandName(): string
     {
-        return $this->company_name ?: config('brand.name');
+        return $this->company_name ?: $this->name;
     }
 
     public function hasCustomLogo(): bool

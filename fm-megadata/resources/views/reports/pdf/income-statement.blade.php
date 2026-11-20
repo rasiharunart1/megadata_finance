@@ -5,29 +5,14 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laba Rugi</title>
+    <title>Laba Rugi &mdash; {{ $data['companyName'] }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1e293b; }
-        .header { text-align: center; margin-bottom: 24px; }
-        .header h1 { font-size: 16px; margin: 0; color: #0f172a; }
-        .header p { margin: 2px 0; font-size: 11px; color: #64748b; }
-        table { width: 100%; border-collapse: collapse; }
-        td { padding: 5px 8px; }
-        .section { background: #f1f5f9; font-weight: bold; }
-        .amount { text-align: right; font-family: DejaVu Sans Mono, monospace; }
-        .total-row { border-top: 1px solid #cbd5e1; font-weight: bold; }
-        .grand-total { border-top: 2px solid #0f172a; background: #f1f5f9; font-weight: bold; font-size: 13px; }
-        .negative { color: #dc2626; }
-        .positive { color: #059669; }
-        .sign { margin-top: 28px; width: 100%; }
-        .sign td { text-align: center; vertical-align: top; padding-top: 4px; }
-        .sign .name { font-weight: bold; margin-top: 42px; }
-        .sign .pos { font-size: 9px; color: #64748b; }
+@include('reports.pdf._styles')
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>{{ config('brand.name') }}</h1>
+        <h1>{{ $data['companyName'] }}</h1>
         <p>LAPORAN LABA RUGI</p>
         <p>Untuk periode yang berakhir {{ $months[$data['month']] }} {{ $data['year'] }}</p>
     </div>
@@ -88,11 +73,11 @@
                 <span class="pos">{{ $maker?->position ?? '' }}</span>
             </td>
         </tr>
-        <tr><td colspan="2" style="text-align: center; color: #94a3b8; font-size: 9px; padding-top: 8px;">Banyumas, {{ now()->translatedFormat('d F Y') }}</td></tr>
+        <tr><td colspan="2" style="text-align: center; color: #94a3b8; font-size: 9px; padding-top: 8px;">{{ $data['companyCity'] ? $data['companyCity'].', ' : '' }}{{ now()->translatedFormat('d F Y') }}</td></tr>
     </table>
 
     <p style="margin-top: 32px; font-size: 10px; color: #94a3b8;">
-        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; {{ config('brand.name') }}
+        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; {{ $data['companyName'] }}
     </p>
 </body>
 </html>

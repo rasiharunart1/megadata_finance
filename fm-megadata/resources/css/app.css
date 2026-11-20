@@ -112,6 +112,7 @@
         --text-faint: hsl(var(--muted-foreground));
         --text-faintest: hsl(240 3.8% 55%);
         --table-border: hsl(var(--border));
+        --table-grid: hsl(var(--foreground) / 0.16);
         --divider: hsl(var(--border));
         --input-border: hsl(var(--input));
         --card-border: hsl(var(--border));
@@ -307,27 +308,37 @@
 
     /* ====== TABLE ====== */
 
-    .table-fin {
-        @apply w-full text-[13px] border-separate border-spacing-0 text-foreground;
+    /* Tabel gaya Excel: garis kotak di semua sel; tabel mengisi lebar wadah dan kolom tidak pernah lebih sempit dari isinya (teks panjang dibatasi lalu membungkus). */
+    .table-fin, .table-spread {
+        @apply text-[13px] border-separate border-spacing-0 text-foreground;
+        width: 100%;
+        border-top: 1px solid var(--table-grid);
+        border-left: 1px solid var(--table-grid);
     }
-    .table-fin th {
-        @apply px-3 py-2.5 text-left font-medium text-xs whitespace-nowrap text-muted-foreground;
+    .table-fin th, .table-spread th {
+        @apply px-3 py-2 text-left font-semibold text-xs whitespace-nowrap text-foreground/80;
         background: var(--th-solid);
-        border-bottom: 1px solid var(--table-border);
+        border-right: 1px solid var(--table-grid);
+        border-bottom: 1px solid var(--table-grid);
     }
     .table-fin th.num, .table-fin td.num { @apply text-right tabular-nums whitespace-nowrap; }
-    .table-fin td {
-        @apply px-3 py-2;
-        border-bottom: 1px solid var(--table-border);
+    /* Kolom angka selebar isinya; kolom teks mengambil sisa ruang. */
+    .table-fin th.num, .table-fin td.num { width: 1%; }
+    .table-fin td, .table-spread td {
+        @apply px-3 py-1.5;
+        border-right: 1px solid var(--table-grid);
+        border-bottom: 1px solid var(--table-grid);
     }
+    /* Batas lebar bawaan berprioritas rendah (:where) agar kelas max-w-* per kolom tetap menang. */
+    :where(.table-fin, .table-spread) td { max-width: 28rem; }
+    :where(.table-fin, .table-spread) td:last-child { max-width: none; }
     /* Tombol di dalam baris tabel: ringkas agar kolom Aksi tidak melebar */
     .table-fin td :is(.btn-primary, .btn-secondary, .btn-outline, .btn-danger, .btn-success, .btn-ghost) {
         height: 1.75rem;
         padding-inline: 0.625rem;
         font-size: 0.75rem;
     }
-    .table-fin tbody tr:hover td { background: var(--row-hover); }
-    .table-fin tbody tr:last-child td { border-bottom: 0; }
+    .table-fin tbody tr:hover td, .table-spread tbody tr:hover td { background: var(--row-hover); }
 
     /* Baris total gaya akuntansi: garis atas tunggal, bawah ganda */
     .table-fin tr.total-row td {
@@ -373,13 +384,11 @@
         max-width: none;
         overflow: visible;
         text-overflow: clip;
-        border-right: 1px solid var(--table-border);
+        border-right: 1px solid var(--table-grid);
     }
-    .sheet-scroll .table-fin th:last-child,
-    .sheet-scroll .table-fin td:last-child { border-right: 0; }
     .sheet-scroll .table-fin thead th {
         background: var(--th-solid);
-        border-bottom: 1px solid var(--table-border);
+        border-bottom: 1px solid var(--table-grid);
     }
     .sheet-scroll .table-fin thead th.sticky-col { z-index: 3; }
     .sheet-scroll .table-fin tbody td.num,

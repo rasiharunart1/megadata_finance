@@ -180,7 +180,7 @@
                         <p class="text-xs text-muted-foreground">{{ $maker?->position ?? 'Maker belum diatur' }}</p>
                     </div>
                 </div>
-                <p class="text-center text-xs text-muted-foreground mt-4">Banyumas, {{ now()->translatedFormat('d F Y') }}</p>
+                <p class="text-center text-xs text-muted-foreground mt-4">{{ ($place = \App\Support\TenantContext::tenant()?->city) ? $place.', ' : '' }}{{ now()->translatedFormat('d F Y') }}</p>
             </div>
         </div>
 

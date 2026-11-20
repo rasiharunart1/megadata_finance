@@ -2,17 +2,22 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\GridStyles;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
 
-class TrialBalanceExport implements FromCollection, WithHeadings, WithMapping
+class TrialBalanceExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
+    use GridStyles;
+
     public function __construct(private readonly int $year, private readonly int $month) {}
 
     public function collection(): Collection

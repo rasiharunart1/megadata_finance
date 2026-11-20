@@ -5,90 +5,57 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Neraca</title>
+    <title>Neraca &mdash; {{ $data['companyName'] }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1e293b; }
-        .header { text-align: center; margin-bottom: 20px; }
-        .header h1 { font-size: 16px; margin: 0; color: #0f172a; }
-        .header p { margin: 2px 0; font-size: 11px; color: #64748b; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-        td, th { padding: 3px 6px; }
-        th { text-align: left; font-size: 9px; color: #64748b; border-bottom: 1px solid #cbd5e1; }
-        .section-title { font-weight: bold; background: #f1f5f9; }
-        .amount { text-align: right; font-family: DejaVu Sans Mono, monospace; }
-        .total-row { border-top: 1px solid #cbd5e1; font-weight: bold; background: #f8fafc; }
-        .code { font-family: DejaVu Sans Mono, monospace; font-size: 9px; color: #475569; }
-        .note { font-size: 8px; color: #94a3b8; }
-        .two-col { display: table; width: 100%; }
-        .col { display: table-cell; width: 48%; vertical-align: top; }
-        .col:first-child { padding-right: 4%; }
-        .sign { margin-top: 28px; width: 100%; }
-        .sign td { text-align: center; vertical-align: top; padding-top: 4px; }
-        .sign .name { font-weight: bold; margin-top: 42px; }
-        .sign .pos { font-size: 9px; color: #64748b; }
+@include('reports.pdf._styles')
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>{{ config('brand.name') }}</h1>
+        <h1>{{ $data['companyName'] }}</h1>
         <p>LAPORAN POSISI KEUANGAN (NERACA)</p>
         <p>Posisi per {{ $months[$data['month']] }} {{ $data['year'] }}</p>
     </div>
 
-    <div class="two-col">
-        <div class="col">
-            <table>
-                <tr class="section-title"><td colspan="5">ASET</td></tr>
-                <tr><th>Akun</th><th class="amount">Saldo {{ $data['year'] }}</th><th class="amount">Selisih {{ $data['year'] - 1 }}</th><th class="amount">Perubahan</th><th>Catatan</th></tr>
-                @forelse ($data['assets'] as $asset)
-                    <tr>
-                        <td><span class="code">{{ $asset->code }}</span> {{ $asset->name }}</td>
-                        <td class="amount">{{ number_format($asset->balance, 2, ',', '.') }}</td>
-                        <td class="amount">{{ number_format($asset->prev_balance, 2, ',', '.') }}</td>
-                        <td class="amount">{{ $asset->change >= 0 ? '+' : '' }}{{ number_format($asset->change, 2, ',', '.') }}</td>
-                        <td class="note">{{ $asset->report_note }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" style="color: #94a3b8">Belum ada data.</td></tr>
-                @endforelse
-                <tr class="total-row"><td>TOTAL ASET</td><td class="amount">{{ number_format($data['totalAssets'], 2, ',', '.') }}</td><td colspan="3"></td></tr>
-            </table>
-        </div>
-        <div class="col">
-            <table>
-                <tr class="section-title"><td colspan="5">HUTANG</td></tr>
-                <tr><th>Akun</th><th class="amount">Saldo {{ $data['year'] }}</th><th class="amount">Selisih {{ $data['year'] - 1 }}</th><th class="amount">Perubahan</th><th>Catatan</th></tr>
-                @forelse ($data['liabilities'] as $liability)
-                    <tr>
-                        <td><span class="code">{{ $liability->code }}</span> {{ $liability->name }}</td>
-                        <td class="amount">{{ number_format($liability->balance, 2, ',', '.') }}</td>
-                        <td class="amount">{{ number_format($liability->prev_balance, 2, ',', '.') }}</td>
-                        <td class="amount">{{ $liability->change >= 0 ? '+' : '' }}{{ number_format($liability->change, 2, ',', '.') }}</td>
-                        <td class="note">{{ $liability->report_note }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" style="color: #94a3b8">-</td></tr>
-                @endforelse
-                <tr class="total-row"><td>TOTAL HUTANG</td><td class="amount">{{ number_format($data['totalLiabilities'], 2, ',', '.') }}</td><td colspan="3"></td></tr>
-            </table>
-            <table>
-                <tr class="section-title"><td colspan="5">EKUITAS</td></tr>
-                @forelse ($data['equityAccounts'] as $equity)
-                    <tr>
-                        <td><span class="code">{{ $equity->code }}</span> {{ $equity->name }}</td>
-                        <td class="amount">{{ number_format($equity->balance, 2, ',', '.') }}</td>
-                        <td class="amount">{{ number_format($equity->prev_balance, 2, ',', '.') }}</td>
-                        <td class="amount">{{ $equity->change >= 0 ? '+' : '' }}{{ number_format($equity->change, 2, ',', '.') }}</td>
-                        <td class="note">{{ $equity->report_note }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" style="color: #94a3b8">-</td></tr>
-                @endforelse
-                <tr><td>Laba / Rugi Tahun Berjalan</td><td class="amount">{{ number_format($data['retainedEarnings'], 2, ',', '.') }}</td><td colspan="3"></td></tr>
-                <tr class="total-row"><td>TOTAL EKUITAS</td><td class="amount">{{ number_format($data['totalEquity'], 2, ',', '.') }}</td><td colspan="3"></td></tr>
-            </table>
-        </div>
-    </div>
+    @foreach ([
+        ['ASET', $data['assets'], 'TOTAL ASET', $data['totalAssets'], 'Belum ada data.'],
+        ['HUTANG', $data['liabilities'], 'TOTAL HUTANG', $data['totalLiabilities'], '-'],
+    ] as [$title, $rows, $totalLabel, $total, $emptyText])
+        <table>
+            <tr class="section-title"><td colspan="5">{{ $title }}</td></tr>
+            <tr><th>Akun</th><th class="amount">Saldo {{ $data['year'] }}</th><th class="amount">Selisih {{ $data['year'] - 1 }}</th><th class="amount">Perubahan</th><th class="fit">Catatan</th></tr>
+            @forelse ($rows as $row)
+                <tr>
+                    <td><span class="code">{{ $row->code }}</span> {{ $row->name }}</td>
+                    <td class="amount">{{ number_format($row->balance, 2, ',', '.') }}</td>
+                    <td class="amount">{{ number_format($row->prev_balance, 2, ',', '.') }}</td>
+                    <td class="amount">{{ $row->change >= 0 ? '+' : '' }}{{ number_format($row->change, 2, ',', '.') }}</td>
+                    <td class="note">{{ $row->report_note }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="5" style="color: #94a3b8">{{ $emptyText }}</td></tr>
+            @endforelse
+            <tr class="total-row"><td>{{ $totalLabel }}</td><td class="amount">{{ number_format($total, 2, ',', '.') }}</td><td colspan="3"></td></tr>
+        </table>
+    @endforeach
+
+    <table>
+        <tr class="section-title"><td colspan="5">EKUITAS</td></tr>
+        <tr><th>Akun</th><th class="amount">Saldo {{ $data['year'] }}</th><th class="amount">Selisih {{ $data['year'] - 1 }}</th><th class="amount">Perubahan</th><th class="fit">Catatan</th></tr>
+        @forelse ($data['equityAccounts'] as $equity)
+            <tr>
+                <td><span class="code">{{ $equity->code }}</span> {{ $equity->name }}</td>
+                <td class="amount">{{ number_format($equity->balance, 2, ',', '.') }}</td>
+                <td class="amount">{{ number_format($equity->prev_balance, 2, ',', '.') }}</td>
+                <td class="amount">{{ $equity->change >= 0 ? '+' : '' }}{{ number_format($equity->change, 2, ',', '.') }}</td>
+                <td class="note">{{ $equity->report_note }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="5" style="color: #94a3b8">-</td></tr>
+        @endforelse
+        <tr><td>Laba / Rugi Tahun Berjalan</td><td class="amount">{{ number_format($data['retainedEarnings'], 2, ',', '.') }}</td><td colspan="3"></td></tr>
+        <tr class="total-row"><td>TOTAL EKUITAS</td><td class="amount">{{ number_format($data['totalEquity'], 2, ',', '.') }}</td><td colspan="3"></td></tr>
+    </table>
 
     <table class="sign">
         <tr>
@@ -103,11 +70,11 @@
                 <span class="pos">{{ $maker?->position ?? '' }}</span>
             </td>
         </tr>
-        <tr><td colspan="2" style="text-align: center; color: #94a3b8; font-size: 9px; padding-top: 8px;">Banyumas, {{ now()->translatedFormat('d F Y') }}</td></tr>
+        <tr><td colspan="2" style="text-align: center; color: #94a3b8; font-size: 9px; padding-top: 8px;">{{ $data['companyCity'] ? $data['companyCity'].', ' : '' }}{{ now()->translatedFormat('d F Y') }}</td></tr>
     </table>
 
     <p style="margin-top: 16px; font-size: 9px; color: #94a3b8;">
-        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; {{ config('brand.name') }}
+        Dicetak: {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved &middot; {{ $data['companyName'] }}
     </p>
 </body>
 </html>
