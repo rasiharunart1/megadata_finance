@@ -82,7 +82,10 @@
 
                     <!-- Custom Message from Exception (if provided) -->
                     @php
-                        $customMessage = $exception?->getMessage();
+                        // Error 5xx di produksi membawa pesan exception asli (SQL, host DB, path file):
+                        // hanya tampilkan pesan untuk 4xx (abort() dengan pesan sengaja) atau saat debug.
+                        $statusCode = $exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $exception->getStatusCode() : 500;
+                        $customMessage = ($statusCode < 500 || config('app.debug')) ? $exception?->getMessage() : null;
                     @endphp
                     @if (!empty($customMessage) && $customMessage !== 'Server Error' && $customMessage !== 'Not Found' && $customMessage !== 'Forbidden' && $customMessage !== 'Unauthorized')
                         <div class="mb-4 text-left p-3.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">

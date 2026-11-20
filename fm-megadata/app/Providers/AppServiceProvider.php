@@ -6,6 +6,8 @@ use App\Models\PlatformSetting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\TenantContext;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +31,14 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             TenantContext::allowPlatformAccess(true);
         }
+
+        // Konteks perusahaan dipasang middleware di awal request, saat pengguna masih tamu.
+        // Begitu login berhasil di tengah request, pasang ulang agar log login lolos RLS.
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user instanceof User) {
+                TenantContext::applyForUser($event->user);
+            }
+        });
 
         Gate::define('admin', fn (User $user) => $user->isAdmin());
         Gate::define('super_admin', fn (User $user) => $user->isSuperAdmin());

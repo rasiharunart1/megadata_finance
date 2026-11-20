@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\TwoFactorService;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -58,10 +59,11 @@ class AuthController extends Controller
 
         $token = $user->createToken($validated['device_name'] ?? 'mobile-app');
 
-        activity('api')
+        // Route login API tidak melewati SetTenantContext (belum ada pengguna): pasang konteks pengguna ini.
+        TenantContext::runAs($user, fn () => activity('api')
             ->causedBy($user)
             ->withProperties(['device' => $validated['device_name'] ?? 'mobile-app'])
-            ->log('Login API (token dibuat)');
+            ->log('Login API (token dibuat)'));
 
         return response()->json([
             'token' => $token->plainTextToken,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\TwoFactorService;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,10 +57,10 @@ class TwoFactorChallengeController extends Controller
         if (! $this->twoFactor->verifyAny($user, $request->input('code'), $request->input('recovery_code'))) {
             RateLimiter::hit($key);
 
-            activity('autentikasi')
+            TenantContext::runAs($user, fn () => activity('autentikasi')
                 ->causedBy($user)
                 ->withProperties(['ip' => $request->ip()])
-                ->log('Kode 2FA salah saat login');
+                ->log('Kode 2FA salah saat login'));
 
             throw ValidationException::withMessages(['code' => 'Kode tidak valid.']);
         }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -62,10 +63,11 @@ class PasswordResetRequestController extends Controller
                 ? tap($existing)->update($attributes)
                 : PasswordResetRequest::create($attributes + ['user_id' => $user->id, 'email' => $user->email]);
 
-            activity('autentikasi')
+            // Log ini sengaja hanya untuk platform (tenant_id kosong); pemohon belum login.
+            TenantContext::runAsPlatform(fn () => activity('autentikasi')
                 ->performedOn($user)
                 ->withProperties(['email' => $user->email, 'ip' => $request->ip(), 'request_id' => $resetRequest->id])
-                ->log('Permintaan reset password diajukan');
+                ->log('Permintaan reset password diajukan'));
         }
 
         return redirect()->route('login')->with('status', 'Permintaan diterima. Administrator akan menghubungi Anda untuk memverifikasi identitas dan memberikan password sementara.');

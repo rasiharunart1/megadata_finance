@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -46,6 +47,88 @@ class TenantContext
     {
         static::$platformAccess = $allow;
         static::syncDatabase();
+    }
+
+    public static function hasPlatformAccess(): bool
+    {
+        return static::$platformAccess;
+    }
+
+    /**
+     * Konteks untuk pengguna tertentu:
+     * - Super Admin SaaS: akses platform, terkunci ke $selectedTenantId bila sedang masuk ke satu perusahaan;
+     * - pengguna perusahaan: perusahaannya sendiri;
+     * - tamu / tanpa perusahaan: tanpa konteks (database menolak baris bertenant).
+     */
+    public static function applyForUser(?User $user, ?int $selectedTenantId = null): void
+    {
+        if ($user?->isSuperAdmin() && $user->tenant_id === null) {
+            static::$platformAccess = true;
+            static::$tenantId = $selectedTenantId;
+        } elseif ($user?->tenant_id) {
+            static::$platformAccess = false;
+            static::$tenantId = (int) $user->tenant_id;
+        } else {
+            static::$platformAccess = false;
+            static::$tenantId = null;
+        }
+
+        static::syncDatabase();
+    }
+
+    /**
+     * Jalankan $callback dalam konteks $user lalu kembalikan konteks sebelumnya.
+     * Dipakai untuk mencatat aktivitas pengguna yang belum login (mis. kode 2FA salah).
+     *
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public static function runAs(User $user, callable $callback): mixed
+    {
+        return static::runWith(fn () => static::applyForUser($user), $callback);
+    }
+
+    /**
+     * Jalankan $callback sebagai platform (lintas perusahaan, tanpa perusahaan aktif), mis. untuk
+     * log yang sengaja hanya terlihat oleh Super Admin. Konteks sebelumnya dikembalikan sesudahnya.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public static function runAsPlatform(callable $callback): mixed
+    {
+        return static::runWith(function () {
+            static::$tenantId = null;
+            static::$platformAccess = true;
+            static::syncDatabase();
+        }, $callback);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  callable(): void  $apply
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    protected static function runWith(callable $apply, callable $callback): mixed
+    {
+        $previousTenantId = static::$tenantId;
+        $previousPlatformAccess = static::$platformAccess;
+
+        $apply();
+
+        try {
+            return $callback();
+        } finally {
+            static::$tenantId = $previousTenantId;
+            static::$platformAccess = $previousPlatformAccess;
+            static::syncDatabase();
+        }
     }
 
     /** Kembalikan ke kondisi aman (tanpa konteks dan tanpa izin platform), mis. di akhir request. */
