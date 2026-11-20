@@ -310,3 +310,10 @@ test('unbalanced journal via api returns 422', function () {
 
     expect(Journal::count())->toBe(0);
 });
+
+test('platform super admin without a company can call the stateless api without a server error', function () {
+    $platformAdmin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($platformAdmin, 'sanctum')->getJson('/api/v1/auth/me')->assertOk();
+    $this->actingAs($platformAdmin, 'sanctum')->getJson('/api/v1/journals')->assertStatus(200);
+});

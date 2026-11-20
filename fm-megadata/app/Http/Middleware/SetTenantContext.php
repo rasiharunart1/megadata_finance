@@ -23,7 +23,8 @@ class SetTenantContext
             // Super Admin SaaS: boleh lintas perusahaan di platform mode (RLS bypass),
             // tetapi terkunci ke satu perusahaan saat sedang "masuk" ke perusahaan itu.
             TenantContext::allowPlatformAccess(true);
-            $tenantId = $request->session()->get('tenant_context_id');
+            // API token tidak punya session: super admin lewat API tanpa konteks perusahaan.
+            $tenantId = $request->hasSession() ? $request->session()->get('tenant_context_id') : null;
             TenantContext::set(is_numeric($tenantId) ? (int) $tenantId : null);
         } elseif ($user?->tenant_id) {
             TenantContext::allowPlatformAccess(false);
