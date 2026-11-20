@@ -111,3 +111,15 @@ test('role and status cannot be changed via self-edit', function () {
     expect($user->role)->toBe('owner')
         ->and($user->is_active)->toBeTrue();
 });
+
+test('both profile forms spoof the PUT method their routes require', function () {
+    $user = User::factory()->create();
+
+    $html = $this->actingAs($user)->get('/profile')->assertOk()->getContent();
+
+    preg_match_all('/<form\b[^>]*>.*?<\/form>/is', $html, $forms);
+    $putForms = array_filter($forms[0], fn (string $form) => str_contains($form, 'name="_method" value="PUT"'));
+
+    expect($putForms)->toHaveCount(2)
+        ->and(implode('', $putForms))->toContain(route('profile.update'))->toContain(route('user-password.update'));
+});

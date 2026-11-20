@@ -47,6 +47,7 @@
 
             <form method="POST" action="{{ route('user-password.update') }}" class="mt-4 space-y-4">
                 @csrf
+                @method('PUT')
 
                 <div>
                     <label for="current_password" class="label">Password Saat Ini</label>
