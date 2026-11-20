@@ -59,7 +59,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // Tanpa ini Laravel menganggap request http (CF -> origin via http),
         // sehingga route()/url() menghasilkan http:// -> mixed-content warning
         // dan body POST hilang saat redirect http -> https (menyebabkan 405).
-        $middleware->trustProxies(at: '*');
+        // X-Forwarded-Host sengaja TIDAK dipercaya: Cloudflare/nginx meneruskan header Host asli,
+        // sedangkan X-Forwarded-Host bisa dipalsukan klien untuk membelokkan URL yang dibuat aplikasi.
+        // TRUSTED_PROXIES (opsional, dipisah koma) membatasi IP proxy; default semua.
+        $trustedProxies = $_ENV['TRUSTED_PROXIES'] ?? $_SERVER['TRUSTED_PROXIES'] ?? '*';
+        $middleware->trustProxies(
+            at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         // Pakai HTTPS untuk semua URL yang dibuat app (route(), asset(), dll.)
         // saat production di belakang reverse proxy (Cloudflare/nginx).
