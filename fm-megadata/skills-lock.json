@@ -1,11 +1,501 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
+    "accessibility-engineering": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/accessibility-engineering/SKILL.md",
+      "computedHash": "de5908a027e301f24ad81489207853d9889ccd5ff58140f5ddcd3d4afeecfc27"
+    },
+    "api-and-interface-design": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/api-and-interface-design/SKILL.md",
+      "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e"
+    },
+    "bank-sync": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/bank-sync/SKILL.md",
+      "computedHash": "169417b5cd67b4e242f586e94f4b0b826b2b8516798cb978cf638ed7b641813b"
+    },
+    "break-even-calc": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/break-even-calc/SKILL.md",
+      "computedHash": "26fe29c5e5c45238316906313086cbb3393520e1756feadfd08d8ecc4d0586c9"
+    },
+    "browser-testing-with-devtools": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/browser-testing-with-devtools/SKILL.md",
+      "computedHash": "4e76269b455e079e76f29e11fdd80c61a7dd6ef0ab12e26432ea1b782c0a245e"
+    },
+    "cash-flow-forecast": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/cash-flow-forecast/SKILL.md",
+      "computedHash": "cc2cc99cd63333818295d1f591920853909e8ef612dacbf218aacbcbd43c1491"
+    },
+    "charitable-giving": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/charitable-giving/SKILL.md",
+      "computedHash": "78a00132f9fd12f8c6f4bfe0207a22ddda07f36e8748f3838d11ae8a6c3bd1a5"
+    },
+    "ci-cd-and-automation": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/ci-cd-and-automation/SKILL.md",
+      "computedHash": "7be96fc2a6cc3d8d769d5769b9024d41a4b40f502372b34bf4438b7056e5b2b9"
+    },
+    "client-profitability": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/client-profitability/SKILL.md",
+      "computedHash": "d384712cd048024daf5c6b8ae7e56f40538fb9ea71033d77946742680faf6cc4"
+    },
+    "code-review-and-quality": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/code-review-and-quality/SKILL.md",
+      "computedHash": "a63e1874fa8f1ee04194868f9b8ba18133aa20464586369f3eedb8df6000a0cc"
+    },
+    "code-simplification": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/code-simplification/SKILL.md",
+      "computedHash": "48e59225ea45232623e47d35d4ac6028fb2f37a9fbbc0563313d67bab448f664"
+    },
+    "constraint-driven-development": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/constraint-driven-development/SKILL.md",
+      "computedHash": "f8175e0c95e406c04bd0ffd6303d8495ff95a5aee0a46eb3cf5674ace87a6298"
+    },
+    "context-engineering": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/context-engineering/SKILL.md",
+      "computedHash": "0b9e3d177ec4e42d9b39c76ef8ee751f88cce40e3879c785a1a8c6eeabc6119d"
+    },
+    "contractor-tracking": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/contractor-tracking/SKILL.md",
+      "computedHash": "4c2e5ed5200aa1b508f986033af5a858a31821e28b3e36e7a883e996943d898f"
+    },
+    "custom-report": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/custom-report/SKILL.md",
+      "computedHash": "a3f7e580f54100dc76cd83213d0f3d50f4a1e89c7abed02c9eaa28fe71007b14"
+    },
+    "debt-payoff": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/debt-payoff/SKILL.md",
+      "computedHash": "1bbd2343dfdbe304aa558c84288fad223eed6a3ae332a3e3e7e994f2cfb33e26"
+    },
+    "debugging-and-error-recovery": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/debugging-and-error-recovery/SKILL.md",
+      "computedHash": "aa26ffd65f2e2759c66806c4a3111c6fbaad612c5f39799bd3bc6cd942abd0fc"
+    },
+    "deprecation-and-migration": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/deprecation-and-migration/SKILL.md",
+      "computedHash": "0f86b1fd18c377eb69fd1991046d49f0a848bd32f7318d1399020b79a6391cec"
+    },
+    "depreciation-schedule": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/depreciation-schedule/SKILL.md",
+      "computedHash": "ec183bb774ee6a8583834738b1893e90a6fa0684a67963036966cdb75c49fbf3"
+    },
+    "documentation-and-adrs": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/documentation-and-adrs/SKILL.md",
+      "computedHash": "deb39d7c8157563bc14a48f0d22003c82f4d8370b69c96efde476fe12318d188"
+    },
+    "doubt-driven-development": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/doubt-driven-development/SKILL.md",
+      "computedHash": "bc1bb71936eb44e88bdae4699abe02756747eb8f36c2d38135721fa7f3d25085"
+    },
+    "emergency-fund": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/emergency-fund/SKILL.md",
+      "computedHash": "68a9afc03820664d58b8e1627ae2aad1afcda0d8322f327ba5d40d5623c02f34"
+    },
+    "expense-optimizer": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/expense-optimizer/SKILL.md",
+      "computedHash": "d49816e02aed61f8cdcb3cfa9475f051f5400ad0d8a44ce70fa5749e2b0ab42d"
+    },
+    "financial-goals": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/financial-goals/SKILL.md",
+      "computedHash": "73ca3d8f31f6493de111f608ae987211120b8f243cf91a2f8dc99bfd255d478d"
+    },
+    "frontend-ui-engineering": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "computedHash": "1bea3daa371bfb466445f5a33ee063f2aadf27469b2308a340e803398bcb4251"
+    },
+    "git-workflow-and-versioning": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
+      "computedHash": "860b88bf82d823eaed15b9b9fa9ce4273f94c7bdcf3aeaa3e6649eb578763d4b"
+    },
+    "home-office-deduction": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/home-office-deduction/SKILL.md",
+      "computedHash": "e14f5218c65ec5c3d50056abbbd4baeee9cc4ba528350be715dc3737cfa80a17"
+    },
+    "idea-refine": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/idea-refine/SKILL.md",
+      "computedHash": "f93acea3b4a197e2fda976bc9b7aa1aafedfd819fe190c7b33e70eaf745820fb"
+    },
+    "import-transactions": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/import-transactions/SKILL.md",
+      "computedHash": "1f6c1ece4635ccca0d36485f2155ccbeff7ae3315d2dc3a53ab2b9bf82ced7ff"
+    },
+    "incremental-implementation": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/incremental-implementation/SKILL.md",
+      "computedHash": "62ef93c6389f110af49ed4fad1fe2c27d3d9dd2d8fe0d0f6db089489c3d4aac3"
+    },
+    "insurance-audit": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/insurance-audit/SKILL.md",
+      "computedHash": "6103968cf27398ea978cec8091eafe797b73330a9adf5256844720a5984c27f3"
+    },
+    "interview-me": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/interview-me/SKILL.md",
+      "computedHash": "68615337944c1d56cd9db6b934e247ff1d67600dd9db3d41cc9bf7236b9d986c"
+    },
+    "invoice-aging": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/invoice-aging/SKILL.md",
+      "computedHash": "3c8edcbd0d74c364c935166074e9a74d37bef576497f82c6f50e7774391f4522"
+    },
     "laravel-best-practices": {
       "source": "asyrafhussin/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/laravel-best-practices/SKILL.md",
-      "computedHash": "3f2351dc1821d430b6b58ce24175e0af11f5c11b234198bfc76a6702c05fe3ef"
+      "computedHash": ""
+    },
+    "lifestyle-creep": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/lifestyle-creep/SKILL.md",
+      "computedHash": "d573cce56da9459d0ad03872ee2c59e6b62cf45a79018ca26dd9857c8e2b9304"
+    },
+    "mileage-tracker": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/mileage-tracker/SKILL.md",
+      "computedHash": "78bdc0c5618a7ff005a0dcf1721849f3fbc66ee5e588e95c1ec08e863055e7d3"
+    },
+    "month-end-close": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/month-end-close/SKILL.md",
+      "computedHash": "a9c53bd57ab406ff12866bb270888dd7cbc9016dc601e4e9f444ac8f2862e355"
+    },
+    "monthly-digest": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/monthly-digest/SKILL.md",
+      "computedHash": "9f932dde01420a8531bdea25372ec21e9ff4af91866244d043b336f4f2e5518d"
+    },
+    "multi-entity": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/multi-entity/SKILL.md",
+      "computedHash": "1804775ec66e34c654658909b2f4ef436badbb34ca30053771c99c51e98a5147"
+    },
+    "net-worth": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/net-worth/SKILL.md",
+      "computedHash": "4355bf89e1fd30f31d3832663d41d832667b8d61f9b7a04c81e9b6e95163a859"
+    },
+    "observability-and-instrumentation": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/observability-and-instrumentation/SKILL.md",
+      "computedHash": "71661b8e1558d7eed8cdf93bfb731da1c3afed9b895b049ecf92792af0d8a364"
+    },
+    "paypal-import": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/paypal-import/SKILL.md",
+      "computedHash": "7282fdeae3d4e1ff6c39294e8bf0af02874d03be0b8e14c5d5bbe928f1cede0d"
+    },
+    "performance-optimization": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "computedHash": "cfa0c39804554198a33e3beb2b0f920a1b468bb2e066822e1d08f4abeda3db33"
+    },
+    "planning-and-task-breakdown": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
+      "computedHash": "e4ef8d478d672103693af0cab5a97a1914f776099ef0756c2a093d9ae061f024"
+    },
+    "pricing-optimizer": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/pricing-optimizer/SKILL.md",
+      "computedHash": "f1883d4d2f6210ab2e839266518c078065e22e3c2912860e08e714f35662f89d"
+    },
+    "profit-loss": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/profit-loss/SKILL.md",
+      "computedHash": "a1271b1335dd71fb372bacc2bb8f0837719d93cdd6fe67a5cbacd7ac90f04ebc"
+    },
+    "quarterly-taxes": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/quarterly-taxes/SKILL.md",
+      "computedHash": "7497b5d83f18dbc871ab89af992092e7d7c0aff69c51fd9f85311ed1fc5da1ba"
+    },
+    "rental-property": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/rental-property/SKILL.md",
+      "computedHash": "c02da3a0ac143955722692865e9e6e5bd0ac61066f47efbb8cd89afeadc27fcb"
+    },
+    "revenue-concentration": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/revenue-concentration/SKILL.md",
+      "computedHash": "d7e05bc0503a34bdb65e7c9530ad4de026384fd5840e69693bd12a81704a49b0"
+    },
+    "runway-calculator": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/runway-calculator/SKILL.md",
+      "computedHash": "26a5a2231aed8ad7342f1803b5e296340fb76690bd8657ec0b682eed22f9a205"
+    },
+    "sales-tax-nexus": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/sales-tax-nexus/SKILL.md",
+      "computedHash": "6db91522309f276c1a5917351c8d68c11317f343a47195a0becf1e8f10c1d7d1"
+    },
+    "seasonal-patterns": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/seasonal-patterns/SKILL.md",
+      "computedHash": "4f31b29d44a10409cf70c5d20b6261226a23829852ac8ccaab9f6c7ee08eb5ef"
+    },
+    "security-and-hardening": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/security-and-hardening/SKILL.md",
+      "computedHash": "9bfc78e1ee2e23f3d226f610d8ed8e0cf6fb4f7e90a44db0a41b636735a24767"
+    },
+    "shipping-and-launch": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/shipping-and-launch/SKILL.md",
+      "computedHash": "ae9b095cfb74edd0d2b63c24aaca99e5a2f95b50527a7508841b501eabd3820a"
+    },
+    "smart-categorize": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/smart-categorize/SKILL.md",
+      "computedHash": "31c7a68e338487333f049c273f66164abc60c44ff823aa4f68f7a7299b9e0bd5"
+    },
+    "smart-split": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/smart-split/SKILL.md",
+      "computedHash": "989443811335dc3013b7db0f8b5ad805fc7f03c6c5787c466866622827aec11a"
+    },
+    "source-driven-development": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/source-driven-development/SKILL.md",
+      "computedHash": "60cff6e7bfaeebf37929399786730b260ea0441b23e1a05fdb4d7244eac3fae4"
+    },
+    "spec-driven-development": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/spec-driven-development/SKILL.md",
+      "computedHash": "e560111a2823150a1be6d5a264cd3449dbdb9c67de011eea29204b4dee438e58"
+    },
+    "spending-review": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/spending-review/SKILL.md",
+      "computedHash": "def3036e17cd5430038564106bf4fdbad28e61dcd8b140595fd87db3142c15fc"
+    },
+    "square-import": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/square-import/SKILL.md",
+      "computedHash": "6ee66bc3a0ec873aafb895985f8817d7954a134f0587f3aa6bb6afb1660fc4bf"
+    },
+    "state-tax-estimator": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/state-tax-estimator/SKILL.md",
+      "computedHash": "fa6317bbc16b5b7272c91c57377b9451b7b4107ca87568024b4707548612f2df"
+    },
+    "stripe-import": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/stripe-import/SKILL.md",
+      "computedHash": "a82e0a4232bf93136465720f2475b7a74f42c1c595777c2cbe0abccf741666f8"
+    },
+    "subscription-audit": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/subscription-audit/SKILL.md",
+      "computedHash": "d00c7217729ad5fc90f716940a8a3ba99f7515584b30857aa3ccaf10473e2ff5"
+    },
+    "tax-penalty-calc": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/tax-penalty-calc/SKILL.md",
+      "computedHash": "0d274d00df7ed1d64113762f5fe8fb4d7017ab4442e84133195020b5983a8d11"
+    },
+    "tax-prep": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/tax-prep/SKILL.md",
+      "computedHash": "0d98aa22a68bcd390184fce7fb4b1a2a6582520638748c0a9911661e22be83b9"
+    },
+    "test-driven-development": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "computedHash": "37cc05dea2a455d5d3ff252f14a7323ef378536603cce8cd2c758dc8fac790e6"
+    },
+    "using-agent-skills": {
+      "source": "addyosmani/agent-skills",
+      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
+      "sourceType": "github",
+      "skillPath": "skills/using-agent-skills/SKILL.md",
+      "computedHash": "026ffd73c9e433c0a70d0a06f5530840c5a9aefd11e77be92a262ff26a0ca140"
+    },
+    "venmo-reconciler": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/venmo-reconciler/SKILL.md",
+      "computedHash": "6a5682be38576a7a0e432f25514f51240481b8069fc26d1ecc5e99a1a3b2b2e1"
+    },
+    "wise-import": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "business/wise-import/SKILL.md",
+      "computedHash": "822745f228cf3bd737274d47ca6c1ff127fbcb9538103d60ae1b499dbee1f64f"
+    },
+    "year-end-summary": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "shared/year-end-summary/SKILL.md",
+      "computedHash": "9f66c7c6b75067a00d09437ba9c9e7fcb2735cc4944688c5a3817f4c6c110a5a"
+    },
+    "zero-based-budget": {
+      "source": "openaccountant/skills",
+      "commit": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "sourceType": "github",
+      "skillPath": "personal/zero-based-budget/SKILL.md",
+      "computedHash": "113fb82de2a2bfe72c8a4c68a786f4b1ebeb2cd5928c010ebbb9d722d05d5070"
     }
   }
 }
