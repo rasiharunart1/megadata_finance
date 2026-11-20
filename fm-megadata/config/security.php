@@ -20,8 +20,8 @@ return [
 
         // Asal eksternal yang dipakai aplikasi (Leaflet, font, peta OpenStreetMap, pencarian alamat).
         'script_src' => ['https://unpkg.com'],
-        'style_src' => ['https://unpkg.com', 'https://fonts.bunny.net'],
-        'font_src' => ['https://fonts.bunny.net'],
+        'style_src' => ['https://unpkg.com'],
+        'font_src' => [],
         'img_src' => ['https://unpkg.com', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
         'connect_src' => ['https://nominatim.openstreetmap.org'],
     ],

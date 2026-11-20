@@ -1,6 +1,4 @@
-{{-- Fonts (Inter + JetBrains Mono), aset Vite, dan pemasangan tema sebelum paint (anti-FOUC) --}}
-<link rel="preconnect" href="https://fonts.bunny.net">
-<link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
+{{-- Aset Vite (font Inter + JetBrains Mono dihosting lokal lewat CSS), dan pemasangan tema sebelum paint (anti-FOUC) --}}
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 
