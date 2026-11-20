@@ -15,45 +15,55 @@
 @section('report-subtitle')Posisi per {{ \Carbon\Carbon::create($data['year'], $data['month'], 1)->endOfMonth()->format('d') }} {{ $months[$data['month']] }} {{ $data['year'] }}@endsection
 
 @section('content')
-    @foreach ($sections as [$title, $rows, $natural, $totalLabel, $grandLabel])
-        @php($sum = $title === 'EKUITAS' ? (float) $data['totalEquity'] : (float) $rows->sum('balance'))
-        <table class="fx"><colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
-            <tr class="group-title"><td>{{ $title }}</td><td class="amount center">Debit</td><td class="amount center">Kredit</td></tr>
-            @foreach ($rows as $row)
-                <tr>
-                    <td class="indent1"><span class="code">{{ $row->code }}</span> {{ $row->name }}</td>
-                    <td class="amount">{{ $side($row->balance, $natural) === 'D' ? $money($row->balance) : '' }}</td>
-                    <td class="amount">{{ $side($row->balance, $natural) === 'K' ? $money($row->balance) : '' }}</td>
+    {{-- Satu tabel yang boleh berlanjut antarhalaman; header kolom (thead) diulang otomatis di tiap halaman. --}}
+    <table class="fx flow">
+        <colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
+        <thead>
+            <tr><th rowspan="2" class="center middle">Nama Akun</th><th colspan="2" class="center">Nominal</th></tr>
+            <tr><th class="amount center">Debit</th><th class="amount center">Kredit</th></tr>
+        </thead>
+        <tbody>
+            @foreach ($sections as [$title, $rows, $natural, $totalLabel, $grandLabel])
+                @php($sum = $title === 'EKUITAS' ? (float) $data['totalEquity'] : (float) $rows->sum('balance'))
+                @if ($title === 'ASET LANCAR')
+                    <tr class="group-title"><td colspan="3">AKTIVA</td></tr>
+                @elseif ($title === 'HUTANG')
+                    <tr class="group-title"><td colspan="3">PASIVA</td></tr>
+                @endif
+                <tr class="group-title"><td colspan="3" class="indent1">{{ $title }}</td></tr>
+                @foreach ($rows as $row)
+                    <tr>
+                        <td class="indent2"><span class="code">{{ $row->code }}</span> {{ $row->name }}</td>
+                        <td class="amount">{{ $side($row->balance, $natural) === 'D' ? $money($row->balance) : '' }}</td>
+                        <td class="amount">{{ $side($row->balance, $natural) === 'K' ? $money($row->balance) : '' }}</td>
+                    </tr>
+                @endforeach
+                @if ($title === 'EKUITAS')
+                    <tr>
+                        <td class="indent2">Laba / Rugi Tahun Berjalan</td>
+                        <td class="amount">{{ $side($data['retainedEarnings'], 'K') === 'D' ? $money($data['retainedEarnings']) : '' }}</td>
+                        <td class="amount">{{ $side($data['retainedEarnings'], 'K') === 'K' ? $money($data['retainedEarnings']) : '' }}</td>
+                    </tr>
+                @elseif ($rows->isEmpty())
+                    <tr><td class="indent2 muted">Tidak ada saldo</td><td class="amount"></td><td class="amount"></td></tr>
+                @endif
+                <tr class="total-row">
+                    <td class="indent1">{{ $totalLabel }}</td>
+                    <td class="amount">{{ $side($sum, $natural) === 'D' ? $money($sum) : '' }}</td>
+                    <td class="amount">{{ $side($sum, $natural) === 'K' ? $money($sum) : '' }}</td>
                 </tr>
+                @if ($grandLabel)
+                    @php($grand = $grandLabel === 'TOTAL AKTIVA' ? (float) $data['totalAssets'] : (float) $totalPasiva)
+                    @php($grandNatural = $grandLabel === 'TOTAL AKTIVA' ? 'D' : 'K')
+                    <tr class="grand-total">
+                        <td>{{ $grandLabel }}</td>
+                        <td class="amount">{{ $side($grand, $grandNatural) === 'D' ? $money($grand) : '' }}</td>
+                        <td class="amount">{{ $side($grand, $grandNatural) === 'K' ? $money($grand) : '' }}</td>
+                    </tr>
+                @endif
             @endforeach
-            @if ($title === 'EKUITAS')
-                <tr>
-                    <td class="indent1">Laba / Rugi Tahun Berjalan</td>
-                    <td class="amount">{{ $side($data['retainedEarnings'], 'K') === 'D' ? $money($data['retainedEarnings']) : '' }}</td>
-                    <td class="amount">{{ $side($data['retainedEarnings'], 'K') === 'K' ? $money($data['retainedEarnings']) : '' }}</td>
-                </tr>
-            @elseif ($rows->isEmpty())
-                <tr><td class="indent1 muted">Tidak ada saldo</td><td class="amount"></td><td class="amount"></td></tr>
-            @endif
-            <tr class="total-row">
-                <td class="indent1">{{ $totalLabel }}</td>
-                <td class="amount">{{ $side($sum, $natural) === 'D' ? $money($sum) : '' }}</td>
-                <td class="amount">{{ $side($sum, $natural) === 'K' ? $money($sum) : '' }}</td>
-            </tr>
-        </table>
-
-        @if ($grandLabel)
-            @php($grand = $grandLabel === 'TOTAL AKTIVA' ? (float) $data['totalAssets'] : (float) $totalPasiva)
-            @php($grandNatural = $grandLabel === 'TOTAL AKTIVA' ? 'D' : 'K')
-            <table class="fx"><colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
-                <tr class="grand-total">
-                    <td>{{ $grandLabel }}</td>
-                    <td class="amount">{{ $side($grand, $grandNatural) === 'D' ? $money($grand) : '' }}</td>
-                    <td class="amount">{{ $side($grand, $grandNatural) === 'K' ? $money($grand) : '' }}</td>
-                </tr>
-            </table>
-        @endif
-    @endforeach
+        </tbody>
+    </table>
 
     <table class="resume">
         <tr><th colspan="2">RESUME AKHIR</th></tr>
