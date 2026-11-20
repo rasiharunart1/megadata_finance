@@ -10,7 +10,7 @@ body.mono .page-footer { font-family: Courier, monospace; font-size: 9px; border
 .ledger { border-collapse: separate; border-spacing: 8px 0; width: 100%; }
 .ledger td, .ledger th { border: 0; padding: 4px 2px; }
 .ledger th { border-bottom: 1px solid #000; font-size: 11px; }
-.ledger .acct-title td { font-weight: bold; font-size: 11.5px; padding-top: 10px; }
+.ledger .acct-title td { font-weight: bold; font-size: 11.5px; padding-top: 6px; border-top: 1px solid #000; }
 .ledger .ledger-total td { font-weight: bold; padding-top: 6px; }
 .ledger .amount { width: auto; }
 .page-header { position: fixed; top: -92px; left: 0; right: 0; height: 80px; text-align: center; border-bottom: 1.5px solid #000; }
