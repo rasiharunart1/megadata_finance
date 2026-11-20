@@ -34,9 +34,9 @@
             </form>
         </div>
 
-        <div class="grid gap-4 lg:grid-cols-2">
+        <div class="grid gap-4 2xl:grid-cols-2">
             @if ($totalAssets == 0 && $totalLiabilities == 0 && $totalEquity == 0)
-                <div class="card lg:col-span-2 text-center py-10 text-muted-foreground">
+                <div class="card 2xl:col-span-2 text-center py-10 text-muted-foreground">
                     <p class="font-medium">Tidak ada jurnal approved s.d. {{ $months[$month] }} {{ $year }}.</p>
                     <span class="text-xs text-muted-foreground mt-1 inline-block">Pilih periode lain pada filter di atas, atau input jurnal terlebih dahulu.</span>
                 </div>
@@ -159,7 +159,7 @@
                 </div>
             </div>
 
-            <div class="card p-6 lg:col-span-2">
+            <div class="card p-6 2xl:col-span-2">
                 <div class="grid grid-cols-2 gap-8 pt-2">
                     <div class="text-center">
                         <p class="text-sm text-muted-foreground">Menyetujui,</p>
