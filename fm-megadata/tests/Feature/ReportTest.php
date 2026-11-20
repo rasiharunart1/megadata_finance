@@ -215,3 +215,35 @@ test('equity changes report reconciles opening equity, net profit and drawings t
         ->assertOk()->assertSee('MODAL AKHIR')->assertSee('1.300,00');
     $this->actingAs($user)->get('/exports/equity-changes.pdf?year=2026&month=3')->assertOk()->assertDownload();
 });
+
+test('equity changes keep profit moved by monthly closing as profit, not as other equity changes', function () {
+    $user = User::factory()->create();
+    $jan = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
+    $feb = Period::create(['year' => 2026, 'month' => 2, 'status' => 'open']);
+
+    $cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    $capital = Account::create(['code' => '3010', 'name' => 'Modal Pemilik', 'category' => 'ekuitas', 'normal_balance' => 'K', 'is_active' => true]);
+    $retained = Account::create(['code' => '3200', 'name' => 'Laba Ditahan', 'category' => 'ekuitas', 'normal_balance' => 'K', 'is_active' => true]);
+    $revenue = Account::create(['code' => '4010', 'name' => 'Pendapatan', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
+
+    $post = function (Period $p, string $date, string $type, array $lines) use ($user) {
+        $journal = Journal::create([
+            'journal_no' => 'J-'.uniqid(), 'period_id' => $p->id, 'transaction_date' => $date, 'type' => $type,
+            'status' => 'approved', 'total_debit' => collect($lines)->sum(1), 'total_credit' => collect($lines)->sum(2), 'created_by' => $user->id,
+        ]);
+        foreach ($lines as $i => [$account, $debit, $credit]) {
+            $journal->lines()->create(['account_id' => $account->id, 'debit' => $debit, 'credit' => $credit, 'line_order' => $i + 1]);
+        }
+    };
+
+    $post($jan, '2026-01-02', 'transaction', [[$cash, 1000, 0], [$capital, 0, 1000]]);   // setoran modal tahun berjalan
+    $post($jan, '2026-01-10', 'transaction', [[$cash, 400, 0], [$revenue, 0, 400]]);     // laba Januari 400
+    $post($jan, '2026-01-31', 'closing', [[$revenue, 400, 0], [$retained, 0, 400]]);     // tutup buku Januari
+    $post($feb, '2026-02-10', 'transaction', [[$cash, 100, 0], [$revenue, 0, 100]]);     // laba Februari 100
+
+    $data = app(EquityChangeService::class)->compute(2026, 2);
+
+    expect($data['netProfit'])->toBe(500.0)
+        ->and($data['otherAdditions'])->toBe(1000.0)
+        ->and($data['closingEquity'])->toBe(1500.0);
+});

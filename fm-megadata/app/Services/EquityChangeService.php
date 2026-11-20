@@ -8,6 +8,7 @@ use App\Models\JournalLine;
 use App\Models\Period;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Laporan perubahan modal: modal awal tahun + laba/rugi netto + penambahan lain - prive = modal akhir.
@@ -29,18 +30,18 @@ class EquityChangeService
         $prevPeriod = Period::where('year', $year - 1)->where('month', 12)->first();
         $currentPeriod = Period::where('year', $year)->where('month', $month)->first();
 
-        $equityBefore = $this->equityBalances($yearStart, $prevPeriod);
-        $equityNow = $this->equityBalances($nextMonth, $currentPeriod);
+        $openingEquity = $this->equityBalances($yearStart, $prevPeriod)->sum()
+            + $this->netNominalBalance($yearStart, $prevPeriod);
 
-        $openingNet = $this->netNominalBalance($yearStart, $prevPeriod);
-        $closingNet = $this->netNominalBalance($nextMonth, $currentPeriod);
-        $openingEquity = $equityBefore->sum() + $openingNet;
+        // Mutasi tahun berjalan TANPA jurnal penutup: tutup buku hanya memindahkan laba dari akun
+        // nominal ke laba ditahan (net nol), jadi laba tetap terbaca sebagai laba, bukan "modal lainnya".
+        $netProfit = $this->nominalFlow($yearStart, $nextMonth, $currentPeriod);
+        $equityFlow = $this->equityBalances($nextMonth, $currentPeriod, $yearStart);
 
         $names = Account::where('category', 'ekuitas')->pluck('name', 'id');
         $drawings = 0.0;
         $otherAdditions = 0.0;
-        foreach ($equityNow->keys()->merge($equityBefore->keys())->unique() as $accountId) {
-            $change = (float) ($equityNow[$accountId] ?? 0) - (float) ($equityBefore[$accountId] ?? 0);
+        foreach ($equityFlow as $accountId => $change) {
             if (preg_match(self::DRAWING_PATTERN, (string) ($names[$accountId] ?? ''))) {
                 $drawings += -$change;
             } else {
@@ -48,7 +49,6 @@ class EquityChangeService
             }
         }
 
-        $netProfit = $closingNet - $openingNet;
         $totalAddition = $netProfit + $otherAdditions - $drawings;
 
         return [
@@ -63,10 +63,11 @@ class EquityChangeService
 
     /**
      * Saldo (kredit - debit) tiap akun ekuitas aktif untuk jurnal approved sebelum tanggal tertentu.
+     * Bila $from diisi: hanya mutasi mulai $from, tanpa jurnal penutup.
      *
      * @return Collection<int, float>
      */
-    private function equityBalances(string $before, ?Period $period)
+    private function equityBalances(string $before, ?Period $period, ?string $from = null)
     {
         $query = JournalLine::query()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
@@ -74,13 +75,34 @@ class EquityChangeService
             ->where('journals.status', 'approved')
             ->where('journals.transaction_date', '<', $before)
             ->where('accounts.is_active', true)
-            ->where('accounts.category', 'ekuitas');
+            ->where('accounts.category', 'ekuitas')
+            ->when($from !== null, fn ($q) => $q
+                ->where('journals.transaction_date', '>=', $from)
+                ->where('journals.type', '!=', 'closing'));
         Journal::applyBookBoundary($query, $period);
 
         return $query->groupBy('journal_lines.account_id')
             ->selectRaw('journal_lines.account_id, SUM(journal_lines.credit - journal_lines.debit) as balance')
             ->pluck('balance', 'account_id')
             ->map(fn ($v) => (float) $v);
+    }
+
+    /**
+     * Laba rugi bersih dari mutasi akun nominal dalam rentang tanggal, tanpa jurnal penutup.
+     */
+    private function nominalFlow(string $from, string $before, ?Period $period): float
+    {
+        $query = JournalLine::query()
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
+            ->where('journals.status', 'approved')
+            ->where('journals.type', '!=', 'closing')
+            ->where('journals.transaction_date', '>=', $from)
+            ->where('journals.transaction_date', '<', $before)
+            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
+        Journal::applyBookBoundary($query, $period);
+
+        return (float) $query->sum(DB::raw('journal_lines.credit - journal_lines.debit'));
     }
 
     /**
