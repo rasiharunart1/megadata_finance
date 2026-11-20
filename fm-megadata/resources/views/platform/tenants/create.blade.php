@@ -39,8 +39,8 @@
                         @error('slug')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label for="logo" class="label">Logo <span class="text-muted-foreground font-normal normal-case">(JPG/PNG/WebP/SVG, maks 2 MB)</span></label>
-                        <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="input !py-1.5 @error('logo') input-error @enderror">
+                        <label for="logo" class="label">Logo <span class="text-muted-foreground font-normal normal-case">(JPG/PNG/WebP, maks 2 MB)</span></label>
+                        <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" class="input !py-1.5 @error('logo') input-error @enderror">
                         @error('logo')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                     <div>

@@ -45,6 +45,16 @@ test('super admin can upload platform logo', function () {
     Storage::disk('public')->assertExists($logoPath);
 });
 
+test('svg logos are rejected because they can carry scripts (SEC-01)', function () {
+    $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+    $this->actingAs($this->superAdmin)
+        ->put('/settings/platform-branding', ['logo' => $svg])
+        ->assertSessionHasErrors('logo');
+
+    expect(PlatformSetting::getValue('platform_logo'))->toBeNull();
+});
+
 test('super admin can remove platform logo', function () {
     // Upload dulu
     $logo = UploadedFile::fake()->image('platform-logo.png', 200, 200);

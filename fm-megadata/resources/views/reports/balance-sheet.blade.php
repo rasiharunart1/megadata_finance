@@ -147,9 +147,16 @@
                                 @empty
                                     <tr><td colspan="5" class="text-muted-foreground text-center py-2">-</td></tr>
                                 @endforelse
+                                @if (abs($priorYearsEarnings) > 0.005)
+                                    <tr>
+                                        <td class="text-muted-foreground dark:text-slate-300 font-medium">Laba / Rugi Tahun Lalu (belum ditutup)</td>
+                                        <td class="num font-mono font-semibold {{ $priorYearsEarnings >= 0 ? 'text-foreground' : 'text-destructive' }}">{{ number_format($priorYearsEarnings, 2, ',', '.') }}</td>
+                                        <td colspan="3"></td>
+                                    </tr>
+                                @endif
                                 <tr>
-                                    <td class="text-muted-foreground dark:text-slate-300 font-medium">Laba / Rugi Tahun Berjalan (belum ditutup)</td>
-                                    <td class="num font-mono font-semibold {{ $retainedEarnings >= 0 ? 'text-foreground' : 'text-destructive' }}">{{ number_format($retainedEarnings, 2, ',', '.') }}</td>
+                                    <td class="text-muted-foreground dark:text-slate-300 font-medium">Laba / Rugi Tahun Berjalan</td>
+                                    <td class="num font-mono font-semibold {{ $currentYearEarnings >= 0 ? 'text-foreground' : 'text-destructive' }}">{{ number_format($currentYearEarnings, 2, ',', '.') }}</td>
                                     <td colspan="3"></td>
                                 </tr>
                             </tbody>

@@ -159,6 +159,9 @@ class ReportController extends Controller
         // Laba rugi bersih kumulatif dari awal buku (NET nominal balances) —
         // otomatis benar sebelum maupun sesudah jurnal penutup (closing).
         $retainedEarnings = $this->netNominalBalance($year, $month, $period);
+        // Dipecah: sisa laba tahun-tahun lalu yang belum ditutup buku vs laba tahun berjalan.
+        $priorYearsEarnings = app(EquityChangeService::class)->netNominalBalance(sprintf('%04d-01-01', $year), $period);
+        $currentYearEarnings = $retainedEarnings - $priorYearsEarnings;
 
         $equityAccounts = $accounts->where('category', 'ekuitas')->map(fn ($a) => $mapRow($a, 'K'))->filter(fn ($r) => abs($r->balance) > 0.005);
 
@@ -176,6 +179,8 @@ class ReportController extends Controller
             'year' => $year, 'month' => $month,
             'assets' => $assets, 'liabilities' => $liabilities, 'equityAccounts' => $equityAccounts,
             'retainedEarnings' => $retainedEarnings,
+            'priorYearsEarnings' => $priorYearsEarnings,
+            'currentYearEarnings' => $currentYearEarnings,
             'totalAssets' => $totalAssets, 'totalLiabilities' => $totalLiabilities, 'totalEquity' => $totalEquity,
             'abnormalCount' => $abnormalCount,
             'signatories' => $this->activeSignatories(),

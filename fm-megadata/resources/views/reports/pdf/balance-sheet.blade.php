@@ -38,10 +38,17 @@
                     </tr>
                 @endforeach
                 @if ($title === 'EKUITAS')
+                    @if (abs($data['priorYearsEarnings']) > 0.005)
+                        <tr>
+                            <td class="indent2">Laba / Rugi Tahun Lalu (belum ditutup)</td>
+                            <td class="amount">{{ $side($data['priorYearsEarnings'], 'K') === 'D' ? $money($data['priorYearsEarnings']) : '' }}</td>
+                            <td class="amount">{{ $side($data['priorYearsEarnings'], 'K') === 'K' ? $money($data['priorYearsEarnings']) : '' }}</td>
+                        </tr>
+                    @endif
                     <tr>
                         <td class="indent2">Laba / Rugi Tahun Berjalan</td>
-                        <td class="amount">{{ $side($data['retainedEarnings'], 'K') === 'D' ? $money($data['retainedEarnings']) : '' }}</td>
-                        <td class="amount">{{ $side($data['retainedEarnings'], 'K') === 'K' ? $money($data['retainedEarnings']) : '' }}</td>
+                        <td class="amount">{{ $side($data['currentYearEarnings'], 'K') === 'D' ? $money($data['currentYearEarnings']) : '' }}</td>
+                        <td class="amount">{{ $side($data['currentYearEarnings'], 'K') === 'K' ? $money($data['currentYearEarnings']) : '' }}</td>
                     </tr>
                 @elseif ($rows->isEmpty())
                     <tr><td class="indent2 muted">Tidak ada saldo</td><td class="amount"></td><td class="amount"></td></tr>

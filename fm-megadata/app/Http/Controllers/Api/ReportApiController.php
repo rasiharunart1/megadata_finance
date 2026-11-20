@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Services\EquityChangeService;
 use App\Services\IncomeStatementService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -128,12 +129,14 @@ class ReportApiController extends Controller
         // Laba rugi bersih kumulatif dari awal buku (NET nominal balances) —
         // otomatis benar sebelum maupun sesudah jurnal penutup (closing).
         $retainedEarnings = $this->netNominalBalance($year, $month, $period);
+        $priorYearsEarnings = app(EquityChangeService::class)->netNominalBalance(sprintf('%04d-01-01', $year), $period);
 
         $equity = $accounts->where('category', 'ekuitas')
             ->map(fn ($a) => ['code' => $a->code, 'name' => $a->name, 'balance' => (float) $a->total_credit - (float) $a->total_debit])
             ->filter(fn ($r) => abs($r['balance']) > 0.005)
             ->values()
-            ->push(['code' => 'LABA', 'name' => 'Laba Rugi Tahun Berjalan', 'balance' => $retainedEarnings]);
+            ->when(abs($priorYearsEarnings) > 0.005, fn ($rows) => $rows->push(['code' => 'LABA_LALU', 'name' => 'Laba Rugi Tahun Lalu (belum ditutup)', 'balance' => $priorYearsEarnings]))
+            ->push(['code' => 'LABA', 'name' => 'Laba Rugi Tahun Berjalan', 'balance' => $retainedEarnings - $priorYearsEarnings]);
 
         return response()->json([
             'year' => $year,

@@ -26,8 +26,8 @@
                 </div>
                 @endif
 
-                <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="input @error('logo') border-rose-500 @enderror">
-                <p class="text-xs text-muted-foreground mt-1">Format JPG, PNG, WebP, atau SVG. Maksimal 2 MB.</p>
+                <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" class="input @error('logo') border-rose-500 @enderror">
+                <p class="text-xs text-muted-foreground mt-1">Format JPG, PNG, atau WebP. Maksimal 2 MB.</p>
                 @error('logo')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
             </div>
 

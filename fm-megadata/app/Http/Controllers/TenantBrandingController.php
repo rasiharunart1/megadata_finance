@@ -40,7 +40,7 @@ class TenantBrandingController extends Controller
             'logo' => [
                 'nullable',
                 File::image()
-                    ->types(['jpeg', 'png', 'jpg', 'webp', 'svg'])
+                    ->types(['jpeg', 'png', 'jpg', 'webp'])
                     ->max(2048),
             ],
             'remove_logo' => ['nullable', 'boolean'],

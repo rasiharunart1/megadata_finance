@@ -184,6 +184,21 @@ test('AUD-D2b closing journals do not zero out the income statement', function (
         ->and($data['netProfit'])->toBe(600.0);
 });
 
+test('AUD-D6 balance sheet separates unclosed prior-year profit from current-year profit (ACC-04)', function () {
+    $prior = Period::create(['year' => 2025, 'month' => 12, 'status' => 'open']);
+    ($this->post)('2025-12-10', [[$this->cash, 700, 0], [$this->revenue, 0, 700]], 'approved', $prior);
+    ($this->post)('2026-03-01', [[$this->cash, 1000, 0], [$this->revenue, 0, 1000]]);
+    ($this->post)('2026-03-02', [[$this->expense, 400, 0], [$this->cash, 0, 400]]);
+
+    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $pl = app(ReportController::class)->incomeStatement(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect($bs['priorYearsEarnings'])->toBe(700.0)
+        ->and($bs['currentYearEarnings'])->toBe(600.0)
+        ->and($bs['currentYearEarnings'])->toBe($pl['netProfit'])
+        ->and($bs['retainedEarnings'])->toBe(1300.0);
+});
+
 test('AUD-D3 net income reconciles with equity movement (statement of changes in equity)', function () {
     ($this->post)('2026-03-01', [[$this->cash, 10000, 0], [$this->capital, 0, 10000]]);
     ($this->post)('2026-03-02', [[$this->cash, 3000, 0], [$this->revenue, 0, 3000]]);
