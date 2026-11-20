@@ -5,7 +5,6 @@ use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\CashFlowController;
-use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
 use App\Http\Controllers\ExportController;
@@ -125,8 +124,6 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/journals/bulk-destroy', [JournalController::class, 'bulkDestroy'])->name('journals.bulk-destroy');
         Route::get('/journals/create', [JournalController::class, 'create'])->name('journals.create');
         Route::post('/journals', [JournalController::class, 'store'])->name('journals.store');
-        Route::get('/cash-transactions/create', [CashTransactionController::class, 'create'])->name('cash-transactions.create');
-        Route::post('/cash-transactions', [CashTransactionController::class, 'store'])->name('cash-transactions.store');
         Route::get('/journals/{journal}/edit', [JournalController::class, 'edit'])->name('journals.edit');
         Route::put('/journals/{journal}', [JournalController::class, 'update'])->name('journals.update');
         Route::delete('/journals/{journal}', [JournalController::class, 'destroy'])->name('journals.destroy');

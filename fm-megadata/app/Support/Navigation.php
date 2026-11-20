@@ -36,7 +36,6 @@ class Navigation
 
         $groups[] = self::group('Transaksi', 'transaksi', true, [
             self::item('Jurnal', 'journals.index', 'book-open', ['journals.*']),
-            $user->isAdmin() ? self::item('Uang Masuk / Keluar', 'cash-transactions.create', 'credit-card', ['cash-transactions.*']) : null,
             self::item('Template Jurnal', 'journal-templates.index', 'layers', ['journal-templates.*']),
         ]);
 
