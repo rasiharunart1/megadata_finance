@@ -31,6 +31,12 @@
                 </form>
             </div>
 
+            @if ($abnormalCount > 0)
+                <div class="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-foreground" role="status">
+                    <strong>{{ $abnormalCount }} akun</strong> bersaldo tidak wajar (berlawanan dengan saldo normalnya). Periksa jurnalnya atau kategori akun; pada akun pengurang, pastikan sudah ditandai sebagai akun pengurang.
+                </div>
+            @endif
+
             <div class="sheet-scroll overflow-x-auto">
             <table class="table-fin">
                 <thead>
@@ -49,7 +55,7 @@
                         <tr class="hover:bg-muted/70 transition-colors">
                             <td class="rownum">{{ $loop->iteration }}</td>
                             <td class="font-mono font-semibold text-primary text-xs"><a href="{{ route('ledger.account', ['account' => $row->id, 'year' => $year, 'month' => $month, 'scope' => 'all']) }}" class="hover:underline">{{ $row->code }}</a></td>
-                            <td class="text-foreground">{{ $row->name }}</td>
+                            <td class="text-foreground">{{ $row->name }}@if ($row->abnormal) <span class="badge-rejected ml-1.5 !px-1.5 !py-0 text-[10px]" title="Saldo berlawanan dengan saldo normal akun. Periksa jurnal atau kategori akun ini.">Saldo tidak wajar</span> @endif</td>
                             <td><span class="text-xs text-muted-foreground">{{ $categoryLabels[$row->category] ?? $row->category }}</span></td>
                             <td class="num font-mono">{{ $row->debit > 0 ? number_format($row->debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->credit > 0 ? number_format($row->credit, 2, ',', '.') : '' }}</td>

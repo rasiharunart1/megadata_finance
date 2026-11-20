@@ -29,3 +29,19 @@
             .catch(function () { /* usulan kode bersifat opsional */ });
     });
 })();
+
+// Saldo normal mengikuti kategori (Aset/Biaya = D, lainnya = K) kecuali "akun pengurang" dicentang.
+(function () {
+    var debitCategories = ['aset_lancar', 'aset_tidak_lancar', 'biaya_produksi', 'biaya_operasional', 'beban_lain'];
+    document.addEventListener('change', function (e) {
+        var select = e.target;
+        if (!select || !select.matches || !select.matches('select[data-suggest-url]') || !select.form) {
+            return;
+        }
+        var normal = select.form.querySelector('select[name="normal_balance"]');
+        var contra = select.form.querySelector('input[name="is_contra"]');
+        if (normal && select.value && !(contra && contra.checked)) {
+            normal.value = debitCategories.indexOf(select.value) !== -1 ? 'D' : 'K';
+        }
+    });
+})();

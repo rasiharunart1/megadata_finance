@@ -165,3 +165,39 @@ test('account code is locked once the account is used in a journal', function ()
 
     $this->actingAs($this->superAdmin)->get("/accounts/{$used->id}/edit")->assertOk()->assertSee('Kode dikunci');
 });
+
+test('account normal balance must match its category unless marked as a contra account', function () {
+    $payload = ['code' => '1-10900', 'name' => 'Akumulasi Penyusutan Uji', 'category' => 'aset_lancar', 'normal_balance' => 'K', 'is_active' => '1'];
+
+    $this->actingAs($this->superAdmin)->post('/accounts', $payload)->assertSessionHasErrors('normal_balance');
+    expect(Account::where('code', '1-10900')->exists())->toBeFalse();
+
+    $this->actingAs($this->superAdmin)->post('/accounts', $payload + ['is_contra' => '1'])->assertRedirect();
+    expect(Account::where('code', '1-10900')->value('is_contra'))->toBeTrue();
+
+    $this->actingAs($this->superAdmin)->post('/accounts', ['code' => '1-10901', 'name' => 'Kas Uji', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_contra' => '1', 'is_active' => '1'])->assertRedirect();
+    expect(Account::where('code', '1-10901')->value('is_contra'))->toBeFalse();
+});
+
+test('changing the category to one that mismatches the normal balance is rejected on update', function () {
+    $account = Account::create(['code' => '4-40900', 'name' => 'Pendapatan Uji', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
+
+    $this->actingAs($this->superAdmin)->put("/accounts/{$account->id}", [
+        'code' => '6-60900', 'name' => 'Pendapatan Uji', 'category' => 'biaya_operasional', 'normal_balance' => 'K', 'is_active' => '1',
+    ])->assertSessionHasErrors('normal_balance');
+
+    expect($account->fresh()->category)->toBe('pendapatan');
+});
+
+test('abnormal balance detection follows the account normal balance', function () {
+    $debitAccount = new Account(['normal_balance' => 'D']);
+    $creditAccount = new Account(['normal_balance' => 'K']);
+
+    expect($debitAccount->hasAbnormalBalance(100.0))->toBeFalse()
+        ->and($debitAccount->hasAbnormalBalance(-100.0))->toBeTrue()
+        ->and($creditAccount->hasAbnormalBalance(-100.0))->toBeFalse()
+        ->and($creditAccount->hasAbnormalBalance(100.0))->toBeTrue()
+        ->and($debitAccount->hasAbnormalBalance(-0.09))->toBeFalse()
+        ->and($creditAccount->hasAbnormalBalance(0.09))->toBeFalse()
+        ->and($creditAccount->hasAbnormalBalance(1.5))->toBeTrue();
+});

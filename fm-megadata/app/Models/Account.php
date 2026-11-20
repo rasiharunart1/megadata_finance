@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'category', 'normal_balance', 'opening_balance', 'is_retained_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
+#[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
 class Account extends Model
 {
     use BelongsToTenant, HasFactory;
@@ -59,6 +59,7 @@ class Account extends Model
             'opening_balance' => 'decimal:2',
             'is_retained_earnings' => 'boolean',
             'is_cash' => 'boolean',
+            'is_contra' => 'boolean',
             'is_active' => 'boolean',
         ];
     }
@@ -118,6 +119,18 @@ class Account extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Apakah saldo bersih (debit - kredit) tidak wajar menurut saldo normal akun?
+     * Saldo normal Debit seharusnya >= 0, saldo normal Kredit seharusnya <= 0.
+     * Selisih di bawah Rp1 diabaikan (sisa pembulatan).
+     */
+    public function hasAbnormalBalance(float $debitMinusCredit): bool
+    {
+        return $this->normal_balance === 'D'
+            ? $debitMinusCredit < -1.0
+            : $debitMinusCredit > 1.0;
     }
 
     /** Saldo normal default dari kategori: D untuk aset & biaya, K untuk sisanya. */

@@ -67,12 +67,14 @@ class AccountController extends Controller
             'normal_balance' => ['required', 'in:D,K'],
             'opening_balance' => ['nullable', 'numeric', 'between:-9999999999999,9999999999999'],
             'report_note' => ['nullable', 'string', 'max:500'],
+            'is_contra' => ['boolean'],
             'is_cash' => ['boolean'],
             'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
             'is_active' => ['boolean'],
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
+        $validated['is_contra'] = $this->resolveContraFlag($validated);
 
         $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
@@ -211,6 +213,7 @@ class AccountController extends Controller
                     'name' => $v['name'],
                     'category' => $v['category'],
                     'normal_balance' => $v['normal_balance'],
+                    'is_contra' => $v['normal_balance'] !== Account::normalBalanceFor($v['category']),
                     'opening_balance' => $v['opening_balance'],
                     'is_cash' => Account::looksLikeCash($v['name'], $v['category']),
                     'report_note' => $v['report_note'],
@@ -259,12 +262,14 @@ class AccountController extends Controller
             'normal_balance' => ['required', 'in:D,K'],
             'opening_balance' => ['nullable', 'numeric', 'between:-9999999999999,9999999999999'],
             'report_note' => ['nullable', 'string', 'max:500'],
+            'is_contra' => ['boolean'],
             'is_cash' => ['boolean'],
             'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
             'is_active' => ['boolean'],
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
+        $validated['is_contra'] = $this->resolveContraFlag($validated);
 
         if ($validated['code'] !== $account->code && $account->isCodeLocked()) {
             throw ValidationException::withMessages(['code' => 'Kode akun tidak bisa diubah karena akun sudah dipakai di jurnal.']);
@@ -460,6 +465,31 @@ class AccountController extends Controller
         }
 
         return redirect()->route('accounts.index')->with('success', $message);
+    }
+
+    /**
+     * Saldo normal harus sesuai kategori (Aset/Biaya = D, lainnya = K), kecuali akun
+     * pengurang (contra) yang sengaja berlawanan, mis. Akumulasi Penyusutan.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function resolveContraFlag(array $validated): bool
+    {
+        $expected = Account::normalBalanceFor($validated['category']);
+
+        if ($validated['normal_balance'] === $expected) {
+            return false;
+        }
+
+        if (empty($validated['is_contra'])) {
+            $label = Account::CATEGORY_LABEL[$validated['category']] ?? $validated['category'];
+
+            throw ValidationException::withMessages([
+                'normal_balance' => "Saldo normal kategori {$label} biasanya {$expected}. Centang \"Akun pengurang (contra)\" bila memang disengaja, mis. Akumulasi Penyusutan.",
+            ]);
+        }
+
+        return true;
     }
 
     private function validatePrefix(string $code, string $category): void

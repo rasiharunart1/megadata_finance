@@ -241,14 +241,16 @@ class LedgerController extends Controller
                 'normal_balance' => $account->normal_balance,
                 'debit' => $net > 0 ? abs($net) : 0,
                 'credit' => $net < 0 ? abs($net) : 0,
+                'abnormal' => $account->hasAbnormalBalance($net),
             ];
         })->values();
 
         $totalDebit = $rows->sum('debit');
         $totalCredit = $rows->sum('credit');
+        $abnormalCount = $rows->where('abnormal', true)->count();
 
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
-        return view('ledger.trial-balance', compact('rows', 'totalDebit', 'totalCredit', 'year', 'month', 'periods'));
+        return view('ledger.trial-balance', compact('rows', 'totalDebit', 'totalCredit', 'abnormalCount', 'year', 'month', 'periods'));
     }
 }

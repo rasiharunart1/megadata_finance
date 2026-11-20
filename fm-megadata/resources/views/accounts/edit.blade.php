@@ -44,6 +44,7 @@
                         <option value="D" @selected(old('normal_balance', $account->normal_balance) === 'D')>D — Debit</option>
                         <option value="K" @selected(old('normal_balance', $account->normal_balance) === 'K')>K — Kredit</option>
                     </select>
+                        <label class="mt-2 flex items-start gap-2 text-xs text-muted-foreground cursor-pointer"><input type="checkbox" name="is_contra" value="1" @checked(old('is_contra', $account->is_contra)) class="mt-0.5 rounded border-border text-primary focus:ring-brand-500"><span>Akun pengurang (contra): saldo normal sengaja berlawanan dengan kategorinya, mis. Akumulasi Penyusutan.</span></label>
                     @error('normal_balance') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 

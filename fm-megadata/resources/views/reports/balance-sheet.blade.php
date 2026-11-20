@@ -34,6 +34,12 @@
             </form>
         </div>
 
+        @if ($abnormalCount > 0)
+            <div class="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-foreground" role="status">
+                <strong>{{ $abnormalCount }} akun</strong> bersaldo tidak wajar (berlawanan dengan saldo normalnya). Periksa jurnalnya atau kategori akun; pada akun pengurang, pastikan sudah ditandai sebagai akun pengurang.
+            </div>
+        @endif
+
         <div class="grid gap-4 2xl:grid-cols-2">
             @if ($totalAssets == 0 && $totalLiabilities == 0 && $totalEquity == 0)
                 <div class="card 2xl:col-span-2 text-center py-10 text-muted-foreground">
@@ -57,7 +63,7 @@
                         <tbody>
                             @forelse ($assets as $asset)
                                 <tr>
-                                    <td><span class="font-mono text-primary text-xs font-medium mr-1.5">{{ $asset->code }}</span> {{ $asset->name }}</td>
+                                    <td><span class="font-mono text-primary text-xs font-medium mr-1.5">{{ $asset->code }}</span> {{ $asset->name }}@if ($asset->abnormal) <span class="badge-rejected ml-1.5 !px-1.5 !py-0 text-[10px]" title="Saldo berlawanan dengan saldo normal akun. Periksa jurnal atau kategori akun ini.">Saldo tidak wajar</span> @endif</td>
                                     <td class="num font-mono font-medium">{{ number_format($asset->balance, 2, ',', '.') }}</td>
                                     <td class="num font-mono text-muted-foreground">{{ number_format($asset->prev_balance, 2, ',', '.') }}</td>
                                     <td class="num font-mono {{ $asset->change >= 0 ? 'text-success' : 'text-destructive' }}">{{ $asset->change >= 0 ? '+' : '' }}{{ number_format($asset->change, 2, ',', '.') }}</td>
@@ -95,7 +101,7 @@
                             <tbody>
                                 @forelse ($liabilities as $liability)
                                     <tr>
-                                        <td><span class="font-mono text-primary text-xs font-medium mr-1.5">{{ $liability->code }}</span> {{ $liability->name }}</td>
+                                        <td><span class="font-mono text-primary text-xs font-medium mr-1.5">{{ $liability->code }}</span> {{ $liability->name }}@if ($liability->abnormal) <span class="badge-rejected ml-1.5 !px-1.5 !py-0 text-[10px]" title="Saldo berlawanan dengan saldo normal akun. Periksa jurnal atau kategori akun ini.">Saldo tidak wajar</span> @endif</td>
                                         <td class="num font-mono font-medium">{{ number_format($liability->balance, 2, ',', '.') }}</td>
                                         <td class="num font-mono text-muted-foreground">{{ number_format($liability->prev_balance, 2, ',', '.') }}</td>
                                         <td class="num font-mono {{ $liability->change >= 0 ? 'text-success' : 'text-destructive' }}">{{ $liability->change >= 0 ? '+' : '' }}{{ number_format($liability->change, 2, ',', '.') }}</td>
@@ -132,7 +138,7 @@
                             <tbody>
                                 @forelse ($equityAccounts as $equity)
                                     <tr>
-                                        <td><span class="font-mono text-primary text-xs font-medium mr-1.5">{{ $equity->code }}</span> {{ $equity->name }}</td>
+                                        <td><span class="font-mono text-primary text-xs font-medium mr-1.5">{{ $equity->code }}</span> {{ $equity->name }}@if ($equity->abnormal) <span class="badge-rejected ml-1.5 !px-1.5 !py-0 text-[10px]" title="Saldo berlawanan dengan saldo normal akun. Periksa jurnal atau kategori akun ini.">Saldo tidak wajar</span> @endif</td>
                                         <td class="num font-mono font-medium">{{ number_format($equity->balance, 2, ',', '.') }}</td>
                                         <td class="num font-mono text-muted-foreground">{{ number_format($equity->prev_balance, 2, ',', '.') }}</td>
                                         <td class="num font-mono {{ $equity->change >= 0 ? 'text-success' : 'text-destructive' }}">{{ $equity->change >= 0 ? '+' : '' }}{{ number_format($equity->change, 2, ',', '.') }}</td>

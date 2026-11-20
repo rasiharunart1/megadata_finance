@@ -149,3 +149,28 @@ test('income statement lists each account and the detail adds up to the section 
     $response->assertSee('Pendapatan Internet')->assertSee('Pendapatan Instalasi')->assertSee('Beban Listrik')
         ->assertDontSee('Pendapatan Kosong');
 });
+
+test('balance sheet and trial balance flag accounts with an abnormal balance but not contra accounts', function () {
+    $payable = Account::create(['code' => '2010', 'name' => 'Hutang Usaha', 'category' => 'hutang', 'normal_balance' => 'K', 'is_active' => true]);
+    $accumulated = Account::create(['code' => '1090', 'name' => 'Akumulasi Penyusutan', 'category' => 'aset_tidak_lancar', 'normal_balance' => 'K', 'is_contra' => true, 'is_active' => true]);
+    $expense = Account::create(['code' => '6010', 'name' => 'Beban Penyusutan', 'category' => 'biaya_operasional', 'normal_balance' => 'D', 'is_active' => true]);
+
+    // hutang didebit tanpa pernah dikredit: saldo debit pada akun bersaldo normal kredit
+    createJournal($this->period, [
+        ['account_id' => $payable->id, 'debit' => 100000, 'credit' => 0],
+        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 100000],
+    ]);
+    // akun pengurang bersaldo kredit adalah wajar
+    createJournal($this->period, [
+        ['account_id' => $expense->id, 'debit' => 50000, 'credit' => 0],
+        ['account_id' => $accumulated->id, 'debit' => 0, 'credit' => 50000],
+    ]);
+
+    $balanceSheet = $this->actingAs($this->user)->get('/reports/balance-sheet?year=2026&month=1')->assertOk();
+    $balanceSheet->assertSee('Saldo tidak wajar');
+    expect($balanceSheet->viewData('abnormalCount'))->toBe(2); // hutang debit + kas (kredit tanpa saldo awal)
+
+    $trial = $this->actingAs($this->user)->get('/ledger/trial-balance?year=2026&month=1')->assertOk();
+    $abnormalCodes = $trial->viewData('rows')->where('abnormal', true)->pluck('code')->all();
+    expect($abnormalCodes)->toContain('2010')->not->toContain('1090');
+});

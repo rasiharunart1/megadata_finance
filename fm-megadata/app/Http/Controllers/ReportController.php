@@ -146,6 +146,7 @@ class ReportController extends Controller
                 'balance' => $balance,
                 'prev_balance' => $prevBalance,
                 'change' => $balance - $prevBalance,
+                'abnormal' => $a->hasAbnormalBalance((float) $a->total_debit - (float) $a->total_credit),
             ];
 
             return $row;
@@ -160,6 +161,10 @@ class ReportController extends Controller
 
         $equityAccounts = $accounts->where('category', 'ekuitas')->map(fn ($a) => $mapRow($a, 'K'))->filter(fn ($r) => abs($r->balance) > 0.005);
 
+        $abnormalCount = $assets->where('abnormal', true)->count()
+            + $liabilities->where('abnormal', true)->count()
+            + $equityAccounts->where('abnormal', true)->count();
+
         $totalAssets = $assets->sum('balance');
         $totalLiabilities = $liabilities->sum('balance');
         $totalEquity = $equityAccounts->sum('balance') + $retainedEarnings;
@@ -171,6 +176,7 @@ class ReportController extends Controller
             'assets' => $assets, 'liabilities' => $liabilities, 'equityAccounts' => $equityAccounts,
             'retainedEarnings' => $retainedEarnings,
             'totalAssets' => $totalAssets, 'totalLiabilities' => $totalLiabilities, 'totalEquity' => $totalEquity,
+            'abnormalCount' => $abnormalCount,
             'signatories' => $this->activeSignatories(),
             'periods' => $periods,
         ]);
