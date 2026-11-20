@@ -18,6 +18,15 @@ class Journal extends Model
 {
     use BelongsToTenant, HasFactory;
 
+    /** Label tipe jurnal untuk tampilan dan dokumen. */
+    public const TYPE_LABELS = [
+        'opening' => 'Saldo Awal',
+        'transaction' => 'Transaksi',
+        'adjustment' => 'Penyesuaian',
+        'closing' => 'Penutup',
+        'depreciation' => 'Penyusutan',
+    ];
+
     protected $casts = [
         'transaction_date' => 'date',
         'approved_at' => 'datetime',

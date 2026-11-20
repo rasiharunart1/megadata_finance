@@ -102,8 +102,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/income-statement', [ReportController::class, 'incomeStatement'])->name('reports.income-statement');
     Route::get('/reports/balance-sheet', [ReportController::class, 'balanceSheet'])->name('reports.balance-sheet');
+    Route::get('/reports/equity-changes', [ReportController::class, 'equityChanges'])->name('reports.equity-changes');
+    Route::get('/exports/equity-changes.pdf', [ExportController::class, 'equityChangesPdf'])->name('exports.equity-changes');
     Route::get('/exports/journals.xlsx', [ExportController::class, 'journalsExcel'])->name('exports.journals');
     Route::get('/exports/trial-balance.xlsx', [ExportController::class, 'trialBalanceExcel'])->name('exports.trial-balance');
+    Route::get('/exports/ledger.xlsx', [ExportController::class, 'ledgerExcel'])->name('exports.ledger');
+    Route::get('/exports/ledger.pdf', [ExportController::class, 'ledgerPdf'])->name('exports.ledger-pdf');
     Route::get('/exports/income-statement.pdf', [ExportController::class, 'incomeStatementPdf'])->name('exports.income-statement');
     Route::get('/exports/balance-sheet.pdf', [ExportController::class, 'balanceSheetPdf'])->name('exports.balance-sheet');
     Route::get('/reports/cash-flow', [CashFlowController::class, 'index'])->name('reports.cash-flow');

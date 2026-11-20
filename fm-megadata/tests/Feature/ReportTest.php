@@ -4,6 +4,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
+use App\Services\EquityChangeService;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
@@ -173,4 +174,44 @@ test('balance sheet and trial balance flag accounts with an abnormal balance but
     $trial = $this->actingAs($this->user)->get('/ledger/trial-balance?year=2026&month=1')->assertOk();
     $abnormalCodes = $trial->viewData('rows')->where('abnormal', true)->pluck('code')->all();
     expect($abnormalCodes)->toContain('2010')->not->toContain('1090');
+});
+
+test('equity changes report reconciles opening equity, net profit and drawings to the balance sheet', function () {
+    $user = User::factory()->create();
+    $period2025 = Period::create(['year' => 2025, 'month' => 12, 'status' => 'open']);
+    $period = Period::create(['year' => 2026, 'month' => 3, 'status' => 'open']);
+
+    $cash = Account::create(['code' => '1010', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    $capital = Account::create(['code' => '3010', 'name' => 'Modal Pemilik', 'category' => 'ekuitas', 'normal_balance' => 'K', 'is_active' => true]);
+    $drawing = Account::create(['code' => '3020', 'name' => 'Prive', 'category' => 'ekuitas', 'normal_balance' => 'D', 'is_contra' => true, 'is_active' => true]);
+    $revenue = Account::create(['code' => '4010', 'name' => 'Pendapatan', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
+    $expense = Account::create(['code' => '6010', 'name' => 'Beban', 'category' => 'biaya_operasional', 'normal_balance' => 'D', 'is_active' => true]);
+
+    $post = function (Period $p, string $date, array $lines) use ($user) {
+        $journal = Journal::create([
+            'journal_no' => 'J-'.$date, 'period_id' => $p->id, 'transaction_date' => $date, 'type' => 'transaction',
+            'status' => 'approved', 'total_debit' => collect($lines)->sum(1), 'total_credit' => collect($lines)->sum(2), 'created_by' => $user->id,
+        ]);
+        foreach ($lines as $i => [$account, $debit, $credit]) {
+            $journal->lines()->create(['account_id' => $account->id, 'debit' => $debit, 'credit' => $credit, 'line_order' => $i + 1]);
+        }
+    };
+
+    $post($period2025, '2025-12-10', [[$cash, 1000, 0], [$capital, 0, 1000]]);          // modal awal 1.000
+    $post($period, '2026-02-01', [[$cash, 500, 0], [$revenue, 0, 500]]);                // pendapatan 500
+    $post($period, '2026-02-02', [[$expense, 120, 0], [$cash, 0, 120]]);                // beban 120 -> laba 380
+    $post($period, '2026-03-05', [[$drawing, 80, 0], [$cash, 0, 80]]);                  // prive 80
+
+    $data = app(EquityChangeService::class)->compute(2026, 3);
+
+    expect($data['openingEquity'])->toBe(1000.0)
+        ->and($data['netProfit'])->toBe(380.0)
+        ->and($data['drawings'])->toBe(80.0)
+        ->and($data['otherAdditions'])->toBe(0.0)
+        ->and($data['totalAddition'])->toBe(300.0)
+        ->and($data['closingEquity'])->toBe(1300.0);
+
+    $this->actingAs($user)->get('/reports/equity-changes?year=2026&month=3')
+        ->assertOk()->assertSee('MODAL AKHIR')->assertSee('1.300,00');
+    $this->actingAs($user)->get('/exports/equity-changes.pdf?year=2026&month=3')->assertOk()->assertDownload();
 });

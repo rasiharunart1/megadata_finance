@@ -55,7 +55,7 @@
             </div>
         </div>
 
-        {{-- Navigasi laporan detail: 4 kartu seimbang --}}
+        {{-- Navigasi laporan detail --}}
         <div class="grid gap-4 sm:grid-cols-2">
             <a href="{{ route('reports.income-statement', ['year' => $year, 'month' => $month]) }}" class="card p-5 sm:p-6 hover:border-brand-500/80 transition-all block group">
                 <div class="flex items-start justify-between gap-2 mb-2">
@@ -73,6 +73,15 @@
                 </div>
                 <h2 class="text-lg font-semibold text-foreground tracking-tight group-hover:text-primary transition-colors">Neraca Keuangan</h2>
                 <p class="text-sm text-muted-foreground mt-1">Posisi aset riil, kewajiban/hutang, dan ekuitas modal s.d. periode berjalan lengkap dengan validasi balance.</p>
+            </a>
+
+            <a href="{{ route('reports.equity-changes', ['year' => $year, 'month' => $month]) }}" class="card p-5 sm:p-6 hover:border-brand-500/80 transition-all block group">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">Modal</span>
+                    <span class="text-xs text-muted-foreground group-hover:text-primary transition-colors">&rarr;</span>
+                </div>
+                <h2 class="text-lg font-semibold text-foreground tracking-tight group-hover:text-primary transition-colors">Perubahan Modal</h2>
+                <p class="text-sm text-muted-foreground mt-1">Modal awal, laba/rugi netto, prive, dan modal akhir tahun berjalan.</p>
             </a>
 
             <a href="{{ route('reports.worksheet', ['year' => $year, 'month' => $month]) }}" class="card p-5 sm:p-6 hover:border-brand-500/80 transition-all block group">

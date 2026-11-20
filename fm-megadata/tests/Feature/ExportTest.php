@@ -1,6 +1,7 @@
 <?php
 
 use App\Exports\JournalExport;
+use App\Exports\LedgerExport;
 use App\Exports\TrialBalanceExport;
 use App\Models\Account;
 use App\Models\Journal;
@@ -133,4 +134,24 @@ test('a company without a brand name uses its company name, never the platform b
 
     $tenant->company_name = 'Brand Resmi';
     expect($tenant->brandName())->toBe('Brand Resmi');
+});
+
+test('ledger export lists opening balance, mutations with type and running balance for a date range', function () {
+    $export = new LedgerExport(Carbon\Carbon::parse('2026-01-01'), Carbon\Carbon::parse('2026-01-31'));
+
+    expect($export->headings())->toBe(['Kode Akun', 'Nama Akun', 'Tanggal', 'Tipe Transaksi', 'Keterangan', 'Debit', 'Kredit', 'Saldo Akhir']);
+
+    $rows = $export->collection()->values();
+    // Kas: saldo awal + 1 mutasi, lalu Pendapatan: saldo awal + 1 mutasi
+    expect($rows)->toHaveCount(4)
+        ->and($rows[0])->toBe(['1010', 'Kas', '31/12/2025', '', 'Saldo awal', null, null, 0.0])
+        ->and($rows[1])->toBe(['1010', 'Kas', '15/01/2026', 'Transaksi', 'Test export', 1000000.0, null, 1000000.0])
+        ->and($rows[3][6])->toBe(1000000.0)
+        ->and($rows[3][7])->toBe(1000000.0);
+});
+
+test('ledger excel and pdf downloads accept a date range and reject an inverted one', function () {
+    $this->actingAs($this->user)->get('/exports/ledger.xlsx?from=2026-01-01&to=2026-12-31')->assertOk()->assertDownload();
+    $this->actingAs($this->user)->get('/exports/ledger.pdf?from=2026-01-01&to=2026-12-31')->assertOk()->assertDownload();
+    $this->actingAs($this->user)->get('/exports/ledger.pdf?from=2026-02-01&to=2026-01-01')->assertSessionHasErrors('to');
 });

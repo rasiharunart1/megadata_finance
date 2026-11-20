@@ -35,6 +35,25 @@
             </form>
         </div>
 
+        <div class="card p-4 sm:p-5">
+            <form method="GET" action="{{ route('exports.ledger-pdf') }}" class="flex flex-wrap items-end gap-3" x-data>
+                <div class="w-full text-sm font-medium">Export Rincian Buku Besar</div>
+                <div>
+                    <label class="label" for="export-from">Dari tanggal</label>
+                    <input id="export-from" name="from" type="date" value="{{ sprintf('%04d-01-01', $year) }}" class="input w-40" required>
+                </div>
+                <div>
+                    <label class="label" for="export-to">Sampai tanggal</label>
+                    <input id="export-to" name="to" type="date" value="{{ \Carbon\Carbon::create($year, $month, 1)->endOfMonth()->toDateString() }}" class="input w-40" required>
+                </div>
+                <input type="hidden" name="search" value="{{ $search }}">
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="btn-secondary">Export PDF</button>
+                    <button type="submit" formaction="{{ route('exports.ledger') }}" class="btn-secondary">Export Excel</button>
+                </div>
+            </form>
+        </div>
+
         @unless ($periodExists)
             <div class="card border-l-4 border-amber-500 text-sm text-amber-700 p-4">
                 Periode {{ $months[$month] }} {{ $year }} belum dibuat. Tidak ada mutasi untuk ditampilkan.

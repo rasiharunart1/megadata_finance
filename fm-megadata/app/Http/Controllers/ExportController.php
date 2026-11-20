@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Exports\JournalExport;
+use App\Exports\LedgerExport;
 use App\Exports\TrialBalanceExport;
 use App\Exports\WorksheetExport;
 use App\Models\Period;
+use App\Services\EquityChangeService;
+use App\Services\LedgerService;
 use App\Support\TenantContext;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -44,6 +48,52 @@ class ExportController extends Controller
         );
     }
 
+    public function ledgerExcel(Request $request): BinaryFileResponse
+    {
+        [$from, $to, $search] = $this->ledgerRange($request);
+        $filename = sprintf('buku-besar-%s-sd-%s.xlsx', $from->format('Ymd'), $to->format('Ymd'));
+
+        $this->logExport($request, 'buku-besar', $filename, ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'search' => $search]);
+
+        return Excel::download(new LedgerExport($from, $to, $search), $filename);
+    }
+
+    public function ledgerPdf(Request $request, LedgerService $ledger)
+    {
+        [$from, $to, $search] = $this->ledgerRange($request);
+        $filename = sprintf('buku-besar-%s-sd-%s.pdf', $from->format('Ymd'), $to->format('Ymd'));
+
+        $this->logExport($request, 'buku-besar', $filename, ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'search' => $search]);
+
+        $data = [
+            'sections' => $ledger->sections($from, $to, $search),
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+        ] + $this->companyDocumentData();
+
+        return Pdf::loadView('reports.pdf.ledger', compact('data'))->download($filename);
+    }
+
+    /**
+     * Rentang tanggal export buku besar. Default: 1 Januari tahun periode default s.d. akhir bulannya.
+     *
+     * @return array{0: Carbon, 1: Carbon, 2: string}
+     */
+    private function ledgerRange(Request $request): array
+    {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $default = Period::defaultReportPeriod();
+        $from = $request->filled('from') ? Carbon::parse($request->input('from')) : Carbon::create($default->year, 1, 1);
+        $to = $request->filled('to') ? Carbon::parse($request->input('to')) : Carbon::create($default->year, $default->month, 1)->endOfMonth();
+
+        return [$from->startOfDay(), $to->startOfDay(), trim((string) $request->input('search', ''))];
+    }
+
     public function incomeStatementPdf(Request $request)
     {
         $default = Period::defaultReportPeriod();
@@ -63,6 +113,21 @@ class ExportController extends Controller
         $pdf = Pdf::loadView('reports.pdf.income-statement', compact('data'));
 
         return $pdf->download(sprintf('laba-rugi-%04d-%02d.pdf', $year, $month));
+    }
+
+    public function equityChangesPdf(Request $request)
+    {
+        $default = Period::defaultReportPeriod();
+        $year = (int) $request->input('year', $default->year);
+        $month = (int) $request->input('month', $default->month);
+        $filename = sprintf('perubahan-modal-%04d-%02d.pdf', $year, $month);
+
+        $this->logExport($request, 'perubahan-modal', $filename, ['year' => $year, 'month' => $month]);
+
+        $view = app(ReportController::class)->equityChanges($request->merge(['year' => $year, 'month' => $month]), app(EquityChangeService::class));
+        $data = $view->getData() + $this->companyDocumentData();
+
+        return Pdf::loadView('reports.pdf.equity-changes', compact('data'))->download($filename);
     }
 
     public function worksheetExcel(Request $request): BinaryFileResponse

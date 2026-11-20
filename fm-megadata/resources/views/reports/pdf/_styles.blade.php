@@ -13,6 +13,13 @@ th { text-align: left; font-size: 9px; color: #334155; background: #e2e8f0; font
 .grand-total { font-weight: bold; font-size: 12px; background: #e2e8f0; border-top: 2px solid #0f172a; }
 .code { font-family: DejaVu Sans Mono, monospace; font-size: 9px; color: #475569; }
 .note { font-size: 8px; color: #64748b; }
+.center { text-align: center; }
+.middle { vertical-align: middle; }
+.muted { color: #94a3b8; }
+.indent1 { padding-left: 16px; }
+.indent2 { padding-left: 28px; }
+.resume th { font-size: 10px; }
+.resume td { font-weight: bold; }
 .negative { color: #dc2626; }
 .positive { color: #059669; }
 .sign { margin-top: 24px; width: 100%; }

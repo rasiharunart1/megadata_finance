@@ -7,6 +7,7 @@ use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\Signatory;
+use App\Services\EquityChangeService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -142,7 +143,7 @@ class ReportController extends Controller
                 : (float) $prev->prev_credit - (float) $prev->prev_debit) : 0.0;
 
             $row = (object) [
-                'code' => $a->code, 'name' => $a->name, 'report_note' => $a->report_note,
+                'code' => $a->code, 'name' => $a->name, 'category' => $a->category, 'report_note' => $a->report_note,
                 'balance' => $balance,
                 'prev_balance' => $prevBalance,
                 'change' => $balance - $prevBalance,
@@ -179,6 +180,22 @@ class ReportController extends Controller
             'abnormalCount' => $abnormalCount,
             'signatories' => $this->activeSignatories(),
             'periods' => $periods,
+        ]);
+    }
+
+    /**
+     * Laporan perubahan modal: modal awal tahun, laba/rugi netto, prive, dan modal akhir.
+     */
+    public function equityChanges(Request $request, EquityChangeService $equity): View
+    {
+        $default = Period::defaultReportPeriod();
+        $year = (int) $request->input('year', $default->year);
+        $month = (int) $request->input('month', $default->month);
+
+        return view('reports.equity-changes', $equity->compute($year, $month) + [
+            'year' => $year,
+            'month' => $month,
+            'signatories' => $this->activeSignatories(),
         ]);
     }
 
@@ -305,19 +322,8 @@ class ReportController extends Controller
      */
     private function netNominalBalance(int $year, int $month, ?Period $period): float
     {
-        $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
+        $nextMonth = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->addMonth()->format('Y-m-d');
 
-        $query = JournalLine::query()
-            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.status', 'approved')
-            ->where('journals.transaction_date', '<', $nextMonth)
-            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
-        Journal::applyBookBoundary($query, $period);
-
-        $net = (float) $query->sum(\DB::raw('journal_lines.credit - journal_lines.debit'));
-
-        return $net;
+        return app(EquityChangeService::class)->netNominalBalance($nextMonth, $period);
     }
 }

@@ -43,7 +43,7 @@ class Navigation
             self::item('Buku Besar', 'ledger.index', 'file-text', ['ledger.index', 'ledger.account']),
             self::item('Neraca Saldo', 'ledger.trial-balance', 'scale', ['ledger.trial-balance']),
             self::item('Arus Kas', 'reports.cash-flow', 'wallet', ['reports.cash-flow']),
-            self::item('Laporan Keuangan', 'reports.index', 'bar-chart', ['reports.index', 'reports.income-statement', 'reports.balance-sheet']),
+            self::item('Laporan Keuangan', 'reports.index', 'bar-chart', ['reports.index', 'reports.income-statement', 'reports.balance-sheet', 'reports.equity-changes']),
             self::item('Kertas Kerja', 'reports.worksheet', 'table', ['reports.worksheet']),
         ]);
 
