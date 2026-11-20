@@ -244,6 +244,12 @@ class JournalService
                 ]);
             }
 
+            if ($debit < 0 || $credit < 0) {
+                throw ValidationException::withMessages([
+                    'lines' => 'Nominal debit/kredit tidak boleh negatif. Untuk membalik, pindahkan nilainya ke sisi seberang.',
+                ]);
+            }
+
             if ($debit > 0 && $credit > 0) {
                 throw ValidationException::withMessages([
                     'lines' => 'Satu baris hanya boleh debit ATAU kredit, tidak keduanya.',

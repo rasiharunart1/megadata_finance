@@ -86,10 +86,10 @@ test('AUD-A4 negative amounts are rejected at the HTTP boundary', function () {
 });
 
 test('AUD-A5 negative amounts are rejected by the journal service itself', function () {
-    // Balanced in total (0 = 0) but economically meaningless; the service has no min-0 guard.
+    // Balanced in total (0 = 0) but economically meaningless.
     expect(fn () => app(JournalService::class)->create(($this->servicePayload)([[$this->cash, -100, 0], [$this->revenue, 100, 0]]), $this->admin->id))
-        ->toThrow(ValidationException::class);
-})->skip('Known defect ACC-07: JournalService accepts negative amounts; only HTTP validation blocks them.');
+        ->toThrow(ValidationException::class, 'Nominal debit/kredit tidak boleh negatif. Untuk membalik, pindahkan nilainya ke sisi seberang.');
+});
 
 test('AUD-A6 approving twice does not duplicate postings', function () {
     $journal = ($this->post)('2026-03-05', [[$this->cash, 500, 0], [$this->revenue, 0, 500]], 'draft');

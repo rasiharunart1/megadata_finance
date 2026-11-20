@@ -11,7 +11,7 @@ Severity per the audit rubric (CRITICAL: incorrect financial calculations / corr
 | ACC-03 | HIGH | Journal date vs period | **Fixed** — `JournalService` rejects a date outside the period (create, edit, API); form auto-selects the period from the date; AUD-A7 passes |
 | CTL-01 | HIGH | Maker-checker | Confirmed (AUD-A8) — may be an intentional business decision |
 | CTL-02 | MEDIUM | Editing approved journals | Confirmed by design (AUD-F1) |
-| ACC-07 | MEDIUM | Negative amounts in service layer | Confirmed (AUD-A5) |
+| ACC-07 | MEDIUM | Negative amounts in service layer | **Fixed** — `normalizeLines` rejects negatives; AUD-A5 passes |
 | DATA-01 | MEDIUM | No DB constraints on line amounts; dirty dev data | Confirmed (dev data query) |
 | ACC-04 | LOW | "Laba/Rugi Tahun Berjalan" label | Confirmed by reading code |
 | PERF-01 | MEDIUM | Missing `journal_lines.journal_id` index | Confirmed (pg_indexes) |
