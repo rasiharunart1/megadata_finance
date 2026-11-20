@@ -200,7 +200,14 @@ class JournalController extends Controller
     {
         $this->abortUnlessEditable($journal);
         $wasApproved = $journal->status === 'approved';
-        $before = ['total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count(), 'tanggal' => $journal->transaction_date?->toDateString()];
+        $before = [
+            'tanggal' => $journal->transaction_date?->toDateString(),
+            'tipe' => $journal->type,
+            'keterangan' => $journal->description,
+            'total' => $journal->total_debit,
+            'jumlah_baris' => $journal->lines()->count(),
+            'baris' => $this->lineSnapshot($journal),
+        ];
 
         $validated = $request->validate([
             'transaction_date' => ['required', 'date'],
@@ -227,7 +234,14 @@ class JournalController extends Controller
         $journal->refresh();
         $properties = ['journal_no' => $journal->journal_no, 'total' => $journal->total_debit, 'jumlah_baris' => $journal->lines()->count()];
         if ($wasApproved) {
+            // CTL-02: jurnal terkonfirmasi yang diubah menyimpan isi lengkap sebelum dan sesudah.
             $properties['sebelum'] = $before;
+            $properties['sesudah'] = [
+                'tanggal' => $journal->transaction_date?->toDateString(),
+                'tipe' => $journal->type,
+                'keterangan' => $journal->description,
+                'baris' => $this->lineSnapshot($journal),
+            ];
         }
 
         activity('jurnal')
@@ -240,6 +254,23 @@ class JournalController extends Controller
 
         return redirect()->route('journals.show', $journal)
             ->with('success', "Jurnal {$journal->journal_no} berhasil diperbarui.");
+    }
+
+    /**
+     * Isi baris jurnal untuk log audit.
+     *
+     * @return list<array{akun: string, debit: string, kredit: string, ref: ?string}>
+     */
+    private function lineSnapshot(Journal $journal): array
+    {
+        return $journal->lines()->with('account:id,code,name')->orderBy('line_order')->get()
+            ->map(fn ($line) => [
+                'akun' => trim(($line->account?->code ?? '').' '.($line->account?->name ?? '')),
+                'debit' => (string) $line->debit,
+                'kredit' => (string) $line->credit,
+                'ref' => $line->ref,
+            ])
+            ->all();
     }
 
     /**

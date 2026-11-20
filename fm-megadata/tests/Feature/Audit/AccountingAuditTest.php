@@ -259,7 +259,12 @@ test('AUD-F1 editing an approved journal is logged with its previous state', fun
     expect((float) $journal->fresh()->total_debit)->toBe(800.0)
         ->and($journal->fresh()->status)->toBe('approved')
         ->and($log->description)->toContain('terkonfirmasi')
-        ->and((float) $log->properties['sebelum']['total'])->toBe(500.0);
+        ->and((float) $log->properties['sebelum']['total'])->toBe(500.0)
+        // CTL-02: isi baris lengkap sebelum dan sesudah ikut tersimpan.
+        ->and($log->properties['sebelum']['baris'])->toHaveCount(2)
+        ->and($log->properties['sebelum']['baris'][0]['akun'])->toBe('1010 Kas')
+        ->and((float) $log->properties['sebelum']['baris'][0]['debit'])->toBe(500.0)
+        ->and((float) $log->properties['sesudah']['baris'][0]['debit'])->toBe(800.0);
 });
 
 test('AUD-F2 unauthenticated and owner users cannot post journals', function () {
