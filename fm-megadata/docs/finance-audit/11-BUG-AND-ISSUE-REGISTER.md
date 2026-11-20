@@ -8,7 +8,7 @@ Severity per the audit rubric (CRITICAL: incorrect financial calculations / corr
 |---|---|---|---|
 | ACC-01 | CRITICAL | P&L / dashboard / API income totals | **Fixed** — `IncomeStatementService` (net, excludes closing journals); AUD-D2, AUD-D2b pass |
 | ACC-02 | HIGH | Account deactivation vs reports | **Fixed** — deactivation blocked while balance or COA opening balance ≠ 0 (all 4 paths); AUD-B1, AUD-B1b pass |
-| ACC-03 | HIGH | Journal date vs period | Confirmed (AUD-A7) |
+| ACC-03 | HIGH | Journal date vs period | **Fixed** — `JournalService` rejects a date outside the period (create, edit, API); form auto-selects the period from the date; AUD-A7 passes |
 | CTL-01 | HIGH | Maker-checker | Confirmed (AUD-A8) — may be an intentional business decision |
 | CTL-02 | MEDIUM | Editing approved journals | Confirmed by design (AUD-F1) |
 | ACC-07 | MEDIUM | Negative amounts in service layer | Confirmed (AUD-A5) |

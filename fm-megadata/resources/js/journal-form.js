@@ -174,6 +174,27 @@
         }
         periodSelect.addEventListener('change', syncPeriod);
         syncPeriod();
+
+        // Tanggal transaksi menentukan periode: pilih otomatis periode terbuka yang cocok.
+        var periodDateInput = document.getElementById('transaction_date');
+        if (periodDateInput) {
+            var selectPeriodForDate = function () {
+                var parts = (periodDateInput.value || '').split('-');
+                if (parts.length !== 3) return;
+                var year = String(parseInt(parts[0], 10));
+                var month = String(parseInt(parts[1], 10));
+                for (var i = 0; i < periodSelect.options.length; i++) {
+                    var o = periodSelect.options[i];
+                    if (o.dataset.year === year && String(parseInt(o.dataset.month, 10)) === month) {
+                        periodSelect.selectedIndex = i;
+                        syncPeriod();
+                        return;
+                    }
+                }
+            };
+            periodDateInput.addEventListener('change', selectPeriodForDate);
+            selectPeriodForDate();
+        }
     }
 
     addBtn.addEventListener('click', function () { addLine(); });

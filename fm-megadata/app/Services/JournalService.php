@@ -59,6 +59,8 @@ class JournalService
                 ]);
             }
 
+            $this->validateDateInPeriod($data['transaction_date'], $period);
+
             $lines = $this->normalizeLines($data['lines'] ?? []);
 
             $this->validateBalanced($lines);
@@ -90,11 +92,30 @@ class JournalService
     }
 
     /**
+     * Tanggal transaksi harus jatuh di bulan periode jurnal. Laporan berbasis tanggal (buku besar,
+     * laba rugi, neraca) dan berbasis periode (dashboard, tutup buku) akan berbeda bila tidak.
+     */
+    private function validateDateInPeriod(string $date, Period $period): void
+    {
+        $transactionDate = Carbon::parse($date);
+
+        if ($transactionDate->year !== (int) $period->year || $transactionDate->month !== (int) $period->month) {
+            $label = Carbon::create($period->year, $period->month, 1)->locale('id')->translatedFormat('F Y');
+
+            throw ValidationException::withMessages([
+                'transaction_date' => "Tanggal transaksi harus berada di periode {$label}.",
+            ]);
+        }
+    }
+
+    /**
      * Update jurnal draft (lines di-replace).
      */
     public function updateDraft(Journal $journal, array $data): Journal
     {
         return \DB::transaction(function () use ($journal, $data) {
+            $this->validateDateInPeriod($data['transaction_date'], $journal->period);
+
             $lines = $this->normalizeLines($data['lines'] ?? []);
             $this->validateBalanced($lines);
 

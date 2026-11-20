@@ -23,5 +23,6 @@ Open blockers: none.
 |---|---|
 | ACC-01 | Fixed: shared `IncomeStatementService` (net amounts, closing journals excluded) for web, PDF, dashboard and API; dev tenant 2025 loss now 140,882,129.75 = ledger. AUD-D2 re-enabled, AUD-D2b added. |
 | ACC-02 | Fixed: `Account::canBeDeactivated()` blocks deactivation (edit, delete, bulk deactivate, bulk delete) while the current-book balance or COA opening balance ≠ 0. This also stops the opening-balance sync from silently moving a deactivated account's opening balance into Laba Ditahan. Dev data: 0 inactive accounts with a balance. AUD-B1 re-enabled, AUD-B1b added. |
+| ACC-03 | Fixed: `JournalService::create`/`updateDraft` reject a transaction date outside the journal's period month (covers web and API). The journal form now selects the matching open period when the date changes. AUD-A7 re-enabled with an edit case. |
 
-Next: ACC-03.
+Next: ACC-07 + DATA-01.

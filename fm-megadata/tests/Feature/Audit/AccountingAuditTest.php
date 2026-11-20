@@ -104,7 +104,11 @@ test('AUD-A7 transaction date must fall inside the selected accounting period', 
     $payload = ($this->servicePayload)([[$this->cash, 100, 0], [$this->revenue, 0, 100]], '2025-07-15', 3);
 
     expect(fn () => app(JournalService::class)->create($payload, $this->admin->id))->toThrow(ValidationException::class);
-})->skip('Known defect ACC-03: period comes from year/month fields, transaction_date is not checked against it.');
+
+    $journal = app(JournalService::class)->create(($this->servicePayload)([[$this->cash, 100, 0], [$this->revenue, 0, 100]], '2026-03-15', 3), $this->admin->id);
+    expect(fn () => app(JournalService::class)->updateDraft($journal, ['transaction_date' => '2026-04-01', 'lines' => $payload['lines']]))
+        ->toThrow(ValidationException::class);
+});
 
 test('AUD-A8 maker-checker: the creator cannot approve their own journal', function () {
     $journal = ($this->post)('2026-03-05', [[$this->cash, 500, 0], [$this->revenue, 0, 500]], 'draft');
