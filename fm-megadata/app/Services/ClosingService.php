@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\Journal;
+use App\Models\JournalLine;
 use App\Models\Period;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,13 @@ class ClosingService
             if ($existingClosing) {
                 throw ValidationException::withMessages([
                     'period' => 'Periode ini sudah memiliki jurnal penutup.',
+                ]);
+            }
+
+            $problems = $this->integrityProblems($period);
+            if ($problems !== []) {
+                throw ValidationException::withMessages([
+                    'period' => 'Tutup buku dibatalkan karena pemeriksaan data gagal: '.implode(' ', $problems),
                 ]);
             }
 
@@ -130,6 +138,65 @@ class ClosingService
 
             return $journal->fresh();
         });
+    }
+
+    /**
+     * Pemeriksaan sebelum tutup buku. Periode yang ditutup menjadi dasar laporan resmi, jadi data yang
+     * membuat laporan saling tidak cocok harus dibereskan dulu.
+     *
+     * @return list<string> daftar masalah (kosong = lolos)
+     */
+    public function integrityProblems(Period $period): array
+    {
+        $problems = [];
+        $nextMonth = Carbon::create($period->year, $period->month, 1)->addMonth()->format('Y-m-d');
+
+        // 1. Neraca saldo s.d. akhir periode harus seimbang.
+        $totals = JournalLine::query()
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->where('journals.status', 'approved')
+            ->where('journals.transaction_date', '<', $nextMonth)
+            ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))
+            ->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')
+            ->first();
+        $difference = (float) $totals->debit - (float) $totals->credit;
+        if (abs($difference) > 0.005) {
+            $problems[] = 'Neraca saldo tidak seimbang (selisih '.number_format($difference, 2, ',', '.').').';
+        }
+
+        // 2. Total jurnal periode ini harus sama dengan jumlah barisnya dan seimbang.
+        $mismatched = Journal::where('period_id', $period->id)
+            ->where('status', 'approved')
+            ->withSum('lines as lines_debit', 'debit')
+            ->withSum('lines as lines_credit', 'credit')
+            ->get()
+            ->filter(fn (Journal $j) => abs((float) $j->lines_debit - (float) $j->lines_credit) > 0.005
+                || abs((float) $j->lines_debit - (float) $j->total_debit) > 0.005)
+            ->pluck('journal_no');
+        if ($mismatched->isNotEmpty()) {
+            $problems[] = 'Jurnal tidak seimbang atau totalnya tidak cocok dengan barisnya: '.$mismatched->implode(', ').'.';
+        }
+
+        // 3. Tanggal jurnal harus di dalam periodenya.
+        $outside = Journal::where('period_id', $period->id)
+            ->where('status', 'approved')
+            ->where(fn ($q) => $q
+                ->where('transaction_date', '<', sprintf('%04d-%02d-01', $period->year, $period->month))
+                ->orWhere('transaction_date', '>=', $nextMonth))
+            ->pluck('journal_no');
+        if ($outside->isNotEmpty()) {
+            $problems[] = 'Tanggal jurnal di luar periode: '.$outside->implode(', ').'.';
+        }
+
+        // 4. Akun nonaktif tidak boleh bersaldo (laporan hanya memuat akun aktif).
+        $inactive = Account::where('is_active', false)->get()
+            ->reject(fn (Account $a) => $a->canBeDeactivated())
+            ->map(fn (Account $a) => $a->code.' '.$a->name);
+        if ($inactive->isNotEmpty()) {
+            $problems[] = 'Akun nonaktif masih bersaldo: '.$inactive->implode(', ').'. Aktifkan lagi lalu nolkan saldonya.';
+        }
+
+        return $problems;
     }
 
     private function resolveRetainedEarningsAccount(?int $accountId): Account

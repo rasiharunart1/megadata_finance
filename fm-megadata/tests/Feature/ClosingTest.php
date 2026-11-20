@@ -23,7 +23,7 @@ function createClosingJournal($period, $lines, $status = 'approved')
     $journal = Journal::create([
         'journal_no' => 'J-2026-'.sprintf('%04d', Journal::count() + 1),
         'period_id' => $period->id,
-        'transaction_date' => '2026-01-15',
+        'transaction_date' => sprintf('%04d-%02d-15', $period->year, $period->month),
         'type' => 'transaction',
         'status' => $status,
         'description' => 'Test',
@@ -42,6 +42,38 @@ function createClosingJournal($period, $lines, $status = 'approved')
 
     return $journal;
 }
+
+test('close book is blocked when a journal is unbalanced or dated outside its period', function () {
+    createClosingJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 1000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 900],
+    ]);
+    createClosingJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 500, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 500],
+    ])->update(['transaction_date' => '2025-12-31']);
+
+    $problems = app(ClosingService::class)->integrityProblems($this->period);
+
+    expect($problems)->toHaveCount(3)
+        ->and(implode(' ', $problems))->toContain('Neraca saldo tidak seimbang')
+        ->and(implode(' ', $problems))->toContain('Tanggal jurnal di luar periode');
+    expect(fn () => app(ClosingService::class)->closePeriod($this->period, $this->superAdmin->id))
+        ->toThrow(ValidationException::class);
+    expect($this->period->fresh()->status)->toBe('open');
+});
+
+test('close book is blocked while an inactive account still has a balance', function () {
+    createClosingJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 1000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000],
+    ]);
+    $this->cash->update(['is_active' => false]);
+
+    expect(app(ClosingService::class)->integrityProblems($this->period))
+        ->toHaveCount(1)
+        ->and(app(ClosingService::class)->integrityProblems($this->period)[0])->toContain('1010 Kas');
+});
 
 test('close book creates closing journal and closes period', function () {
     createClosingJournal($this->period, [
