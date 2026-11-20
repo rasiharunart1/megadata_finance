@@ -14,28 +14,33 @@
 @section('report-subtitle')Untuk periode 1 Januari {{ $data['year'] }} s/d {{ \Carbon\Carbon::create($data['year'], $data['month'], 1)->endOfMonth()->format('d') }} {{ $months[$data['month']] }} {{ $data['year'] }}@endsection
 
 @section('content')
-    @foreach ($groups as [$title, $category, $side, $total, $totalLabel])
-        <table class="fx"><colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
-            <tr class="group-title"><td>{{ $title }}</td><td class="amount center">Debit</td><td class="amount center">Kredit</td></tr>
-            @forelse ($data['details'][$category] as $line)
-                <tr>
-                    <td class="indent1"><span class="code">{{ $line['code'] }}</span> {{ $line['name'] }}</td>
-                    <td class="amount">{{ $side === 'D' ? $money($line['amount']) : '' }}</td>
-                    <td class="amount">{{ $side === 'K' ? $money($line['amount']) : '' }}</td>
+    {{-- Satu tabel yang boleh berlanjut antarhalaman; header kolom (thead) diulang otomatis di tiap halaman. --}}
+    <table class="fx flow">
+        <colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
+        <thead>
+            <tr><th rowspan="2" class="center middle">Nama Akun</th><th colspan="2" class="center">Nominal</th></tr>
+            <tr><th class="amount center">Debit</th><th class="amount center">Kredit</th></tr>
+        </thead>
+        <tbody>
+            @foreach ($groups as [$title, $category, $side, $total, $totalLabel])
+                <tr class="group-title"><td colspan="3">{{ $title }}</td></tr>
+                @forelse ($data['details'][$category] as $line)
+                    <tr>
+                        <td class="indent1"><span class="code">{{ $line['code'] }}</span> {{ $line['name'] }}</td>
+                        <td class="amount">{{ $side === 'D' ? $money($line['amount']) : '' }}</td>
+                        <td class="amount">{{ $side === 'K' ? $money($line['amount']) : '' }}</td>
+                    </tr>
+                @empty
+                    <tr><td class="indent1 muted">Tidak ada transaksi</td><td class="amount"></td><td class="amount"></td></tr>
+                @endforelse
+                <tr class="total-row">
+                    <td class="indent1">{{ $totalLabel }}</td>
+                    <td class="amount">{{ $side === 'D' ? $money($total) : '' }}</td>
+                    <td class="amount">{{ $side === 'K' ? $money($total) : '' }}</td>
                 </tr>
-            @empty
-                <tr><td class="indent1 muted">Tidak ada transaksi</td><td class="amount"></td><td class="amount"></td></tr>
-            @endforelse
-            <tr class="total-row">
-                <td class="indent1">{{ $totalLabel }}</td>
-                <td class="amount">{{ $side === 'D' ? $money($total) : '' }}</td>
-                <td class="amount">{{ $side === 'K' ? $money($total) : '' }}</td>
-            </tr>
-        </table>
-    @endforeach
-
-    <table class="fx"><colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
-        <tr class="grand-total"><td>TOTAL BEBAN</td><td class="amount">{{ $money($totalExpense) }}</td><td class="amount"></td></tr>
+            @endforeach
+            <tr class="grand-total"><td>TOTAL BEBAN</td><td class="amount">{{ $money($totalExpense) }}</td><td class="amount"></td></tr>
+        </tbody>
     </table>
 
     <table class="resume">

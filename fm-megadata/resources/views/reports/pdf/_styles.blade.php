@@ -9,6 +9,7 @@ body.mono { font-family: Courier, monospace; font-size: 9px; }
 .page-footer { position: fixed; bottom: -40px; left: 0; right: 0; height: 24px; border-top: 0.75px solid #000; font-size: 8px; padding-top: 4px; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 8px; page-break-inside: avoid; }
 table.fx { table-layout: fixed; }
+table.flow { page-break-inside: auto; }
 tr { page-break-inside: avoid; }
 td, th { border: 1px solid #000; padding: 3px 6px; vertical-align: top; }
 th { text-align: left; font-weight: bold; }
