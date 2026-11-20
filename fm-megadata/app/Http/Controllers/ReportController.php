@@ -66,6 +66,7 @@ class ReportController extends Controller
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
         return view('reports.income-statement', [
+            'details' => $this->incomeStatementDetails($year, $month),
             'year' => $year, 'month' => $month,
             'revenue' => $revenue, 'cogs' => $cogs, 'opex' => $opex,
             'otherIncome' => $otherIncome, 'otherExpense' => $otherExpense,
@@ -222,6 +223,47 @@ class ReportController extends Controller
     /**
      * Data laba rugi s.d. bulan tertentu (YTD, hanya jurnal approved).
      */
+    /**
+     * Rincian per akun untuk Laba Rugi (YTD, jurnal approved, aturan periode buku yang sama
+     * dengan total). Jumlah per kategori sama persis dengan total di incomeStatementData:
+     * pendapatan memakai kredit, biaya memakai debit. Akun bernilai nol dilewati.
+     *
+     * @return array<string, list<array{id:int, code:string, name:string, amount:float}>>
+     */
+    private function incomeStatementDetails(int $year, int $month): array
+    {
+        $nextMonth = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->addMonth()->format('Y-m-d');
+        $period = Period::where('year', $year)->where('month', $month)->first();
+        $creditCategories = ['pendapatan', 'pendapatan_lain'];
+
+        $query = JournalLine::query()
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
+            ->where('journals.status', 'approved')
+            ->where('journals.transaction_date', '>=', "{$year}-01-01")
+            ->where('journals.transaction_date', '<', $nextMonth)
+            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
+        Journal::applyBookBoundary($query, $period);
+
+        $details = array_fill_keys(Account::NOMINAL_CATEGORIES, []);
+
+        $rows = $query
+            ->groupBy('accounts.id', 'accounts.code', 'accounts.name', 'accounts.category')
+            ->selectRaw('accounts.id, accounts.code, accounts.name, accounts.category, SUM(journal_lines.debit) as total_debit, SUM(journal_lines.credit) as total_credit')
+            ->orderBy('accounts.code')
+            ->get();
+
+        foreach ($rows as $row) {
+            $amount = (float) (in_array($row->category, $creditCategories, true) ? $row->total_credit : $row->total_debit);
+            if (abs($amount) < 0.005) {
+                continue;
+            }
+            $details[$row->category][] = ['id' => (int) $row->id, 'code' => $row->code, 'name' => $row->name, 'amount' => $amount];
+        }
+
+        return $details;
+    }
+
     private function incomeStatementData(int $year, int $month): array
     {
         $until = sprintf('%04d-%02d-01', $year, $month);

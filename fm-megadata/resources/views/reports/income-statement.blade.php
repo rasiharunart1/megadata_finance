@@ -51,6 +51,12 @@
                         <tr class="subtotal-row">
                             <td colspan="2" class="font-semibold text-xs text-foreground">Pendapatan Usaha</td>
                         </tr>
+                        @foreach ($details['pendapatan'] as $line)
+                            <tr>
+                                <td class="pl-12 text-xs text-muted-foreground"><a href="{{ route('ledger.account', ['account' => $line['id'], 'year' => $year, 'month' => $month]) }}" class="font-mono text-primary hover:underline">{{ $line['code'] }}</a> {{ $line['name'] }}</td>
+                                <td class="num font-mono text-xs">{{ number_format($line['amount'], 2, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
                         <tr>
                             <td class="pl-8 font-medium">Total Pendapatan</td>
                             <td class="num font-mono font-medium">{{ number_format($revenue, 2, ',', '.') }}</td>
@@ -58,6 +64,12 @@
                         <tr class="subtotal-row">
                             <td colspan="2" class="font-semibold text-xs text-foreground">Harga Pokok Penjualan (HPP)</td>
                         </tr>
+                        @foreach ($details['biaya_produksi'] as $line)
+                            <tr>
+                                <td class="pl-12 text-xs text-muted-foreground"><a href="{{ route('ledger.account', ['account' => $line['id'], 'year' => $year, 'month' => $month]) }}" class="font-mono text-primary hover:underline">{{ $line['code'] }}</a> {{ $line['name'] }}</td>
+                                <td class="num font-mono text-xs">({{ number_format($line['amount'], 2, ',', '.') }})</td>
+                            </tr>
+                        @endforeach
                         <tr>
                             <td class="pl-8 font-medium">Total Biaya Produksi</td>
                             <td class="num font-mono font-medium">({{ number_format($cogs, 2, ',', '.') }})</td>
@@ -69,6 +81,12 @@
                         <tr class="subtotal-row">
                             <td colspan="2" class="font-semibold text-xs text-foreground">Beban Operasional</td>
                         </tr>
+                        @foreach ($details['biaya_operasional'] as $line)
+                            <tr>
+                                <td class="pl-12 text-xs text-muted-foreground"><a href="{{ route('ledger.account', ['account' => $line['id'], 'year' => $year, 'month' => $month]) }}" class="font-mono text-primary hover:underline">{{ $line['code'] }}</a> {{ $line['name'] }}</td>
+                                <td class="num font-mono text-xs">({{ number_format($line['amount'], 2, ',', '.') }})</td>
+                            </tr>
+                        @endforeach
                         <tr>
                             <td class="pl-8 font-medium">Total Beban Operasional</td>
                             <td class="num font-mono font-medium">({{ number_format($opex, 2, ',', '.') }})</td>
@@ -84,10 +102,22 @@
                             <td class="pl-8 text-muted-foreground dark:text-slate-300">Pendapatan Lain-lain</td>
                             <td class="num font-mono">{{ number_format($otherIncome, 2, ',', '.') }}</td>
                         </tr>
+                        @foreach ($details['pendapatan_lain'] as $line)
+                            <tr>
+                                <td class="pl-12 text-xs text-muted-foreground"><a href="{{ route('ledger.account', ['account' => $line['id'], 'year' => $year, 'month' => $month]) }}" class="font-mono text-primary hover:underline">{{ $line['code'] }}</a> {{ $line['name'] }}</td>
+                                <td class="num font-mono text-xs">{{ number_format($line['amount'], 2, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
                         <tr>
                             <td class="pl-8 text-muted-foreground dark:text-slate-300">Beban Lain-lain</td>
                             <td class="num font-mono">({{ number_format($otherExpense, 2, ',', '.') }})</td>
                         </tr>
+                        @foreach ($details['beban_lain'] as $line)
+                            <tr>
+                                <td class="pl-12 text-xs text-muted-foreground"><a href="{{ route('ledger.account', ['account' => $line['id'], 'year' => $year, 'month' => $month]) }}" class="font-mono text-primary hover:underline">{{ $line['code'] }}</a> {{ $line['name'] }}</td>
+                                <td class="num font-mono text-xs">({{ number_format($line['amount'], 2, ',', '.') }})</td>
+                            </tr>
+                        @endforeach
                                                 <tr class="total-row">
                             <td class="font-semibold text-foreground">LABA / (RUGI) BERSIH (YTD {{ $year }})</td>
                             <td class="num font-mono font-bold text-base {{ $netProfit >= 0 ? 'text-success' : 'text-destructive' }}">{{ number_format($netProfit, 2, ',', '.') }}</td>

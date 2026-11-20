@@ -119,3 +119,33 @@ test('profit_definitions_are_documented', function () {
     $balanceResponse->assertOk();
     $balanceResponse->assertSee('Laba / Rugi Tahun Berjalan');
 });
+
+test('income statement lists each account and the detail adds up to the section totals', function () {
+    $second = Account::create(['code' => '4020', 'name' => 'Pendapatan Instalasi', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
+    $zero = Account::create(['code' => '4030', 'name' => 'Pendapatan Kosong', 'category' => 'pendapatan', 'normal_balance' => 'K', 'is_active' => true]);
+    $opex = Account::create(['code' => '6010', 'name' => 'Beban Listrik', 'category' => 'biaya_operasional', 'normal_balance' => 'D', 'is_active' => true]);
+
+    createJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 1500000, 'credit' => 0],
+        ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000000],
+        ['account_id' => $second->id, 'debit' => 0, 'credit' => 500000],
+    ]);
+    createJournal($this->period, [
+        ['account_id' => $opex->id, 'debit' => 200000, 'credit' => 0],
+        ['account_id' => $this->cash->id, 'debit' => 0, 'credit' => 200000],
+    ]);
+    createJournal($this->period, [
+        ['account_id' => $this->cash->id, 'debit' => 999, 'credit' => 0],
+        ['account_id' => $zero->id, 'debit' => 0, 'credit' => 999],
+    ], 'draft');
+
+    $response = $this->actingAs($this->user)->get('/reports/income-statement?year=2026&month=1')->assertOk();
+    $details = $response->viewData('details');
+
+    expect(array_column($details['pendapatan'], 'code'))->toBe(['4010', '4020'])
+        ->and(array_sum(array_column($details['pendapatan'], 'amount')))->toBe($response->viewData('revenue'))
+        ->and(array_sum(array_column($details['biaya_operasional'], 'amount')))->toBe($response->viewData('opex'));
+
+    $response->assertSee('Pendapatan Internet')->assertSee('Pendapatan Instalasi')->assertSee('Beban Listrik')
+        ->assertDontSee('Pendapatan Kosong');
+});

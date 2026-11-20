@@ -34,16 +34,31 @@
 
     <table>
         <tr class="section"><td colspan="2">PENDAPATAN USAHA</td></tr>
+        @foreach ($data['details']['pendapatan'] as $line)
+            <tr><td style="padding-left: 40px; font-size: 10px; color: #475569;">{{ $line['code'] }} {{ $line['name'] }}</td><td class="amount" style="font-size: 10px;">{{ number_format($line['amount'], 2, ',', '.') }}</td></tr>
+        @endforeach
         <tr><td style="padding-left: 24px">Total Pendapatan</td><td class="amount">{{ number_format($data['revenue'], 2, ',', '.') }}</td></tr>
         <tr class="section"><td colspan="2">HARGA POKOK PENJUALAN</td></tr>
+        @foreach ($data['details']['biaya_produksi'] as $line)
+            <tr><td style="padding-left: 40px; font-size: 10px; color: #475569;">{{ $line['code'] }} {{ $line['name'] }}</td><td class="amount" style="font-size: 10px;">({{ number_format($line['amount'], 2, ',', '.') }})</td></tr>
+        @endforeach
         <tr><td style="padding-left: 24px">Total Biaya Produksi</td><td class="amount">({{ number_format($data['cogs'], 2, ',', '.') }})</td></tr>
         <tr class="total-row"><td>LABA KOTOR</td><td class="amount">{{ number_format($data['grossProfit'], 2, ',', '.') }}</td></tr>
         <tr class="section"><td colspan="2">BEBAN OPERASIONAL</td></tr>
+        @foreach ($data['details']['biaya_operasional'] as $line)
+            <tr><td style="padding-left: 40px; font-size: 10px; color: #475569;">{{ $line['code'] }} {{ $line['name'] }}</td><td class="amount" style="font-size: 10px;">({{ number_format($line['amount'], 2, ',', '.') }})</td></tr>
+        @endforeach
         <tr><td style="padding-left: 24px">Total Beban Operasional</td><td class="amount">({{ number_format($data['opex'], 2, ',', '.') }})</td></tr>
         <tr class="total-row"><td>LABA OPERASI</td><td class="amount">{{ number_format($data['operatingProfit'], 2, ',', '.') }}</td></tr>
         <tr class="section"><td colspan="2">PENDAPATAN & BEBAN LAIN</td></tr>
         <tr><td style="padding-left: 24px">Pendapatan Lain-lain</td><td class="amount">{{ number_format($data['otherIncome'], 2, ',', '.') }}</td></tr>
+        @foreach ($data['details']['pendapatan_lain'] as $line)
+            <tr><td style="padding-left: 40px; font-size: 10px; color: #475569;">{{ $line['code'] }} {{ $line['name'] }}</td><td class="amount" style="font-size: 10px;">{{ number_format($line['amount'], 2, ',', '.') }}</td></tr>
+        @endforeach
         <tr><td style="padding-left: 24px">Beban Lain-lain</td><td class="amount">({{ number_format($data['otherExpense'], 2, ',', '.') }})</td></tr>
+        @foreach ($data['details']['beban_lain'] as $line)
+            <tr><td style="padding-left: 40px; font-size: 10px; color: #475569;">{{ $line['code'] }} {{ $line['name'] }}</td><td class="amount" style="font-size: 10px;">({{ number_format($line['amount'], 2, ',', '.') }})</td></tr>
+        @endforeach
         <tr class="grand-total">
             <td>LABA / RUGI BERSIH (YTD {{ $data['year'] }})</td>
             <td class="amount {{ $data['netProfit'] >= 0 ? 'positive' : 'negative' }}">{{ number_format($data['netProfit'], 2, ',', '.') }}</td>
