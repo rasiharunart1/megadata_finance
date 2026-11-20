@@ -14,14 +14,14 @@
             <div class="p-4 sm:p-5 border-b border-border">
                 <form method="GET" action="{{ route('accounts.index') }}" class="flex flex-wrap items-center gap-3">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode / nama akun..." class="input !w-64">
-                    <select name="category" class="input !w-48">
+                    <select name="category" class="input !w-48" onchange="this.form.requestSubmit()">
                         <option value="">Semua Kategori</option>
                         @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
                             <option value="{{ $value }}" @selected(request('category') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                     <label class="flex items-center gap-2 text-sm text-muted-foreground dark:text-slate-300 cursor-pointer">
-                        <input type="checkbox" name="include_inactive" value="1" @checked(request('include_inactive')) class="rounded border-border text-primary focus:ring-brand-500">
+                        <input type="checkbox" name="include_inactive" value="1" onchange="this.form.requestSubmit()" @checked(request('include_inactive')) class="rounded border-border text-primary focus:ring-brand-500">
                         Tampilkan nonaktif
                     </label>
                     <button type="submit" class="btn-secondary">Filter</button>

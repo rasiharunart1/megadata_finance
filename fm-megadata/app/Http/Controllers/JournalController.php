@@ -27,11 +27,12 @@ class JournalController extends Controller
         $query = Journal::with(['period', 'creator', 'approver'])
             ->withCount('lines');
 
-        if ($request->filled('search')) {
-            $s = $request->string('search');
+        // Setiap filter berdiri sendiri; pencarian tidak peka huruf besar/kecil.
+        $search = mb_strtolower(trim((string) $request->input('search', '')));
+        if ($search !== '') {
             $query->where(fn ($q) => $q
-                ->where('journal_no', 'like', "%{$s}%")
-                ->orWhere('description', 'like', "%{$s}%"));
+                ->whereRaw('LOWER(journal_no) LIKE ?', ["%{$search}%"])
+                ->orWhereRaw('LOWER(description) LIKE ?', ["%{$search}%"]));
         }
 
         if ($request->filled('status')) {

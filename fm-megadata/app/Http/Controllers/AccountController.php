@@ -25,11 +25,15 @@ class AccountController extends Controller
 
     public function index(Request $request): View
     {
+        // Setiap filter berdiri sendiri: kategori saja menampilkan semua akun di kategori itu.
+        $category = trim((string) $request->input('category', ''));
+        $search = mb_strtolower(trim((string) $request->input('search', '')));
+
         $query = Account::query()
-            ->when($request->filled('category'), fn ($q, $cat) => $q->where('category', $cat))
-            ->when($request->filled('search'), fn ($q, $search) => $q->where(fn ($w) => $w
-                ->where('name', 'ilike', "%{$search}%")
-                ->orWhere('code', 'ilike', "%{$search}%")))
+            ->when($category !== '', fn ($q) => $q->where('category', $category))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"])
+                ->orWhereRaw('LOWER(code) LIKE ?', ["%{$search}%"])))
             ->when($request->boolean('include_inactive') === false, fn ($q) => $q->where('is_active', true))
             ->orderBy('code');
 

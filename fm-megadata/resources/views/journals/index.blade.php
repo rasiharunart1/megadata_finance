@@ -28,7 +28,7 @@
                 </div>
                 <div>
                     <label class="label" for="status">Status</label>
-                    <select id="status" name="status" class="input w-32">
+                    <select id="status" name="status" class="input w-32" onchange="this.form.requestSubmit()">
                         <option value="">Semua</option>
                         @foreach ($statusMeta as $key => $meta)
                             <option value="{{ $key }}" @selected(request('status') == $key)>{{ $meta['label'] }}</option>
@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     <label class="label" for="type">Tipe</label>
-                    <select id="type" name="type" class="input w-36">
+                    <select id="type" name="type" class="input w-36" onchange="this.form.requestSubmit()">
                         <option value="">Semua</option>
                         @foreach ($typeLabels as $key => $label)
                             <option value="{{ $key }}" @selected(request('type') == $key)>{{ $label }}</option>
@@ -46,7 +46,7 @@
                 </div>
                 <div class="flex items-end gap-2">
                     <button type="submit" class="btn-primary">Filter</button>
-                    <a href="{{ route('exports.journals', array_filter(['status' => request('status'), 'search' => request('search')])) }}" class="btn-secondary">Export Excel</a>
+                    <a href="{{ route('exports.journals', array_filter(['status' => request('status'), 'type' => request('type'), 'search' => request('search')])) }}" class="btn-secondary">Export Excel</a>
                 </div>
             </form>
 

@@ -20,6 +20,7 @@ class JournalExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapp
     public function __construct(
         private readonly ?string $status = null,
         private readonly ?string $search = null,
+        private readonly ?string $type = null,
     ) {}
 
     public function query(): Builder|Relation|\Illuminate\Database\Query\Builder
@@ -30,11 +31,15 @@ class JournalExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapp
             $query->where('status', $this->status);
         }
 
-        if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('journal_no', 'like', "%{$this->search}%")
-                    ->orWhere('description', 'like', "%{$this->search}%");
-            });
+        if ($this->type) {
+            $query->where('type', $this->type);
+        }
+
+        $search = mb_strtolower(trim((string) $this->search));
+        if ($search !== '') {
+            $query->where(fn ($q) => $q
+                ->whereRaw('LOWER(journal_no) LIKE ?', ["%{$search}%"])
+                ->orWhereRaw('LOWER(description) LIKE ?', ["%{$search}%"]));
         }
 
         return $query->orderByDesc('transaction_date')->orderByDesc('id');

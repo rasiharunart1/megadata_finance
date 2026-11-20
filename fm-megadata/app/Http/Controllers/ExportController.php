@@ -25,10 +25,11 @@ class ExportController extends Controller
         $this->logExport($request, 'jurnal', $filename, [
             'status' => $request->input('status'),
             'search' => $request->input('search'),
+            'type' => $request->input('type'),
         ]);
 
         return Excel::download(
-            new JournalExport($request->input('status'), $request->input('search')),
+            new JournalExport($request->input('status'), $request->input('search'), $request->input('type')),
             $filename,
         );
     }
