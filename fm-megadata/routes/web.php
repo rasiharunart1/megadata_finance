@@ -90,6 +90,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin');
     Route::post('/accounts/bulk-update', [AccountController::class, 'bulkUpdate'])->name('accounts.bulk-update')->middleware('role:admin');
     Route::delete('/accounts/bulk-destroy', [AccountController::class, 'bulkDestroy'])->name('accounts.bulk-destroy')->middleware('role:admin');
+    Route::get('/accounts/next-code', [AccountController::class, 'nextCode'])->name('accounts.next-code')->middleware('role:admin');
     Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create')->middleware('role:admin');
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store')->middleware('role:admin');
     Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit')->middleware('role:admin');

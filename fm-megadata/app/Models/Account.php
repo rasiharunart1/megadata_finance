@@ -70,6 +70,42 @@ class Account extends Model
             && (bool) preg_match('/\b(kas|bank|giro|bca|bri|bni|mandiri)\b/i', $name);
     }
 
+    /**
+     * Usulan kode akun berikutnya untuk sebuah kategori: kode terbesar berformat
+     * "{awalan}-{angka}" di kategori itu + 1 (lebar angka mengikuti yang sudah ada).
+     * Kategori yang masih kosong mulai dari {awalan}-{awalan}0001 (aset tidak lancar: 1-20001).
+     * Kode yang sudah dipakai akun lain di perusahaan ini dilewati.
+     */
+    public static function suggestNextCode(string $category): string
+    {
+        $prefix = self::CATEGORY_PREFIX[$category] ?? throw new \InvalidArgumentException("Kategori tidak dikenal: {$category}");
+
+        $max = 0;
+        $width = 5;
+        foreach (static::where('category', $category)->pluck('code') as $code) {
+            if (preg_match('/^'.preg_quote($prefix, '/').'-(\d+)$/', $code, $m) && (int) $m[1] > $max) {
+                $max = (int) $m[1];
+                $width = strlen($m[1]);
+            }
+        }
+
+        $next = $max > 0 ? $max + 1 : ($category === 'aset_tidak_lancar' ? 20001 : (int) ($prefix.'0001'));
+        $taken = static::pluck('code')->flip();
+
+        do {
+            $candidate = $prefix.'-'.str_pad((string) $next, $width, '0', STR_PAD_LEFT);
+            $next++;
+        } while ($taken->has($candidate));
+
+        return $candidate;
+    }
+
+    /** Kode dikunci setelah akun dipakai di jurnal (menjaga kestabilan laporan dan ekspor). */
+    public function isCodeLocked(): bool
+    {
+        return $this->journalLines()->exists();
+    }
+
     /** Kategori default dari awalan kode akun (aset → lancar). */
     public static function categoryForCode(string $code): ?string
     {

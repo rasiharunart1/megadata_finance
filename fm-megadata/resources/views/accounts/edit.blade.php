@@ -15,8 +15,11 @@
 
                 <div>
                     <label for="code" class="label">Kode Akun <span class="text-rose-500">*</span></label>
-                    <input id="code" type="text" name="code" value="{{ old('code', $account->code) }}" required class="input font-mono {{ $errors->has('code') ? '!border-rose-500' : '' }}">
+                    <input id="code" type="text" name="code" value="{{ old('code', $account->code) }}" required @readonly($codeLocked ?? false) class="input font-mono {{ ($codeLocked ?? false) ? 'bg-muted text-muted-foreground' : '' }} {{ $errors->has('code') ? '!border-rose-500' : '' }}">
                     @error('code') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
+                    @if ($codeLocked ?? false)
+                        <p class="mt-1 text-xs text-muted-foreground">Kode dikunci karena akun ini sudah dipakai di jurnal.</p>
+                    @endif
                 </div>
 
                 <div>

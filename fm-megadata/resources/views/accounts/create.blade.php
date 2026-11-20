@@ -20,7 +20,7 @@
                         <label for="code" class="label">Kode Akun <span class="text-rose-500">*</span></label>
                         <input id="code" type="text" name="code" value="{{ old('code') }}" required placeholder="Contoh: 1-10100" class="input font-mono {{ $errors->has('code') ? '!border-rose-500' : '' }}">
                         @error('code') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-muted-foreground">Awalan harus sesuai kategori (1=Aset Lancar/Tidak Lancar, 2=Hutang, dll).</p>
+                        <p class="mt-1 text-xs text-muted-foreground">Terisi otomatis saat kategori dipilih, boleh diubah. Awalan harus sesuai kategori (1=Aset, 2=Hutang, 3=Ekuitas, dll).</p>
                     </div>
 
                     <div>
@@ -33,7 +33,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="category" class="label">Kategori <span class="text-rose-500">*</span></label>
-                        <select id="category" name="category" required class="input">
+                        <select id="category" name="category" required class="input" data-suggest-url="{{ route('accounts.next-code') }}">
                             <option value="">— Pilih Kategori —</option>
                             @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
                                 <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }} (awalan {{ \App\Models\Account::CATEGORY_PREFIX[$value] }})</option>
@@ -120,5 +120,6 @@
             ]
         };
     </script>
-    <script src="{{ asset('js/bulk-form.js') }}" defer></script>
+    <script src="{{ asset('js/account-code-suggest.js') }}" defer></script>
+        <script src="{{ asset('js/bulk-form.js') }}" defer></script>
 </x-app-layout>

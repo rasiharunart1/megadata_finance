@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AccountController extends Controller
@@ -38,6 +39,18 @@ class AccountController extends Controller
             'accounts' => $accounts,
             'total' => $accounts->count(),
         ]);
+    }
+
+    /**
+     * Usulan kode akun berikutnya untuk kategori terpilih (dipakai form akun baru).
+     */
+    public function nextCode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', 'in:'.implode(',', array_keys(self::CATEGORY_PREFIX))],
+        ]);
+
+        return response()->json(['code' => Account::suggestNextCode($validated['category'])]);
     }
 
     public function create(): View
@@ -234,7 +247,7 @@ class AccountController extends Controller
 
     public function edit(Account $account): View
     {
-        return view('accounts.edit', ['account' => $account]);
+        return view('accounts.edit', ['account' => $account, 'codeLocked' => $account->isCodeLocked()]);
     }
 
     public function update(Request $request, Account $account): RedirectResponse
@@ -252,6 +265,11 @@ class AccountController extends Controller
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
+
+        if ($validated['code'] !== $account->code && $account->isCodeLocked()) {
+            throw ValidationException::withMessages(['code' => 'Kode akun tidak bisa diubah karena akun sudah dipakai di jurnal.']);
+        }
+
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
         $validated['cash_flow_activity'] = $validated['is_cash'] ? null : (($validated['cash_flow_activity'] ?? null) ?: null);
 

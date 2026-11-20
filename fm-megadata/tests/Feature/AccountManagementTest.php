@@ -2,6 +2,7 @@
 
 use App\Models\Account;
 use App\Models\Journal;
+use App\Models\Period;
 use App\Models\User;
 
 beforeEach(function () {
@@ -105,4 +106,62 @@ test('account with journal lines is deactivated not deleted', function () {
         'id' => $account->id,
         'is_active' => false,
     ]);
+});
+
+test('next code suggestion continues the highest code of the category', function () {
+    Account::create(['code' => '1-10001', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    Account::create(['code' => '1-10120', 'name' => 'Bank', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+
+    $this->actingAs($this->superAdmin)->getJson('/accounts/next-code?category=aset_lancar')
+        ->assertOk()->assertJson(['code' => '1-10121']);
+});
+
+test('next code suggestion starts a fresh category and skips used codes', function () {
+    $this->actingAs($this->superAdmin)->getJson('/accounts/next-code?category=hutang')
+        ->assertOk()->assertJson(['code' => '2-20001']);
+    $this->actingAs($this->superAdmin)->getJson('/accounts/next-code?category=aset_tidak_lancar')
+        ->assertOk()->assertJson(['code' => '1-20001']);
+
+    // kode 1-20001 sudah dipakai kategori lain: dilewati
+    Account::create(['code' => '1-20001', 'name' => 'Peralatan', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->actingAs($this->superAdmin)->getJson('/accounts/next-code?category=aset_tidak_lancar')
+        ->assertOk()->assertJson(['code' => '1-20002']);
+});
+
+test('next code suggestion rejects an unknown category and non admins', function () {
+    $this->actingAs($this->superAdmin)->getJson('/accounts/next-code?category=xyz')->assertStatus(422);
+    $this->actingAs(User::factory()->create(['role' => 'owner']))->getJson('/accounts/next-code?category=hutang')->assertStatus(403);
+});
+
+test('account code is locked once the account is used in a journal', function () {
+    $used = Account::create(['code' => '1-10001', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    $unused = Account::create(['code' => '1-10002', 'name' => 'Bank', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    $other = Account::create(['code' => '3-30001', 'name' => 'Modal', 'category' => 'ekuitas', 'normal_balance' => 'K', 'is_active' => true]);
+
+    $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
+    $journal = Journal::create([
+        'journal_no' => 'J-2026-0001', 'period_id' => $period->id, 'transaction_date' => '2026-01-05', 'type' => 'transaction',
+        'status' => 'approved', 'description' => 'Uji', 'total_debit' => 100, 'total_credit' => 100, 'created_by' => $this->superAdmin->id,
+    ]);
+    $journal->lines()->create(['account_id' => $used->id, 'debit' => 100, 'credit' => 0, 'line_order' => 1]);
+    $journal->lines()->create(['account_id' => $other->id, 'debit' => 0, 'credit' => 100, 'line_order' => 2]);
+
+    $this->actingAs($this->superAdmin)->put("/accounts/{$used->id}", [
+        'code' => '1-10009', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => '1',
+    ])->assertSessionHasErrors('code');
+    expect($used->fresh()->code)->toBe('1-10001');
+
+    // nama tetap boleh berubah, kode yang sama tidak dianggap perubahan
+    $this->actingAs($this->superAdmin)->put("/accounts/{$used->id}", [
+        'code' => '1-10001', 'name' => 'Kas Besar', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => '1',
+    ])->assertRedirect();
+    expect($used->fresh()->name)->toBe('Kas Besar');
+
+    // akun belum dipakai: kode boleh diganti
+    $this->actingAs($this->superAdmin)->put("/accounts/{$unused->id}", [
+        'code' => '1-10050', 'name' => 'Bank', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => '1',
+    ])->assertRedirect();
+    expect($unused->fresh()->code)->toBe('1-10050');
+
+    $this->actingAs($this->superAdmin)->get("/accounts/{$used->id}/edit")->assertOk()->assertSee('Kode dikunci');
 });
