@@ -165,7 +165,7 @@
                 </main>
 
                 <footer class="px-4 pb-4 pt-2 text-xs text-muted-foreground sm:px-6">
-                    {{ $brandName }} {{ $platform ? 'Platform' : config('brand.tagline') }} &mdash; {{ now()->format('Y') }}
+                    {{ $brandName }}{{ $platform ? ' Platform' : '' }} &mdash; {{ now()->format('Y') }}
                 </footer>
             </div>
 

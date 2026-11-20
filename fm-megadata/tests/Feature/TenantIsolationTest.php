@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\TenantContext;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->plan = Plan::create([
@@ -136,4 +137,20 @@ test('activity_logs_are_tenant_scoped', function () {
     expect(Activity::first()->description)->toBe('Aktivitas rahasia tenant A');
 
     TenantContext::forget();
+});
+
+test('platform tenant list shows the real user count per company', function () {
+    User::factory()->admin()->create(['tenant_id' => $this->tenantA->id]);
+    User::factory()->owner()->create(['tenant_id' => $this->tenantA->id]);
+    User::factory()->admin()->create(['tenant_id' => $this->tenantB->id]);
+
+    $response = $this->actingAs(User::factory()->superAdmin()->create())->get('/platform/tenants')->assertOk();
+
+    $counts = $response->viewData('tenants')->getCollection()->pluck('users_count', 'slug');
+    $expectedA = DB::table('users')->where('tenant_id', $this->tenantA->id)->count();
+    $expectedB = DB::table('users')->where('tenant_id', $this->tenantB->id)->count();
+
+    expect($expectedA)->toBeGreaterThanOrEqual(2)
+        ->and($counts['tenant-a'])->toBe($expectedA)
+        ->and($counts['tenant-b'])->toBe($expectedB);
 });

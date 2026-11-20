@@ -18,6 +18,10 @@ class TenantController extends Controller
     public function index(Request $request): View
     {
         $tenants = Tenant::with('plan')
+            ->withCount([
+                'users' => fn ($q) => $q->withoutGlobalScopes(),
+                'journals' => fn ($q) => $q->withoutGlobalScopes(),
+            ])
             ->when($request->input('search'), fn ($q, $search) => $q->where(fn ($w) => $w
                 ->where('name', 'ilike', "%{$search}%")
                 ->orWhere('slug', 'ilike', "%{$search}%")))

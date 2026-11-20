@@ -9,7 +9,7 @@
             <h1 class="page-title">Laporan Arus Kas</h1>
             <p class="text-sm text-muted-foreground mt-1">
                 Metode langsung dari jurnal approved pada akun kas/bank periode {{ $months[$month] }} {{ $year }}.
-                Aktivitas ditentukan dari akun lawan: aset tidak lancar = investasi, ekuitas = pendanaan, selainnya = operasi.
+                Aktivitas ditentukan dari akun lawan: aset tidak lancar = investasi, ekuitas = pendanaan, selainnya = operasi, kecuali akun yang diatur manual di Chart of Accounts (mis. pinjaman jangka panjang = pendanaan).
             </p>
         </div>
 
