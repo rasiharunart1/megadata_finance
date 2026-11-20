@@ -12,12 +12,11 @@
         <p>Tidak ada mutasi atau saldo pada rentang tanggal ini.</p>
     @else
         {{-- Satu tabel berlanjut: judul kolom (thead) hanya sekali dan diulang otomatis di tiap halaman; tiap akun menjadi baris judul tebal. --}}
-        <table class="fx flow ledger">
-            <colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: 31%"><col style="width: 14%"><col style="width: 13%"><col style="width: 16%"></colgroup>
+        <table class="flow ledger">
             <thead>
                 <tr>
-                    <th>Tanggal</th>
-                    <th>Tipe Transaksi</th>
+                    <th class="fit">Tanggal</th>
+                    <th class="fit">Tipe Transaksi</th>
                     <th>Keterangan</th>
                     <th class="amount">Debit</th>
                     <th class="amount">Kredit</th>
@@ -28,7 +27,7 @@
                 @foreach ($data['sections'] as $section)
                     <tr class="acct-title"><td colspan="6">{{ $section->account->code }} - {{ $section->account->name }}</td></tr>
                     <tr>
-                        <td>{{ $fmtDate(\Carbon\Carbon::parse($data['from'])->subDay()) }}</td>
+                        <td class="fit">{{ $fmtDate(\Carbon\Carbon::parse($data['from'])->subDay()) }}</td>
                         <td></td>
                         <td>Saldo per {{ $fmtDate(\Carbon\Carbon::parse($data['from'])->subDay()) }}</td>
                         <td class="amount"></td>
@@ -37,8 +36,8 @@
                     </tr>
                     @foreach ($section->rows as $row)
                         <tr>
-                            <td>{{ $fmtDate($row->date) }}</td>
-                            <td>{{ $row->type_label }}</td>
+                            <td class="fit">{{ $fmtDate($row->date) }}</td>
+                            <td class="fit">{{ $row->type_label }}</td>
                             <td>{{ $row->description }}</td>
                             <td class="amount">{{ number_format($row->debit, 2, ',', '.') }}</td>
                             <td class="amount">{{ number_format($row->credit, 2, ',', '.') }}</td>

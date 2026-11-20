@@ -12,7 +12,7 @@ body.mono .page-footer { font-family: Courier, monospace; font-size: 9px; border
 .ledger th { border-bottom: 1px solid #000; font-size: 11px; }
 .ledger .acct-title td { font-weight: bold; font-size: 11.5px; padding-top: 6px; border-top: 1px solid #000; }
 .ledger .ledger-total td { font-weight: bold; padding-top: 6px; }
-.ledger .amount { width: auto; }
+
 .page-header { position: fixed; top: -92px; left: 0; right: 0; height: 80px; text-align: center; border-bottom: 1.5px solid #000; }
 .page-header .company { font-size: 14px; font-weight: bold; margin: 0; text-transform: uppercase; }
 .page-header .title { font-size: 12px; font-weight: bold; margin: 3px 0 0; text-transform: uppercase; }
@@ -25,12 +25,11 @@ body.mono .page-footer { font-family: Courier, monospace; font-size: 9px; border
 .report-header .subtitle { font-size: 10px; margin: 2px 0 0; }
 .page-footer { position: fixed; bottom: -40px; left: 0; right: 0; height: 24px; border-top: 0.75px solid #000; font-size: 8px; padding-top: 4px; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 8px; page-break-inside: avoid; }
-table.fx { table-layout: fixed; }
 table.flow { page-break-inside: auto; }
 tr { page-break-inside: avoid; }
 td, th { border: 1px solid #000; padding: 3px 6px; vertical-align: top; }
 th { text-align: left; font-weight: bold; }
-.amount { text-align: right; white-space: nowrap; }
+.amount { text-align: right; white-space: nowrap; width: 1%; padding-left: 14px; }
 .fit { white-space: nowrap; width: 1%; }
 .group-title td, .group-title th { font-weight: bold; border-bottom: 1.5px solid #000; }
 .total-row td { font-weight: bold; border-top: 1.5px solid #000; }
@@ -45,10 +44,10 @@ th { text-align: left; font-weight: bold; }
 .resume td { font-weight: bold; }
 .equity-box { border: 1px solid #000; font-size: 11px; }
 .equity-box td { border: 0; padding: 3px 8px; }
-.eq-label { width: 55%; }
+
 .equity-box .eq-sub { padding-left: 36px; }
-.eq-inner, .eq-outer { width: 17%; text-align: right; white-space: nowrap; }
-.eq-mark { width: 11%; text-align: left; }
+.eq-inner, .eq-outer { width: 1%; text-align: right; white-space: nowrap; padding-left: 24px; }
+.eq-mark { width: 1%; text-align: left; white-space: nowrap; }
 .equity-box .eq-line { border-bottom: 1px solid #000; }
 .equity-box .eq-gap { height: 12px; padding: 0; }
 .note { font-size: 8.5px; margin: 4px 0 8px; }

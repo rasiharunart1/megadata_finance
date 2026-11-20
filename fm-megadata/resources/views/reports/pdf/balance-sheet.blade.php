@@ -16,8 +16,7 @@
 
 @section('content')
     {{-- Satu tabel yang boleh berlanjut antarhalaman; header kolom (thead) diulang otomatis di tiap halaman. --}}
-    <table class="fx flow">
-        <colgroup><col style="width: 60%"><col style="width: 20%"><col style="width: 20%"></colgroup>
+    <table class="flow">
         <thead>
             <tr><th rowspan="2" class="center middle">Nama Akun</th><th colspan="2" class="center">Nominal</th></tr>
             <tr><th class="amount center">Debit</th><th class="amount center">Kredit</th></tr>
