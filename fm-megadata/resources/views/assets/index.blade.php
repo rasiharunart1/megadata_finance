@@ -58,7 +58,9 @@
                                 <td class="num font-mono text-xs">{{ number_format($asset->accumulatedDepreciation(), 2, ',', '.') }}</td>
                                 <td class="num font-mono text-xs font-semibold text-foreground">{{ number_format($asset->bookValue(), 2, ',', '.') }}</td>
                                 <td class="text-center">
-                                    @if ($asset->is_active)
+                                    @if ($asset->isDisposed())
+                                        <span class="badge-reversed">Dilepas</span>
+                                    @elseif ($asset->is_active)
                                         <span class="badge-approved">Aktif</span>
                                     @else
                                         <span class="badge-rejected">Nonaktif</span>
@@ -66,6 +68,9 @@
                                 </td>
                                 <td class="text-right whitespace-nowrap">
                                     <a href="{{ route('assets.edit', $asset) }}" class="btn-secondary !px-2 !py-1 text-xs">Edit</a>
+                                    @if ($asset->is_active && ! $asset->isDisposed())
+                                    <a href="{{ route('assets.dispose.form', $asset) }}" class="btn-secondary !px-2 !py-1 text-xs">Lepas</a>
+                                    @endif
                                     @if ($asset->is_active)
                                     <form method="POST" action="{{ route('assets.destroy', $asset) }}" class="inline"
                                           onsubmit="return confirm('Hapus aset {{ $asset->code }}? Aset dengan histori penyusutan akan dinonaktifkan, sisanya dihapus permanen.');">

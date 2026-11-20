@@ -27,6 +27,12 @@ class DepreciationService
     public function createMonthlyJournal(Asset $asset, Period $period, int $userId): Journal
     {
         return DB::transaction(function () use ($asset, $period, $userId) {
+            if ($asset->isDisposed()) {
+                throw ValidationException::withMessages([
+                    'asset' => "Aset {$asset->code} sudah dilepas.",
+                ]);
+            }
+
             if (! $asset->is_active) {
                 throw ValidationException::withMessages([
                     'asset' => "Aset {$asset->code} tidak aktif.",

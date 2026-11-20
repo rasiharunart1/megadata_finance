@@ -2,6 +2,7 @@
 
 use App\Models\Account;
 use App\Models\Asset;
+use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
 use App\Services\DepreciationService;
@@ -194,3 +195,75 @@ test('draft depreciation journals count toward the remaining depreciable amount'
     $november = Period::create(['year' => 2026, 'month' => 11, 'status' => 'open']);
     $service->createMonthlyJournal($asset, $november, $this->admin->id);
 })->throws(ValidationException::class);
+
+function disposalSetup($test): array
+{
+    $cash = Account::create(['code' => '1000', 'name' => 'Kas', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_cash' => true, 'is_active' => true]);
+    $gainLoss = Account::create(['code' => '7100', 'name' => 'Laba/Rugi Pelepasan Aset', 'category' => 'beban_lain', 'normal_balance' => 'D', 'is_active' => true]);
+    $asset = createDepAsset($test->assetAccount, $test->accumAccount, $test->expenseAccount, ['acquisition_cost' => 12000, 'useful_life_months' => 12]);
+    $journal = app(DepreciationService::class)->createMonthlyJournal($asset, $test->period, $test->admin->id);
+    $journal->update(['status' => 'approved', 'approved_by' => $test->admin->id, 'approved_at' => now()]);
+
+    return [$asset, $cash, $gainLoss];
+}
+
+test('selling an asset above book value records a gain and deactivates the asset', function () {
+    [$asset, $cash, $gainLoss] = disposalSetup($this);
+
+    $response = $this->actingAs($this->admin)->post(route('assets.dispose', $asset), [
+        'disposal_date' => '2026-10-20', 'proceeds' => 12000,
+        'cash_account_id' => $cash->id, 'gain_loss_account_id' => $gainLoss->id,
+    ]);
+
+    $asset->refresh();
+    $journal = Journal::find($asset->disposal_journal_id);
+    $response->assertRedirect(route('journals.show', $journal));
+
+    // biaya 12000, akumulasi 1000, nilai buku 11000, jual 12000 => laba 1000
+    expect($asset->isDisposed())->toBeTrue()
+        ->and($asset->is_active)->toBeFalse()
+        ->and($journal->status)->toBe('draft')
+        ->and($journal->isBalanced())->toBeTrue()
+        ->and((float) $journal->total_debit)->toBe(13000.0);
+    $this->assertDatabaseHas('journal_lines', ['journal_id' => $journal->id, 'account_id' => $gainLoss->id, 'credit' => 1000]);
+    $this->assertDatabaseHas('journal_lines', ['journal_id' => $journal->id, 'account_id' => $this->assetAccount->id, 'credit' => 12000]);
+});
+
+test('writing off an asset without proceeds records a loss equal to book value', function () {
+    [$asset, , $gainLoss] = disposalSetup($this);
+
+    $this->actingAs($this->admin)->post(route('assets.dispose', $asset), [
+        'disposal_date' => '2026-10-20', 'proceeds' => 0, 'gain_loss_account_id' => $gainLoss->id,
+    ])->assertRedirect();
+
+    $journal = Journal::find($asset->fresh()->disposal_journal_id);
+    expect($journal->isBalanced())->toBeTrue();
+    $this->assertDatabaseHas('journal_lines', ['journal_id' => $journal->id, 'account_id' => $gainLoss->id, 'debit' => 11000]);
+});
+
+test('a disposed asset cannot be disposed or depreciated again', function () {
+    [$asset, , $gainLoss] = disposalSetup($this);
+    $this->actingAs($this->admin)->post(route('assets.dispose', $asset), [
+        'disposal_date' => '2026-10-20', 'proceeds' => 0, 'gain_loss_account_id' => $gainLoss->id,
+    ]);
+
+    $this->actingAs($this->admin)->post(route('assets.dispose', $asset), [
+        'disposal_date' => '2026-10-21', 'proceeds' => 0, 'gain_loss_account_id' => $gainLoss->id,
+    ])->assertSessionHasErrors('asset');
+
+    $november = Period::create(['year' => 2026, 'month' => 11, 'status' => 'open']);
+    app(DepreciationService::class)->createMonthlyJournal($asset->fresh(), $november, $this->admin->id);
+})->throws(ValidationException::class);
+
+test('disposal requires a gain loss account when there is a difference and is admin only', function () {
+    [$asset] = disposalSetup($this);
+
+    $this->actingAs($this->admin)->post(route('assets.dispose', $asset), [
+        'disposal_date' => '2026-10-20', 'proceeds' => 0,
+    ])->assertSessionHasErrors('gain_loss_account_id');
+
+    $this->actingAs($this->operator)->post(route('assets.dispose', $asset), [
+        'disposal_date' => '2026-10-20', 'proceeds' => 0,
+    ])->assertStatus(403);
+    expect($asset->fresh()->isDisposed())->toBeFalse();
+});

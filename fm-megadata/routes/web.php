@@ -151,6 +151,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('assets', AssetController::class)->except(['show']);
     Route::post('/assets/bulk', [AssetController::class, 'bulkStore'])->name('assets.bulk');
     Route::post('/assets/bulk-update', [AssetController::class, 'bulkUpdate'])->name('assets.bulk-update');
+    Route::get('/assets/{asset}/dispose', [AssetController::class, 'disposeForm'])->name('assets.dispose.form');
+    Route::post('/assets/{asset}/dispose', [AssetController::class, 'dispose'])->name('assets.dispose');
     Route::post('/assets/generate-depreciation', [AssetController::class, 'generateDepreciation'])->name('assets.generate-depreciation');
 
     Route::get('/periods', [PeriodController::class, 'index'])->name('periods.index');

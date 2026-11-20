@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\Asset;
 use App\Models\Period;
+use App\Services\AssetDisposalService;
 use App\Services\DepreciationService;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
@@ -323,6 +324,44 @@ class AssetController extends Controller
         });
 
         return redirect()->route('assets.index')->with('success', "Aset {$code} berhasil dihapus permanen.");
+    }
+
+    public function disposeForm(Asset $asset): View|RedirectResponse
+    {
+        if ($asset->isDisposed()) {
+            return redirect()->route('assets.index')->with('warning', "Aset {$asset->code} sudah dilepas.");
+        }
+
+        return view('assets.dispose', [
+            'asset' => $asset,
+            'cashAccounts' => Account::where('is_cash', true)->where('is_active', true)->orderBy('code')->get(),
+            'gainLossAccounts' => AssetDisposalService::gainLossAccounts(),
+        ]);
+    }
+
+    /**
+     * Lepas aset (jual/hapus): buat jurnal draft pelepasan dan tandai aset terlepas.
+     */
+    public function dispose(Request $request, Asset $asset, AssetDisposalService $service): RedirectResponse
+    {
+        $validated = $request->validate([
+            'disposal_date' => ['required', 'date'],
+            'proceeds' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'cash_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'gain_loss_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+        ]);
+        $validated['proceeds'] = $validated['proceeds'] ?? 0;
+
+        $journal = $service->dispose($asset, $validated, $request->user()->id);
+
+        activity('aset')
+            ->performedOn($asset)
+            ->causedBy($request->user())
+            ->withProperties(['code' => $asset->code, 'jurnal' => $journal->journal_no, 'hasil' => $validated['proceeds']])
+            ->log("Melepas aset {$asset->code}");
+
+        return redirect()->route('journals.show', $journal)
+            ->with('success', "Aset {$asset->code} dilepas. Jurnal pelepasan dibuat (draft), tinggal di-approve.");
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====

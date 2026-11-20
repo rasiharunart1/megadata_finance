@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'code', 'name', 'quantity', 'unit', 'unit_price', 'asset_account_id', 'accumulated_depreciation_account_id',
     'expense_account_id', 'acquisition_cost', 'acquisition_date',
     'useful_life_months', 'salvage_value', 'method', 'monthly_depreciation',
-    'depreciation_start_date', 'is_active', 'notes',
+    'depreciation_start_date', 'is_active', 'disposed_at', 'disposal_proceeds', 'disposal_journal_id', 'notes',
 ])]
 class Asset extends Model
 {
@@ -28,7 +28,14 @@ class Asset extends Model
         'monthly_depreciation' => 'decimal:2',
         'depreciation_start_date' => 'date',
         'is_active' => 'boolean',
+        'disposed_at' => 'date',
+        'disposal_proceeds' => 'decimal:2',
     ];
+
+    public function isDisposed(): bool
+    {
+        return $this->disposed_at !== null;
+    }
 
     public function assetAccount(): BelongsTo
     {
