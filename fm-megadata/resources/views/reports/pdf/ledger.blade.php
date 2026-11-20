@@ -3,6 +3,7 @@
 @php($fmtDate = fn ($d) => \Carbon\Carbon::parse($d)->format('d').' '.$months[(int) \Carbon\Carbon::parse($d)->format('n')].' '.\Carbon\Carbon::parse($d)->format('Y'))
 
 @section('body-class', 'mono')
+@section('repeat-header', '1')
 @section('report-title', 'Rincian Buku Besar')
 @section('report-subtitle')Dari {{ $fmtDate($data['from']) }} s/d {{ $fmtDate($data['to']) }}@endsection
 

@@ -6,6 +6,10 @@ body.mono { font-family: Courier, monospace; font-size: 9px; }
 .page-header .company { font-size: 14px; font-weight: bold; margin: 0; text-transform: uppercase; }
 .page-header .title { font-size: 12px; font-weight: bold; margin: 3px 0 0; text-transform: uppercase; }
 .page-header .subtitle { font-size: 10px; margin: 2px 0 0; }
+.report-header { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+.report-header .company { font-size: 14px; font-weight: bold; margin: 0; text-transform: uppercase; }
+.report-header .title { font-size: 12px; font-weight: bold; margin: 3px 0 0; text-transform: uppercase; }
+.report-header .subtitle { font-size: 10px; margin: 2px 0 0; }
 .page-footer { position: fixed; bottom: -40px; left: 0; right: 0; height: 24px; border-top: 0.75px solid #000; font-size: 8px; padding-top: 4px; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 8px; page-break-inside: avoid; }
 table.fx { table-layout: fixed; }

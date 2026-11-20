@@ -5,11 +5,14 @@
     <title>@yield('report-title') - {{ $data['companyName'] }}</title>
     <style>
 @include('reports.pdf._styles')
+@unless (View::hasSection('repeat-header'))
+        @page { margin: 40px 38px 58px 38px; }
+@endunless
     </style>
 </head>
 <body class="@yield('body-class')">
-    {{-- Header dan footer bersifat fixed sehingga tampil di setiap halaman. --}}
-    <div class="page-header">
+    {{-- Header berulang di tiap halaman hanya untuk laporan yang meminta (@section repeat-header); lainnya sekali di awal. --}}
+    <div class="{{ View::hasSection('repeat-header') ? 'page-header' : 'report-header' }}">
         <p class="company">{{ $data['companyName'] }}</p>
         <p class="title">@yield('report-title')</p>
         <p class="subtitle">@yield('report-subtitle')</p>
