@@ -18,15 +18,14 @@
         <p class="subtitle">@yield('report-subtitle')</p>
     </div>
     <div class="page-footer">
-        <span>{{ $data['companyName'] }} &middot; Dicetak {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved</span>
+        <span class="page-number"></span>
+        @if (View::hasSection('repeat-header'))
+            <div style="text-align: center; font-weight: bold;">{{ $data['companyName'] }}</div>
+            <div>Tercetak pada {{ now()->format('d/m/Y - H:i') }}</div>
+        @else
+            <span>{{ $data['companyName'] }} &middot; Dicetak {{ now()->format('d/m/Y H:i') }} &middot; Sumber: jurnal berstatus approved</span>
+        @endif
     </div>
-
-    <script type="text/php">
-        if (isset($pdf)) {
-            $font = $fontMetrics->getFont('Helvetica');
-            $pdf->page_text($pdf->get_width() - 110, $pdf->get_height() - 32, 'Halaman {PAGE_NUM} dari {PAGE_COUNT}', $font, 8, [0, 0, 0]);
-        }
-    </script>
 
     @yield('content')
 </body>

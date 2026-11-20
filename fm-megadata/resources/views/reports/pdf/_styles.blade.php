@@ -1,11 +1,25 @@
 {{-- Gaya bersama dokumen PDF laporan: hitam-putih, huruf Helvetica (setara Arial), garis kotak, tabel tidak terpotong antarhalaman. --}}
 @page { margin: 112px 38px 58px 38px; }
 body { font-family: Helvetica, Arial, sans-serif; font-size: 10px; color: #000; background: #fff; }
-body.mono { font-family: Courier, monospace; font-size: 9px; }
+body.mono { font-family: Helvetica, Arial, sans-serif; font-size: 11px; }
+body.mono .page-header { border-bottom: 0; }
+body.mono .page-header .company { font-family: Courier, monospace; font-size: 12px; font-weight: bold; text-transform: none; }
+body.mono .page-header .title { font-size: 20px; margin-top: 4px; text-transform: none; }
+body.mono .page-header .subtitle { font-family: Courier, monospace; font-size: 11px; margin-top: 4px; }
+body.mono .page-footer { font-family: Courier, monospace; font-size: 9px; border-top: 1px solid #000; }
+.ledger { border-collapse: separate; border-spacing: 8px 0; width: 100%; }
+.ledger td, .ledger th { border: 0; padding: 4px 2px; }
+.ledger th { border-bottom: 1px solid #000; font-size: 11px; }
+.ledger .acct-title td { font-weight: bold; font-size: 12px; padding-top: 10px; padding-bottom: 4px; }
+.ledger .opening td { font-weight: bold; }
+.ledger .ledger-total td { font-weight: bold; padding-top: 6px; }
+.ledger .amount { width: auto; }
 .page-header { position: fixed; top: -92px; left: 0; right: 0; height: 80px; text-align: center; border-bottom: 1.5px solid #000; }
 .page-header .company { font-size: 14px; font-weight: bold; margin: 0; text-transform: uppercase; }
 .page-header .title { font-size: 12px; font-weight: bold; margin: 3px 0 0; text-transform: uppercase; }
 .page-header .subtitle { font-size: 10px; margin: 2px 0 0; }
+.page-number { position: absolute; right: 0; top: 4px; }
+.page-number:before { content: "Halaman " counter(page); }
 .report-header { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
 .report-header .company { font-size: 14px; font-weight: bold; margin: 0; text-transform: uppercase; }
 .report-header .title { font-size: 12px; font-weight: bold; margin: 3px 0 0; text-transform: uppercase; }
