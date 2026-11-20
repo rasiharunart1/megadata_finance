@@ -521,6 +521,8 @@ class AssetController extends Controller
         ]);
 
         $validated['method'] ??= 'straight_line';
+        // Form mengirim kuantitas kosong sebagai null; kolom NOT NULL dengan default 1.
+        $validated['quantity'] ??= 1;
 
         return $validated;
     }

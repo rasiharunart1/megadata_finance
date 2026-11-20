@@ -319,3 +319,16 @@ test('asset form saves the depreciation method and defaults to straight line', f
     expect(Asset::where('code', 'AST-DB')->value('method'))->toBe('declining_balance')
         ->and(Asset::where('code', 'AST-SL')->value('method'))->toBe('straight_line');
 });
+
+test('asset form with an empty quantity field defaults the quantity to one', function () {
+    $this->actingAs($this->admin)->post('/assets', [
+        'code' => 'AST-Q', 'name' => 'Switch',
+        'asset_account_id' => $this->assetAccount->id,
+        'accumulated_depreciation_account_id' => $this->accumAccount->id,
+        'expense_account_id' => $this->expenseAccount->id,
+        'acquisition_cost' => 1000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 12,
+        'quantity' => '', 'unit' => '', 'unit_price' => '',
+    ])->assertRedirect();
+
+    expect((float) Asset::where('code', 'AST-Q')->value('quantity'))->toBe(1.0);
+});
