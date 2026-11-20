@@ -29,4 +29,12 @@ Open blockers: none.
 | DATA-01 | Fixed (owner chose option a): migration `2026_11_24_000001_normalize_journal_line_amounts` nets negative / two-sided lines to one side, removes zero-net lines, recomputes journal totals and logs the previous values on the journal; then adds CHECK constraints `debit >= 0`, `credit >= 0`, `debit = 0 OR credit = 0` (PostgreSQL). Dev run: 14 rows in J-2025-0002-ADJ fixed (11 netted, 1 negative flipped, 2 zero-net removed); per-account balances compared before/after: 0 differences; 0 unbalanced journals. |
 | CTL-01 | Accepted by owner: self-approval stays. |
 
-Phase 1 complete. Next (Phase 2/3): CTL-02, close-book QC gate, PERF-01, SEC-01/02.
+| CTL-02 | Fixed: editing an approved journal logs the full previous and new state (every line with account, debit, credit, ref). |
+| CTL-03 | Fixed: close-book integrity gate (TB balanced, journal totals = lines, dates inside period, no inactive account with a balance). Dev open periods pass. |
+| ACC-04 | Fixed: balance sheet splits Laba/Rugi Tahun Lalu (belum ditutup) and Laba/Rugi Tahun Berjalan; the latter equals the P&L net profit. |
+| PERF-01 | Fixed: index on `journal_lines.journal_id`. |
+| SEC-01 | Fixed: SVG logos rejected. |
+| SEC-02 | Deployment step (see deployment notes in 12). |
+| DEP-01 | Fixed: composer security updates (Laravel 13.43, Symfony 7.4.23); npm audit clean. |
+
+Phases 1–3 complete. Remaining items are business-dependent features (Phase 4) and environment steps done at deployment.

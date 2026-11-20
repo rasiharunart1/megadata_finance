@@ -10,13 +10,15 @@ Severity per the audit rubric (CRITICAL: incorrect financial calculations / corr
 | ACC-02 | HIGH | Account deactivation vs reports | **Fixed** — deactivation blocked while balance or COA opening balance ≠ 0 (all 4 paths); AUD-B1, AUD-B1b pass |
 | ACC-03 | HIGH | Journal date vs period | **Fixed** — `JournalService` rejects a date outside the period (create, edit, API); form auto-selects the period from the date; AUD-A7 passes |
 | CTL-01 | HIGH | Maker-checker | **Accepted risk** — owner decided to keep self-approval (2026-11-20); AUD-A8 stays skipped |
-| CTL-02 | MEDIUM | Editing approved journals | Confirmed by design (AUD-F1) |
+| CTL-02 | MEDIUM | Editing approved journals | **Fixed** — log stores full before/after (date, type, description, every line); AUD-F1 passes. Editing itself stays allowed by design |
 | ACC-07 | MEDIUM | Negative amounts in service layer | **Fixed** — `normalizeLines` rejects negatives; AUD-A5 passes |
 | DATA-01 | MEDIUM | No DB constraints on line amounts; dirty dev data | **Fixed** — migration `2026_11_24_000001` nets the 14 rows (balances unchanged, old values logged) and adds PostgreSQL CHECK constraints |
-| ACC-04 | LOW | "Laba/Rugi Tahun Berjalan" label | Confirmed by reading code |
-| PERF-01 | MEDIUM | Missing `journal_lines.journal_id` index | Confirmed (pg_indexes) |
-| SEC-01 | LOW | SVG listed in logo upload types | NEEDS VERIFICATION |
-| SEC-02 | MEDIUM | Postgres RLS must be enabled per environment | NEEDS VERIFICATION (deployment) |
+| ACC-04 | LOW | "Laba/Rugi Tahun Berjalan" label | **Fixed** — balance sheet (web, PDF, API) splits unclosed prior-year profit from current-year profit; AUD-D6 passes |
+| PERF-01 | MEDIUM | Missing `journal_lines.journal_id` index | **Fixed** — migration `2026_11_24_000002` |
+| SEC-01 | LOW | SVG listed in logo upload types | **Fixed** — SVG removed from all three logo uploads and form hints; rejection test added |
+| SEC-02 | MEDIUM | Postgres RLS must be enabled per environment | **Deployment step** — tooling verified (`tools/ops/postgres-roles.sql`, `rls:enable`, `rls:check`); console processes (migrate) keep platform access so data migrations work under RLS |
+| DEP-01 | HIGH | 9 advisories in laravel/framework and symfony/* (composer audit) | **Fixed** — patch/minor update within composer.json constraints (owner approved); npm audit: 0 |
+| CTL-03 | MEDIUM | No integrity gate before closing a period | **Fixed** — `ClosingService::integrityProblems` blocks closing on unbalanced TB, journal total ≠ lines, date outside period, inactive account with balance |
 
 Fixed during this session before the audit (for traceability): reversal double-negation (`c338c7a`), equity statement treating closed-month profit as "other equity" (`8d1dc14`), CoA category filter returning nothing (`2faec6f`).
 
