@@ -1,0 +1,248 @@
+<?php
+
+/**
+ * Tes audit akuntansi (docs/finance-audit). Data fiktif, database tes in-memory.
+ * Tes yang menunjukkan defek terkonfirmasi ditandai ->skip() dengan ID temuan setelah
+ * dijalankan dan gagal; hasil eksekusinya tercatat di docs/finance-audit/07-TEST-RESULTS.md.
+ */
+
+use App\Http\Controllers\ReportController;
+use App\Models\Account;
+use App\Models\Journal;
+use App\Models\JournalLine;
+use App\Models\Period;
+use App\Models\User;
+use App\Services\CashFlowService;
+use App\Services\EquityChangeService;
+use App\Services\JournalService;
+use App\Services\LedgerService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
+
+beforeEach(function () {
+    $this->admin = User::factory()->admin()->create();
+    $this->period = Period::create(['year' => 2026, 'month' => 3, 'status' => 'open']);
+
+    $make = fn (string $code, string $name, string $category, string $nb, array $extra = []) => Account::create(
+        ['code' => $code, 'name' => $name, 'category' => $category, 'normal_balance' => $nb, 'is_active' => true] + $extra
+    );
+    $this->cash = $make('1010', 'Kas', 'aset_lancar', 'D', ['is_cash' => true]);
+    $this->receivable = $make('1100', 'Piutang Usaha', 'aset_lancar', 'D');
+    $this->equipment = $make('1500', 'Peralatan', 'aset_tidak_lancar', 'D');
+    $this->payable = $make('2100', 'Hutang Usaha', 'hutang', 'K');
+    $this->capital = $make('3100', 'Modal Pemilik', 'ekuitas', 'K');
+    $this->revenue = $make('4100', 'Pendapatan Jasa', 'pendapatan', 'K');
+    $this->expense = $make('6100', 'Beban Gaji', 'biaya_operasional', 'D');
+
+    // Jurnal approved langsung (fixture), lewat model agar tidak bergantung pada alur UI.
+    $this->post = function (string $date, array $lines, string $status = 'approved', ?Period $period = null) {
+        $journal = Journal::create([
+            'journal_no' => 'J-AUD-'.uniqid(), 'period_id' => ($period ?? $this->period)->id, 'transaction_date' => $date,
+            'type' => 'transaction', 'status' => $status,
+            'total_debit' => collect($lines)->sum(1), 'total_credit' => collect($lines)->sum(2), 'created_by' => $this->admin->id,
+        ]);
+        foreach ($lines as $i => [$account, $debit, $credit]) {
+            $journal->lines()->create(['account_id' => $account->id, 'debit' => $debit, 'credit' => $credit, 'line_order' => $i + 1]);
+        }
+
+        return $journal;
+    };
+
+    $this->servicePayload = fn (array $lines, string $date = '2026-03-10', int $month = 3) => [
+        'transaction_date' => $date, 'type' => 'transaction', 'description' => 'Audit', 'year' => 2026, 'month' => $month,
+        'lines' => array_map(fn ($l) => ['account_id' => $l[0]->id, 'debit' => $l[1], 'credit' => $l[2]], $lines),
+    ];
+});
+
+// ---------- A. Double entry ----------
+
+test('AUD-A1 balanced journal is accepted as draft with matching totals', function () {
+    $journal = app(JournalService::class)->create(($this->servicePayload)([[$this->cash, 150000.50, 0], [$this->revenue, 0, 150000.50]]), $this->admin->id);
+
+    expect($journal->status)->toBe('draft')
+        ->and((float) $journal->total_debit)->toBe(150000.5)
+        ->and((float) $journal->total_credit)->toBe(150000.5)
+        ->and($journal->lines()->count())->toBe(2);
+});
+
+test('AUD-A2 unbalanced journal is rejected and nothing is stored', function () {
+    expect(fn () => app(JournalService::class)->create(($this->servicePayload)([[$this->cash, 100, 0], [$this->revenue, 0, 90]]), $this->admin->id))
+        ->toThrow(ValidationException::class);
+    expect(Journal::count())->toBe(0)->and(JournalLine::count())->toBe(0);
+});
+
+test('AUD-A3 zero-value line, single line and both-sided line are rejected', function () {
+    $svc = app(JournalService::class);
+    expect(fn () => $svc->create(($this->servicePayload)([[$this->cash, 0, 0], [$this->revenue, 0, 0]]), $this->admin->id))->toThrow(ValidationException::class)
+        ->and(fn () => $svc->create(($this->servicePayload)([[$this->cash, 100, 0]]), $this->admin->id))->toThrow(ValidationException::class)
+        ->and(fn () => $svc->create(($this->servicePayload)([[$this->cash, 100, 100], [$this->revenue, 0, 0]]), $this->admin->id))->toThrow(ValidationException::class);
+});
+
+test('AUD-A4 negative amounts are rejected at the HTTP boundary', function () {
+    $payload = ($this->servicePayload)([[$this->cash, -100, 0], [$this->revenue, -100, 0]]);
+    $this->actingAs($this->admin)->post('/journals', $payload)->assertSessionHasErrors(['lines.0.debit', 'lines.1.debit']);
+    expect(Journal::count())->toBe(0);
+});
+
+test('AUD-A5 negative amounts are rejected by the journal service itself', function () {
+    // Balanced in total (0 = 0) but economically meaningless; the service has no min-0 guard.
+    expect(fn () => app(JournalService::class)->create(($this->servicePayload)([[$this->cash, -100, 0], [$this->revenue, 100, 0]]), $this->admin->id))
+        ->toThrow(ValidationException::class);
+})->skip('Known defect ACC-07: JournalService accepts negative amounts; only HTTP validation blocks them.');
+
+test('AUD-A6 approving twice does not duplicate postings', function () {
+    $journal = ($this->post)('2026-03-05', [[$this->cash, 500, 0], [$this->revenue, 0, 500]], 'draft');
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve");
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve");
+
+    expect(Journal::where('status', 'approved')->count())->toBe(1)
+        ->and((float) JournalLine::where('account_id', $this->cash->id)->sum('debit'))->toBe(500.0);
+});
+
+test('AUD-A7 transaction date must fall inside the selected accounting period', function () {
+    $payload = ($this->servicePayload)([[$this->cash, 100, 0], [$this->revenue, 0, 100]], '2025-07-15', 3);
+
+    expect(fn () => app(JournalService::class)->create($payload, $this->admin->id))->toThrow(ValidationException::class);
+})->skip('Known defect ACC-03: period comes from year/month fields, transaction_date is not checked against it.');
+
+test('AUD-A8 maker-checker: the creator cannot approve their own journal', function () {
+    $journal = ($this->post)('2026-03-05', [[$this->cash, 500, 0], [$this->revenue, 0, 500]], 'draft');
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve");
+
+    expect($journal->fresh()->status)->toBe('draft');
+})->skip('Known finding CTL-01: canSelfApprove() returns true for every admin, and only admins can approve.');
+
+// ---------- B/C. Ledger & trial balance ----------
+
+test('AUD-C1 trial balance is balanced and ledger closing equals opening plus movements', function () {
+    $prev = Period::create(['year' => 2026, 'month' => 2, 'status' => 'open']);
+    ($this->post)('2026-02-01', [[$this->cash, 10000, 0], [$this->capital, 0, 10000]], 'approved', $prev);
+    ($this->post)('2026-03-02', [[$this->cash, 2500, 0], [$this->revenue, 0, 2500]]);
+    ($this->post)('2026-03-02', [[$this->expense, 1000, 0], [$this->cash, 0, 1000]]);
+    ($this->post)('2026-03-03', [[$this->expense, 999, 0], [$this->cash, 0, 999]], 'draft');
+
+    $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
+    expect(round($tb->sum('debit'), 2))->toBe(round($tb->sum('credit'), 2));
+
+    $sections = app(LedgerService::class)->sections(Carbon\Carbon::parse('2026-03-01'), Carbon\Carbon::parse('2026-03-31'));
+    $cash = $sections->first(fn ($s) => $s->account->id === $this->cash->id);
+    expect($cash->opening)->toBe(10000.0)
+        ->and($cash->closing)->toBe(10000.0 + 2500 - 1000)
+        ->and($cash->closing)->toBe($cash->opening + $cash->total_debit - $cash->total_credit);
+});
+
+// ---------- D. Report relationships ----------
+
+test('AUD-D1 balance sheet equation holds: assets = liabilities + equity', function () {
+    ($this->post)('2026-03-01', [[$this->cash, 50000, 0], [$this->capital, 0, 50000]]);
+    ($this->post)('2026-03-02', [[$this->equipment, 20000, 0], [$this->payable, 0, 20000]]);
+    ($this->post)('2026-03-03', [[$this->receivable, 8000, 0], [$this->revenue, 0, 8000]]);
+    ($this->post)('2026-03-04', [[$this->expense, 3000, 0], [$this->cash, 0, 3000]]);
+
+    $data = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect(round($data['totalAssets'], 2))->toBe(75000.0)
+        ->and(round($data['totalLiabilities'] + $data['totalEquity'], 2))->toBe(75000.0)
+        ->and($data['retainedEarnings'])->toBe(5000.0);
+});
+
+test('AUD-D2 income statement nets contra entries (sales returns, expense refunds)', function () {
+    ($this->post)('2026-03-01', [[$this->cash, 1000, 0], [$this->revenue, 0, 1000]]);
+    ($this->post)('2026-03-02', [[$this->revenue, 100, 0], [$this->cash, 0, 100]]);    // retur penjualan
+    ($this->post)('2026-03-03', [[$this->expense, 400, 0], [$this->cash, 0, 400]]);
+    ($this->post)('2026-03-04', [[$this->cash, 50, 0], [$this->expense, 0, 50]]);      // refund beban
+
+    $data = app(ReportController::class)->incomeStatement(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect($data['revenue'])->toBe(900.0)
+        ->and($data['opex'])->toBe(350.0)
+        ->and($data['netProfit'])->toBe(550.0)
+        ->and($data['netProfitCumulative'])->toBe(550.0);
+})->skip('Known defect ACC-01: revenue = SUM(credit), expense = SUM(debit); contra entries ignored (gross 1000/400, net profit 600 vs ledger 550).');
+
+test('AUD-D3 net income reconciles with equity movement (statement of changes in equity)', function () {
+    ($this->post)('2026-03-01', [[$this->cash, 10000, 0], [$this->capital, 0, 10000]]);
+    ($this->post)('2026-03-02', [[$this->cash, 3000, 0], [$this->revenue, 0, 3000]]);
+    ($this->post)('2026-03-03', [[$this->expense, 1200, 0], [$this->cash, 0, 1200]]);
+
+    $eq = app(EquityChangeService::class)->compute(2026, 3);
+    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect($eq['netProfit'])->toBe(1800.0)
+        ->and(round($eq['closingEquity'], 2))->toBe(round($bs['totalEquity'], 2));
+});
+
+test('AUD-D4 cash flow closing balance equals the cash account balance', function () {
+    ($this->post)('2026-03-01', [[$this->cash, 10000, 0], [$this->capital, 0, 10000]]);
+    ($this->post)('2026-03-02', [[$this->cash, 3000, 0], [$this->revenue, 0, 3000]]);
+    ($this->post)('2026-03-03', [[$this->equipment, 4000, 0], [$this->cash, 0, 4000]]);
+
+    $report = app(CashFlowService::class)->forMonth(2026, 3);
+    $cashBalance = (float) JournalLine::where('account_id', $this->cash->id)->sum(DB::raw('debit - credit'));
+
+    expect(round($report['closing'], 2))->toBe($cashBalance);
+});
+
+test('AUD-D5 reversal + approval nets the original to zero in every report', function () {
+    $original = ($this->post)('2026-03-05', [[$this->cash, 700, 0], [$this->revenue, 0, 700]]);
+    $reversal = app(JournalService::class)->reverse($original, $this->admin->id);
+    $reversal->update(['status' => 'approved']);
+
+    $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
+    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect($tb->sum('debit'))->toEqual(0)
+        ->and($bs['totalAssets'])->toEqual(0)
+        ->and($bs['retainedEarnings'])->toEqual(0);
+});
+
+// ---------- E. Precision ----------
+
+test('AUD-E1 decimal precision: many small amounts do not drift', function () {
+    for ($i = 0; $i < 30; $i++) {
+        ($this->post)('2026-03-10', [[$this->cash, 0.10, 0], [$this->revenue, 0, 0.10]]);
+    }
+    $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
+
+    expect(round($tb->sum('debit'), 2))->toBe(3.0)
+        ->and(round($tb->sum('debit') - $tb->sum('credit'), 2))->toEqual(0.0);
+});
+
+// ---------- F. Audit trail ----------
+
+test('AUD-F1 editing an approved journal is logged with its previous state', function () {
+    $journal = ($this->post)('2026-03-05', [[$this->cash, 500, 0], [$this->revenue, 0, 500]]);
+    $payload = ($this->servicePayload)([[$this->cash, 800, 0], [$this->revenue, 0, 800]], '2026-03-05');
+
+    $this->actingAs($this->admin)->put("/journals/{$journal->id}", $payload)->assertRedirect();
+
+    $log = Activity::where('subject_id', $journal->id)->latest('id')->first();
+    expect((float) $journal->fresh()->total_debit)->toBe(800.0)
+        ->and($journal->fresh()->status)->toBe('approved')
+        ->and($log->description)->toContain('terkonfirmasi')
+        ->and((float) $log->properties['sebelum']['total'])->toBe(500.0);
+});
+
+test('AUD-F2 unauthenticated and owner users cannot post journals', function () {
+    $owner = User::factory()->create(['role' => 'owner']);
+    $payload = ($this->servicePayload)([[$this->cash, 100, 0], [$this->revenue, 0, 100]]);
+
+    $this->post('/journals', $payload)->assertRedirect('/login');
+    $this->actingAs($owner)->post('/journals', $payload)->assertForbidden();
+    expect(Journal::count())->toBe(0);
+});
+
+test('AUD-B1 deactivating an account with history keeps its balance in trial balance and balance sheet', function () {
+    ($this->post)('2026-03-01', [[$this->cash, 50000, 0], [$this->capital, 0, 50000]]);
+    ($this->post)('2026-03-02', [[$this->equipment, 20000, 0], [$this->cash, 0, 20000]]);
+
+    $this->actingAs($this->admin)->delete("/accounts/{$this->equipment->id}");
+    expect($this->equipment->fresh()->is_active)->toBeFalse();
+
+    $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
+    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+
+    expect(round($tb->sum('debit') - $tb->sum('credit'), 2))->toEqual(0.0)
+        ->and(round($bs['totalAssets'], 2))->toBe(round($bs['totalLiabilities'] + $bs['totalEquity'], 2));
+})->skip('Known defect ACC-02: reports filter accounts by is_active, so a deactivated account with a balance drops out (TB off by -20000).');
