@@ -85,6 +85,7 @@
                         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $account->is_active)) class="rounded border-border text-primary focus:ring-brand-500">
                         Akun aktif
                     </label>
+                    @error('is_active') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="flex justify-end gap-2 pt-3 border-t border-border">

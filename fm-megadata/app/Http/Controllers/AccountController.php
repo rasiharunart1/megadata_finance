@@ -21,6 +21,8 @@ class AccountController extends Controller
 
     public const CATEGORY_LABEL = Account::CATEGORY_LABEL;
 
+    private const BALANCE_BLOCK_MESSAGE = 'Akun masih bersaldo sehingga tidak bisa dinonaktifkan. Nolkan dulu saldonya lewat jurnal (dan kosongkan saldo awal), agar Neraca Saldo dan Neraca tetap seimbang.';
+
     public function __construct(private readonly OpeningBalanceService $openingBalances) {}
 
     public function index(Request $request): View
@@ -279,6 +281,10 @@ class AccountController extends Controller
             throw ValidationException::withMessages(['code' => 'Kode akun tidak bisa diubah karena akun sudah dipakai di jurnal.']);
         }
 
+        if ($account->is_active && ! ($validated['is_active'] ?? false) && ! $account->is_retained_earnings && ! $account->canBeDeactivated()) {
+            throw ValidationException::withMessages(['is_active' => self::BALANCE_BLOCK_MESSAGE]);
+        }
+
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
         $validated['cash_flow_activity'] = $validated['is_cash'] ? null : (($validated['cash_flow_activity'] ?? null) ?: null);
 
@@ -313,6 +319,11 @@ class AccountController extends Controller
         }
 
         if ($account->journalLines()->exists()) {
+            if (! $account->canBeDeactivated()) {
+                return redirect()->route('accounts.index')
+                    ->with('error', self::BALANCE_BLOCK_MESSAGE);
+            }
+
             $account->update(['is_active' => false]);
             $this->openingBalances->sync(request()->user()->id);
 
@@ -365,13 +376,20 @@ class AccountController extends Controller
         $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
         $activate = $validated['action'] === 'activate';
 
-        [$updated, $skipped] = DB::transaction(function () use ($ids, $activate, $request) {
+        [$updated, $skipped, $blocked] = DB::transaction(function () use ($ids, $activate, $request) {
             $updated = 0;
             $skipped = 0;
+            $blocked = 0;
 
             foreach (Account::whereIn('id', $ids)->get() as $account) {
                 if (! $activate && $account->is_retained_earnings) {
                     $skipped++;
+
+                    continue;
+                }
+
+                if (! $activate && $account->is_active && ! $account->canBeDeactivated()) {
+                    $blocked++;
 
                     continue;
                 }
@@ -389,13 +407,16 @@ class AccountController extends Controller
 
             $this->openingBalances->sync($request->user()->id);
 
-            return [$updated, $skipped];
+            return [$updated, $skipped, $blocked];
         });
 
         $verb = $activate ? 'diaktifkan' : 'dinonaktifkan';
         $message = "Bulk update: {$updated} akun {$verb}.";
         if ($skipped > 0) {
             $message .= " {$skipped} dilewati (akun sistem Laba Ditahan).";
+        }
+        if ($blocked > 0) {
+            $message .= " {$blocked} tetap aktif karena masih bersaldo.";
         }
 
         return redirect()->route('accounts.index')->with('success', $message);
@@ -410,10 +431,11 @@ class AccountController extends Controller
     {
         $ids = $this->validateBulkIds($request);
 
-        [$deleted, $deactivated, $skipped] = DB::transaction(function () use ($ids, $request) {
+        [$deleted, $deactivated, $skipped, $blocked] = DB::transaction(function () use ($ids, $request) {
             $deleted = 0;
             $deactivated = 0;
             $skipped = 0;
+            $blocked = 0;
             $accounts = Account::whereIn('id', $ids)->with([
                 'journalLines',
                 'journalTemplateLines',
@@ -434,6 +456,12 @@ class AccountController extends Controller
                     || $account->assets->isNotEmpty()
                     || $account->depreciationAssets->isNotEmpty()
                     || $account->expenseAssets->isNotEmpty();
+
+                if ($inUse && $account->is_active && ! $account->canBeDeactivated()) {
+                    $blocked++;
+
+                    continue;
+                }
 
                 if ($inUse) {
                     $account->update(['is_active' => false]);
@@ -460,12 +488,15 @@ class AccountController extends Controller
 
             $this->openingBalances->sync($request->user()->id);
 
-            return [$deleted, $deactivated, $skipped];
+            return [$deleted, $deactivated, $skipped, $blocked];
         });
 
         $message = "Bulk hapus: {$deleted} akun dihapus, {$deactivated} dinonaktifkan (dipakai jurnal/template/aset).";
         if ($skipped > 0) {
             $message .= " {$skipped} dilewati (akun sistem Laba Ditahan).";
+        }
+        if ($blocked > 0) {
+            $message .= " {$blocked} tetap aktif karena masih bersaldo.";
         }
 
         return redirect()->route('accounts.index')->with('success', $message);

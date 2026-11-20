@@ -252,16 +252,32 @@ test('AUD-F2 unauthenticated and owner users cannot post journals', function () 
     expect(Journal::count())->toBe(0);
 });
 
-test('AUD-B1 deactivating an account with history keeps its balance in trial balance and balance sheet', function () {
+test('AUD-B1 an account with a balance cannot be deactivated, so reports stay balanced', function () {
     ($this->post)('2026-03-01', [[$this->cash, 50000, 0], [$this->capital, 0, 50000]]);
     ($this->post)('2026-03-02', [[$this->equipment, 20000, 0], [$this->cash, 0, 20000]]);
 
-    $this->actingAs($this->admin)->delete("/accounts/{$this->equipment->id}");
-    expect($this->equipment->fresh()->is_active)->toBeFalse();
+    $this->actingAs($this->admin)->delete("/accounts/{$this->equipment->id}")->assertSessionHas('error');
+    $this->actingAs($this->admin)->post('/accounts/bulk-update', ['ids' => [$this->equipment->id], 'action' => 'deactivate'])
+        ->assertSessionHas('success', fn ($m) => str_contains($m, '1 tetap aktif'));
+    $this->actingAs($this->admin)->delete('/accounts/bulk-destroy', ['ids' => [$this->equipment->id]])
+        ->assertSessionHas('success', fn ($m) => str_contains($m, '1 tetap aktif'));
+    $this->actingAs($this->admin)->put("/accounts/{$this->equipment->id}", [
+        'code' => '1500', 'name' => 'Peralatan', 'category' => 'aset_tidak_lancar', 'normal_balance' => 'D', 'is_active' => false,
+    ])->assertSessionHasErrors('is_active');
+    expect($this->equipment->fresh()->is_active)->toBeTrue();
 
     $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
     $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
 
     expect(round($tb->sum('debit') - $tb->sum('credit'), 2))->toEqual(0.0)
         ->and(round($bs['totalAssets'], 2))->toBe(round($bs['totalLiabilities'] + $bs['totalEquity'], 2));
-})->skip('Known defect ACC-02: reports filter accounts by is_active, so a deactivated account with a balance drops out (TB off by -20000).');
+});
+
+test('AUD-B1b an account whose balance is zero can still be deactivated', function () {
+    ($this->post)('2026-03-01', [[$this->equipment, 20000, 0], [$this->cash, 0, 20000]]);
+    ($this->post)('2026-03-02', [[$this->cash, 20000, 0], [$this->equipment, 0, 20000]]);
+
+    $this->actingAs($this->admin)->delete("/accounts/{$this->equipment->id}")->assertSessionHas('success');
+
+    expect($this->equipment->fresh()->is_active)->toBeFalse();
+});

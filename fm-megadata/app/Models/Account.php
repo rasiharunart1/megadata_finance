@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
 class Account extends Model
@@ -105,6 +106,28 @@ class Account extends Model
     public function isCodeLocked(): bool
     {
         return $this->journalLines()->exists();
+    }
+
+    /**
+     * Saldo bersih (debit - kredit) akun di buku berjalan dari seluruh jurnal approved.
+     */
+    public function bookBalance(): float
+    {
+        $query = $this->journalLines()
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->where('journals.status', 'approved');
+        Journal::applyBookBoundary($query, null);
+
+        return (float) $query->sum(DB::raw('journal_lines.debit - journal_lines.credit'));
+    }
+
+    /**
+     * Akun bersaldo tidak boleh dinonaktifkan: laporan hanya memuat akun aktif, sehingga saldonya
+     * akan hilang dan Neraca Saldo/Neraca menjadi tidak seimbang. Saldo awal COA juga dihitung.
+     */
+    public function canBeDeactivated(): bool
+    {
+        return abs((float) $this->opening_balance) < 0.005 && abs($this->bookBalance()) < 0.005;
     }
 
     /** Kategori default dari awalan kode akun (aset → lancar). */

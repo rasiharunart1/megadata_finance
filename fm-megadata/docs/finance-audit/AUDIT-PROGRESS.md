@@ -22,5 +22,6 @@ Open blockers: none.
 | ID | Status |
 |---|---|
 | ACC-01 | Fixed: shared `IncomeStatementService` (net amounts, closing journals excluded) for web, PDF, dashboard and API; dev tenant 2025 loss now 140,882,129.75 = ledger. AUD-D2 re-enabled, AUD-D2b added. |
+| ACC-02 | Fixed: `Account::canBeDeactivated()` blocks deactivation (edit, delete, bulk deactivate, bulk delete) while the current-book balance or COA opening balance ≠ 0. This also stops the opening-balance sync from silently moving a deactivated account's opening balance into Laba Ditahan. Dev data: 0 inactive accounts with a balance. AUD-B1 re-enabled, AUD-B1b added. |
 
-Next: ACC-02.
+Next: ACC-03.
