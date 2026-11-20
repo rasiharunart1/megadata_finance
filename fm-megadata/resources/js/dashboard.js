@@ -223,10 +223,18 @@ function applyData(d) {
     set('kpi-revenue', fmtRp(d.kpi.revenue));
     set('kpi-expense', fmtRp(d.kpi.expense));
     set('kpi-profit', fmtRp(d.kpi.profit));
+    set('kpi-revenue-ytd', fmtRp(d.kpi.revenueYtd));
+    set('kpi-expense-ytd', fmtRp(d.kpi.expenseYtd));
+    set('kpi-profit-ytd', fmtRp(d.kpi.profitYtd));
     const profit = el('kpi-profit');
     if (profit) {
-        profit.classList.toggle('text-rose-600', d.kpi.profit < 0);
-        profit.classList.toggle('text-brand-700', d.kpi.profit >= 0);
+        profit.classList.toggle('text-destructive', d.kpi.profit < 0);
+        profit.classList.toggle('text-primary', d.kpi.profit >= 0);
+    }
+    const profitYtd = el('kpi-profit-ytd');
+    if (profitYtd) {
+        profitYtd.classList.toggle('text-destructive', d.kpi.profitYtd < 0);
+        profitYtd.classList.toggle('text-foreground', d.kpi.profitYtd >= 0);
     }
     set('kpi-pending', String(d.kpi.pending));
 
@@ -261,7 +269,7 @@ const POLL_MS = 30000;
 async function poll() {
     const dot = el('live-dot');
     try {
-        const res = await fetch('/dashboard/data', { headers: { Accept: 'application/json' } });
+        const res = await fetch('/dashboard/data' + window.location.search, { headers: { Accept: 'application/json' } });
         if (!res.ok) return;
         applyData(await res.json());
         if (dot) {

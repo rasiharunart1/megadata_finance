@@ -8,12 +8,13 @@ use App\Models\JournalLine;
 use App\Models\Period;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View|RedirectResponse
+    public function index(Request $request): View|RedirectResponse
     {
         if (auth()->user()->isSuperAdmin() && auth()->user()->tenant_id === null && ! session('tenant_context_id')) {
             return redirect()->route('platform.dashboard');
@@ -21,58 +22,45 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'user' => auth()->user(),
-            'chartData' => $this->buildDashboardData(),
+            'chartData' => $this->buildDashboardData($request),
+            'periods' => Period::orderByDesc('year')->orderByDesc('month')->limit(36)->get(['id', 'year', 'month']),
         ]);
     }
 
     /**
      * Endpoint JSON untuk polling dashboard realtime (Chart.js).
      */
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
-        return response()->json($this->buildDashboardData());
+        return response()->json($this->buildDashboardData($request));
     }
 
     /**
      * Seluruh data dashboard (KPI, tren bulanan, status jurnal, top beban,
      * jurnal terbaru) — dipakai render awal (embed) dan polling /dashboard/data.
      */
-    private function buildDashboardData(): array
+    private function buildDashboardData(Request $request): array
     {
-        $currentPeriod = Period::where('year', now()->year)
-            ->where('month', now()->month)
-            ->first()
-            ?? Period::whereIn('status', ['open', 'adjustment'])
-                ->orderByDesc('year')->orderByDesc('month')->first();
+        $currentPeriod = $this->selectedPeriod($request);
 
-        // ===== KPI periode berjalan (jurnal approved) =====
-        $revenueThisMonth = 0.0;
-        $expenseThisMonth = 0.0;
-        $pendingApprovals = 0;
+        // ===== KPI: bulan terpilih + YTD (1 Januari s.d. bulan terpilih), jurnal approved =====
+        $monthTotals = ['revenue' => 0.0, 'expense' => 0.0];
+        $ytdTotals = ['revenue' => 0.0, 'expense' => 0.0];
 
         if ($currentPeriod) {
-            $revenueThisMonth = (float) JournalLine::query()
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-                ->where('journals.period_id', $currentPeriod->id)
-                ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', Account::INCOME_CATEGORIES)
-                ->sum('journal_lines.credit');
-
-            $expenseThisMonth = (float) JournalLine::query()
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-                ->where('journals.period_id', $currentPeriod->id)
-                ->where('journals.status', 'approved')
-                ->whereIn('accounts.category', Account::EXPENSE_CATEGORIES)
-                ->sum('journal_lines.debit');
-
-            $pendingApprovals = Journal::where('period_id', $currentPeriod->id)
-                ->where('status', 'draft')
-                ->count();
+            $monthTotals = $this->incomeTotals([$currentPeriod->id]);
+            $ytdTotals = $this->incomeTotals(Period::where('year', $currentPeriod->year)
+                ->where('month', '<=', $currentPeriod->month)
+                ->pluck('id')
+                ->all());
         }
 
+        $revenueThisMonth = $monthTotals['revenue'];
+        $expenseThisMonth = $monthTotals['expense'];
         $profitThisMonth = $revenueThisMonth - $expenseThisMonth;
+
+        // Antrean approval mencakup semua periode: draft bulan lalu tetap harus terlihat.
+        $pendingApprovals = Journal::where('status', 'draft')->count();
 
         // ===== Tren bulanan: 12 periode terakhir yang ADA di database =====
         // (bukan window kalender 12 bulan terakhir — data historis 2023/2025
@@ -167,10 +155,16 @@ class DashboardController extends Controller
             'scopeLabel' => $scopeLabel,
             'expensePeriodLabel' => $expensePeriodLabel,
             'hasPeriod' => $currentPeriod !== null,
+            'year' => $currentPeriod?->year,
+            'month' => $currentPeriod?->month,
+            'ytdLabel' => $currentPeriod ? 'Jan – '.$monthsShort[(int) $currentPeriod->month].' '.$currentPeriod->year : '-',
             'kpi' => [
                 'revenue' => $revenueThisMonth,
                 'expense' => $expenseThisMonth,
                 'profit' => $profitThisMonth,
+                'revenueYtd' => $ytdTotals['revenue'],
+                'expenseYtd' => $ytdTotals['expense'],
+                'profitYtd' => $ytdTotals['revenue'] - $ytdTotals['expense'],
                 'pending' => $pendingApprovals,
             ],
             'monthly' => $monthly,
@@ -180,6 +174,50 @@ class DashboardController extends Controller
             'pending' => $myPending->all(),
             'updatedAt' => now()->format('H:i:s'),
         ];
+    }
+
+    /**
+     * Periode dashboard: pilihan pengguna (?year=&month=), atau periode terakhir yang punya jurnal
+     * approved agar dashboard tidak kosong hanya karena bulan kalender baru dimulai.
+     */
+    private function selectedPeriod(Request $request): ?Period
+    {
+        if ($request->filled(['year', 'month'])) {
+            return Period::where('year', (int) $request->input('year'))
+                ->where('month', (int) $request->input('month'))
+                ->first();
+        }
+
+        return Period::whereHas('journals', fn ($q) => $q->where('status', 'approved'))
+            ->orderByDesc('year')->orderByDesc('month')->first()
+            ?? Period::where('year', now()->year)->where('month', now()->month)->first()
+            ?? Period::orderByDesc('year')->orderByDesc('month')->first();
+    }
+
+    /**
+     * Total pendapatan (kredit) dan beban (debit) jurnal approved untuk sekumpulan periode.
+     *
+     * @param  list<int>  $periodIds
+     * @return array{revenue: float, expense: float}
+     */
+    private function incomeTotals(array $periodIds): array
+    {
+        if ($periodIds === []) {
+            return ['revenue' => 0.0, 'expense' => 0.0];
+        }
+
+        $row = JournalLine::query()
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
+            ->whereIn('journals.period_id', $periodIds)
+            ->where('journals.status', 'approved')
+            ->selectRaw('
+                COALESCE(SUM(CASE WHEN accounts.category IN (?, ?) THEN journal_lines.credit ELSE 0 END), 0) as revenue,
+                COALESCE(SUM(CASE WHEN accounts.category IN (?, ?, ?) THEN journal_lines.debit ELSE 0 END), 0) as expense
+            ', [...Account::INCOME_CATEGORIES, ...Account::EXPENSE_CATEGORIES])
+            ->first();
+
+        return ['revenue' => (float) $row->revenue, 'expense' => (float) $row->expense];
     }
 
     /**

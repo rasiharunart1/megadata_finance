@@ -9,12 +9,25 @@
 @endphp
 <x-app-layout :title="'Dashboard'">
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="page-title">Dashboard</h1>
-                <p class="text-sm text-muted-foreground mt-1">Ringkasan keuangan periode {{ $d['periodLabel'] }}.</p>
+                <p class="text-sm text-muted-foreground mt-1">Ringkasan keuangan periode {{ $d['periodLabel'] }} dan tahun berjalan ({{ $d['ytdLabel'] }}).</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                @if ($periods->isNotEmpty())
+                    @php($monthNames = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'])
+                    <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        <label for="dashboard-period" class="text-xs text-muted-foreground">Periode</label>
+                        <select id="dashboard-period" class="input h-9 w-44" onchange="const [y, m] = this.value.split('-'); this.form.year.value = y; this.form.month.value = m; this.form.submit();">
+                            @foreach ($periods as $p)
+                                <option value="{{ $p->year }}-{{ $p->month }}" @selected($p->year == $d['year'] && $p->month == $d['month'])>{{ $monthNames[$p->month] }} {{ $p->year }}</option>
+                            @endforeach
+                        </select>
+                        <input type="hidden" name="year" value="{{ $d['year'] }}">
+                        <input type="hidden" name="month" value="{{ $d['month'] }}">
+                    </form>
+                @endif
                 <span class="chip hidden sm:inline-flex text-xs">
                     <span id="live-dot" class="w-2 h-2 rounded-full bg-debit"></span>
                     LIVE &middot; update <span id="live-updated-at" class="font-mono">{{ $d['updatedAt'] }}</span>
@@ -37,22 +50,25 @@
             </div>
         @endif
 
-        {{-- KPI --}}
+        {{-- KPI: angka besar = bulan terpilih, angka kecil = YTD; approval = semua periode --}}
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="card px-4 py-3">
                 <p class="text-xs text-muted-foreground font-semibold">Pendapatan ({{ $d['periodLabel'] }})</p>
                 <p id="kpi-revenue" class="text-xl font-semibold text-success font-mono tabular-nums mt-1.5">Rp {{ number_format($d['kpi']['revenue'], 0, ',', '.') }}</p>
+                <p class="text-xs text-muted-foreground mt-1">YTD <span id="kpi-revenue-ytd" class="font-mono tabular-nums text-foreground">Rp {{ number_format($d['kpi']['revenueYtd'], 0, ',', '.') }}</span></p>
             </div>
             <div class="card px-4 py-3">
                 <p class="text-xs text-muted-foreground font-semibold">Beban ({{ $d['periodLabel'] }})</p>
                 <p id="kpi-expense" class="text-xl font-semibold text-destructive font-mono tabular-nums mt-1.5">Rp {{ number_format($d['kpi']['expense'], 0, ',', '.') }}</p>
+                <p class="text-xs text-muted-foreground mt-1">YTD <span id="kpi-expense-ytd" class="font-mono tabular-nums text-foreground">Rp {{ number_format($d['kpi']['expenseYtd'], 0, ',', '.') }}</span></p>
             </div>
             <div class="card px-4 py-3">
                 <p class="text-xs text-muted-foreground font-semibold">Laba / Rugi ({{ $d['periodLabel'] }})</p>
                 <p id="kpi-profit" class="text-xl font-bold {{ $d['kpi']['profit'] >= 0 ? 'text-primary' : 'text-destructive' }} font-mono tabular-nums mt-1.5">Rp {{ number_format($d['kpi']['profit'], 0, ',', '.') }}</p>
+                <p class="text-xs text-muted-foreground mt-1">YTD <span id="kpi-profit-ytd" class="font-mono tabular-nums {{ $d['kpi']['profitYtd'] >= 0 ? 'text-foreground' : 'text-destructive' }}">Rp {{ number_format($d['kpi']['profitYtd'], 0, ',', '.') }}</span></p>
             </div>
             <div class="card px-4 py-3">
-                <p class="text-xs text-muted-foreground font-semibold">Menunggu Approval</p>
+                <p class="text-xs text-muted-foreground font-semibold">Menunggu Approval (semua periode)</p>
                 <p id="kpi-pending" class="text-xl font-semibold text-amber-600 font-mono tabular-nums mt-1.5">{{ $d['kpi']['pending'] }}</p>
                 @if (auth()->user()->isAdmin() && $d['kpi']['pending'] > 0)
                     <a href="{{ route('journals.index', ['status' => 'draft']) }}" class="text-xs text-primary hover:underline mt-1 inline-block">Lihat antrian approval</a>
