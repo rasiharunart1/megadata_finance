@@ -71,7 +71,7 @@ class ExportController extends Controller
             'to' => $to->toDateString(),
         ] + $this->companyDocumentData();
 
-        return Pdf::loadView('reports.pdf.ledger', compact('data'))->download($filename);
+        return Pdf::loadView('reports.pdf.ledger', compact('data'))->setPaper('a4', 'landscape')->download($filename);
     }
 
     /**
