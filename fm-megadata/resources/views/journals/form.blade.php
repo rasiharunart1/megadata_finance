@@ -12,7 +12,16 @@
         $accountOptions[$group][$account->id] = $account->code . ' - ' . $account->name;
     }
 
-    $existingLines = $editMode ? $journal->lines->map(fn ($l) => ['account_id' => $l->account_id, 'debit' => (float) $l->debit, 'credit' => (float) $l->credit, 'ref' => $l->ref])->toArray() : [];
+    // Mode koreksi: form jurnal baru diisi salinan jurnal yang dibalik ($copyFrom), tinggal diperbaiki.
+    $copyFrom = $editMode ? null : ($copyFrom ?? null);
+    $lineSource = $editMode ? $journal : $copyFrom;
+    $defaultDate = $copyFrom && in_array($copyFrom->period?->status, ['open', 'adjustment'], true)
+        ? $copyFrom->transaction_date->format('Y-m-d')
+        : now()->format('Y-m-d');
+    $defaultType = $editMode ? $journal->type : ($copyFrom?->type ?? 'transaction');
+    $defaultDescription = $editMode ? $journal->description : ($copyFrom ? 'Koreksi '.$copyFrom->journal_no.($copyFrom->description ? ': '.$copyFrom->description : '') : '');
+
+    $existingLines = $lineSource ? $lineSource->lines->map(fn ($l) => ['account_id' => $l->account_id, 'debit' => (float) $l->debit, 'credit' => (float) $l->credit, 'ref' => $l->ref])->values()->toArray() : [];
     $jsLines = json_encode($existingLines);
 @endphp
 <form method="POST" action="{{ $editMode ? route('journals.update', $journal) : route('journals.store') }}" id="journal-form" data-ajax class="space-y-6">
@@ -54,14 +63,14 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label class="label" for="transaction_date">Tanggal Transaksi</label>
-                <input id="transaction_date" name="transaction_date" type="date" value="{{ old('transaction_date', $editMode ? $journal->transaction_date->format('Y-m-d') : now()->format('Y-m-d')) }}" class="input" required>
+                <input id="transaction_date" name="transaction_date" type="date" value="{{ old('transaction_date', $editMode ? $journal->transaction_date->format('Y-m-d') : $defaultDate) }}" class="input" required>
                 @error('transaction_date') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label class="label" for="type">Tipe Jurnal</label>
                 <select id="type" name="type" class="input" required>
                     @foreach ($typeOptions as $key => $label)
-                        <option value="{{ $key }}" @selected(old('type', $editMode ? $journal->type : 'transaction') == $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(old('type', $defaultType) == $key)>{{ $label }}</option>
                     @endforeach
                 </select>
                 @error('type') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
@@ -83,7 +92,7 @@
             @endif
             <div class="{{ $editMode ? 'sm:col-span-2' : '' }}">
                 <label class="label" for="description">Deskripsi</label>
-                <input id="description" name="description" type="text" value="{{ old('description', $editMode ? $journal->description : '') }}" placeholder="Contoh: Pembayaran tagihan upstream bulan ini" class="input">
+                <input id="description" name="description" type="text" value="{{ old('description', $defaultDescription) }}" placeholder="Contoh: Pembayaran tagihan upstream bulan ini" class="input">
                 @error('description') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
         </div>

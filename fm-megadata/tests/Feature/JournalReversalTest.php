@@ -124,3 +124,23 @@ test('an approved journal with an active reversal can no longer be edited', func
 
     $this->actingAs($this->admin)->get("/journals/{$this->journal->id}/edit")->assertForbidden();
 });
+
+test('correction button opens the new journal form prefilled with the reversed journal lines', function () {
+    $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse");
+    $reversal = Journal::where('reversed_journal_id', $this->journal->id)->firstOrFail();
+
+    $correctUrl = route('journals.create', ['correct' => $this->journal->id]);
+    $this->actingAs($this->admin)->get("/journals/{$this->journal->id}")->assertSee($correctUrl, false);
+    $this->actingAs($this->admin)->get("/journals/{$reversal->id}")->assertSee($correctUrl, false);
+
+    $this->actingAs($this->admin)->get($correctUrl)
+        ->assertOk()
+        ->assertSee('Jurnal koreksi untuk')
+        ->assertSee('Koreksi J-2026-0001: Pendapatan Januari')
+        ->assertSee('value="2026-01-15"', false)
+        ->assertSee('"account_id":'.$this->cash->id.',"debit":1000000', false);
+});
+
+test('correction button is hidden for a journal that has not been reversed', function () {
+    $this->actingAs($this->admin)->get("/journals/{$this->journal->id}")->assertDontSee('Buat Jurnal Koreksi');
+});

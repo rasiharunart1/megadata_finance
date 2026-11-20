@@ -66,8 +66,13 @@ class JournalController extends Controller
         return view('journals.index', compact('journals', 'accounts', 'openPeriods'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        // ?correct={id}: form diisi salinan jurnal yang dibalik agar koreksi tinggal diubah.
+        $copyFrom = $request->filled('correct')
+            ? Journal::with(['lines', 'period'])->find($request->integer('correct'))
+            : null;
+
         $accounts = Account::where('is_active', true)
             ->orderBy('code')
             ->get();
@@ -77,7 +82,7 @@ class JournalController extends Controller
             ->orderByDesc('month')
             ->get();
 
-        return view('journals.create', compact('accounts', 'openPeriods'));
+        return view('journals.create', compact('accounts', 'openPeriods', 'copyFrom'));
     }
 
     /**

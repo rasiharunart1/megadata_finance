@@ -49,6 +49,10 @@
                         <button type="submit" class="btn-secondary text-xs">Buat Reversal</button>
                     </form>
                 @endif
+                @php($correctionSource = $journal->activeReversal() ? $journal : $journal->reversedJournal)
+                @if ($correctionSource && auth()->user()->isAdmin() && Route::has('journals.create'))
+                    <a href="{{ route('journals.create', ['correct' => $correctionSource->id]) }}" class="btn-primary text-xs" title="Form jurnal baru berisi salinan {{ $correctionSource->journal_no }}">Buat Jurnal Koreksi</a>
+                @endif
                 <a href="{{ route('journals.index') }}" class="btn-secondary text-xs">Kembali</a>
             </div>
         </div>
