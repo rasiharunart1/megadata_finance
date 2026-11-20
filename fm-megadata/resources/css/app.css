@@ -207,9 +207,6 @@
         min-width: 0;
         width: 100%;
     }
-    .table-fin td { max-width: 0; }
-    .table-fin td:first-child,
-    .table-fin td:last-child { max-width: none; }
     .overflow-x-auto { max-width: 100%; min-width: 0; }
 
     /* Backdrop (overlay modal / sheet) */
@@ -267,10 +264,16 @@
         background: var(--th-solid);
         border-bottom: 1px solid var(--table-border);
     }
-    .table-fin th.num, .table-fin td.num { @apply text-right tabular-nums; }
+    .table-fin th.num, .table-fin td.num { @apply text-right tabular-nums whitespace-nowrap; }
     .table-fin td {
         @apply px-3 py-2;
         border-bottom: 1px solid var(--table-border);
+    }
+    /* Tombol di dalam baris tabel: ringkas agar kolom Aksi tidak melebar */
+    .table-fin td :is(.btn-primary, .btn-secondary, .btn-outline, .btn-danger, .btn-success, .btn-ghost) {
+        height: 1.75rem;
+        padding-inline: 0.625rem;
+        font-size: 0.75rem;
     }
     .table-fin tbody tr:hover td { background: var(--row-hover); }
     .table-fin tbody tr:last-child td { border-bottom: 0; }

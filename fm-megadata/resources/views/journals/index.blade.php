@@ -58,7 +58,7 @@
                         <th class="rownum">#</th>
                         <th>No. Jurnal</th>
                         <th>Tanggal</th>
-                        <th>Periode</th>
+                        <th class="hidden 2xl:table-cell">Periode</th>
                         <th>Tipe</th>
                         <th>Deskripsi</th>
                         <th class="num">Nilai</th>
@@ -72,14 +72,14 @@
                         <tr class="hover:bg-muted/70 transition-colors">
                             <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $journal->id }}" form="bulk-form" class="rounded border-slate-300 text-primary focus:ring-brand-500"></td>
                             <td class="rownum">{{ $journals->firstItem() + $loop->index }}</td>
-                            <td class="font-mono font-semibold text-primary text-xs">{{ $journal->journal_no }}</td>
+                            <td class="whitespace-nowrap font-mono font-semibold text-primary text-xs">{{ $journal->journal_no }}</td>
                             <td class="whitespace-nowrap font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</td>
-                            <td class="whitespace-nowrap text-xs text-muted-foreground">{{ $months[$journal->period->month] }} {{ $journal->period->year }}</td>
-                            <td><span class="text-xs text-foreground">{{ $typeLabels[$journal->type] }}</span></td>
-                            <td class="max-w-xs truncate text-foreground">{{ $journal->description ?? '—' }}</td>
+                            <td class="hidden whitespace-nowrap text-xs text-muted-foreground 2xl:table-cell">{{ $months[$journal->period->month] }} {{ $journal->period->year }}</td>
+                            <td class="whitespace-nowrap"><span class="text-xs text-foreground">{{ $typeLabels[$journal->type] }}</span></td>
+                            <td class="min-w-[10rem] max-w-[14rem] truncate text-foreground" title="{{ $journal->description }}">{{ $journal->description ?? '—' }}</td>
                             <td class="num font-mono text-foreground font-medium">{{ 'Rp ' . number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
                             <td><span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span></td>
-                            <td class="text-xs text-muted-foreground">{{ $journal->creator?->name ?? '—' }}</td>
+                            <td class="whitespace-nowrap text-xs text-muted-foreground">{{ $journal->creator?->name ?? '—' }}</td>
                             <td class="text-right">
                                 <a href="{{ route('journals.show', $journal) }}" class="text-primary hover:underline text-xs font-medium">Detail</a>
                             </td>

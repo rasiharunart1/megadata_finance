@@ -33,7 +33,7 @@
                     <thead>
                         <tr>
                             <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua akun"></th>
-                            <th class="rownum">#</th>
+                            <th class="rownum hidden 2xl:table-cell">#</th>
                             <th class="text-left">Kode</th>
                             <th class="text-left">Nama Akun</th>
                             <th class="text-left">Kategori</th>
@@ -47,7 +47,7 @@
                         @forelse ($accounts as $account)
                             <tr>
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $account->id }}" form="bulk-form"></td>
-                                <td class="rownum font-mono text-muted-foreground">{{ $loop->iteration }}</td>
+                                <td class="rownum hidden font-mono text-muted-foreground 2xl:table-cell">{{ $loop->iteration }}</td>
                                 <td class="font-mono font-medium text-primary">{{ $account->code }}</td>
                                 <td class="text-foreground font-medium">
                                     {{ $account->name }}
@@ -55,7 +55,7 @@
                                         <span class="badge-adjustment ml-1">Akun sistem</span>
                                     @endif
                                 </td>
-                                <td><span class="badge-adjustment">{{ \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category }}</span></td>
+                                <td class="max-w-[11rem]"><span class="badge-adjustment !whitespace-normal !text-left">{{ \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category }}</span></td>
                                 <td class="text-center font-mono font-semibold">{{ $account->normal_balance }}</td>
                                 <td class="num font-mono">{{ number_format((float) $account->opening_balance, 2, ',', '.') }}</td>
                                 <td class="text-center">{!! $account->is_active ? '<span class="badge-approved">Aktif</span>' : '<span class="badge-rejected">Nonaktif</span>' !!}</td>
