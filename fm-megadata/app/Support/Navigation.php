@@ -81,19 +81,24 @@ class Navigation
     /**
      * Cari grup + item halaman yang sedang aktif untuk breadcrumb.
      *
-     * @return array{group: string|null, label: string|null}
+     * @return array{group: string|null, groupHref: string|null, label: string|null, href: string|null}
      */
     public static function current(User $user, bool $platform = false): array
     {
         foreach (self::groups($user, $platform) as $group) {
             foreach ($group['items'] as $item) {
                 if ($item['active']) {
-                    return ['group' => $group['title'], 'label' => $item['label']];
+                    return [
+                        'group' => $group['title'],
+                        'groupHref' => $group['items'][0]['href'],
+                        'label' => $item['label'],
+                        'href' => $item['href'],
+                    ];
                 }
             }
         }
 
-        return ['group' => null, 'label' => null];
+        return ['group' => null, 'groupHref' => null, 'label' => null, 'href' => null];
     }
 
     /**

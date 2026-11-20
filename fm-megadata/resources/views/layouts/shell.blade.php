@@ -133,13 +133,22 @@
                         <!-- Breadcrumb -->
                         <nav aria-label="Breadcrumb" class="min-w-0 flex-1">
                             <ol class="flex items-center gap-1.5 text-sm">
-                                <li class="hidden text-muted-foreground sm:block">{{ $brandName }}</li>
-                                <li class="hidden text-muted-foreground sm:block"><x-icon name="chevron-right" class="h-3.5 w-3.5" /></li>
+                                @php
+                                    $crumbHome = $dashboardItem['href'] ?? ($crumb['groupHref'] ?? route('platform.dashboard'));
+                                    $crumbTitle = $title ?? ($platform ? 'Platform' : 'Dashboard');
+                                    $crumbLink = 'rounded-sm text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+                                @endphp
+                                <li class="hidden sm:block"><a href="{{ $crumbHome }}" class="{{ $crumbLink }}">{{ $brandName }}</a></li>
+                                <li class="hidden text-muted-foreground sm:block" aria-hidden="true"><x-icon name="chevron-right" class="h-3.5 w-3.5" /></li>
                                 @if ($crumb['group'])
-                                    <li class="hidden text-muted-foreground md:block">{{ $crumb['group'] }}</li>
-                                    <li class="hidden text-muted-foreground md:block"><x-icon name="chevron-right" class="h-3.5 w-3.5" /></li>
+                                    <li class="hidden md:block"><a href="{{ $crumb['groupHref'] }}" class="{{ $crumbLink }}">{{ $crumb['group'] }}</a></li>
+                                    <li class="hidden text-muted-foreground md:block" aria-hidden="true"><x-icon name="chevron-right" class="h-3.5 w-3.5" /></li>
                                 @endif
-                                <li class="truncate font-medium" aria-current="page">{{ $title ?? ($platform ? 'Platform' : 'Dashboard') }}</li>
+                                @if ($crumb['label'] && $crumb['label'] !== $crumbTitle)
+                                    <li class="hidden sm:block"><a href="{{ $crumb['href'] }}" class="{{ $crumbLink }}">{{ $crumb['label'] }}</a></li>
+                                    <li class="hidden text-muted-foreground sm:block" aria-hidden="true"><x-icon name="chevron-right" class="h-3.5 w-3.5" /></li>
+                                @endif
+                                <li class="truncate font-medium" aria-current="page">{{ $crumbTitle }}</li>
                             </ol>
                         </nav>
 
