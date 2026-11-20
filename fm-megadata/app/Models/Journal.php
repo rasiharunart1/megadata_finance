@@ -69,6 +69,15 @@ class Journal extends Model
         return $this->hasMany(self::class, 'reversed_journal_id');
     }
 
+    /**
+     * Reversal yang masih berlaku (draft menunggu approval atau sudah approved).
+     * Reversal yang ditolak tidak dihitung sehingga jurnal asli bisa dibalik ulang.
+     */
+    public function activeReversal(): ?self
+    {
+        return $this->reversals->first(fn (self $reversal) => in_array($reversal->status, ['draft', 'approved'], true));
+    }
+
     public function isBalanced(): bool
     {
         return bccomp((string) $this->total_debit, (string) $this->total_credit, 2) === 0;

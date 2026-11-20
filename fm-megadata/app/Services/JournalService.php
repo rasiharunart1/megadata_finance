@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\Journal;
-use App\Models\JournalLine;
 use App\Models\Period;
+use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class JournalService
@@ -32,12 +32,12 @@ class JournalService
     /**
      * Validasi + simpan jurnal multi-baris dalam satu transaction.
      *
-     * @param array $lines [['account_id' => int, 'debit' => numeric, 'credit' => numeric], ...]
+     * @param  array  $lines  [['account_id' => int, 'debit' => numeric, 'credit' => numeric], ...]
      */
     public function create(array $data, int $userId): Journal
     {
         return \DB::transaction(function () use ($data, $userId) {
-            if (! app(\App\Services\PlanLimitService::class)->canCreateJournal()) {
+            if (! app(PlanLimitService::class)->canCreateJournal()) {
                 throw ValidationException::withMessages([
                     'month' => 'Limit jurnal bulan ini sudah tercapai sesuai paket langganan. Upgrade paket untuk melanjutkan.',
                 ]);
@@ -55,7 +55,7 @@ class JournalService
 
             if (! in_array($period->status, ['open', 'adjustment'])) {
                 throw ValidationException::withMessages([
-                    'month' => 'Periode sudah ' . $period->status . '. Jurnal tidak bisa diinput.',
+                    'month' => 'Periode sudah '.$period->status.'. Jurnal tidak bisa diinput.',
                 ]);
             }
 
@@ -140,16 +140,16 @@ class JournalService
                 ]);
             }
 
-            if (Journal::where('reversed_journal_id', $journal->id)->exists()) {
+            if (Journal::where('reversed_journal_id', $journal->id)->whereIn('status', ['draft', 'approved'])->exists()) {
                 throw ValidationException::withMessages([
-                    'reversal' => 'Jurnal ini sudah pernah dibalik.',
+                    'reversal' => 'Jurnal ini sudah memiliki reversal yang masih berlaku.',
                 ]);
             }
 
             $period = $journal->period;
             if (! in_array($period->status, ['open', 'adjustment'])) {
                 throw ValidationException::withMessages([
-                    'reversal' => 'Periode jurnal asli sudah ' . $period->status . '. Reversal tidak bisa dibuat.',
+                    'reversal' => 'Periode jurnal asli sudah '.$period->status.'. Reversal tidak bisa dibuat.',
                 ]);
             }
 
@@ -162,10 +162,10 @@ class JournalService
             $reversal = Journal::create([
                 'journal_no' => $this->nextJournalNumber($period->year),
                 'period_id' => $period->id,
-                'transaction_date' => now()->toDateString(),
+                'transaction_date' => $this->reversalDate($period),
                 'type' => 'adjustment',
                 'status' => 'draft',
-                'description' => 'Reversal ' . $journal->journal_no . ($reason ? ' - ' . $reason : ''),
+                'description' => 'Reversal '.$journal->journal_no.($reason ? ' - '.$reason : ''),
                 'total_debit' => $journal->total_credit,
                 'total_credit' => $journal->total_debit,
                 'created_by' => $userId,
@@ -182,11 +182,24 @@ class JournalService
                 ]);
             }
 
-            // Tandai jurnal asli sebagai reversed
-            $journal->update(['status' => 'reversed']);
+            // Jurnal asli TETAP approved dan tetap dihitung. Pengaruhnya baru hilang ketika
+            // reversal ini di-approve (keduanya saling meniadakan). Bila reversal ditolak,
+            // jurnal asli tidak terpengaruh sama sekali.
 
             return $reversal;
         });
+    }
+
+    /**
+     * Tanggal reversal selalu di dalam bulan periode jurnal asli: hari ini bila masih di bulan itu,
+     * selain itu tanggal akhir bulan periode. Laporan per tanggal dan per periode jadi konsisten.
+     */
+    private function reversalDate(Period $period): string
+    {
+        $start = Carbon::create($period->year, $period->month, 1)->startOfDay();
+        $end = $start->copy()->endOfMonth();
+
+        return now()->between($start, $end) ? now()->toDateString() : $end->toDateString();
     }
 
     /**

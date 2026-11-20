@@ -2,6 +2,7 @@
 
 use App\Models\Account;
 use App\Models\Journal;
+use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\User;
 
@@ -49,7 +50,9 @@ test('admin can reverse approved journal', function () {
     expect($reversal->reversed_journal_id)->toBe($this->journal->id);
     expect((float) $reversal->total_debit)->toBe(1000000.0);
     expect($reversal->lines()->where('account_id', $this->cash->id)->where('credit', 1000000)->exists())->toBeTrue();
-    expect($this->journal->fresh()->status)->toBe('reversed');
+    // Jurnal asli tetap approved; pengaruhnya baru nol setelah reversal di-approve.
+    expect($this->journal->fresh()->status)->toBe('approved');
+    expect($reversal->transaction_date->format('Y-m'))->toBe('2026-01');
 });
 
 test('operator cannot reverse journal', function () {
@@ -70,9 +73,6 @@ test('draft journal cannot be reversed', function () {
 test('journal cannot be reversed twice', function () {
     $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse");
 
-    // Reset original status to approved to attempt double reversal
-    $this->journal->update(['status' => 'approved']);
-
     $response = $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse");
 
     $response->assertRedirect();
@@ -87,4 +87,40 @@ test('reversal blocked when period closed', function () {
 
     $response->assertRedirect();
     $response->assertSessionHasErrors('reversal');
+});
+
+test('cash balance stays correct through the reversal workflow', function () {
+    $cashBalance = fn () => (float) JournalLine::join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+        ->where('journals.status', 'approved')
+        ->where('journal_lines.account_id', $this->cash->id)
+        ->sum(DB::raw('journal_lines.debit - journal_lines.credit'));
+
+    $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse");
+    $reversal = Journal::where('reversed_journal_id', $this->journal->id)->firstOrFail();
+
+    // Reversal masih draft: jurnal asli tetap dihitung.
+    expect($cashBalance())->toBe(1000000.0);
+
+    $this->actingAs($this->admin)->post("/journals/{$reversal->id}/approve")->assertRedirect();
+
+    // Reversal approved: keduanya saling meniadakan.
+    expect($cashBalance())->toBe(0.0)
+        ->and($this->journal->fresh()->status)->toBe('approved');
+});
+
+test('a rejected reversal leaves the original untouched and it can be reversed again', function () {
+    $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse");
+    $reversal = Journal::where('reversed_journal_id', $this->journal->id)->firstOrFail();
+    $reversal->update(['status' => 'rejected', 'rejection_reason' => 'Batal']);
+
+    expect($this->journal->fresh()->status)->toBe('approved');
+
+    $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse")->assertSessionHasNoErrors();
+    expect(Journal::where('reversed_journal_id', $this->journal->id)->count())->toBe(2);
+});
+
+test('an approved journal with an active reversal can no longer be edited', function () {
+    $this->actingAs($this->admin)->post("/journals/{$this->journal->id}/reverse");
+
+    $this->actingAs($this->admin)->get("/journals/{$this->journal->id}/edit")->assertForbidden();
 });

@@ -34,7 +34,7 @@
                         @method('DELETE')
                         <button type="submit" class="btn-danger text-xs">Hapus</button>
                     </form>
-                @elseif ($journal->status === 'approved' && auth()->user()->isAdmin() && in_array($journal->period->status, ['open', 'adjustment'], true))
+                @elseif ($journal->status === 'approved' && auth()->user()->isAdmin() && in_array($journal->period->status, ['open', 'adjustment'], true) && ! $journal->activeReversal())
                     <a href="{{ route('journals.edit', $journal) }}" class="btn-secondary text-xs">Edit</a>
                 @elseif ($journal->status === 'rejected')
                     <form method="POST" action="{{ route('journals.revise', $journal) }}">
@@ -42,7 +42,7 @@
                         <button type="submit" class="btn-primary text-xs">Revisi ke Draft</button>
                     </form>
                 @endif
-                @if ($journal->status === 'approved' && auth()->user()->isAdmin() && $journal->reversed_journal_id === null && ! $journal->reversals->count())
+                @if ($journal->status === 'approved' && auth()->user()->isAdmin() && $journal->reversed_journal_id === null && ! $journal->activeReversal())
                     <form method="POST" action="{{ route('journals.reverse', $journal) }}" onsubmit="return confirm('Buat jurnal pembalik untuk jurnal ini?')">
                         @csrf
                         <input type="hidden" name="reason" value="">
@@ -107,7 +107,8 @@
                         <dt class="text-xs text-muted-foreground">Dibalik oleh</dt>
                         <dd class="mt-1">
                             @foreach ($journal->reversals as $rev)
-                                <a href="{{ route('journals.show', $rev) }}" class="text-primary hover:underline font-mono">{{ $rev->journal_no }}</a>@if (! $loop->last), @endif
+                                <a href="{{ route('journals.show', $rev) }}" class="text-primary hover:underline font-mono">{{ $rev->journal_no }}</a>
+                                <span class="text-xs text-muted-foreground">({{ $statusMeta[$rev->status]['label'] ?? $rev->status }}{{ $rev->status === 'approved' ? ', saldo jurnal ini sudah dinolkan' : ($rev->status === 'draft' ? ', menunggu approval' : '') }})</span>@if (! $loop->last)<br>@endif
                             @endforeach
                         </dd>
                     </div>

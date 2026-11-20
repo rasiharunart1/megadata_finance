@@ -78,7 +78,7 @@
                             <td class="whitespace-nowrap"><span class="text-xs text-foreground">{{ $typeLabels[$journal->type] }}</span></td>
                             <td class="min-w-[10rem] max-w-[14rem] truncate text-foreground" title="{{ $journal->description }}">{{ $journal->description ?? '—' }}</td>
                             <td class="num font-mono text-foreground font-medium">{{ 'Rp ' . number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
-                            <td><span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span></td>
+                            <td class="whitespace-nowrap"><span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span>@if ($journal->is_reversed) <span class="badge-adjustment" title="Sudah dibalik oleh reversal yang approved; pengaruh ke saldo nol">Dibalik</span>@endif</td>
                             <td class="whitespace-nowrap text-xs text-muted-foreground">{{ $journal->creator?->name ?? '—' }}</td>
                             <td class="text-right">
                                 <a href="{{ route('journals.show', $journal) }}" class="text-primary hover:underline text-xs font-medium">Detail</a>

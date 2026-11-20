@@ -244,7 +244,7 @@ test('admin can reverse approved journal via api', function () {
 
     $response->assertStatus(201);
 
-    expect($journal->fresh()->status)->toBe('reversed');
+    expect($journal->fresh()->status)->toBe('approved');
     expect(Journal::where('reversed_journal_id', $journal->id)->exists())->toBeTrue();
 });
 

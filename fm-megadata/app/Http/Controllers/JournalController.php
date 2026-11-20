@@ -25,7 +25,8 @@ class JournalController extends Controller
     public function index(Request $request): View
     {
         $query = Journal::with(['period', 'creator', 'approver'])
-            ->withCount('lines');
+            ->withCount('lines')
+            ->withExists(['reversals as is_reversed' => fn ($q) => $q->where('status', 'approved')]);
 
         // Setiap filter berdiri sendiri; pencarian tidak peka huruf besar/kecil.
         $search = mb_strtolower(trim((string) $request->input('search', '')));
@@ -249,6 +250,10 @@ class JournalController extends Controller
         if ($journal->status === 'approved' && ! in_array($journal->period?->status, ['open', 'adjustment'], true)) {
             abort(403, 'Periode jurnal sudah ditutup. Buka kembali periode untuk mengedit jurnal.');
         }
+
+        if ($journal->status === 'approved' && ($reversal = $journal->load('reversals')->activeReversal())) {
+            abort(403, "Jurnal ini sudah dibalik oleh {$reversal->journal_no}. Buat jurnal baru untuk koreksi.");
+        }
     }
 
     public function destroy(Journal $journal): RedirectResponse
@@ -361,7 +366,7 @@ class JournalController extends Controller
             ->log("Membuat reversal {$reversal->journal_no} untuk jurnal {$journal->journal_no}");
 
         return redirect()->route('journals.show', $reversal)
-            ->with('success', "Reversal {$reversal->journal_no} dibuat sebagai draft. Jurnal asli ditandai reversed.");
+            ->with('success', "Reversal {$reversal->journal_no} dibuat sebagai draft. Setelah di-approve, pengaruh jurnal {$journal->journal_no} ke saldo menjadi nol.");
     }
 
     /**
