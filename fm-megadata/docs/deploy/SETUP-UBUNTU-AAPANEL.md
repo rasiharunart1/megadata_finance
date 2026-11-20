@@ -213,7 +213,9 @@ Setelah berhasil, **hapus nilai `SEED_PASSWORD_SUPER_ADMIN` dari `.env`**.
 Aktifkan RLS:
 
 ```bash
-sed -i 's/^RLS_ENABLED=.*/RLS_ENABLED=true/' .env
+grep -q '^RLS_ENABLED=' .env && sed -i 's/^RLS_ENABLED=.*/RLS_ENABLED=true/' .env || echo 'RLS_ENABLED=true' >> .env
+grep -n '^RLS_ENABLED\|^DB_USERNAME' .env   # harus RLS_ENABLED=true dan DB_USERNAME=fm_app
+php artisan config:clear                    # config yang sudah di-cache mengabaikan perubahan .env
 DB_USERNAME=fm_owner DB_PASSWORD='GANTI_PASSWORD_OWNER' php artisan rls:enable
 php artisan rls:check        # memakai fm_app dari .env; harus menyatakan role tunduk RLS
 ```
@@ -331,5 +333,8 @@ Setelah itu:
 | `open_basedir restriction` | Matikan Anti-XSS di Site directory (langkah 4). |
 | Login kembali ke halaman login terus | Situs belum HTTPS, atau `APP_URL` bukan `https://`. |
 | Perubahan `.env` tidak berpengaruh | Jalankan `php artisan optimize` lagi, lalu restart PHP. |
+| `rls:enable`: "Set RLS_ENABLED=true di .env lebih dulu" padahal sudah | Config masih ter-cache: `php artisan config:clear`. Cek juga `grep -n RLS_ENABLED .env` (sed tidak menambah baris yang tidak ada). |
+| `rls:check`: "Role database : postgres" | `.env` masih memakai superuser. Buat role dengan `tools/ops/postgres-roles.sql` lalu set `DB_USERNAME=fm_app`. |
+| `PHP Warning: Module "xxx" is already loaded` | Ekstensi dimuat dua kali. Hapus baris `extension=xxx` yang dobel di `/www/server/php/83/etc/php.ini` dan `php-cli.ini`. |
 | Logo tidak tampil | `php artisan storage:link` belum dijalankan. |
 | `Vite manifest not found` | `npm run build` belum dijalankan. |

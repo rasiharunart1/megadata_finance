@@ -22,7 +22,16 @@ CREATE ROLE fm_app   LOGIN PASSWORD 'GANTI_PASSWORD_APP'   NOSUPERUSER NOBYPASSR
 -- Pemilik objek
 ALTER DATABASE fm_megadata OWNER TO fm_owner;
 ALTER SCHEMA public OWNER TO fm_owner;
-REASSIGN OWNED BY postgres TO fm_owner;   -- opsional: hanya bila tabel saat ini milik postgres
+-- Pindahkan kepemilikan tabel yang sudah ada (mis. hasil migrasi memakai user postgres).
+-- REASSIGN OWNED BY postgres tidak bisa dipakai karena postgres juga memiliki objek sistem.
+-- Sequence milik kolom (serial) ikut pindah bersama tabelnya.
+DO $$
+DECLARE r record;
+BEGIN
+    FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+        EXECUTE format('ALTER TABLE public.%I OWNER TO fm_owner', r.tablename);
+    END LOOP;
+END $$;
 
 -- Hak aplikasi: hanya baca/tulis data, tanpa DDL
 GRANT CONNECT ON DATABASE fm_megadata TO fm_app;
