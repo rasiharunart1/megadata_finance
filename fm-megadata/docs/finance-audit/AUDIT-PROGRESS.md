@@ -26,4 +26,7 @@ Open blockers: none.
 | ACC-03 | Fixed: `JournalService::create`/`updateDraft` reject a transaction date outside the journal's period month (covers web and API). The journal form now selects the matching open period when the date changes. AUD-A7 re-enabled with an edit case. |
 | ACC-07 | Fixed: `JournalService::normalizeLines` rejects negative debit/credit. AUD-A5 re-enabled. |
 
-Next: DATA-01 (clean the 14 dev rows, then DB CHECK constraints) — waiting for owner approval to change existing journal data. CTL-01 — owner decision.
+| DATA-01 | Fixed (owner chose option a): migration `2026_11_24_000001_normalize_journal_line_amounts` nets negative / two-sided lines to one side, removes zero-net lines, recomputes journal totals and logs the previous values on the journal; then adds CHECK constraints `debit >= 0`, `credit >= 0`, `debit = 0 OR credit = 0` (PostgreSQL). Dev run: 14 rows in J-2025-0002-ADJ fixed (11 netted, 1 negative flipped, 2 zero-net removed); per-account balances compared before/after: 0 differences; 0 unbalanced journals. |
+| CTL-01 | Accepted by owner: self-approval stays. |
+
+Phase 1 complete. Next (Phase 2/3): CTL-02, close-book QC gate, PERF-01, SEC-01/02.

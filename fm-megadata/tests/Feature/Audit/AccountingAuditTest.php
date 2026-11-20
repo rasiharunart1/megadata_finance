@@ -115,7 +115,7 @@ test('AUD-A8 maker-checker: the creator cannot approve their own journal', funct
     $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve");
 
     expect($journal->fresh()->status)->toBe('draft');
-})->skip('Known finding CTL-01: canSelfApprove() returns true for every admin, and only admins can approve.');
+})->skip('CTL-01 accepted by the owner (2026-11-20): admins may approve their own journals.');
 
 // ---------- B/C. Ledger & trial balance ----------
 
