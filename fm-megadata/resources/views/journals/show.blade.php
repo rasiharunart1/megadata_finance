@@ -120,7 +120,8 @@
                 <thead>
                     <tr>
                         <th class="w-8">#</th>
-                        <th>Akun</th>
+                        <th class="whitespace-nowrap">Kode Akun</th>
+                        <th>Nama Akun</th>
                         <th>Ref</th>
                         <th class="text-right">Debit</th>
                         <th class="text-right">Kredit</th>
@@ -130,7 +131,8 @@
                     @foreach ($journal->lines as $line)
                         <tr class="hover:bg-muted/70 transition-colors">
                             <td class="font-mono text-xs text-muted-foreground">{{ $line->line_order }}</td>
-                            <td><span class="font-mono font-semibold text-primary text-xs">{{ $line->account->code }}</span> <span class="text-foreground">{{ $line->account->name }}</span></td>
+                            <td class="whitespace-nowrap font-mono font-semibold text-primary text-xs">{{ $line->account->code }}</td>
+                            <td class="text-foreground">{{ $line->account->name }}</td>
                             <td class="font-mono text-xs text-muted-foreground">{{ $line->ref ?? '' }}</td>
                             <td class="text-right font-mono">{{ $line->debit > 0 ? number_format((float) $line->debit, 2, ',', '.') : '' }}</td>
                             <td class="text-right font-mono">{{ $line->credit > 0 ? number_format((float) $line->credit, 2, ',', '.') : '' }}</td>
@@ -139,7 +141,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="font-semibold border-t-2 border-slate-300 bg-muted">
-                        <td colspan="3" class="text-right text-xs text-muted-foreground">Total</td>
+                        <td colspan="4" class="text-right text-xs text-muted-foreground">Total</td>
                         <td class="text-right font-mono text-foreground">{{ number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
                         <td class="text-right font-mono text-foreground">{{ number_format((float) $journal->total_credit, 2, ',', '.') }}</td>
                     </tr>
