@@ -1,0 +1,39 @@
+# Progress
+
+_Terakhir diperbarui: 2026-11-24_
+
+## Tujuan produk
+1. **Sekarang:** siap dipakai untuk pencatatan keuangan **UMKM** (jurnal, laporan, arus kas, tutup buku).
+2. **Nanti:** berkembang ke level **enterprise** dan mendukung **fitur/modul kustom**.
+3. **Sesudah audit & perbaikan selesai:** redesign UI (lihat "Antrian").
+
+## Sedang dikerjakan
+**Audit finance bertahap** (branch `chore/finance-audit-docs`), panduan: `docs/finance-audit/MASTER_PROMPT_FINANCE_AUDIT.md`.
+
+| Fase | Isi | Status |
+|---|---|---|
+| 0 | Discovery | ✅ selesai 2026-11-24 |
+| 1 | Dokumentasi project (`CLAUDE.md`, `docs/*`, `.claude/commands/*`) | ✅ selesai 2026-11-24, menunggu review pemilik |
+| 2 | Audit perhitungan & logika → `docs/audit/FINANCE_AUDIT_REPORT.md` | ✅ selesai 2026-11-24: 23 temuan (1 Critical, 5 High, 9 Medium, 8 Low), menunggu keputusan ❓Q1-Q8 |
+| 3 | Test jaring pengaman (`tests/Feature/Finance`, `tests/Unit/Finance`) | ✅ selesai 2026-11-24: 69 test baru, 46 lulus, 16 bug terbukti (skip + ID), 7 todo. Lihat `docs/TESTING.md` |
+| 4 | Perbaikan temuan (per temuan, setelah persetujuan) | 🟡 berjalan: FIN-001 ✅, FIN-003 ✅, FIN-002 ✅, FIN-005 ✅, FIN-006 ✅, FIN-023 ✅, FIN-008 ✅, FIN-004 ✅ (2026-11-25; migrasi belum dijalankan di DB dev/produksi); berikutnya kelompok Medium (FIN-009, 010, 013, 014) |
+
+## Sudah ada sebelumnya (jangan diulang)
+Audit lama `docs/finance-audit/01–13` dengan temuan ACC-01..07, CTL-01..03, DATA-01, PERF-01, SEC-01/02, DEP-01 (hampir semua Fixed; lihat `11-BUG-AND-ISSUE-REGISTER.md`). Audit baru memverifikasi ulang secara independen, bukan menimpa.
+
+## Keputusan pemilik yang berlaku
+- Self-approval jurnal diterima (CTL-01).
+- Jurnal approved boleh diedit dengan log lengkap (CTL-02).
+- Input hanya lewat Jurnal; fokus pembukuan & arus kas.
+
+## Hal yang perlu diingat
+- Baseline suite sebelum Fase 3: 566 test, 565 lulus, 1 dilewati, 72 detik. Jalankan lewat `run_in_background` (lebih dari 2 menit di terminal biasa tidak diperlukan, tetapi aman).
+- Test berjalan di SQLite in-memory: CHECK constraint & RLS PostgreSQL tidak teruji di sana (FIN-003, FIN-007 punya sisi yang hanya tampak di PostgreSQL).
+
+## Blocker
+Tidak ada.
+
+## Antrian berikutnya
+1. Review dokumen Fase 1 oleh pemilik → lanjut Fase 2.
+2. Setelah audit + perbaikan: **redesign UI** (Phase 1–6 dari master prompt UI; mulai dengan audit & kritik desain, tanpa ubah kode, lalu usulan arah desain untuk disetujui). Catatan: gunakan skill `impeccable`. Jangan ubah rumus/skema/route saat redesign.
+3. Fondasi modul/enterprise: lihat `docs/ROADMAP.md`.

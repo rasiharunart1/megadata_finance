@@ -1,0 +1,51 @@
+# Modul & Fitur
+
+Legenda status: ✅ stabil · 🟡 perlu review (belum diaudit Fase 2) · 🔴 bermasalah · ⬜ belum ada.
+Per 2026-11-24 **belum ada modul yang diberi ✅ penuh**, karena audit Fase 2 dan test Fase 3 belum berjalan. Modul yang audit lamanya (`docs/finance-audit/`) menyatakan Fixed diberi 🟡 sampai diverifikasi ulang.
+
+## Modul yang ada
+| Modul | Tujuan | File utama | Route | Status |
+|---|---|---|---|---|
+| Chart of Accounts | master akun, saldo awal, bulk import | `AccountController`, `Account`, `AccountSecurityService` | `/accounts*` | 🟡 |
+| Jurnal | input, approval, edit, reversal, bulk | `JournalController`, `JournalService`, `Journal`, `JournalLine` | `/journals*` | 🟡 |
+| Template jurnal | transaksi berulang | `JournalTemplateController`, `JournalTemplate*` | `/journal-templates*` | 🟡 |
+| Pajak | tarif per tanggal, hitung DPP/PPN, BHP-USO | `TaxRateController`, `TaxCalculationService`, `TaxRate` | `/tax-rates*`, `POST /journals/calculate` | 🟡 |
+| Buku Besar & Neraca Saldo | saldo berjalan per akun | `LedgerController`, `LedgerService` | `/ledger*` | 🟡 |
+| Laba Rugi | laporan kinerja | `ReportController`, `IncomeStatementService` | `/reports/income-statement` | 🟡 |
+| Neraca | posisi keuangan, komparatif YoY | `ReportController` | `/reports/balance-sheet` | 🟡 |
+| Arus Kas | kas operasi/investasi/pendanaan | `CashFlowController`, `CashFlowService` | `/reports/cash-flow` | 🟡 |
+| Perubahan Ekuitas | | `EquityChangeService` | `/reports/equity-changes` | 🟡 |
+| Kertas Kerja (Worksheet) | | `WorksheetController` | `/reports/worksheet` | 🟡 |
+| Export Excel/PDF | | `ExportController`, `app/Exports/` | `/exports/*` | 🟡 |
+| Periode & Tutup Buku | status periode, jurnal penutup | `PeriodController`, `ClosingService`, `Period` | `/periods*` | 🟡 |
+| Saldo awal | migrasi saldo awal | `OpeningBalanceService` | via akun/periode | 🟡 |
+| Aset & Penyusutan | register, garis lurus, pelepasan | `AssetController`, `DepreciationService`, `AssetDisposalService` | `/assets*` | 🟡 |
+| Audit log | jejak perubahan, arsip | `AuditLogController`, `ArchiveActivityLogs` | `/audit-logs*` | 🟡 |
+| Penandatangan | blok tanda tangan laporan | `SignatoryController` | `/signatories*` | 🟡 |
+| Pengguna & role | | `UserController`, `EnsureRole` | `/users*` | 🟡 |
+| 2FA & akun | TOTP, recovery, reset password | `TwoFactorController`, `TwoFactorService` | `/two-factor*` | 🟡 |
+| Dashboard | ringkasan | `DashboardController` | `/dashboard*` | 🟡 |
+| API v1 | token, jurnal, laporan ringkas | `Api/*` | `/api/v1/*` | 🟡 |
+| SaaS platform | tenant, plan, backup/reset, branding, log platform | `TenantController`, `PlanController`, `TenantBackupService`, `TenantResetService`, `PlanLimitService` | `/platform/*` | 🟡 |
+| Data management | reset & backup tenant | `DataManagementController` | `/data-management*` | 🟡 |
+| Row Level Security | isolasi DB | `RowLevelSecurity`, `Rls*` commands | artisan | 🟡 |
+
+## Fitur finance yang belum ada
+| Fitur | Status | Catatan |
+|---|---|---|
+| Invoice / Piutang (AR) & aging | ⬜ | tabel `vendors` pernah ada lalu dihapus |
+| Bill / Hutang (AP) & aging | ⬜ | |
+| Pembayaran & alokasi | ⬜ | |
+| Rekonsiliasi bank | ⬜ | pernah ada, dihapus 2026-11-20 |
+| Multi-currency & selisih kurs | ⬜ | |
+| Budget & variance | ⬜ | |
+| Inventory / HPP / stok | ⬜ | rencana opsional (modul Stok & HPP) |
+| Payroll / PPh 21 / BPJS | ⬜ | |
+| Transaksi berulang otomatis | ⬜ | ada template manual, belum terjadwal |
+| Tahun fiskal terkonfigurasi | ⬜ | periode = bulan kalender |
+| Maker-checker (pemisahan pembuat/penyetuju) | ⬜ | self-approval diterima pemilik (CTL-01) |
+| Penyusutan fiskal (terpisah dari komersial) | ⬜ | garis lurus & saldo menurun ganda sudah ada |
+| Multi-entity (organisasi → banyak perusahaan) | ⬜ | lihat ROADMAP |
+| Sistem modul/plugin | ⬜ | lihat ROADMAP |
+
+Prinsip produk: semua input lewat Jurnal (satu pintu); fokus pembukuan & arus kas. Menambah modul di atas harus mengikuti prinsip ini kecuali pemilik memutuskan lain (catat sebagai ADR).

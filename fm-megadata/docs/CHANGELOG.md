@@ -1,0 +1,30 @@
+# Changelog
+
+Format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Tanggal `YYYY-MM-DD`.
+
+## [Belum dirilis]
+
+### Added
+- 2026-11-24: Dokumentasi project untuk AI & developer: bagian project/aturan emas di `CLAUDE.md`; `docs/ARCHITECTURE.md`, `DATABASE.md`, `MODULES.md`, `FINANCE_RULES.md`, `FINANCE_GLOSSARY.md`, `PROGRESS.md`, `ROADMAP.md`, `TESTING.md`, `CHANGELOG.md`, `decisions/0001-template.md`.
+- 2026-11-24: `docs/audit/FINANCE_AUDIT_REPORT.md` (Fase 2: FIN-001..FIN-023, belum ada yang diperbaiki).
+- 2026-11-24: Test finance Fase 3: `tests/Unit/Finance/GoldenFormulasTest.php`, `tests/Feature/Finance/{FinanceFixtures,InvariantsTest,GoldenAndEdgeCasesTest,TenantIsolationFinanceTest,AuditFindingsTest}.php` (69 test; 16 bug terbukti ditandai `skip` dengan ID FIN-xxx).
+- 2026-11-24: Slash command `.claude/commands/`: `start-session`, `end-session`, `finance-check`, `new-feature`.
+
+### Changed
+- _(belum ada)_
+
+### Fixed
+- 2026-11-25: **FIN-004** jurnal penyusutan ditautkan ke aset lewat kolom baru `journals.asset_id` (migrasi `2026_11_25_000002`, backfill by kode `[KODE]` hanya bila tepat satu aset cocok). Akumulasi/bulan penyusutan dan cek duplikasi kini memakai `asset_id`, bukan teks keterangan.
+- 2026-11-25: FIN-008 — menolak atau menghapus draft jurnal pelepasan aset otomatis mencabut status "dilepas" aset (event model `Journal`).
+- 2026-11-25: **FIN-023** bulan terakhir umur aset menyerap sisa pembulatan penyusutan; tidak ada jurnal Rp 0,01 di bulan ke-(umur+1).
+- 2026-11-25: **FIN-006** penomoran jurnal dihitung numerik (aman melewati 9.999/tahun), nomor bersuffix ikut dihitung, dan kunci advisory PostgreSQL per (perusahaan, tahun) mencegah nomor kembar saat input bersamaan.
+- 2026-11-25: **FIN-005** mengubah saldo awal akun ditolak bila sudah ada periode ditutup; perubahan yang diizinkan dicatat sebelum/sesudah di log jurnal saldo awal; jurnal tidak ditulis ulang bila isinya tidak berubah.
+- 2026-11-25: **FIN-002** satuan tarif pajak tunggal = pecahan (0.11 = 11%); form/bulk menerima persen dan mengonversi; tebakan `> 1` dihapus; migrasi `2026_11_25_000001` menormalkan nilai > 1 (nilai ambigu 0.2–1 dicatat di log untuk dicek manual).
+- 2026-11-25: **FIN-003** nominal jurnal maksimal 2 desimal (ditolak, bukan dibulatkan diam-diam); pemeriksaan seimbang memakai BCMath eksak tanpa toleransi 0,005.
+- 2026-11-25: **FIN-001** tipe jurnal `opening`/`closing` tidak lagi bisa dipilih manual (web & API) dan tidak bisa diubah lewat edit; Laba Rugi tidak bisa lagi berbeda dari Neraca karena salah tipe.
+
+### Removed
+- _(belum ada)_
+
+## Riwayat sebelum dokumen ini
+Lihat `git log` dan `docs/finance-audit/11-BUG-AND-ISSUE-REGISTER.md` (perbaikan ACC/CTL/DATA/PERF/SEC/DEP, termasuk migrasi `2026_11_24_000001` dan `000002`).

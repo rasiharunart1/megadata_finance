@@ -1,3 +1,90 @@
+# FM MEGADATA — Instruksi Project untuk AI
+
+> Bagian ini ditulis manual (di luar blok `<laravel-boost-guidelines>` yang dibuat otomatis oleh Boost). Jangan dihapus saat `boost:update`.
+> Jaga file ini ringkas. Detail ada di `docs/`.
+
+## Ringkasan project
+Aplikasi **pembukuan & manajemen keuangan berbasis SaaS multi-tenant** (awalnya konversi workbook Excel ISP/BUMDes). Target saat ini: **siap pakai untuk UMKM**. Target jangka panjang: **naik ke level enterprise** dan **bisa diperluas dengan fitur/modul kustom**. Karena itu, kode baru harus modular, tidak mengunci asumsi "satu bisnis kecil" (lihat `docs/ROADMAP.md`).
+
+Developer adalah fullstack web developer **tanpa background keuangan**. Jelaskan istilah finance dalam Bahasa Indonesia sederhana + contoh angka (kamus: `docs/FINANCE_GLOSSARY.md`).
+
+**Stack:** PHP 8.3, Laravel 13, Blade + Alpine.js + Tailwind 3 (Vite 8), Chart.js. DB: PostgreSQL (produksi), SQLite (dev/test). Paket: Breeze, Sanctum, spatie/activitylog, dompdf, maatwebsite/excel, Pest 4. Multi-tenancy buatan sendiri (bukan paket).
+
+## Perintah penting
+```bash
+composer setup                 # install + .env + key + migrate + npm build
+composer run dev               # server + vite (php artisan dev)
+php artisan migrate
+php artisan db:seed            # hanya akun super_admin platform
+php artisan db:seed --class=DevExcelSeeder   # data historis untuk verifikasi angka (dev)
+php artisan test --compact     # seluruh test (butuh > 2 menit; jalankan di background)
+php artisan test --compact --filter=NamaTest # test sempit
+vendor/bin/pint --dirty --format agent       # format kode PHP yang berubah
+npm run build                  # build frontend
+php artisan rls:check          # cek Row Level Security PostgreSQL
+```
+
+## Konvensi yang benar-benar dipakai
+- **Controller tipis + Service** di `app/Services/` untuk logika finance. Jangan taruh rumus di controller atau Blade.
+- Model milik tenant memakai trait `BelongsToTenant` (global scope + auto `tenant_id`). Konteks tenant: `App\Support\TenantContext`.
+- Role: `super_admin` (platform) > `admin` > `owner` (hanya lihat). Dijaga middleware `role:xxx` (`EnsureRole`, level minimum).
+- Mass assignment memakai atribut `#[Fillable([...])]` di model.
+- Pesan error/UI untuk pengguna dalam **Bahasa Indonesia**; nama class/kolom Inggris.
+- Audit log lewat spatie activitylog (`activity()->...->log()`), nama log `jurnal` dst.
+- Semua input transaksi **hanya lewat Jurnal** (satu pintu). Jangan menambah jalur input paralel.
+- Fokus produk: pembukuan & arus kas. Jangan melebar ke modul aset/industri tanpa diminta.
+
+## Struktur & tempat kode baru
+| Jenis | Lokasi |
+|---|---|
+| Logika/rumus finance | `app/Services/` (satu service per domain) |
+| Request HTTP | `app/Http/Controllers/` (+ `Api/` untuk `/api/v1`) |
+| Model | `app/Models/` (trait di `app/Models/Concerns/`) |
+| Helper non-domain | `app/Support/` |
+| Excel | `app/Exports/` |
+| View | `resources/views/<modul>/`, komponen di `resources/views/components/` |
+| Test | `tests/Feature/` (Fase 3 audit: `tests/Feature/Finance/`, `tests/Unit/Finance/`) |
+| Dokumentasi | `docs/` |
+
+## ATURAN EMAS FINANCE (wajib)
+1. **Uang tidak boleh float.** DB: `DECIMAL(18,2)`. Kode baru di PHP: gunakan BCMath (`bcadd`, `bcsub`, `bcmul`, `bcdiv`) atau string desimal. Kode lama yang masih memakai `(float)` dicatat sebagai temuan audit; jangan menyalinnya ke kode baru.
+2. **Setiap jurnal wajib balance** (total debit = total kredit) dan satu baris hanya satu sisi (debit ATAU kredit), nominal tidak negatif.
+3. **Jurnal approved tidak dihapus.** Keputusan pemilik: jurnal approved **boleh diedit selama periode `open`/`adjustment`**, dengan log sebelum/sesudah lengkap (CTL-02). Koreksi besar lewat **jurnal pembalik (reversal)**. Jurnal draft boleh dihapus.
+4. **Operasi yang menyentuh saldo wajib dalam `DB::transaction()`.**
+5. **Setiap query ter-scope tenant.** Jangan memakai `withoutGlobalScopes()` atau `DB::table()` pada tabel bertenant tanpa filter `tenant_id` eksplisit dan alasan tertulis.
+6. **Periode `closed`/`archived` tidak menerima transaksi.** Tanggal transaksi harus berada di bulan periode jurnal.
+7. **Tarif pajak dari tabel `tax_rates`** (berlaku per tanggal), jangan di-hardcode. Semua aturan pajak: tandai "perlu diverifikasi konsultan pajak".
+8. **Backend adalah sumber kebenaran angka.** Hitungan di JS hanya tampilan.
+9. **Perubahan rumus finance wajib disertai/diperbarui test-nya** dan `docs/FINANCE_RULES.md`.
+10. Jangan membuat/mengubah migration tabel keuangan tanpa konfirmasi pemilik.
+
+## Workflow wajib tiap sesi
+1. Baca file ini, `docs/PROGRESS.md`, dan dokumen modul terkait (`docs/MODULES.md`).
+2. Fitur finance: cek `docs/FINANCE_RULES.md` dulu.
+3. Fitur baru: ikuti `.claude/commands/new-feature.md`. Audit modul: `.claude/commands/finance-check.md`.
+4. Selesai: update `docs/CHANGELOG.md`, `docs/PROGRESS.md`, dan dokumen modul yang berubah (`/end-session`).
+5. Keputusan arsitektur penting dicatat di `docs/decisions/` (template `0001-template.md`).
+6. Jangan mengubah kode aplikasi pada Fase 0-3 audit; perbaikan hanya di Fase 4 setelah persetujuan.
+
+## Peta dokumentasi
+| File | Fungsi |
+|---|---|
+| `docs/ARCHITECTURE.md` | Arsitektur, multi-tenancy, alur transaksi → jurnal → laporan |
+| `docs/DATABASE.md` | Tabel, kolom uang, relasi, ERD |
+| `docs/MODULES.md` | Daftar modul, file utama, route, status |
+| `docs/FINANCE_RULES.md` | Aturan & rumus finance resmi (sumber kebenaran) |
+| `docs/FINANCE_GLOSSARY.md` | Kamus istilah finance untuk developer |
+| `docs/PROGRESS.md` | Status pengerjaan terkini |
+| `docs/CHANGELOG.md` | Riwayat perubahan |
+| `docs/ROADMAP.md` | Backlog & arah (UMKM → enterprise, modul kustom) |
+| `docs/TESTING.md` | Cara test & strategi test finance |
+| `docs/decisions/` | ADR (keputusan arsitektur) |
+| `docs/finance-audit/` | Audit lama (ACC/CTL/DATA-xx) + master prompt audit |
+| `docs/audit/` | Laporan audit baru (`FINANCE_AUDIT_REPORT.md`, dibuat di Fase 2) |
+| `docs/deploy/` | Panduan deploy (Ubuntu/aaPanel, RLS) |
+
+---
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
