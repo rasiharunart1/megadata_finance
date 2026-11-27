@@ -16,18 +16,18 @@ _Terakhir diperbarui: 2026-11-28_
 | 1 | Dokumentasi project (`CLAUDE.md`, `docs/*`, `.claude/commands/*`) | ✅ selesai 2026-11-24, menunggu review pemilik |
 | 2 | Audit perhitungan & logika → `docs/audit/FINANCE_AUDIT_REPORT.md` | ✅ selesai 2026-11-24: 23 temuan (1 Critical, 5 High, 9 Medium, 8 Low), menunggu keputusan ❓Q1-Q8 |
 | 3 | Test jaring pengaman (`tests/Feature/Finance`, `tests/Unit/Finance`) | ✅ selesai 2026-11-24: 69 test baru, 46 lulus, 16 bug terbukti (skip + ID), 7 todo. Lihat `docs/TESTING.md` |
-| 4 | Perbaikan temuan (per temuan, setelah persetujuan) | 🟡 berjalan: FIN-001 ✅, FIN-003 ✅, FIN-002 ✅, FIN-005 ✅, FIN-006 ✅, FIN-023 ✅, FIN-008 ✅, FIN-004 ✅ (2026-11-25; migrasi belum dijalankan di DB dev/produksi); berikutnya kelompok Medium (FIN-009, 010, 013, 014) |
+| 4 | Perbaikan temuan (per temuan, setelah persetujuan) | 🟡 berjalan: FIN-001 ✅, FIN-003 ✅, FIN-002 ✅, FIN-005 ✅, FIN-006 ✅, FIN-023 ✅, FIN-008 ✅, FIN-004 ✅ (2026-11-25; migrasi dijalankan di DB dev 2026-11-28, produksi belum); berikutnya kelompok Medium (FIN-009, 010, 013, 014) |
 
 **Penyelarasan template Excel "Suhajji Suryo"** (branch `feat/excel-template-alignment`, acuan `docs/GAP_ANALYSIS.md`, catatan `docs/CHANGELOG_FINANCE.md`). Keputusan pemilik 2026-11-28: BKM/BKK/AJP/JU sebagai mode di form Jurnal (satu pintu tetap), Invoice halaman sendiri; tutup buku tahunan; nomor `PREFIX-YYYY-MM-NNN` reset tahunan; selisih saldo awal diserap Laba Ditahan + peringatan.
 
 | Fase | Isi | Status |
 |---|---|---|
 | 0 | Gap analysis | ✅ 2026-11-28 |
-| 1 | Master data: Kode Arus Kas, COA template, Laba Periode Berjalan, halaman Saldo Awal, format Rupiah/tanggal | ✅ 2026-11-28 (migrasi belum dijalankan di DB dev/produksi) |
+| 1 | Master data: Kode Arus Kas, COA template, Laba Periode Berjalan, halaman Saldo Awal, format Rupiah/tanggal | ✅ 2026-11-28 (migrasi sudah dijalankan di DB dev 2026-11-28; produksi belum) |
 | 2 | Jurnal inti: kode arus kas per baris, nomor voucher, mode Jenis Voucher | ✅ 2026-11-28 |
 | 3 | Dokumen: Invoice, cetak BKM/BKK/AJP, Terbilang | ✅ 2026-11-28 |
 | 4 | Laporan format template + rekonsiliasi kas | ✅ 2026-11-28 |
-| 5 | Backfill kode arus kas data lama | ✅ 2026-11-28 (`finance:backfill-cash-flow-codes`, belum dijalankan di DB dev/produksi) |
+| 5 | Backfill kode arus kas data lama | ✅ 2026-11-28 (`finance:backfill-cash-flow-codes`; dijalankan di DB dev 2026-11-28: PT Puskomedia 321 baris operasi + 10 mutasi internal, 0 perlu manual; produksi belum) |
 | 6 | Tutup buku tahunan | ✅ 2026-11-28 |
 
 Audit Fase 4 (FIN-009/010/013/014) dilanjutkan setelah pekerjaan ini, kecuali menyentuh file yang sama.
