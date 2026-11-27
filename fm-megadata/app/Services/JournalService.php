@@ -5,28 +5,49 @@ namespace App\Services;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Support\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class JournalService
 {
     /**
-     * Generate nomor jurnal berikutnya: J-YYYY-NNNN per tahun.
+     * Generate nomor jurnal berikutnya: J-YYYY-NNNN per tahun per perusahaan (FIN-006).
+     *
+     * Urutan dihitung NUMERIK, bukan urut teks: J-2026-9999 < J-2026-10000. Nomor bersuffix
+     * (mis. J-2026-0001-OB) tetap dihitung agar tidak ada angka yang dipakai ulang. Di PostgreSQL,
+     * kunci advisory per (perusahaan, tahun) menyerialkan pembuat nomor, termasuk jurnal pertama tahun
+     * itu yang belum punya baris untuk dikunci. Wajib dipanggil di dalam DB::transaction.
      */
     public function nextJournalNumber(int $year): string
     {
-        $last = Journal::where('journal_no', 'like', "J-{$year}-%")
-            ->orderByDesc('journal_no')
-            ->lockForUpdate()
-            ->first();
+        $this->lockNumbering($year);
 
-        // journal_no bisa bersuffix tipe (mis. J-2025-0002-ADJ) — ambil segmen angka setelah tahun.
-        $seq = 1;
-        if ($last && preg_match('/^J-(\d{4})-(\d+)/', $last->journal_no, $m)) {
-            $seq = (int) $m[2] + 1;
+        // Nomor polos "J-YYYY-N": panjang lalu teks = urut numerik (digit minimal 4, tanpa nol di depan tambahan).
+        $plain = Journal::where('journal_no', 'like', "J-{$year}-%")
+            ->where('journal_no', 'not like', "J-{$year}-%-%")
+            ->orderByRaw('LENGTH(journal_no) DESC')
+            ->orderByDesc('journal_no')
+            ->value('journal_no');
+
+        $seq = 0;
+        $candidates = Journal::where('journal_no', 'like', "J-{$year}-%-%")->pluck('journal_no')->push($plain);
+        foreach ($candidates as $number) {
+            if ($number !== null && preg_match('/^J-\d{4}-(\d+)/', $number, $m)) {
+                $seq = max($seq, (int) $m[1]);
+            }
         }
 
-        return sprintf('J-%d-%04d', $year, $seq);
+        return sprintf('J-%d-%04d', $year, $seq + 1);
+    }
+
+    private function lockNumbering(int $year): void
+    {
+        if (\DB::connection()->getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        \DB::select('select pg_advisory_xact_lock(?)', [crc32('journal-no:'.(TenantContext::id() ?? 0).':'.$year)]);
     }
 
     /**
@@ -70,10 +91,11 @@ class JournalService
                 'period_id' => $period->id,
                 'transaction_date' => $data['transaction_date'],
                 'type' => $data['type'] ?? 'transaction',
+                'asset_id' => $data['asset_id'] ?? null,
                 'description' => $data['description'] ?? null,
                 'status' => 'draft',
-                'total_debit' => collect($lines)->sum('debit'),
-                'total_credit' => collect($lines)->sum('credit'),
+                'total_debit' => $this->sumSide($lines, 'debit'),
+                'total_credit' => $this->sumSide($lines, 'credit'),
                 'created_by' => $userId,
             ]);
 
@@ -123,8 +145,8 @@ class JournalService
                 'transaction_date' => $data['transaction_date'],
                 'type' => $data['type'] ?? $journal->type,
                 'description' => $data['description'] ?? null,
-                'total_debit' => collect($lines)->sum('debit'),
-                'total_credit' => collect($lines)->sum('credit'),
+                'total_debit' => $this->sumSide($lines, 'debit'),
+                'total_credit' => $this->sumSide($lines, 'credit'),
             ]);
 
             $journal->lines()->delete();
@@ -224,17 +246,20 @@ class JournalService
     }
 
     /**
-     * Bersihkan baris: buang baris kosong, pastikan account valid.
+     * Bersihkan baris: buang baris kosong, pastikan account valid. Nominal diproses sebagai string desimal
+     * (BCMath), bukan float, dan maksimal 2 angka di belakang koma sesuai kolom DECIMAL(18,2) (FIN-003).
+     *
+     * @return list<array{account_id: int, debit: string, credit: string, ref: ?string}>
      */
     private function normalizeLines(array $raw): array
     {
         $lines = [];
         foreach ($raw as $row) {
             $accountId = (int) ($row['account_id'] ?? 0);
-            $debit = (float) ($row['debit'] ?: 0);
-            $credit = (float) ($row['credit'] ?: 0);
+            $debit = $this->toMoneyString($row['debit'] ?? null);
+            $credit = $this->toMoneyString($row['credit'] ?? null);
 
-            if ($accountId === 0 && $debit === 0.0 && $credit === 0.0) {
+            if ($accountId === 0 && bccomp($debit, '0', 2) === 0 && bccomp($credit, '0', 2) === 0) {
                 continue;
             }
 
@@ -244,19 +269,19 @@ class JournalService
                 ]);
             }
 
-            if ($debit < 0 || $credit < 0) {
+            if (bccomp($debit, '0', 2) < 0 || bccomp($credit, '0', 2) < 0) {
                 throw ValidationException::withMessages([
                     'lines' => 'Nominal debit/kredit tidak boleh negatif. Untuk membalik, pindahkan nilainya ke sisi seberang.',
                 ]);
             }
 
-            if ($debit > 0 && $credit > 0) {
+            if (bccomp($debit, '0', 2) > 0 && bccomp($credit, '0', 2) > 0) {
                 throw ValidationException::withMessages([
                     'lines' => 'Satu baris hanya boleh debit ATAU kredit, tidak keduanya.',
                 ]);
             }
 
-            if ($debit === 0.0 && $credit === 0.0) {
+            if (bccomp($debit, '0', 2) === 0 && bccomp($credit, '0', 2) === 0) {
                 throw ValidationException::withMessages([
                     'lines' => 'Baris jurnal harus punya nilai debit atau kredit.',
                 ]);
@@ -274,15 +299,62 @@ class JournalService
         return $lines;
     }
 
-    private function validateBalanced(array $lines): void
+    /**
+     * Ubah input nominal menjadi string desimal 2 angka. Lebih dari 2 angka di belakang koma ditolak
+     * (tidak dibulatkan diam-diam). Float dari kode internal dinormalkan dulu agar noise biner
+     * (mis. 0.30000000000000004) tidak dianggap angka ke-3.
+     */
+    private function toMoneyString(mixed $value): string
     {
-        $debit = collect($lines)->sum('debit');
-        $credit = collect($lines)->sum('credit');
+        if ($value === null || $value === '' || $value === false) {
+            return '0.00';
+        }
 
-        if (abs($debit - $credit) > 0.005) {
+        $string = is_string($value) ? trim($value) : (string) $value;
+
+        if (! preg_match('/^-?\d+(\.\d+)?$/', $string)) {
+            if (! is_numeric($value)) {
+                throw ValidationException::withMessages(['lines' => 'Nominal debit/kredit harus berupa angka.']);
+            }
+            $string = rtrim(rtrim(sprintf('%.8F', (float) $value), '0'), '.');
+        } elseif (is_float($value)) {
+            $string = rtrim(rtrim(sprintf('%.8F', $value), '0'), '.');
+        }
+
+        if (str_contains($string, '.') && strlen(explode('.', $string)[1]) > 2) {
             throw ValidationException::withMessages([
-                'lines' => sprintf('Jurnal tidak balance: debit Rp %s vs kredit Rp %s.', number_format($debit, 2), number_format($credit, 2)),
+                'lines' => 'Nominal maksimal 2 angka di belakang koma (contoh 1500000.50).',
             ]);
         }
+
+        return bcadd($string, '0', 2);
+    }
+
+    private function validateBalanced(array $lines): void
+    {
+        $debit = $credit = '0.00';
+        foreach ($lines as $line) {
+            $debit = bcadd($debit, $line['debit'], 2);
+            $credit = bcadd($credit, $line['credit'], 2);
+        }
+
+        if (bccomp($debit, $credit, 2) !== 0) {
+            throw ValidationException::withMessages([
+                'lines' => sprintf('Jurnal tidak balance: debit Rp %s vs kredit Rp %s.', number_format((float) $debit, 2), number_format((float) $credit, 2)),
+            ]);
+        }
+    }
+
+    /**
+     * @param  list<array{debit: string, credit: string}>  $lines
+     */
+    private function sumSide(array $lines, string $side): string
+    {
+        $total = '0.00';
+        foreach ($lines as $line) {
+            $total = bcadd($total, $line[$side], 2);
+        }
+
+        return $total;
     }
 }

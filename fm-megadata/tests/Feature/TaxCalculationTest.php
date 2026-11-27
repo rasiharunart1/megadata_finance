@@ -26,8 +26,8 @@ test('rateFor reads active date-aware rate as fraction', function () {
     expect($this->service->rateFor('BHP USO', Carbon::parse('2026-10-15')))->toBe(0.0175);
 });
 
-test('rateFor normalizes percent-style rate above 1', function () {
-    TaxRate::create(['name' => 'PPN', 'rate' => 12, 'effective_from' => '2027-01-01', 'is_active' => true]);
+test('rateFor membaca nilai tersimpan apa adanya sebagai pecahan (tanpa tebakan satuan, FIN-002)', function () {
+    TaxRate::create(['name' => 'PPN', 'rate' => 0.12, 'effective_from' => '2027-01-01', 'is_active' => true]);
 
     expect($this->service->rateFor('PPN', Carbon::parse('2027-06-01')))->toBe(0.12);
     // Tanggal sebelum effective_from tetap pakai rate lama

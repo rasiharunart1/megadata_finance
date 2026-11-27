@@ -9,6 +9,7 @@ use App\Models\Period;
 use App\Services\JournalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class JournalApiController extends Controller
@@ -80,10 +81,8 @@ class JournalApiController extends Controller
             'accounts' => $accounts,
             'open_periods' => $openPeriods,
             'types' => [
-                'opening' => 'Saldo Awal',
                 'transaction' => 'Transaksi',
                 'adjustment' => 'Penyesuaian',
-                'closing' => 'Penutupan',
                 'depreciation' => 'Penyusutan',
             ],
         ]);
@@ -96,7 +95,7 @@ class JournalApiController extends Controller
     {
         $validated = $request->validate([
             'transaction_date' => ['required', 'date'],
-            'type' => ['required', 'in:opening,transaction,adjustment,closing,depreciation'],
+            'type' => ['required', Rule::in(Journal::MANUAL_TYPES)],
             'description' => ['nullable', 'string', 'max:1000'],
             'year' => ['required', 'integer'],
             'month' => ['required', 'integer', 'min:1', 'max:12'],

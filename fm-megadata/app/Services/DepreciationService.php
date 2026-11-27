@@ -72,12 +72,15 @@ class DepreciationService
                 ]);
             }
 
-            $amount = min($monthly, $remaining);
+            // FIN-023: bulan terakhir umur ekonomis menyerap seluruh sisa (termasuk sisa pembulatan,
+            // mis. 10.000.000 / 3 = 3.333.333,33 x 2 + 3.333.333,34), sehingga tidak ada bulan ke-(umur+1).
+            $isLastMonth = $asset->depreciatedMonths() + 1 >= max(1, (int) $asset->useful_life_months);
+            $amount = $isLastMonth ? $remaining : min($monthly, $remaining);
 
             // Duplikasi: jurnal penyusutan aset ini pada periode ini sudah ada?
             $exists = Journal::where('period_id', $period->id)
                 ->where('type', 'depreciation')
-                ->where('description', 'like', '%['.$asset->code.']%')
+                ->where('asset_id', $asset->id)
                 ->whereIn('status', ['draft', 'approved'])
                 ->exists();
             if ($exists) {
@@ -89,6 +92,7 @@ class DepreciationService
             $journal = $this->journalService->create([
                 'transaction_date' => $lastDay,
                 'type' => 'depreciation',
+                'asset_id' => $asset->id,
                 'description' => "Penyusutan aset [{$asset->code}] {$asset->name} periode ".sprintf('%04d-%02d', $period->year, $period->month),
                 'year' => $period->year,
                 'month' => $period->month,

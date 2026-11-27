@@ -86,8 +86,12 @@ class AccountController extends Controller
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
         $validated['cash_flow_activity'] = $validated['is_cash'] ? null : (($validated['cash_flow_activity'] ?? null) ?: null);
 
-        $account = Account::create($validated + ['is_active' => $validated['is_active'] ?? false]);
-        $this->openingBalances->sync($request->user()->id);
+        $account = DB::transaction(function () use ($validated, $request) {
+            $account = Account::create($validated + ['is_active' => $validated['is_active'] ?? false]);
+            $this->openingBalances->sync($request->user()->id);
+
+            return $account;
+        });
 
         activity('akun')
             ->performedOn($account)
@@ -296,8 +300,10 @@ class AccountController extends Controller
             $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
         }
 
-        $account->update($validated + ['is_active' => $validated['is_active'] ?? false]);
-        $this->openingBalances->sync($request->user()->id);
+        DB::transaction(function () use ($account, $validated, $request) {
+            $account->update($validated + ['is_active' => $validated['is_active'] ?? false]);
+            $this->openingBalances->sync($request->user()->id);
+        });
 
         activity('akun')
             ->performedOn($account)
@@ -324,8 +330,10 @@ class AccountController extends Controller
                     ->with('error', self::BALANCE_BLOCK_MESSAGE);
             }
 
-            $account->update(['is_active' => false]);
-            $this->openingBalances->sync(request()->user()->id);
+            DB::transaction(function () use ($account) {
+                $account->update(['is_active' => false]);
+                $this->openingBalances->sync(request()->user()->id);
+            });
 
             activity('akun')
                 ->performedOn($account)

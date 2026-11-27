@@ -27,7 +27,7 @@
 
                 <div>
                     <label for="rate" class="label">Tarif (%)</label>
-                    <input id="rate" type="number" name="rate" value="{{ old('rate', $editMode ? $taxRate->rate : '') }}" required step="0.01" min="0" max="100" class="input font-mono {{ $errors->has('rate') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="11.00">
+                    <input id="rate" type="number" name="rate" value="{{ old('rate', $editMode ? $taxRate->rate_percent : '') }}" required step="0.01" min="0" max="100" class="input font-mono {{ $errors->has('rate') ? 'border-rose-500 focus:ring-rose-500' : '' }}" placeholder="11.00">
                     @error('rate') <p class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
                 </div>
 

@@ -2,7 +2,10 @@
     $editMode = isset($journal);
     $typeLabels = ['opening' => 'Saldo Awal', 'transaction' => 'Transaksi', 'adjustment' => 'Adjustment', 'closing' => 'Penutup', 'depreciation' => 'Penyusutan'];
     // Hanya admin yang boleh menginput jurnal (route dilindungi role:admin).
-    $typeOptions = $typeLabels;
+    // FIN-001: opening/closing hanya dibuat sistem. Jurnal sistem yang diedit tetap menampilkan tipenya sendiri.
+    $typeOptions = collect($typeLabels)
+        ->only(($editMode && in_array($journal->type, \App\Models\Journal::SYSTEM_TYPES, true)) ? [$journal->type] : \App\Models\Journal::MANUAL_TYPES)
+        ->all();
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 
     // Daftar akun datar dikelompokkan per kategori
@@ -19,6 +22,9 @@
         ? $copyFrom->transaction_date->format('Y-m-d')
         : now()->format('Y-m-d');
     $defaultType = $editMode ? $journal->type : ($copyFrom?->type ?? 'transaction');
+    if (! array_key_exists($defaultType, $typeOptions)) {
+        $defaultType = 'transaction';
+    }
     $defaultDescription = $editMode ? $journal->description : ($copyFrom ? 'Koreksi '.$copyFrom->journal_no.($copyFrom->description ? ': '.$copyFrom->description : '') : '');
 
     $existingLines = $lineSource ? $lineSource->lines->map(fn ($l) => ['account_id' => $l->account_id, 'debit' => (float) $l->debit, 'credit' => (float) $l->credit, 'ref' => $l->ref])->values()->toArray() : [];

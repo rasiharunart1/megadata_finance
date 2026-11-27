@@ -18,13 +18,16 @@ use Illuminate\Validation\ValidationException;
 class TaxCalculationService
 {
     public const PPN_IN_ACCOUNT = '1-10500';
+
     public const PPN_OUT_ACCOUNT = '2-20500';
+
     public const BHP_PAYABLE_ACCOUNT = '2-20400';
+
     public const BHP_EXPENSE_ACCOUNT = '9-90000';
 
     /**
      * Rate aktif untuk nama pajak pada tanggal transaksi (date-aware).
-     * Rate disimpan sebagai fraksi (0.11); nilai > 1 dinormalisasi /100.
+     * Rate disimpan sebagai pecahan (0.11 = 11%); tidak ada tebakan satuan (FIN-002).
      */
     public function rateFor(string $name, ?Carbon $date = null): ?float
     {
@@ -40,9 +43,7 @@ class TaxCalculationService
             return null;
         }
 
-        $rate = (float) $rate;
-
-        return $rate > 1 ? $rate / 100 : $rate;
+        return (float) $rate;
     }
 
     /**

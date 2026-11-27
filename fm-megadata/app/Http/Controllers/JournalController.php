@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -130,7 +131,7 @@ class JournalController extends Controller
     {
         $validated = $request->validate([
             'transaction_date' => ['required', 'date'],
-            'type' => ['required', 'in:opening,transaction,adjustment,closing,depreciation'],
+            'type' => ['required', Rule::in(Journal::MANUAL_TYPES)],
             'description' => ['nullable', 'string', 'max:1000'],
             'year' => ['required', 'integer'],
             'month' => ['required', 'integer', 'min:1', 'max:12'],
@@ -211,7 +212,8 @@ class JournalController extends Controller
 
         $validated = $request->validate([
             'transaction_date' => ['required', 'date'],
-            'type' => ['required', 'in:opening,transaction,adjustment,closing,depreciation'],
+            // FIN-001: tipe jurnal sistem (opening/closing) tidak bisa diubah; tipe lain tidak bisa diubah menjadi tipe sistem.
+            'type' => ['required', Rule::in(in_array($journal->type, Journal::SYSTEM_TYPES, true) ? [$journal->type] : Journal::MANUAL_TYPES)],
             'description' => ['nullable', 'string', 'max:1000'],
             'lines' => ['required', 'array'],
             'lines.*.account_id' => ['required', 'integer'],

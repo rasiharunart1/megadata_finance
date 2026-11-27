@@ -242,8 +242,8 @@ test('bulk tax rates creates valid rows with ID number format', function () {
     $response = $this->actingAs($this->superAdmin)->postJson('/tax-rates/bulk', ['data' => $data]);
 
     $response->assertOk()->assertJsonPath('created', 2);
-    $this->assertDatabaseHas('tax_rates', ['name' => 'PPN 11%', 'rate' => 11]);
-    $this->assertDatabaseHas('tax_rates', ['name' => 'PPh 21', 'rate' => 2.5, 'effective_from' => '2025-01-01 00:00:00']);
+    $this->assertDatabaseHas('tax_rates', ['name' => 'PPN 11%', 'rate' => 0.11]);
+    $this->assertDatabaseHas('tax_rates', ['name' => 'PPh 21', 'rate' => 0.025, 'effective_from' => '2025-01-01 00:00:00']);
 });
 
 test('bulk tax rates rejects invalid rate', function () {

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'journal_no', 'period_id', 'transaction_date', 'type', 'status',
+    'journal_no', 'period_id', 'transaction_date', 'type', 'asset_id', 'status',
     'description', 'rejection_reason', 'total_debit', 'total_credit',
     'created_by', 'updated_by', 'approved_by', 'approved_at', 'reversed_journal_id',
 ])]
@@ -27,12 +27,56 @@ class Journal extends Model
         'depreciation' => 'Penyusutan',
     ];
 
+    /** Tipe yang boleh dipilih user lewat form/API. `opening` dan `closing` hanya dibuat sistem (FIN-001). */
+    public const MANUAL_TYPES = ['transaction', 'adjustment', 'depreciation'];
+
+    /** Tipe yang hanya dibuat oleh OpeningBalanceService dan ClosingService. */
+    public const SYSTEM_TYPES = ['opening', 'closing'];
+
     protected $casts = [
         'transaction_date' => 'date',
         'approved_at' => 'datetime',
         'total_debit' => 'decimal:2',
         'total_credit' => 'decimal:2',
     ];
+
+    /**
+     * FIN-008: aset ditandai "dilepas" saat jurnal pelepasan masih draft. Bila jurnal itu ditolak atau
+     * draft-nya dihapus, tanda dilepas dicabut agar aset tidak macet (tidak aktif tapi tidak ada jurnalnya).
+     * Lewat event model agar jalur web, bulk, dan API tercakup.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (self $journal) {
+            if ($journal->wasChanged('status') && $journal->status === 'rejected') {
+                static::releaseDisposedAsset($journal);
+            }
+        });
+
+        static::deleting(function (self $journal) {
+            static::releaseDisposedAsset($journal);
+        });
+    }
+
+    private static function releaseDisposedAsset(self $journal): void
+    {
+        $asset = Asset::where('disposal_journal_id', $journal->id)->first();
+        if ($asset === null) {
+            return;
+        }
+
+        $asset->update([
+            'is_active' => true,
+            'disposed_at' => null,
+            'disposal_proceeds' => null,
+            'disposal_journal_id' => null,
+        ]);
+
+        activity('jurnal')
+            ->performedOn($asset)
+            ->withProperties(['journal_no' => $journal->journal_no, 'aset' => $asset->code])
+            ->log("Status dilepas aset {$asset->code} dicabut karena jurnal pelepasan {$journal->journal_no} ".($journal->status === 'rejected' ? 'ditolak' : 'dihapus'));
+    }
 
     public function period(): BelongsTo
     {

@@ -31,18 +31,19 @@ class TaxRateController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'rate' => ['required', 'numeric', 'between:0,100'],
+            'rate' => ['required', 'numeric', 'between:0,100', 'decimal:0,4'],
             'effective_from' => ['required', 'date'],
             'is_active' => ['boolean'],
         ]);
 
+        $validated['rate'] = TaxRate::percentToFraction($validated['rate']);
         $taxRate = TaxRate::create($validated + ['is_active' => $validated['is_active'] ?? false]);
 
         activity('pajak')
             ->performedOn($taxRate)
             ->causedBy($request->user())
-            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate])
-            ->log("Membuat tarif pajak {$taxRate->name} {$taxRate->rate}%");
+            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate_percent.'%'])
+            ->log("Membuat tarif pajak {$taxRate->name} {$taxRate->rate_percent}%");
 
         $redirect = redirect()->route('tax-rates.index')->with('success', 'Tarif pajak berhasil dibuat.');
 
@@ -76,22 +77,25 @@ class TaxRateController extends Controller
 
             if ($name === '') {
                 $errors[] = ['row' => $row, 'message' => 'Nama tarif wajib diisi.'];
+
                 continue;
             }
 
             $rate = BulkParser::normalizeNumber($rateRaw);
             if ($rate === null || $rate < 0 || $rate > 100) {
                 $errors[] = ['row' => $row, 'message' => "Tarif '{$rateRaw}' tidak valid (harus angka 0-100)."];
+
                 continue;
             }
 
             $date = BulkParser::normalizeDate($dateRaw);
             if ($date === null) {
                 $errors[] = ['row' => $row, 'message' => "Tanggal '{$dateRaw}' tidak valid. Gunakan YYYY-MM-DD atau DD/MM/YYYY."];
+
                 continue;
             }
 
-            $valid[] = ['name' => $name, 'rate' => $rate, 'effective_from' => $date];
+            $valid[] = ['name' => $name, 'rate' => TaxRate::percentToFraction($rate), 'effective_from' => $date];
         }
 
         if (count($errors) > 0) {
@@ -106,7 +110,7 @@ class TaxRateController extends Controller
                 activity('pajak')
                     ->performedOn($taxRate)
                     ->causedBy($request->user())
-                    ->withProperties(['nama' => $taxRate->name, 'rate' => $taxRate->rate])
+                    ->withProperties(['nama' => $taxRate->name, 'rate' => $taxRate->rate_percent.'%'])
                     ->log("Bulk input: membuat tarif pajak {$taxRate->name}");
 
                 $count++;
@@ -129,17 +133,18 @@ class TaxRateController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'rate' => ['required', 'numeric', 'between:0,100'],
+            'rate' => ['required', 'numeric', 'between:0,100', 'decimal:0,4'],
             'effective_from' => ['required', 'date'],
             'is_active' => ['boolean'],
         ]);
 
+        $validated['rate'] = TaxRate::percentToFraction($validated['rate']);
         $taxRate->update($validated + ['is_active' => $validated['is_active'] ?? false]);
 
         activity('pajak')
             ->performedOn($taxRate)
             ->causedBy($request->user())
-            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate, 'perubahan' => $taxRate->getChanges()])
+            ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate_percent.'%', 'perubahan' => $taxRate->getChanges()])
             ->log("Mengubah tarif pajak {$taxRate->name}");
 
         return redirect()->route('tax-rates.index')->with('success', 'Tarif pajak berhasil diperbarui.');
@@ -156,7 +161,7 @@ class TaxRateController extends Controller
             activity('pajak')
                 ->performedOn($taxRate)
                 ->causedBy(auth()->user())
-                ->withProperties(['name' => $name, 'rate' => $taxRate->rate])
+                ->withProperties(['name' => $name, 'rate' => $taxRate->rate_percent.'%'])
                 ->log("Menghapus tarif pajak {$name} (permanen)");
 
             $taxRate->delete();
@@ -188,6 +193,7 @@ class TaxRateController extends Controller
             foreach ($taxRates as $taxRate) {
                 if ($taxRate->is_active === $activate) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -229,7 +235,7 @@ class TaxRateController extends Controller
                 activity('pajak')
                     ->performedOn($taxRate)
                     ->causedBy($request->user())
-                    ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate])
+                    ->withProperties(['name' => $taxRate->name, 'rate' => $taxRate->rate_percent.'%'])
                     ->log("Menghapus tarif pajak {$taxRate->name} (permanen)");
 
                 $taxRate->delete();

@@ -33,7 +33,7 @@
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $taxRate->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $taxRates->firstItem() + $loop->index }}</td>
                                 <td class="font-medium text-foreground">{{ $taxRate->name }}</td>
-                                <td class="num font-mono font-medium text-foreground">{{ number_format((float) $taxRate->rate, 2) }}%</td>
+                                <td class="num font-mono font-medium text-foreground">{{ $taxRate->rate_percent }}%</td>
                                 <td class="font-mono text-xs text-muted-foreground">{{ $taxRate->effective_from->format('d M Y') }}</td>
                                 <td class="text-center">
                                     @if ($taxRate->is_active)

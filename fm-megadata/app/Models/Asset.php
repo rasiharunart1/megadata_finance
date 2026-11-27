@@ -107,7 +107,7 @@ class Asset extends Model
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->whereIn('journals.status', ['draft', 'approved'])
             ->where('journals.type', 'depreciation')
-            ->where('journals.description', 'like', '%['.$this->code.']%')
+            ->where('journals.asset_id', $this->id)
             ->count();
     }
 
@@ -120,7 +120,7 @@ class Asset extends Model
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->whereIn('journals.status', $statuses)
             ->where('journals.type', 'depreciation')
-            ->where('journals.description', 'like', '%['.$this->code.']%');
+            ->where('journals.asset_id', $this->id);
 
         if ($until) {
             $q->where('journals.transaction_date', '<=', $until);

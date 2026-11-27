@@ -1,0 +1,373 @@
+<?php
+
+/**
+ * Test pembuktian temuan audit (docs/audit/FINANCE_AUDIT_REPORT.md).
+ *
+ * Setiap test menyatakan perilaku yang BENAR. Test yang gagal karena bug diberi ->skip('FIN-xxx ...')
+ * (jangan diubah agar lulus); hapus ->skip() ketika perbaikannya selesai. Keputusan yang belum diambil
+ * pemilik memakai ->todo().
+ */
+
+use App\Models\Asset;
+use App\Models\Journal;
+use App\Models\Period;
+use App\Models\Plan;
+use App\Models\TaxRate;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Services\AssetDisposalService;
+use App\Services\ClosingService;
+use App\Services\DepreciationService;
+use App\Services\IncomeStatementService;
+use App\Services\JournalService;
+use App\Services\OpeningBalanceService;
+use App\Services\TaxCalculationService;
+use App\Support\TenantContext;
+use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Sanctum;
+use Spatie\Activitylog\Models\Activity;
+use Tests\Feature\Finance\FinanceFixtures as Fx;
+
+beforeEach(function () {
+    $this->admin = User::factory()->admin()->create();
+    $this->a = Fx::chart();
+    $this->march = Period::create(['year' => 2026, 'month' => 3, 'status' => 'open']);
+    $this->approve = fn (Journal $j) => tap($j)->update(['status' => 'approved', 'approved_by' => $this->admin->id, 'approved_at' => now()]);
+});
+
+test('FIN-001 jurnal bertipe closing tidak boleh membuat Laba Rugi berbeda dari Neraca', function () {
+    $a = $this->a;
+    $payload = Fx::payload([[$a['cash'], '1000000.00', '0'], [$a['revenue'], '0', '1000000.00']], '2026-03-10', 3, 'closing');
+
+    // Tipe sistem (closing/opening) ditolak untuk input manual lewat web...
+    foreach (['closing', 'opening'] as $type) {
+        $this->actingAs($this->admin)->post('/journals', array_replace($payload, ['type' => $type]))
+            ->assertSessionHasErrors('type');
+    }
+    expect(Journal::count())->toBe(0);
+
+    // ...dan lewat API.
+    Sanctum::actingAs($this->admin);
+    $this->postJson('/api/v1/journals', $payload)->assertUnprocessable()->assertJsonValidationErrors('type');
+    expect(Journal::count())->toBe(0);
+
+    // Jurnal biasa tidak bisa diubah menjadi tipe closing lewat edit.
+    $normal = Fx::post($this->march, '2026-03-11', [[$a['cash'], '500.00', '0'], [$a['revenue'], '0', '500.00']]);
+    $this->actingAs($this->admin)->put("/journals/{$normal->id}", [
+        'transaction_date' => '2026-03-11', 'type' => 'closing', 'description' => 'x',
+        'lines' => [
+            ['account_id' => $a['cash']->id, 'debit' => '500.00', 'credit' => '0'],
+            ['account_id' => $a['revenue']->id, 'debit' => '0', 'credit' => '500.00'],
+        ],
+    ])->assertSessionHasErrors('type');
+    expect($normal->fresh()->type)->toBe('transaction');
+
+    // Akibatnya Laba Rugi tetap sama dengan Neraca.
+    $t = app(IncomeStatementService::class)->ytdTotals(2026, 3);
+    $profit = $t['revenue'] - $t['cogs'] - $t['opex'] + $t['otherIncome'] - $t['otherExpense'];
+    $bs = $this->actingAs($this->admin)->get('/reports/balance-sheet?year=2026&month=3')->assertOk();
+
+    expect($profit)->toEqualWithDelta($bs->viewData('currentYearEarnings'), 0.005);
+});
+
+test('FIN-002 tarif 0,5 dan 1 (persen) yang diinput lewat form dibaca 0,5% dan 1%', function () {
+    foreach (['USO' => '0.5', 'PPN' => '1'] as $name => $percent) {
+        $this->actingAs($this->admin)->post('/tax-rates', ['name' => $name, 'rate' => $percent, 'effective_from' => '2026-01-01', 'is_active' => 1]);
+    }
+
+    expect(app(TaxCalculationService::class)->rateFor('USO', Carbon::parse('2026-06-01')))->toEqualWithDelta(0.005, 0.000001)
+        ->and(app(TaxCalculationService::class)->rateFor('PPN', Carbon::parse('2026-06-01')))->toEqualWithDelta(0.01, 0.000001);
+});
+
+test('FIN-003 angka lebih dari 2 desimal ditolak; 2 desimal dan noise float diterima; selisih 1 sen ditolak', function () {
+    $a = $this->a;
+    $service = app(JournalService::class);
+
+    // 0.006 + 0.006 = 0.012 lolos toleransi lama, tetapi tidak seimbang setelah dibulatkan DB.
+    expect(fn () => $service->create(Fx::payload([[$a['cash'], '0.006', '0'], [$a['bank'], '0.006', '0'], [$a['revenue'], '0', '0.012']]), $this->admin->id))
+        ->toThrow(ValidationException::class);
+
+    // Selisih 1 sen ditolak (toleransi 0,005 dihapus).
+    expect(fn () => $service->create(Fx::payload([[$a['cash'], '100.01', '0'], [$a['revenue'], '0', '100.00']]), $this->admin->id))
+        ->toThrow(ValidationException::class);
+
+    // Noise float dari kode internal (0.1 + 0.2) tetap diterima dan tersimpan persis.
+    $journal = $service->create(Fx::payload([[$a['cash'], 0.1 + 0.2, '0'], [$a['revenue'], '0', '0.30']]), $this->admin->id);
+    expect($journal->total_debit)->toBe('0.30')->and($journal->total_credit)->toBe('0.30');
+
+    // Nominal 2 desimal biasa tetap diterima.
+    $ok = $service->create(Fx::payload([[$a['cash'], '1500000.50', '0'], [$a['revenue'], '0', '1500000.50']]), $this->admin->id);
+    expect($ok->total_debit)->toBe('1500000.50');
+});
+
+test('FIN-004 mengubah keterangan jurnal penyusutan approved tidak boleh mengubah akumulasi penyusutan aset', function () {
+    $asset = Asset::create([
+        'code' => 'AST-F4', 'name' => 'Laptop', 'asset_account_id' => $this->a['equipment']->id,
+        'accumulated_depreciation_account_id' => $this->a['accum']->id, 'expense_account_id' => $this->a['depExpense']->id,
+        'acquisition_cost' => 12000000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 36, 'salvage_value' => 0, 'is_active' => true,
+    ]);
+    $journal = ($this->approve)(app(DepreciationService::class)->createMonthlyJournal($asset, $this->march, $this->admin->id));
+    $before = $asset->accumulatedDepreciation();
+
+    $payload = Fx::payload([
+        [$this->a['depExpense'], '333333.33', '0'], [$this->a['accum'], '0', '333333.33'],
+    ], $journal->transaction_date->toDateString(), 3, 'depreciation');
+    $payload['description'] = 'Penyusutan laptop kantor Maret';
+    $this->actingAs($this->admin)->put("/journals/{$journal->id}", $payload)->assertRedirect();
+
+    expect($asset->fresh()->accumulatedDepreciation())->toEqualWithDelta($before, 0.005)
+        ->and($journal->fresh()->asset_id)->toBe($asset->id);
+});
+
+test('FIN-004 aset berkode mirip tidak saling mengambil jurnal penyusutan', function () {
+    $make = fn (string $code) => Asset::create([
+        'code' => $code, 'name' => "Aset {$code}", 'asset_account_id' => $this->a['equipment']->id,
+        'accumulated_depreciation_account_id' => $this->a['accum']->id, 'expense_account_id' => $this->a['depExpense']->id,
+        'acquisition_cost' => 1200000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 12, 'salvage_value' => 0, 'is_active' => true,
+    ]);
+    $one = $make('AST-1');
+    $ten = $make('AST-10');
+    ($this->approve)(app(DepreciationService::class)->createMonthlyJournal($one, $this->march, $this->admin->id));
+
+    expect($one->fresh()->depreciatedMonths())->toBe(1)->and($ten->fresh()->depreciatedMonths())->toBe(0);
+    // Penyusutan ganda untuk aset yang sama pada periode yang sama tetap ditolak.
+    expect(fn () => app(DepreciationService::class)->createMonthlyJournal($one, $this->march, $this->admin->id))
+        ->toThrow(ValidationException::class);
+});
+
+test('FIN-005 saldo awal: boleh diubah (dengan log) saat periode terbuka, ditolak dan tidak menulis ulang setelah periode ditutup', function () {
+    $jan = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
+    $cash = $this->a['cash'];
+    $cash->update(['opening_balance' => '5000000.00']);
+    $opening = app(OpeningBalanceService::class)->sync($this->admin->id);
+
+    $put = fn (array $over) => $this->actingAs($this->admin)->put("/accounts/{$cash->id}", $over + [
+        'code' => $cash->code, 'name' => $cash->name, 'category' => $cash->category, 'normal_balance' => 'D',
+        'opening_balance' => '5000000.00', 'is_cash' => 1, 'is_active' => 1,
+    ]);
+
+    // Periode masih terbuka: perubahan diizinkan dan dicatat sebelum/sesudah di log jurnal.
+    $put(['opening_balance' => '5500000.00'])->assertSessionHasNoErrors();
+    expect((string) $opening->fresh()->total_debit)->toBe('5500000.00');
+    $log = Activity::where('subject_id', $opening->id)->where('description', 'Mengubah jurnal saldo awal')->latest('id')->first();
+    expect($log->properties['sebelum'][0]['debit'])->toBe('5000000.00')
+        ->and($log->properties['sesudah'][0]['debit'])->toBe('5500000.00');
+
+    // Setelah periode ditutup: ditolak, jurnal tidak ditulis ulang, dan saldo awal akun ikut batal.
+    $jan->update(['status' => 'closed']);
+    $put(['opening_balance' => '6000000.00'])->assertSessionHasErrors('opening_balance');
+    expect((string) $opening->fresh()->total_debit)->toBe('5500000.00')
+        ->and((string) $cash->fresh()->opening_balance)->toBe('5500000.00');
+
+    // Ganti nama akun (saldo awal tidak berubah) tetap boleh.
+    $put(['name' => 'Kas Besar', 'opening_balance' => '5500000.00'])->assertSessionHasNoErrors();
+    expect($cash->fresh()->name)->toBe('Kas Besar');
+});
+
+test('FIN-006 nomor jurnal berikutnya setelah J-2026-10000 adalah J-2026-10001', function () {
+    Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']], 'approved', 'transaction', 'J-2026-9999');
+    Fx::post($this->march, '2026-03-11', [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']], 'approved', 'transaction', 'J-2026-10000');
+
+    expect(app(JournalService::class)->nextJournalNumber(2026))->toBe('J-2026-10001');
+});
+
+test('FIN-006 penomoran: nomor bersuffix dihitung, tahun terpisah, dan jurnal baru memakai nomor berikutnya', function () {
+    $line = fn () => [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']];
+    Fx::post($this->march, '2026-03-10', $line(), 'approved', 'transaction', 'J-2026-0007-OB');
+    Fx::post($this->march, '2026-03-11', $line(), 'approved', 'transaction', 'J-2026-0003');
+    $service = app(JournalService::class);
+
+    expect($service->nextJournalNumber(2026))->toBe('J-2026-0008')
+        ->and($service->nextJournalNumber(2027))->toBe('J-2027-0001');
+
+    $first = $service->create(Fx::payload($line()), $this->admin->id);
+    $second = $service->create(Fx::payload($line()), $this->admin->id);
+    expect($first->journal_no)->toBe('J-2026-0008')->and($second->journal_no)->toBe('J-2026-0009');
+});
+
+test('FIN-007 hitungan uang tanpa float (butuh PostgreSQL + helper uang)')->todo();
+
+test('FIN-008 aset tidak boleh tetap berstatus dilepas bila jurnal pelepasannya ditolak', function () {
+    $asset = Asset::create([
+        'code' => 'AST-F8', 'name' => 'Server', 'asset_account_id' => $this->a['equipment']->id,
+        'accumulated_depreciation_account_id' => $this->a['accum']->id, 'expense_account_id' => $this->a['depExpense']->id,
+        'acquisition_cost' => 12000000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 36, 'salvage_value' => 0, 'is_active' => true,
+    ]);
+    $journal = app(AssetDisposalService::class)->dispose($asset, [
+        'disposal_date' => '2026-03-15', 'proceeds' => 5000000,
+        'cash_account_id' => $this->a['cash']->id, 'gain_loss_account_id' => $this->a['otherExpense']->id,
+    ], $this->admin->id);
+
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/reject", ['rejection_reason' => 'salah nilai'])->assertRedirect();
+
+    expect($asset->fresh()->isDisposed())->toBeFalse()
+        ->and($asset->fresh()->is_active)->toBeTrue()
+        ->and($asset->fresh()->disposal_journal_id)->toBeNull();
+});
+
+test('FIN-008 menghapus draft jurnal pelepasan juga mencabut status dilepas', function () {
+    $asset = Asset::create([
+        'code' => 'AST-F8B', 'name' => 'Laptop', 'asset_account_id' => $this->a['equipment']->id,
+        'accumulated_depreciation_account_id' => $this->a['accum']->id, 'expense_account_id' => $this->a['depExpense']->id,
+        'acquisition_cost' => 12000000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 36, 'salvage_value' => 0, 'is_active' => true,
+    ]);
+    $journal = app(AssetDisposalService::class)->dispose($asset, [
+        'disposal_date' => '2026-03-15', 'proceeds' => 5000000,
+        'cash_account_id' => $this->a['cash']->id, 'gain_loss_account_id' => $this->a['otherExpense']->id,
+    ], $this->admin->id);
+    expect($asset->fresh()->isDisposed())->toBeTrue();
+
+    $journal->lines()->delete();
+    $journal->delete();
+
+    expect($asset->fresh()->isDisposed())->toBeFalse()->and($asset->fresh()->is_active)->toBeTrue();
+});
+
+test('FIN-009 batas jurnal paket tidak boleh memblokir tutup buku', function () {
+    $plan = Plan::create(['name' => 'Kecil', 'slug' => 'kecil', 'max_users' => 5, 'max_journals_per_month' => 2, 'price_monthly' => 0, 'is_active' => true]);
+    $tenant = Tenant::create(['name' => 'Kecil Co', 'slug' => 'kecil-co', 'plan_id' => $plan->id, 'is_active' => true]);
+    TenantContext::set($tenant->id);
+    $a = Fx::chart();
+    $period = Period::create(['year' => 2026, 'month' => 3, 'status' => 'open']);
+    Fx::post($period, '2026-03-05', [[$a['cash'], '1000.00', '0'], [$a['revenue'], '0', '1000.00']]);
+    Fx::post($period, '2026-03-06', [[$a['opex'], '400.00', '0'], [$a['cash'], '0', '400.00']]);
+
+    $closing = app(ClosingService::class)->closePeriod($period, $this->admin->id);
+
+    expect($closing)->not->toBeNull()->and($period->fresh()->status)->toBe('closed');
+    TenantContext::forget();
+})->skip('FIN-009: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-010 menutup periode tidak boleh lolos bila total jurnal tidak cocok dengan barisnya', function () {
+    $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']]);
+    $journal->update(['total_debit' => '999.00']);
+
+    $this->actingAs($this->admin)->post("/periods/{$this->march->id}/close");
+
+    expect($this->march->fresh()->status)->not->toBe('closed');
+})->skip('FIN-010: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-011 aturan membuka ulang periode yang sudah punya jurnal penutup')->todo();
+
+test('FIN-012 klik ganda menyimpan satu jurnal saja')->todo();
+
+test('FIN-013 BHP/USO tanpa tarif terdaftar tidak boleh memakai nilai cadangan diam-diam', function () {
+    expect(fn () => app(TaxCalculationService::class)->calculate('bhp_uso', 1000000, Carbon::parse('2026-03-10'), 'keluaran', $this->a['revenue']->id, null))
+        ->toThrow(ValidationException::class);
+})->skip('FIN-013: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-014 super admin tanpa memilih perusahaan tidak boleh membuka laporan yang tercampur', function () {
+    foreach (['x', 'y'] as $slug) {
+        $tenant = Tenant::create(['name' => "T {$slug}", 'slug' => "fin14-{$slug}", 'is_active' => true]);
+        TenantContext::set($tenant->id);
+        $accounts = Fx::chart();
+        $period = Period::create(['year' => 2026, 'month' => 3, 'status' => 'open']);
+        Fx::post($period, '2026-03-10', [[$accounts['cash'], '1000.00', '0'], [$accounts['revenue'], '0', '1000.00']]);
+        TenantContext::forget();
+    }
+
+    $response = $this->actingAs(User::factory()->superAdmin()->create())->get('/ledger/trial-balance?year=2026&month=3');
+
+    expect($response->status())->not->toBe(200);
+})->skip('FIN-014: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-015 akun Laba Rugi bersaldo lintas tahun di Buku Besar (butuh keputusan Q4)')->todo();
+
+test('FIN-016 jurnal yang ditolak tidak boleh mengisi approved_by', function () {
+    $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']], 'draft');
+
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/reject", ['rejection_reason' => 'tidak lengkap'])->assertRedirect();
+
+    expect($journal->fresh()->approved_by)->toBeNull();
+})->skip('FIN-016: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-017 status reversed pada jurnal asli (butuh keputusan: pakai atau hapus)')->todo();
+
+test('FIN-018 API: parameter periode tidak valid tidak boleh menghasilkan error 500', function () {
+    Sanctum::actingAs($this->admin);
+
+    expect($this->getJson('/api/v1/journals?period=abc')->status())->toBeLessThan(500);
+})->skip('FIN-018: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-018b kalkulator pajak menolak akun milik perusahaan lain', function () {
+    $other = Tenant::create(['name' => 'Lain', 'slug' => 'fin18-lain', 'is_active' => true]);
+    TenantContext::set($other->id);
+    $foreign = Fx::chart();
+    TenantContext::forget();
+
+    $tenant = Tenant::create(['name' => 'Saya', 'slug' => 'fin18-saya', 'is_active' => true]);
+    $user = User::factory()->forTenant($tenant->id)->admin()->create();
+    TenantContext::set($tenant->id);
+    $mine = Fx::chart();
+    TaxRate::create(['name' => 'PPN', 'rate' => 0.11, 'effective_from' => '2022-04-01', 'is_active' => true]);
+    TenantContext::forget();
+
+    $response = $this->actingAs($user)->postJson('/journals/calculate', [
+        'mode' => 'ppn_exclusive', 'amount' => 100000, 'direction' => 'masukan',
+        'main_account_id' => $foreign['opex']->id, 'payment_account_id' => $mine['cash']->id,
+    ]);
+
+    expect($response->status())->toBe(422);
+})->skip('FIN-018b: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-019 penerimaan dan pembayaran Arus Kas dari akun lawan yang sama (butuh keputusan tampilan)')->todo();
+
+test('FIN-020 prive dikenali dari penanda akun, bukan nama (butuh keputusan desain)')->todo();
+
+test('FIN-021 jurnal draft pada periode tertutup tidak boleh di-approve', function () {
+    $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']], 'draft');
+    $this->march->update(['status' => 'closed']);
+
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve");
+
+    expect($journal->fresh()->status)->toBe('draft');
+})->skip('FIN-021: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+test('FIN-023 penyusutan 10.000.000 selama 3 bulan tepat 10.000.000, tidak ada bulan ke-4', function () {
+    $periods = [Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']), Period::create(['year' => 2026, 'month' => 2, 'status' => 'open']), $this->march];
+    $asset = Asset::create([
+        'code' => 'AST-F23', 'name' => 'Mesin', 'asset_account_id' => $this->a['equipment']->id,
+        'accumulated_depreciation_account_id' => $this->a['accum']->id, 'expense_account_id' => $this->a['depExpense']->id,
+        'acquisition_cost' => 10000000, 'acquisition_date' => '2026-01-01', 'useful_life_months' => 3, 'salvage_value' => 0, 'is_active' => true,
+    ]);
+
+    foreach ($periods as $period) {
+        ($this->approve)(app(DepreciationService::class)->createMonthlyJournal($asset, $period, $this->admin->id));
+    }
+
+    expect($asset->accumulatedDepreciation())->toEqualWithDelta(10000000.0, 0.0001);
+
+    // Bulan ke-4 ditolak karena sudah disusutkan penuh (bukan jurnal Rp 0,01).
+    $april = Period::create(['year' => 2026, 'month' => 4, 'status' => 'open']);
+    expect(fn () => app(DepreciationService::class)->createMonthlyJournal($asset, $april, $this->admin->id))
+        ->toThrow(ValidationException::class);
+});
+
+test('FIN-002 form menyimpan persen sebagai pecahan, edit dan tampilan kembali ke persen, migrasi hanya menormalkan nilai > 1', function () {
+    $this->actingAs($this->admin)->post('/tax-rates', ['name' => 'PPN', 'rate' => '11', 'effective_from' => '2026-01-01', 'is_active' => 1]);
+    $ppn = TaxRate::where('name', 'PPN')->first();
+
+    expect((string) $ppn->rate)->toBe('0.110000')->and($ppn->rate_percent)->toBe('11');
+    $this->actingAs($this->admin)->get("/tax-rates/{$ppn->id}/edit")->assertOk()->assertSee('value="11"', false);
+    $this->actingAs($this->admin)->get('/tax-rates')->assertOk()->assertSee('11%');
+
+    // Tarif 0,5% dari form menjadi 0.005 dan dihitung 0,5% (USO 10.000.000 = 50.000).
+    $this->actingAs($this->admin)->post('/tax-rates', ['name' => 'USO', 'rate' => '0.5', 'effective_from' => '2026-01-01', 'is_active' => 1]);
+    $this->actingAs($this->admin)->post('/tax-rates', ['name' => 'BHP USO', 'rate' => '1.75', 'effective_from' => '2026-01-01', 'is_active' => 1]);
+    $r = app(TaxCalculationService::class)->bhpUso(10000000, Carbon::parse('2026-06-01'));
+    expect($r['uso'])->toBe(50000.0)->and($r['bhp'])->toBe(175000.0);
+
+    // Lebih dari 4 desimal pada persen ditolak.
+    $this->actingAs($this->admin)->post('/tax-rates', ['name' => 'X', 'rate' => '1.23456', 'effective_from' => '2026-01-01'])->assertSessionHasErrors('rate');
+
+    // Migrasi data: 11 -> 0.11, 0.0175 tetap, 0.5 (ambigu) tetap.
+    TaxRate::query()->delete();
+    foreach ([['A', '11'], ['B', '0.0175'], ['C', '0.5'], ['D', '100']] as [$name, $rate]) {
+        TaxRate::create(['name' => $name, 'rate' => $rate, 'effective_from' => '2026-01-01', 'is_active' => true]);
+    }
+    (require database_path('migrations/2026_11_25_000001_normalize_tax_rate_unit_to_fraction.php'))->up();
+
+    expect(TaxRate::orderBy('name')->get()->map(fn ($t) => (string) $t->rate)->all())
+        ->toBe(['0.110000', '0.017500', '0.500000', '1.000000']);
+});

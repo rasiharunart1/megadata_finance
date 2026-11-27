@@ -6,12 +6,19 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Menyinkronkan kolom accounts.opening_balance (saldo neraca saldo awal yang
  * diinput saat membuat/mengubah COA) menjadi satu jurnal saldo awal
  * (type=opening) per perusahaan. Selisih D/K diserap akun Laba Ditahan.
+ *
+ * FIN-005: bila isi jurnal saldo awal akan berubah, ditolak jika sudah ada periode closed/archived
+ * (atau periode jurnal saldo awal tidak lagi open/adjustment). Perubahan yang diizinkan dicatat
+ * sebelum/sesudah di log jurnal. Pemanggil harus membungkus perubahan akun + sync() dalam satu
+ * DB::transaction agar penolakan membatalkan perubahan saldo awal akun juga.
  */
 class OpeningBalanceService
 {
@@ -36,6 +43,8 @@ class OpeningBalanceService
 
             if ($accounts->isEmpty()) {
                 if ($journal !== null) {
+                    $this->guardChangeAllowed($journal);
+                    $this->logChange($journal, $this->snapshotExisting($journal), [], $userId, 'Menghapus jurnal saldo awal (semua saldo awal akun nol)');
                     $journal->lines()->delete();
                     $journal->delete();
                 }
@@ -86,6 +95,21 @@ class OpeningBalanceService
             }
             $retained->update(['opening_balance' => $difference]);
 
+            $names = $accounts->push($retained)->keyBy('id');
+            $newSnapshot = collect($lines)
+                ->map(fn ($l) => $this->snapshotLine($names[$l['account_id']], $l['debit'], $l['credit']))
+                ->sortBy('akun')->values()->all();
+
+            $oldSnapshot = [];
+            if ($journal !== null) {
+                $oldSnapshot = $this->snapshotExisting($journal);
+                if ($oldSnapshot === $newSnapshot) {
+                    return $journal; // isi tidak berubah (mis. hanya ganti nama akun): jangan sentuh jurnal
+                }
+            }
+
+            $this->guardChangeAllowed($journal);
+
             $attributes = [
                 'period_id' => $period->id,
                 'transaction_date' => sprintf('%04d-%02d-01', $period->year, $period->month),
@@ -106,6 +130,7 @@ class OpeningBalanceService
             } else {
                 $journal->update($attributes);
                 $journal->lines()->delete();
+                $this->logChange($journal, $oldSnapshot, $newSnapshot, $userId, 'Mengubah jurnal saldo awal');
             }
 
             foreach ($lines as $i => $line) {
@@ -114,5 +139,52 @@ class OpeningBalanceService
 
             return $journal;
         });
+    }
+
+    /**
+     * Tolak perubahan saldo awal bila sudah ada periode ditutup (Q2: saldo awal tidak ditulis ulang
+     * setelah buku ditutup; koreksi lewat jurnal penyesuaian atau buka kembali periode).
+     */
+    private function guardChangeAllowed(?Journal $journal): void
+    {
+        $locked = Period::whereIn('status', ['closed', 'archived'])->exists()
+            || ($journal !== null && ! in_array($journal->period?->status, ['open', 'adjustment'], true));
+
+        if ($locked) {
+            throw ValidationException::withMessages([
+                'opening_balance' => 'Saldo awal tidak bisa diubah karena sudah ada periode yang ditutup. Buka kembali periode terkait atau buat jurnal penyesuaian.',
+            ]);
+        }
+    }
+
+    /**
+     * @return array{akun: string, debit: string, kredit: string}
+     */
+    private function snapshotLine(Account $account, string|float $debit, string|float $credit): array
+    {
+        return [
+            'akun' => trim($account->code.' '.$account->name),
+            'debit' => bcadd((string) $debit, '0', 2),
+            'kredit' => bcadd((string) $credit, '0', 2),
+        ];
+    }
+
+    /**
+     * @return list<array{akun: string, debit: string, kredit: string}>
+     */
+    private function snapshotExisting(Journal $journal): array
+    {
+        return $journal->lines()->with('account:id,code,name')->get()
+            ->map(fn ($l) => $this->snapshotLine($l->account, (string) $l->debit, (string) $l->credit))
+            ->sortBy('akun')->values()->all();
+    }
+
+    private function logChange(Journal $journal, array $before, array $after, ?int $userId, string $message): void
+    {
+        activity('jurnal')
+            ->performedOn($journal)
+            ->causedBy($userId ? User::find($userId) : null)
+            ->withProperties(['journal_no' => $journal->journal_no, 'sebelum' => $before, 'sesudah' => $after])
+            ->log($message);
     }
 }
