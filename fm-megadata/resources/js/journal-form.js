@@ -347,6 +347,18 @@
         var title = document.getElementById('lines-title');
         if (title) title.textContent = isCashVoucher ? 'Rincian' : 'Baris Jurnal (Double Entry)';
 
+        // BKM/BKK cukup satu baris rincian; buang baris kosong berlebih agar validasi browser tidak memblokir simpan.
+        if (isCashVoucher) {
+            Array.prototype.slice.call(tbody.children).reverse().forEach(function (row) {
+                if (tbody.children.length <= 1) return;
+                var account = row.querySelector('select[name$="[account_id]"]');
+                var amounts = row.querySelectorAll('input[name$="[debit]"], input[name$="[credit]"]');
+                var blank = (!account || !account.value) && Array.prototype.every.call(amounts, function (i) { return !i.value || parseFloat(i.value) === 0; });
+                if (blank) row.remove();
+            });
+            renumber();
+        }
+
         var hide = hiddenColumn();
         document.querySelectorAll('#lines-table thead [data-col], #lines-table tfoot [data-col]').forEach(function (cell) {
             cell.classList.toggle('hidden', cell.getAttribute('data-col') === hide);
