@@ -27,7 +27,7 @@ _Terakhir diperbarui: 2026-11-28_
 | 2 | Jurnal inti: kode arus kas per baris, nomor voucher, mode Jenis Voucher | ✅ 2026-11-28 |
 | 3 | Dokumen: Invoice, cetak BKM/BKK/AJP, Terbilang | ✅ 2026-11-28 |
 | 4 | Laporan format template + rekonsiliasi kas | ✅ 2026-11-28 |
-| 5 | Backfill kode arus kas data lama | ⬜ |
+| 5 | Backfill kode arus kas data lama | ✅ 2026-11-28 (`finance:backfill-cash-flow-codes`, belum dijalankan di DB dev/produksi) |
 | 6 | Tutup buku tahunan | ⬜ |
 
 Audit Fase 4 (FIN-009/010/013/014) dilanjutkan setelah pekerjaan ini, kecuali menyentuh file yang sama.

@@ -88,3 +88,9 @@ Catatan keputusan desain per fase. Acuan: `docs/GAP_ANALYSIS.md`. Branch `feat/e
 - Fitur lama yang dipertahankan di laporan baru: catatan laporan per akun, penanda "Saldo tidak wajar", blok tanda tangan.
 
 **Test**: `TemplateScenarioTest` (14 test). Test lama yang memeriksa halaman laporan lama diperbarui ke format template (Rupiah `Rp 1.234.567`, label baru) tanpa mengubah angka yang diharapkan.
+
+## Fase 5: Migrasi data lama (2026-11-28)
+
+- Command `php artisan finance:backfill-cash-flow-codes [--tenant=ID] [--dry-run]`: mengisi Kode Arus Kas pada baris Kas/Bank jurnal lama dari akun lawannya (aturan klasifikasi laporan arus kas lama). Satu aktivitas → kode cadangan `OPR-LAIN` / `INV-LAIN` / `FIN-LAIN` (dibuat bila belum ada, bisa diganti nama); lawan hanya akun kas → `TRF-001`; campuran → tidak diisi dan dilaporkan untuk diisi manual. Jurnal saldo awal/penutup dilewati. Idempoten. Jalankan `--dry-run` dulu.
+- Tidak ada perubahan struktur lain yang memerlukan migrasi data: nomor jurnal lama, saldo awal, dan COA lama dipakai apa adanya.
+- **Test**: `tests/Feature/Finance/BackfillCashFlowCodesTest.php`.
