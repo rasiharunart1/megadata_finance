@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
+#[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_current_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
 class Account extends Model
 {
     use BelongsToTenant, HasFactory;
@@ -39,6 +39,19 @@ class Account extends Model
         'beban_lain' => 'Beban Lain',
     ];
 
+    /** Label Tipe Akun per kategori (istilah template Excel). */
+    public const TYPE_LABEL = [
+        'aset_lancar' => 'Aset Lancar',
+        'aset_tidak_lancar' => 'Aktiva Tetap',
+        'hutang' => 'Kewajiban',
+        'ekuitas' => 'Ekuitas',
+        'pendapatan' => 'Pendapatan',
+        'biaya_produksi' => 'Beban',
+        'biaya_operasional' => 'Beban',
+        'pendapatan_lain' => 'Pendapatan',
+        'beban_lain' => 'Beban',
+    ];
+
     /** Penimpa aktivitas Laporan Arus Kas (kosong = ikut kategori). */
     public const CASH_FLOW_ACTIVITIES = ['operasi', 'investasi', 'pendanaan'];
 
@@ -59,6 +72,7 @@ class Account extends Model
         return [
             'opening_balance' => 'decimal:2',
             'is_retained_earnings' => 'boolean',
+            'is_current_earnings' => 'boolean',
             'is_cash' => 'boolean',
             'is_contra' => 'boolean',
             'is_active' => 'boolean',
@@ -75,12 +89,26 @@ class Account extends Model
     /**
      * Usulan kode akun berikutnya untuk sebuah kategori: kode terbesar berformat
      * "{awalan}-{angka}" di kategori itu + 1 (lebar angka mengikuti yang sudah ada).
+     * Bila kategori memakai kode 6 digit polos (COA template), usulan = kode terbesar + 1.
      * Kategori yang masih kosong mulai dari {awalan}-{awalan}0001 (aset tidak lancar: 1-20001).
      * Kode yang sudah dipakai akun lain di perusahaan ini dilewati.
      */
     public static function suggestNextCode(string $category): string
     {
         $prefix = self::CATEGORY_PREFIX[$category] ?? throw new \InvalidArgumentException("Kategori tidak dikenal: {$category}");
+
+        // Format 6 digit tanpa tanda hubung (COA template, mis. 600014 → 600015).
+        $plainCodes = static::where('category', $category)->pluck('code')
+            ->filter(fn ($code) => preg_match('/^'.preg_quote($prefix, '/').'\d{5}$/', $code));
+        if ($plainCodes->isNotEmpty()) {
+            $taken = static::pluck('code')->flip();
+            $next = (int) $plainCodes->max() + 1;
+            while ($taken->has((string) $next)) {
+                $next++;
+            }
+
+            return (string) $next;
+        }
 
         $max = 0;
         $width = 5;
@@ -130,18 +158,49 @@ class Account extends Model
         return abs((float) $this->opening_balance) < 0.005 && abs($this->bookBalance()) < 0.005;
     }
 
-    /** Kategori default dari awalan kode akun (aset → lancar). */
+    /**
+     * Kategori (= grup laporan) default dari awalan kode akun. Digit pertama menentukan kelompok;
+     * untuk aset, digit kedua 2 ke atas berarti aset tidak lancar. Contoh: 111001 Kas dan 1-10100
+     * → aset_lancar; 121001 Tanah dan 1-20001 → aset_tidak_lancar; 800001 → beban_lain.
+     */
     public static function categoryForCode(string $code): ?string
     {
-        $first = substr(ltrim($code), 0, 1);
+        $digits = preg_replace('/\D/', '', $code);
+        if ($digits === '') {
+            return null;
+        }
+
+        if ($digits[0] === '1') {
+            return isset($digits[1]) && (int) $digits[1] >= 2 ? 'aset_tidak_lancar' : 'aset_lancar';
+        }
 
         foreach (self::CATEGORY_PREFIX as $category => $prefix) {
-            if ($prefix === $first) {
+            if ($prefix === $digits[0]) {
                 return $category;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Label "Tipe Akun" seperti di template (Cash/Bank, Piutang, Aktiva Tetap, ...). Diturunkan dari
+     * is_cash dan category agar tidak ada dua sumber kebenaran.
+     */
+    public function typeLabel(): string
+    {
+        return match (true) {
+            $this->is_cash => 'Cash/Bank',
+            $this->is_retained_earnings, $this->is_current_earnings => 'Laba',
+            $this->category === 'aset_lancar' && str_starts_with(mb_strtolower((string) $this->name), 'piutang') => 'Piutang',
+            default => self::TYPE_LABEL[$this->category] ?? $this->category,
+        };
+    }
+
+    /** Akun Laba Periode Berjalan perusahaan aktif (null bila belum ditandai). */
+    public static function currentEarnings(): ?self
+    {
+        return static::where('is_current_earnings', true)->first();
     }
 
     /**

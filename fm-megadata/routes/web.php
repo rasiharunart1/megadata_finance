@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
+use App\Http\Controllers\CashFlowCodeController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
 use App\Http\Controllers\LedgerController;
+use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\PasswordResetRequestAdminController;
 use App\Http\Controllers\PeriodController;
 use App\Http\Controllers\PlanController;
@@ -86,10 +88,19 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+
+    Route::get('/cash-flow-codes', [CashFlowCodeController::class, 'index'])->name('cash-flow-codes.index');
+    Route::post('/cash-flow-codes', [CashFlowCodeController::class, 'store'])->name('cash-flow-codes.store')->middleware('role:admin');
+    Route::put('/cash-flow-codes/{cashFlowCode}', [CashFlowCodeController::class, 'update'])->name('cash-flow-codes.update')->middleware('role:admin');
+    Route::delete('/cash-flow-codes/{cashFlowCode}', [CashFlowCodeController::class, 'destroy'])->name('cash-flow-codes.destroy')->middleware('role:admin');
+
+    Route::get('/opening-balances', [OpeningBalanceController::class, 'index'])->name('opening-balances.index');
+    Route::put('/opening-balances', [OpeningBalanceController::class, 'update'])->name('opening-balances.update')->middleware('role:admin');
     // (routes akun lainnya di bawah)
     Route::post('/accounts/bulk', [AccountController::class, 'bulkStore'])->name('accounts.bulk')->middleware('role:admin');
     Route::post('/accounts/bulk-update', [AccountController::class, 'bulkUpdate'])->name('accounts.bulk-update')->middleware('role:admin');
     Route::delete('/accounts/bulk-destroy', [AccountController::class, 'bulkDestroy'])->name('accounts.bulk-destroy')->middleware('role:admin');
+    Route::post('/accounts/install-template', [AccountController::class, 'installTemplate'])->name('accounts.install-template')->middleware('role:admin');
     Route::get('/accounts/next-code', [AccountController::class, 'nextCode'])->name('accounts.next-code')->middleware('role:admin');
     Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create')->middleware('role:admin');
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store')->middleware('role:admin');

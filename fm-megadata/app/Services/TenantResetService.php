@@ -74,6 +74,7 @@ class TenantResetService
         DB::table('journal_templates')->where('tenant_id', $id)->delete();
         DB::table('signatories')->where('tenant_id', $id)->delete();
         DB::table('tax_rates')->where('tenant_id', $id)->delete();
+        DB::table('cash_flow_codes')->where('tenant_id', $id)->delete();
         DB::table('accounts')->where('tenant_id', $id)->delete();
         DB::table('periods')->where('tenant_id', $id)->delete();
 

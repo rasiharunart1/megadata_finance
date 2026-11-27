@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CashFlowCode;
 use App\Models\Period;
 use App\Models\Plan;
 use App\Models\TaxRate;
@@ -55,11 +56,10 @@ class TenantOnboardingService
     }
 
     /**
-     * Seed data default tenant: admin + tarif pajak + periode bulan berjalan.
+     * Seed data default tenant: admin + tarif pajak + periode bulan berjalan + Kode Arus Kas bawaan.
      *
-     * CoA dan template jurnal TIDAK di-seed otomatis karena setiap
-     * tenant bisa punya struktur akun yang berbeda — admin tenant
-     * mengisi sendiri via form atau import Excel.
+     * COA hanya dipasang bila diminta (`coa_template` = true): template 39 akun UMKM jasa
+     * (ChartOfAccountsTemplateService). Tanpa itu admin mengisi sendiri via form atau import Excel.
      *
      * Dipakai saat onboarding tenant baru dan saat reset tenant
      * (TenantResetService) supaya tidak ada duplikasi logika seed.
@@ -72,6 +72,11 @@ class TenantOnboardingService
             $this->createAdmin($tenant, $data);
             $this->seedTaxRates();
             $this->seedInitialPeriod();
+            CashFlowCode::seedDefaults();
+
+            if (! empty($data['coa_template'])) {
+                app(ChartOfAccountsTemplateService::class)->install();
+            }
         } finally {
             TenantContext::forget();
         }

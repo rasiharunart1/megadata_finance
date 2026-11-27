@@ -49,6 +49,8 @@ class Navigation
 
         $groups[] = self::group('Master Data', 'master', false, [
             self::item('Chart of Accounts', 'accounts.index', 'list', ['accounts.*']),
+            self::item('Saldo Awal', 'opening-balances.index', 'scale', ['opening-balances.*']),
+            self::item('Kode Arus Kas', 'cash-flow-codes.index', 'wallet', ['cash-flow-codes.*']),
             self::item('Tarif Pajak', 'tax-rates.index', 'percent', ['tax-rates.*']),
             self::item('Periode', 'periods.index', 'calendar', ['periods.*']),
             $user->isAdmin() ? self::item('Aset & Penyusutan', 'assets.index', 'package', ['assets.*']) : null,

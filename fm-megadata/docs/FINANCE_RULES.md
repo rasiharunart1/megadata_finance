@@ -143,3 +143,12 @@ Ubah rumus → ubah kode → perbarui/ tambah test → perbarui bagian ini + `do
 - Jurnal penyusutan membawa `journals.asset_id`. Akumulasi penyusutan, jumlah bulan tersusut, dan cek duplikasi per aset per periode memakai `asset_id`; mengedit keterangan jurnal **tidak lagi** mengubah akumulasi, dan kode mirip (AST-1 vs AST-10) tidak tertukar.
 - `asset_id` hanya diisi sistem saat jurnal penyusutan dibuat; tidak bisa diubah lewat edit jurnal. Jurnal pembalik (type adjustment) tidak membawa `asset_id` sehingga tidak mengurangi akumulasi aset.
 - Migrasi mengisi jurnal lama bila `[KODE]` cocok tepat satu aset dalam perusahaan yang sama; sisanya dibiarkan kosong dan dicatat di log "FIN-004 jurnal penyusutan tidak ditautkan".
+
+## Penyelarasan template Excel, Fase 1 (2026-11-28)
+Detail: `docs/GAP_ANALYSIS.md` dan `docs/CHANGELOG_FINANCE.md`.
+- **Grup laporan = `accounts.category`**, ditebak dari kode bila perlu: 111–113 aset lancar, 12x aktiva tetap (aset tidak lancar), 2 hutang, 3 ekuitas, 4 pendapatan, 6 beban operasional, 8 biaya lain. Format lama `1-10100` tetap didukung.
+- **Akun kontra** (saldo normal berlawanan dengan kategorinya) mengurangi total kelompoknya: Retur Pendapatan dan Potongan Pendapatan (normal D di kelompok pendapatan), Prive (normal D di kelompok ekuitas). Contoh: Modal Awal 1.000.000 dan Prive 200.000 → ekuitas 800.000.
+- **Laba Periode Berjalan** (`is_current_earnings`, 300005): dihitung sistem dari pendapatan dan beban, tidak diinput manual (blokir jurnal di Fase 2). Satu akun per perusahaan.
+- **Kode Arus Kas** (`cash_flow_codes`): kelompok ditentukan kolom `activity` (operasi/investasi/pendanaan/internal), bukan awalan kode. `internal` = mutasi antar Kas/Bank, tidak masuk tiga kelompok laporan.
+- **Saldo awal**: total sisi Debit harus sama dengan total sisi Kredit; saldo negatif pindah sisi. Selisih diserap Laba Ditahan supaya Neraca tetap seimbang (keputusan pemilik Q4), tetapi halaman Saldo Awal menampilkan CEK ULANG beserta nilainya. Contoh: Kas 1.000.000 tanpa Modal → selisih 1.000.000 dicatat sebagai saldo awal Laba Ditahan (kredit).
+- **Format tampilan**: Rupiah "Rp 1.234.567", negatif dalam kurung "(Rp 110.000)", sen hanya bila ada; tanggal "22 Agustus 2026" (`App\Support\Money`, `App\Support\IndoDate`).

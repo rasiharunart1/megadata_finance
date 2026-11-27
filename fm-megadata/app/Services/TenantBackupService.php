@@ -22,6 +22,7 @@ class TenantBackupService
     protected array $tables = [
         ['users', 'tenant_id'],
         ['accounts', 'tenant_id'],
+        ['cash_flow_codes', 'tenant_id'],
         ['periods', 'tenant_id'],
         ['tax_rates', 'tenant_id'],
         ['journal_templates', 'tenant_id'],

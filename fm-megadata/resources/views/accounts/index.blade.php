@@ -51,7 +51,7 @@
                                 <td class="font-mono font-medium text-primary">{{ $account->code }}</td>
                                 <td class="text-foreground font-medium">
                                     {{ $account->name }}
-                                    @if ($account->is_retained_earnings)
+                                    @if ($account->is_retained_earnings || $account->is_current_earnings)
                                         <span class="badge-adjustment ml-1">Akun sistem</span>
                                     @endif
                                 </td>
@@ -75,6 +75,13 @@
                             <tr>
                                 <td colspan="9" class="text-center text-muted-foreground py-10">
                                     Belum ada akun. Mulai dengan membuat akun per kategori (1=Aset, 2=Hutang, 3=Ekuitas, 4=Pendapatan, 5=Biaya Produksi, 6=Biaya Operasional, 7=Pendapatan Lain, 8=Beban Lain).
+                                    @if ($canInstallTemplate && auth()->user()->isAdmin())
+                                        <form method="POST" action="{{ route('accounts.install-template') }}" class="mt-4"
+                                              onsubmit="return confirm('Pasang COA template 39 akun (UMKM jasa)? Akun bisa diubah atau dinonaktifkan setelahnya.');">
+                                            @csrf
+                                            <button type="submit" class="btn-primary">Pasang COA template (39 akun)</button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforelse

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
+use App\Services\ChartOfAccountsTemplateService;
 use App\Services\OpeningBalanceService;
 use App\Support\BulkParser;
 use Illuminate\Http\JsonResponse;
@@ -44,7 +45,23 @@ class AccountController extends Controller
         return view('accounts.index', [
             'accounts' => $accounts,
             'total' => $accounts->count(),
+            'canInstallTemplate' => app(ChartOfAccountsTemplateService::class)->canInstall(),
         ]);
+    }
+
+    /**
+     * Pasang COA template 39 akun (hanya bila COA perusahaan masih kosong).
+     */
+    public function installTemplate(Request $request, ChartOfAccountsTemplateService $template): RedirectResponse
+    {
+        $created = $template->install();
+
+        activity('akun')
+            ->causedBy($request->user())
+            ->withProperties(['jumlah_akun' => $created])
+            ->log("Memasang COA template ({$created} akun)");
+
+        return redirect()->route('accounts.index')->with('success', "COA template dipasang: {$created} akun.");
     }
 
     /**
@@ -276,10 +293,13 @@ class AccountController extends Controller
             'is_cash' => ['boolean'],
             'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
             'is_active' => ['boolean'],
+            'is_current_earnings' => ['boolean'],
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
         $validated['is_contra'] = $this->resolveContraFlag($validated);
+        $validated['is_current_earnings'] = ($validated['is_current_earnings'] ?? false)
+            && $validated['category'] === 'ekuitas' && ! $account->is_retained_earnings;
 
         if ($validated['code'] !== $account->code && $account->isCodeLocked()) {
             throw ValidationException::withMessages(['code' => 'Kode akun tidak bisa diubah karena akun sudah dipakai di jurnal.']);
@@ -301,6 +321,10 @@ class AccountController extends Controller
         }
 
         DB::transaction(function () use ($account, $validated, $request) {
+            // Hanya satu akun Laba Periode Berjalan per perusahaan.
+            if ($validated['is_current_earnings']) {
+                Account::where('id', '!=', $account->id)->where('is_current_earnings', true)->update(['is_current_earnings' => false]);
+            }
             $account->update($validated + ['is_active' => $validated['is_active'] ?? false]);
             $this->openingBalances->sync($request->user()->id);
         });

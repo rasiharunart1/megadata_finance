@@ -64,6 +64,7 @@ class TenantController extends Controller
             'admin_name' => ['required', 'string', 'max:255'],
             'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'admin_password' => ['required', 'string', 'min:8'],
+            'coa_template' => ['nullable', 'boolean'],
         ]);
 
         $tenant = app(TenantOnboardingService::class)->createTenant($validated);

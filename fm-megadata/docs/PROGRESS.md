@@ -1,6 +1,6 @@
 # Progress
 
-_Terakhir diperbarui: 2026-11-24_
+_Terakhir diperbarui: 2026-11-28_
 
 ## Tujuan produk
 1. **Sekarang:** siap dipakai untuk pencatatan keuangan **UMKM** (jurnal, laporan, arus kas, tutup buku).
@@ -17,6 +17,20 @@ _Terakhir diperbarui: 2026-11-24_
 | 2 | Audit perhitungan & logika → `docs/audit/FINANCE_AUDIT_REPORT.md` | ✅ selesai 2026-11-24: 23 temuan (1 Critical, 5 High, 9 Medium, 8 Low), menunggu keputusan ❓Q1-Q8 |
 | 3 | Test jaring pengaman (`tests/Feature/Finance`, `tests/Unit/Finance`) | ✅ selesai 2026-11-24: 69 test baru, 46 lulus, 16 bug terbukti (skip + ID), 7 todo. Lihat `docs/TESTING.md` |
 | 4 | Perbaikan temuan (per temuan, setelah persetujuan) | 🟡 berjalan: FIN-001 ✅, FIN-003 ✅, FIN-002 ✅, FIN-005 ✅, FIN-006 ✅, FIN-023 ✅, FIN-008 ✅, FIN-004 ✅ (2026-11-25; migrasi belum dijalankan di DB dev/produksi); berikutnya kelompok Medium (FIN-009, 010, 013, 014) |
+
+**Penyelarasan template Excel "Suhajji Suryo"** (branch `feat/excel-template-alignment`, acuan `docs/GAP_ANALYSIS.md`, catatan `docs/CHANGELOG_FINANCE.md`). Keputusan pemilik 2026-11-28: BKM/BKK/AJP/JU sebagai mode di form Jurnal (satu pintu tetap), Invoice halaman sendiri; tutup buku tahunan; nomor `PREFIX-YYYY-MM-NNN` reset tahunan; selisih saldo awal diserap Laba Ditahan + peringatan.
+
+| Fase | Isi | Status |
+|---|---|---|
+| 0 | Gap analysis | ✅ 2026-11-28 |
+| 1 | Master data: Kode Arus Kas, COA template, Laba Periode Berjalan, halaman Saldo Awal, format Rupiah/tanggal | ✅ 2026-11-28 (migrasi belum dijalankan di DB dev/produksi) |
+| 2 | Jurnal inti: kode arus kas per baris, nomor voucher, mode Jenis Voucher | ⬜ |
+| 3 | Dokumen: Invoice, cetak BKM/BKK/AJP, Terbilang | ⬜ |
+| 4 | Laporan format template + rekonsiliasi kas | ⬜ |
+| 5 | Backfill kode arus kas data lama | ⬜ |
+| 6 | Tutup buku tahunan | ⬜ |
+
+Audit Fase 4 (FIN-009/010/013/014) dilanjutkan setelah pekerjaan ini, kecuali menyentuh file yang sama.
 
 ## Sudah ada sebelumnya (jangan diulang)
 Audit lama `docs/finance-audit/01–13` dengan temuan ACC-01..07, CTL-01..03, DATA-01, PERF-01, SEC-01/02, DEP-01 (hampir semua Fixed; lihat `11-BUG-AND-ISSUE-REGISTER.md`). Audit baru memverifikasi ulang secara independen, bukan menimpa.

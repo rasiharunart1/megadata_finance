@@ -142,6 +142,60 @@ class OpeningBalanceService
     }
 
     /**
+     * Ringkasan saldo awal untuk halaman Saldo Awal: total sisi debit dan kredit dari input akun
+     * (tanpa akun Laba Ditahan), serta selisih yang diserap Laba Ditahan saat sync().
+     * Saldo negatif pindah sisi: Kas -500.000 (normal D) dihitung sebagai kredit 500.000.
+     *
+     * Contoh: Kas 1.000.000 (D) dan Modal Awal 600.000 (K) → debit 1.000.000, kredit 600.000,
+     * selisih 400.000 dicatat sebagai saldo awal Laba Ditahan (kredit).
+     *
+     * @return array{debit: string, credit: string, difference: string, balanced: bool}
+     */
+    public function summary(): array
+    {
+        $debit = '0.00';
+        $credit = '0.00';
+
+        $accounts = Account::where('is_active', true)
+            ->where('is_retained_earnings', false)
+            ->where('opening_balance', '!=', 0)
+            ->get(['normal_balance', 'opening_balance']);
+
+        foreach ($accounts as $account) {
+            $amount = (string) $account->opening_balance;
+            $isDebit = $account->normal_balance === 'D';
+            if (bccomp($amount, '0', 2) < 0) {
+                $isDebit = ! $isDebit;
+                $amount = ltrim($amount, '-');
+            }
+
+            if ($isDebit) {
+                $debit = bcadd($debit, $amount, 2);
+            } else {
+                $credit = bcadd($credit, $amount, 2);
+            }
+        }
+
+        $difference = bcsub($debit, $credit, 2);
+
+        return [
+            'debit' => $debit,
+            'credit' => $credit,
+            'difference' => $difference,
+            'balanced' => bccomp($difference, '0', 2) === 0,
+        ];
+    }
+
+    /** Apakah saldo awal masih boleh diubah (belum ada periode ditutup)? */
+    public function isEditable(): bool
+    {
+        $journal = Journal::where('type', 'opening')->where('description', self::DESCRIPTION)->first();
+
+        return ! Period::whereIn('status', ['closed', 'archived'])->exists()
+            && ($journal === null || in_array($journal->period?->status, ['open', 'adjustment'], true));
+    }
+
+    /**
      * Tolak perubahan saldo awal bila sudah ada periode ditutup (Q2: saldo awal tidak ditulis ulang
      * setelah buku ditutup; koreksi lewat jurnal penyesuaian atau buka kembali periode).
      */
