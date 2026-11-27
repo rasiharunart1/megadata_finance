@@ -114,6 +114,7 @@ class JournalApiController extends Controller
             'counterparty' => ['nullable', 'string', 'max:150'],
             'cash_account_id' => ['nullable', 'integer'],
             'cash_flow_code_id' => ['nullable', 'integer'],
+            'invoice_id' => ['nullable', 'integer'],
         ]);
 
         if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || ($validated['voucher_type'] ?? null) === 'AJP')) {

@@ -24,7 +24,14 @@
                 </p>
             </div>
             @if (Route::has('journals.create') && auth()->user()->isAdmin())
-                <button type="button" x-data @click="$dispatch('open-modal', 'create-journal')" class="btn-primary text-xs">+ Jurnal Baru</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    {{-- Semua tombol membuka form Jurnal yang sama dengan jenis voucher terpilih (satu pintu input). --}}
+                    <a href="{{ route('journals.create', ['voucher' => 'BKM']) }}" class="btn-secondary text-xs">+ Kas Masuk</a>
+                    <a href="{{ route('journals.create', ['voucher' => 'BKK']) }}" class="btn-secondary text-xs">+ Kas Keluar</a>
+                    <a href="{{ route('journals.create', ['voucher' => 'AJP']) }}" class="btn-secondary text-xs">+ Penyesuaian</a>
+                    <a href="{{ route('invoices.create') }}" class="btn-secondary text-xs">+ Invoice</a>
+                    <button type="button" x-data @click="$dispatch('open-modal', 'create-journal')" class="btn-primary text-xs">+ Jurnal Umum</button>
+                </div>
             @endif
         </div>
 

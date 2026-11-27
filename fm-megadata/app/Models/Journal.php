@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'journal_no', 'period_id', 'transaction_date', 'type', 'voucher_type', 'asset_id', 'status',
-    'description', 'counterparty', 'rejection_reason', 'total_debit', 'total_credit',
+    'description', 'counterparty', 'invoice_id', 'rejection_reason', 'total_debit', 'total_credit',
     'created_by', 'updated_by', 'approved_by', 'approved_at', 'reversed_journal_id',
 ])]
 class Journal extends Model
@@ -107,6 +108,18 @@ class Journal extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(Period::class);
+    }
+
+    /** Invoice yang dirujuk jurnal ini (mis. Bukti Kas Masuk pelunasan piutang). */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+
+    /** Invoice yang membuat jurnal ini (jurnal INV). Jurnal seperti ini dikelola lewat halaman Invoice. */
+    public function sourceInvoice(): HasOne
+    {
+        return $this->hasOne(Invoice::class, 'journal_id');
     }
 
     public function lines(): HasMany

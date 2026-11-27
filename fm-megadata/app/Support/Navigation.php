@@ -36,6 +36,7 @@ class Navigation
 
         $groups[] = self::group('Transaksi', 'transaksi', true, [
             self::item('Jurnal', 'journals.index', 'book-open', ['journals.*']),
+            self::item('Invoice', 'invoices.index', 'file-text', ['invoices.*']),
             self::item('Template Jurnal', 'journal-templates.index', 'layers', ['journal-templates.*']),
         ]);
 

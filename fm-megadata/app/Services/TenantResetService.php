@@ -67,8 +67,12 @@ class TenantResetService
     {
         $id = $tenant->id;
 
+        DB::table('invoices')->where('tenant_id', $id)->update(['journal_id' => null]);
         DB::table('journal_lines')->where('tenant_id', $id)->delete();
         DB::table('journals')->where('tenant_id', $id)->delete();
+        DB::table('invoice_items')->where('tenant_id', $id)->delete();
+        DB::table('invoices')->where('tenant_id', $id)->delete();
+        DB::table('voucher_sequences')->where('tenant_id', $id)->delete();
         DB::table('assets')->where('tenant_id', $id)->delete();
         DB::table('journal_template_lines')->where('tenant_id', $id)->delete();
         DB::table('journal_templates')->where('tenant_id', $id)->delete();

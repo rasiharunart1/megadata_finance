@@ -49,3 +49,20 @@ Catatan keputusan desain per fase. Acuan: `docs/GAP_ANALYSIS.md`. Branch `feat/e
 **Catatan uji konkurensi**: test berjalan di SQLite (tanpa kunci baris nyata). Penguncian `lockForUpdate` + unique `(tenant_id, prefix, period_key)` bekerja di PostgreSQL; di test dibuktikan urutan & keunikan berurutan.
 
 **Test**: `tests/Feature/Finance/VoucherJournalTest.php` (15 test). Test lama yang memposting baris kas tanpa kode diperbarui (`Fx::payload` otomatis memberi kode).
+
+## Fase 3: Dokumen sumber (2026-11-28)
+
+**Yang ditambahkan**
+- **Invoice** (`invoices`, `invoice_items`, `InvoiceService`, menu Transaksi > Invoice). Header: Tagihan kepada, alamat, Nomor Pesanan (opsional), tanggal, akun piutang (default Piutang Usaha). Item: deskripsi, qty, harga satuan, total = qty × harga (BCMath, dibulatkan 2 desimal), **akun kredit per item** (jasa → Pendapatan Jasa; Deposit → Deposit Pelanggan, kewajiban). Jurnal INV dibuat otomatis: D Piutang sebesar total / K akun tiap item, nomor jurnal = nomor invoice (`INV-2026-08-001`), status draft.
+- **Sinkron dokumen ↔ jurnal** dalam satu `DB::transaction`: ubah invoice → baris jurnal diganti (jurnal approved boleh selama periode terbuka, dicatat sebelum/sesudah); batal → jurnal draft/ditolak dihapus, jurnal approved dibalik (reversal AJP draft). Jurnal INV tidak bisa diubah/dihapus/dibalik dari halaman Jurnal (403 dengan arahan ke halaman Invoice). Nomor invoice tidak dipakai ulang.
+- **Nomor Invoice di BKM/BKK** (`journals.invoice_id`, opsional) untuk pelunasan piutang; daftar BKM yang merujuk tampil di halaman invoice. Invoice batal tidak bisa dirujuk.
+- **Terbilang** (`App\Support\Terbilang::rupiah`): "Lima Puluh Sembilan Juta … Rupiah", sen disebut bila ada, negatif "Minus …".
+- **Cetak PDF** (dompdf): Invoice (layout sheet Invoice + Terbilang) dan voucher dari setiap jurnal (`/journals/{id}/voucher.pdf`): BKM/BKK berisi Nomor Voucher, Tanggal, Pembayaran dari/Dibayarkan Kepada, Diterima di/Dibayar dari, Nomor Invoice, rincian, total, Terbilang, tanda tangan "Dibuat Oleh, / Diterima Oleh,"; AJP/JU berisi kolom Debit/Kredit. Header memakai profil perusahaan (nama, kota).
+- Tombol pintasan di halaman Jurnal: + Kas Masuk, + Kas Keluar, + Penyesuaian (membuka form Jurnal yang sama), + Invoice.
+
+**Keputusan desain**
+- Invoice hanya referensi untuk pelunasan (D3): belum ada sisa piutang per invoice/aging.
+- Item invoice tidak boleh ke akun Kas/Bank (penerimaan tunai dicatat lewat BKM).
+- `TenantResetService`/`TenantBackupService` menyertakan `invoices`, `invoice_items`, `voucher_sequences`.
+
+**Test**: `tests/Unit/Finance/TerbilangTest.php` (28 kasus), `tests/Feature/Finance/InvoiceDocumentTest.php` (8 test).

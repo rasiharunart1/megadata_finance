@@ -26,8 +26,15 @@
                     @endif
                 </p>
             </div>
-            <div class="flex items-center gap-2">
-                @if ($journal->status === 'draft')
+            @php($sourceInvoice = $journal->sourceInvoice)
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="{{ route('journals.voucher-pdf', $journal) }}" class="btn-secondary text-xs">Cetak Voucher</a>
+                @if ($sourceInvoice)
+                    <a href="{{ route('invoices.show', $sourceInvoice) }}" class="btn-secondary text-xs">Invoice {{ $sourceInvoice->invoice_no }}</a>
+                @endif
+                @if ($sourceInvoice)
+                    {{-- Jurnal INV: ubah/hapus/batalkan lewat halaman Invoice. --}}
+                @elseif ($journal->status === 'draft')
                     <a href="{{ route('journals.edit', $journal) }}" class="btn-secondary text-xs">Edit</a>
                     <form method="POST" action="{{ route('journals.destroy', $journal) }}" onsubmit="return confirm('Hapus jurnal ini?')">
                         @csrf
@@ -42,7 +49,7 @@
                         <button type="submit" class="btn-primary text-xs">Revisi ke Draft</button>
                     </form>
                 @endif
-                @if ($journal->status === 'approved' && auth()->user()->isAdmin() && $journal->reversed_journal_id === null && ! $journal->activeReversal())
+                @if (! $sourceInvoice && $journal->status === 'approved' && auth()->user()->isAdmin() && $journal->reversed_journal_id === null && ! $journal->activeReversal())
                     <form method="POST" action="{{ route('journals.reverse', $journal) }}" onsubmit="return confirm('Buat jurnal pembalik untuk jurnal ini?')">
                         @csrf
                         <input type="hidden" name="reason" value="">
@@ -90,6 +97,12 @@
                     <dt class="text-xs text-muted-foreground">Keterangan</dt>
                     <dd class="mt-1">{{ $journal->description ?? '-' }}</dd>
                 </div>
+                @if ($journal->invoice)
+                    <div>
+                        <dt class="text-xs text-muted-foreground">Nomor Invoice</dt>
+                        <dd class="mt-1"><a href="{{ route('invoices.show', $journal->invoice) }}" class="font-mono text-primary hover:underline">{{ $journal->invoice->invoice_no }}</a></dd>
+                    </div>
+                @endif
                 @if ($journal->counterparty)
                     <div>
                         <dt class="text-xs text-muted-foreground">{{ $journal->voucherType() === 'BKK' ? 'Dibayarkan kepada' : ($journal->voucherType() === 'INV' ? 'Tagihan kepada' : 'Pembayaran dari') }}</dt>

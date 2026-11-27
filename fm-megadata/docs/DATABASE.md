@@ -26,6 +26,7 @@ Tidak ada kolom `FLOAT/DOUBLE` untuk uang. ✅ (Risiko float ada di **kode PHP**
 | `journals` | header jurnal | `journal_no, period_id, transaction_date, type, voucher_type (JU/BKM/BKK/AJP/INV), counterparty, status, total_debit/credit, created_by, updated_by, approved_by, approved_at, reversed_journal_id, rejection_reason` |
 | `journal_lines` | baris jurnal | `journal_id, account_id, cash_flow_code_id (wajib untuk akun kas), debit, credit, ref, description, line_order` |
 | `journal_templates` + `_lines` | template transaksi berulang | |
+| `invoices` + `invoice_items` | invoice & item (2026-11-28) | `invoice_no` (= nomor jurnal), `order_no`, `customer_name`, `receivable_account_id`, `total`, `status` (active/cancelled), `journal_id`; item: `quantity, unit_price, amount, account_id` |
 | `voucher_sequences` | penghitung nomor voucher (2026-11-28) | `prefix, period_key (YYYY atau YYYY-MM), last_number`; unik per tenant |
 | `cash_flow_codes` | master Kode Arus Kas (2026-11-28) | `code` (unik per tenant), `name`, `activity` (operasi/investasi/pendanaan/internal), `is_active`, `sort_order` |
 | `tax_rates` | tarif pajak per tanggal berlaku | `name, rate, effective_from, is_active` |

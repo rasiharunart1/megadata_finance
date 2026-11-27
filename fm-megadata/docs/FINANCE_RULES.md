@@ -158,3 +158,9 @@ Detail: `docs/GAP_ANALYSIS.md` dan `docs/CHANGELOG_FINANCE.md`.
 - **Akun Laba Periode Berjalan** tidak boleh muncul di jurnal mana pun (dihitung dari pendapatan & beban).
 - **Jenis voucher**: JU, BKM, BKK, AJP (form Jurnal), INV (Invoice). AJP ⇔ tipe `adjustment`. BKM/BKK: baris kas dibentuk sistem sebesar total rincian, jadi selalu seimbang.
 - **Nomor**: `PREFIX-YYYY-MM-NNN`, penghitung per (perusahaan, awalan, tahun) — contoh BKM-2026-08-014 lalu BKM-2026-09-015. Minimal 3 digit, melebar setelah 999. Tidak ada nomor dipakai ulang (penghitung baru mulai dari angka terbesar yang sudah ada). Dibuat di dalam `DB::transaction` dengan baris penghitung terkunci.
+
+## Penyelarasan template Excel, Fase 3 (2026-11-28)
+- **Invoice → jurnal INV**: D Piutang = total; K akun per item. Contoh INV-2026-08-009: D Piutang Usaha 2.650.000 / K Pendapatan Jasa 900.000 / K Deposit Pelanggan 1.750.000 (deposit adalah kewajiban, bukan pendapatan).
+- Total item = qty × harga satuan, dibulatkan 2 desimal setengah ke atas (1,5 × 10.000,25 = 15.000,38).
+- Dokumen dan jurnalnya selalu berubah bersama; batal = hapus jurnal draft atau reversal jurnal approved. Tidak ada jurnal yatim.
+- **Terbilang**: bilangan bulat Rupiah dalam kata, huruf kapital tiap kata, diakhiri "Rupiah"; 1.000 = "Seribu", 1.000.000 = "Satu Juta".

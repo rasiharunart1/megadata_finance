@@ -319,6 +319,8 @@
             });
             var counterparty = document.getElementById('counterparty');
             if (counterparty) counterparty.disabled = !isCashVoucher;
+            var invoiceSelect = document.getElementById('invoice_id');
+            if (invoiceSelect) invoiceSelect.disabled = !isCashVoucher;
         }
         var cpLabel = document.getElementById('counterparty-label');
         if (cpLabel) cpLabel.textContent = voucher === 'BKK' ? 'Dibayarkan kepada' : 'Pembayaran dari';

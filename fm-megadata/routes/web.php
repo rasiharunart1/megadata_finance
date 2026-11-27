@@ -9,6 +9,7 @@ use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
 use App\Http\Controllers\LedgerController;
@@ -88,6 +89,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create')->middleware('role:admin');
+    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store')->middleware('role:admin');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit')->middleware('role:admin');
+    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update')->middleware('role:admin');
+    Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel')->middleware('role:admin');
+    Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
+    Route::get('/journals/{journal}/voucher.pdf', [JournalController::class, 'voucherPdf'])->name('journals.voucher-pdf');
 
     Route::get('/cash-flow-codes', [CashFlowCodeController::class, 'index'])->name('cash-flow-codes.index');
     Route::post('/cash-flow-codes', [CashFlowCodeController::class, 'store'])->name('cash-flow-codes.store')->middleware('role:admin');

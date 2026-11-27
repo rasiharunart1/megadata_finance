@@ -156,7 +156,7 @@
             </div>
         </div>
 
-        <div id="cash-header" class="grid gap-4 sm:grid-cols-3 rounded-md border border-border bg-surface-light/40 p-4 hidden">
+        <div id="cash-header" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 rounded-md border border-border bg-surface-light/40 p-4 hidden">
             <div>
                 <label class="label" for="counterparty" id="counterparty-label">Pembayaran dari</label>
                 <input id="counterparty" name="counterparty" type="text" maxlength="150" value="{{ old('counterparty', $lineSource?->counterparty) }}" class="input" placeholder="mis. Pemilik / nama pelanggan">
@@ -181,6 +181,15 @@
                     <option value="">-- Pilih kode --</option>
                     @foreach ($cashFlowCodes as $code)
                         <option value="{{ $code->id }}" @selected((int) old('cash_flow_code_id', $cashHeader['cash_flow_code_id']) === $code->id)>{{ $code->code }} - {{ $code->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="label" for="invoice_id">Nomor Invoice <span class="text-muted-foreground font-normal">(opsional)</span></label>
+                <select id="invoice_id" name="invoice_id" class="input">
+                    <option value="">-- Tidak merujuk invoice --</option>
+                    @foreach ($invoiceOptions ?? [] as $inv)
+                        <option value="{{ $inv->id }}" @selected((int) old('invoice_id', $lineSource?->invoice_id) === $inv->id)>{{ $inv->invoice_no }} - {{ $inv->customer_name }} ({{ \App\Support\Money::format($inv->total) }})</option>
                     @endforeach
                 </select>
             </div>

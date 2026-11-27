@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\CashFlowCode;
+use App\Models\Invoice;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
 use App\Services\JournalService;
 use App\Services\TaxCalculationService;
+use App\Support\TenantContext;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -146,6 +150,7 @@ class JournalController extends Controller
             'counterparty' => ['nullable', 'string', 'max:150'],
             'cash_account_id' => ['nullable', 'integer'],
             'cash_flow_code_id' => ['nullable', 'integer'],
+            'invoice_id' => ['nullable', 'integer'],
         ]);
 
         if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || ($validated['voucher_type'] ?? null) === 'AJP')) {
@@ -176,6 +181,32 @@ class JournalController extends Controller
         }
 
         return $redirect;
+    }
+
+    /**
+     * Cetak voucher PDF (layout sheet Bukti Kas Masuk / Bukti Kas Keluar / Ayat Jurnal Penyesuaian di template):
+     * nomor, tanggal, pihak, nomor invoice, rincian, total, terbilang, tanda tangan.
+     */
+    public function voucherPdf(Journal $journal): Response
+    {
+        $journal->load(['lines.account', 'lines.cashFlowCode', 'invoice', 'creator', 'approver']);
+        $voucher = $journal->voucherType();
+        $cashSide = $voucher === 'BKM' ? 'debit' : 'credit';
+        $cashLine = in_array($voucher, ['BKM', 'BKK'], true)
+            ? $journal->lines->first(fn ($l) => $l->account->is_cash && (float) $l->{$cashSide} > 0)
+            : null;
+
+        activity('export')
+            ->performedOn($journal)
+            ->causedBy(auth()->user())
+            ->withProperties(['jenis' => 'voucher', 'journal_no' => $journal->journal_no])
+            ->log("Mencetak voucher {$journal->journal_no}");
+
+        return Pdf::loadView('journals.voucher-pdf', [
+            'journal' => $journal,
+            'cashLine' => $cashLine,
+            'tenant' => TenantContext::tenant() ?? auth()->user()?->tenant,
+        ])->setPaper('a4')->download($journal->journal_no.'.pdf');
     }
 
     public function show(Journal $journal): View
@@ -223,6 +254,7 @@ class JournalController extends Controller
             'counterparty' => ['nullable', 'string', 'max:150'],
             'cash_account_id' => ['nullable', 'integer'],
             'cash_flow_code_id' => ['nullable', 'integer'],
+            'invoice_id' => ['nullable', 'integer'],
         ]);
 
         if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || ($validated['voucher_type'] ?? null) === 'AJP' || in_array($journal->type, ['adjustment', 'closing', 'depreciation'], true))) {
@@ -290,6 +322,7 @@ class JournalController extends Controller
             'accounts' => Account::where('is_active', true)->where('is_current_earnings', false)->orderBy('code')->get(),
             'openPeriods' => Period::whereIn('status', ['open', 'adjustment'])->orderByDesc('year')->orderByDesc('month')->get(),
             'cashFlowCodes' => CashFlowCode::active()->ordered()->get(),
+            'invoiceOptions' => Invoice::where('status', 'active')->orderByDesc('invoice_date')->limit(300)->get(['id', 'invoice_no', 'customer_name', 'total']),
         ];
     }
 
@@ -297,8 +330,21 @@ class JournalController extends Controller
      * Jurnal draft dan jurnal terkonfirmasi (approved) tetap bisa diedit selama
      * periodenya masih open/adjustment. Reversed/rejected tidak bisa diedit.
      */
+    /**
+     * Jurnal INV dibuat dari Invoice: isi baris harus sama dengan item invoice, jadi ubah, hapus,
+     * dan batalkan lewat halaman Invoice (approve/tolak tetap di halaman Jurnal).
+     */
+    private function abortIfInvoiceJournal(Journal $journal): void
+    {
+        if ($invoice = $journal->sourceInvoice()->first()) {
+            abort(403, "Jurnal ini dibuat dari Invoice {$invoice->invoice_no}. Ubah atau batalkan lewat halaman Invoice.");
+        }
+    }
+
     private function abortUnlessEditable(Journal $journal): void
     {
+        $this->abortIfInvoiceJournal($journal);
+
         if (! in_array($journal->status, ['draft', 'approved'], true)) {
             abort(403, 'Hanya jurnal draft atau terkonfirmasi yang bisa diedit.');
         }
@@ -314,6 +360,8 @@ class JournalController extends Controller
 
     public function destroy(Journal $journal): RedirectResponse
     {
+        $this->abortIfInvoiceJournal($journal);
+
         if ($journal->status !== 'draft') {
             abort(403, 'Hanya jurnal draft yang bisa dihapus.');
         }
@@ -404,6 +452,7 @@ class JournalController extends Controller
         if (! $request->user()->isAdmin()) {
             abort(403, 'Hanya Admin atau Super Admin yang dapat membuat reversal.');
         }
+        $this->abortIfInvoiceJournal($journal);
 
         $validated = $request->validate([
             'reason' => ['nullable', 'string', 'max:1000'],
@@ -523,7 +572,7 @@ class JournalController extends Controller
             $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
 
             foreach ($journals as $journal) {
-                if ($journal->status !== 'draft') {
+                if ($journal->status !== 'draft' || $journal->sourceInvoice()->exists()) {
                     $skipped++;
 
                     continue;

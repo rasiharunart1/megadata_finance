@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\CashFlowCode;
+use App\Models\Invoice;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Support\Money;
@@ -73,6 +74,7 @@ class JournalService
                 'asset_id' => $data['asset_id'] ?? null,
                 'description' => $data['description'] ?? null,
                 'counterparty' => $this->counterparty($data),
+                'invoice_id' => $this->invoiceReference($data),
                 'status' => 'draft',
                 'total_debit' => $this->sumSide($lines, 'debit'),
                 'total_credit' => $this->sumSide($lines, 'credit'),
@@ -164,6 +166,21 @@ class JournalService
         return [$cashLine, ...$counterLines];
     }
 
+    /** Nomor invoice yang dirujuk (opsional, untuk BKM pelunasan piutang). Harus milik perusahaan ini. */
+    private function invoiceReference(array $data): ?int
+    {
+        $invoiceId = (int) ($data['invoice_id'] ?? 0);
+        if ($invoiceId === 0) {
+            return null;
+        }
+
+        if (! Invoice::whereKey($invoiceId)->where('status', 'active')->exists()) {
+            throw ValidationException::withMessages(['invoice_id' => 'Invoice yang dirujuk tidak ditemukan atau sudah dibatalkan.']);
+        }
+
+        return $invoiceId;
+    }
+
     private function counterparty(array $data): ?string
     {
         $value = trim((string) ($data['counterparty'] ?? ''));
@@ -227,6 +244,7 @@ class JournalService
                 'voucher_type' => $voucherType,
                 'description' => $data['description'] ?? null,
                 'counterparty' => $this->counterparty($data),
+                'invoice_id' => $this->invoiceReference($data),
                 'total_debit' => $this->sumSide($lines, 'debit'),
                 'total_credit' => $this->sumSide($lines, 'credit'),
             ]);
