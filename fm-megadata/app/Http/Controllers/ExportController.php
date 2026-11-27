@@ -7,7 +7,6 @@ use App\Exports\LedgerExport;
 use App\Exports\TrialBalanceExport;
 use App\Exports\WorksheetExport;
 use App\Models\Period;
-use App\Services\EquityChangeService;
 use App\Services\LedgerService;
 use App\Support\TenantContext;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -95,42 +94,6 @@ class ExportController extends Controller
         return [$from->startOfDay(), $to->startOfDay(), trim((string) $request->input('search', ''))];
     }
 
-    public function incomeStatementPdf(Request $request)
-    {
-        $default = Period::defaultReportPeriod();
-        $year = (int) $request->input('year', $default->year);
-        $month = (int) $request->input('month', $default->month);
-
-        $this->logExport($request, 'laba-rugi', sprintf('laba-rugi-%04d-%02d.pdf', $year, $month), ['year' => $year, 'month' => $month]);
-
-        // Reuse ReportController logic via view data
-        $controller = app(ReportController::class);
-        $view = $controller->incomeStatement($request->merge(['year' => $year, 'month' => $month]));
-
-        $data = $view->getData();
-        $data['isPdf'] = true;
-        $data += $this->companyDocumentData();
-
-        $pdf = Pdf::loadView('reports.pdf.income-statement', compact('data'));
-
-        return $pdf->download(sprintf('laba-rugi-%04d-%02d.pdf', $year, $month));
-    }
-
-    public function equityChangesPdf(Request $request)
-    {
-        $default = Period::defaultReportPeriod();
-        $year = (int) $request->input('year', $default->year);
-        $month = (int) $request->input('month', $default->month);
-        $filename = sprintf('perubahan-modal-%04d-%02d.pdf', $year, $month);
-
-        $this->logExport($request, 'perubahan-modal', $filename, ['year' => $year, 'month' => $month]);
-
-        $view = app(ReportController::class)->equityChanges($request->merge(['year' => $year, 'month' => $month]), app(EquityChangeService::class));
-        $data = $view->getData() + $this->companyDocumentData();
-
-        return Pdf::loadView('reports.pdf.equity-changes', compact('data'))->download($filename);
-    }
-
     public function worksheetExcel(Request $request): BinaryFileResponse
     {
         $default = Period::defaultReportPeriod();
@@ -146,32 +109,6 @@ class ExportController extends Controller
         );
     }
 
-    public function balanceSheetPdf(Request $request)
-    {
-        $default = Period::defaultReportPeriod();
-        $year = (int) $request->input('year', $default->year);
-        $month = (int) $request->input('month', $default->month);
-
-        $this->logExport($request, 'neraca', sprintf('neraca-%04d-%02d.pdf', $year, $month), ['year' => $year, 'month' => $month]);
-
-        $controller = app(ReportController::class);
-        $view = $controller->balanceSheet($request->merge(['year' => $year, 'month' => $month]));
-
-        $data = $view->getData();
-        $data['isPdf'] = true;
-        $data += $this->companyDocumentData();
-
-        $pdf = Pdf::loadView('reports.pdf.balance-sheet', compact('data'));
-
-        return $pdf->download(sprintf('neraca-%04d-%02d.pdf', $year, $month));
-    }
-
-    /**
-     * Identitas perusahaan untuk dokumen PDF: hanya nama perusahaan tenant aktif (bukan merek platform)
-     * dan kotanya untuk blok tanda tangan.
-     *
-     * @return array{companyName: string, companyCity: ?string}
-     */
     private function companyDocumentData(): array
     {
         $tenant = TenantContext::tenant() ?? auth()->user()?->tenant;

@@ -5,10 +5,10 @@ use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\CashFlowCodeController;
-use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataManagementController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalTemplateController;
@@ -122,17 +122,21 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/income-statement', [ReportController::class, 'incomeStatement'])->name('reports.income-statement');
-    Route::get('/reports/balance-sheet', [ReportController::class, 'balanceSheet'])->name('reports.balance-sheet');
-    Route::get('/reports/equity-changes', [ReportController::class, 'equityChanges'])->name('reports.equity-changes');
-    Route::get('/exports/equity-changes.pdf', [ExportController::class, 'equityChangesPdf'])->name('exports.equity-changes');
+    // Laporan format template Excel (web + PDF + Excel dari data yang sama).
+    Route::get('/reports/income-statement', [FinancialReportController::class, 'incomeStatement'])->name('reports.income-statement');
+    Route::get('/reports/balance-sheet', [FinancialReportController::class, 'balanceSheet'])->name('reports.balance-sheet');
+    Route::get('/reports/equity-changes', [FinancialReportController::class, 'equityChanges'])->name('reports.equity-changes');
+    Route::get('/reports/cash-flow', [FinancialReportController::class, 'cashFlow'])->name('reports.cash-flow');
+    Route::get('/reports/general-ledger', [FinancialReportController::class, 'generalLedger'])->name('reports.general-ledger');
+    Route::get('/reports/{report}/export/{format}', [FinancialReportController::class, 'export'])->whereIn('format', ['pdf', 'xlsx'])->name('reports.export');
+    // Alamat PDF lama tetap berlaku.
+    Route::get('/exports/equity-changes.pdf', [FinancialReportController::class, 'pdf'])->defaults('report', 'equity-changes')->name('exports.equity-changes');
     Route::get('/exports/journals.xlsx', [ExportController::class, 'journalsExcel'])->name('exports.journals');
     Route::get('/exports/trial-balance.xlsx', [ExportController::class, 'trialBalanceExcel'])->name('exports.trial-balance');
     Route::get('/exports/ledger.xlsx', [ExportController::class, 'ledgerExcel'])->name('exports.ledger');
     Route::get('/exports/ledger.pdf', [ExportController::class, 'ledgerPdf'])->name('exports.ledger-pdf');
-    Route::get('/exports/income-statement.pdf', [ExportController::class, 'incomeStatementPdf'])->name('exports.income-statement');
-    Route::get('/exports/balance-sheet.pdf', [ExportController::class, 'balanceSheetPdf'])->name('exports.balance-sheet');
-    Route::get('/reports/cash-flow', [CashFlowController::class, 'index'])->name('reports.cash-flow');
+    Route::get('/exports/income-statement.pdf', [FinancialReportController::class, 'pdf'])->defaults('report', 'income-statement')->name('exports.income-statement');
+    Route::get('/exports/balance-sheet.pdf', [FinancialReportController::class, 'pdf'])->defaults('report', 'balance-sheet')->name('exports.balance-sheet');
     Route::get('/reports/worksheet', [WorksheetController::class, 'index'])->name('reports.worksheet');
     Route::get('/exports/worksheet.xlsx', [ExportController::class, 'worksheetExcel'])->name('exports.worksheet');
 

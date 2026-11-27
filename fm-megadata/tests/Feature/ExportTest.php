@@ -107,22 +107,23 @@ test('pdf reports show the company name and city instead of the platform brand',
 
     $captured = [];
     $fake = Mockery::mock(Barryvdh\DomPDF\PDF::class);
+    $fake->shouldReceive('setPaper')->andReturnSelf();
     $fake->shouldReceive('download')->andReturn(response('pdf'));
     Pdf::shouldReceive('loadView')->twice()
         ->withArgs(function ($view, $vars) use (&$captured) {
-            $captured[$view] = $vars['data'];
+            $captured[$vars['reportKey']] = $vars;
 
-            return true;
+            return $view === 'reports.template.pdf';
         })->andReturn($fake);
 
     $this->actingAs($admin)->get('/exports/balance-sheet.pdf?year=2026&month=1')->assertOk();
     $this->actingAs($admin)->get('/exports/income-statement.pdf?year=2026&month=1')->assertOk();
 
-    foreach (['reports.pdf.balance-sheet', 'reports.pdf.income-statement'] as $view) {
-        expect($captured[$view]['companyName'])->toBe('Toko Maju Jaya')
-            ->and($captured[$view]['companyCity'])->toBe('Purwokerto');
+    foreach (['balance-sheet', 'income-statement'] as $report) {
+        expect($captured[$report]['companyName'])->toBe('Toko Maju Jaya')
+            ->and($captured[$report]['companyCity'])->toBe('Purwokerto');
 
-        $html = view($view, ['data' => $captured[$view]])->render();
+        $html = view('reports.template.pdf', $captured[$report])->render();
         expect($html)->toContain('Toko Maju Jaya')->toContain('Purwokerto, ')
             ->not->toContain('NHMedia')->not->toContain('Banyumas');
     }

@@ -164,3 +164,11 @@ Detail: `docs/GAP_ANALYSIS.md` dan `docs/CHANGELOG_FINANCE.md`.
 - Total item = qty × harga satuan, dibulatkan 2 desimal setengah ke atas (1,5 × 10.000,25 = 15.000,38).
 - Dokumen dan jurnalnya selalu berubah bersama; batal = hapus jurnal draft atau reversal jurnal approved. Tidak ada jurnal yatim.
 - **Terbilang**: bilangan bulat Rupiah dalam kata, huruf kapital tiap kata, diakhiri "Rupiah"; 1.000 = "Seribu", 1.000.000 = "Satu Juta".
+
+## Penyelarasan template Excel, Fase 4: Laporan (2026-11-28)
+Sumber angka: `app/Services/Reports/*` (web, PDF, Excel sama). Filter selalu tahun + bulan; Tahunan = 1 Jan–31 Des.
+- **Laba Rugi**: nilai akun mengikuti sisi grup (pendapatan K−D, beban D−K); akun kontra mengurangi. Laba Operasional = Pendapatan − HPP − Beban Operasional; Laba/Rugi Bersih = Laba Operasional + Pendapatan Lain − Biaya Lain. Tanpa saldo awal, tanpa jurnal penutup. Contoh skenario Agustus 2026: 900.000 − 1.010.000 = −110.000.
+- **Neraca**: saldo akun = saldo awal + mutasi s.d. akhir bulan. Laba Periode Berjalan = laba 1 Jan s.d. tanggal posisi (= Laba Rugi Tahunan/YTD). Laba Ditahan = saldo akun + laba tahun lalu yang belum ditutup. Total Aktiva harus = Total Hutang + Ekuitas (BALANCE).
+- **Perubahan Modal**: Modal Akhir = Total Ekuitas Neraca.
+- **Arus Kas**: tiap kode = Σ debit − Σ kredit baris ber-kode dalam periode; Saldo Akhir = Saldo Awal + kenaikan; wajib = saldo Kas/Bank di Neraca (selisih = baris kas tanpa kode). Contoh Agustus 2026: 1.000.000 + 4.640.000 = 5.640.000.
+- **Buku Besar**: saldo berjalan normal Debit = saldo + D − K; normal Kredit = saldo + K − D.

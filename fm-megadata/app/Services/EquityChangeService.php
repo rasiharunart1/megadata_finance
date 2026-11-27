@@ -38,11 +38,13 @@ class EquityChangeService
         $netProfit = $this->nominalFlow($yearStart, $nextMonth, $currentPeriod);
         $equityFlow = $this->equityBalances($nextMonth, $currentPeriod, $yearStart);
 
-        $names = Account::where('category', 'ekuitas')->pluck('name', 'id');
+        $equityAccounts = Account::where('category', 'ekuitas')->get(['id', 'name', 'is_contra'])->keyBy('id');
         $drawings = 0.0;
         $otherAdditions = 0.0;
         foreach ($equityFlow as $accountId => $change) {
-            if (preg_match(self::DRAWING_PATTERN, (string) ($names[$accountId] ?? ''))) {
+            // Prive = akun ekuitas kontra (template: 300003), atau dikenali dari namanya untuk COA lama.
+            $account = $equityAccounts->get($accountId);
+            if ($account?->is_contra || preg_match(self::DRAWING_PATTERN, (string) $account?->name)) {
                 $drawings += -$change;
             } else {
                 $otherAdditions += $change;

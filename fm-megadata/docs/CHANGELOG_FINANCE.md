@@ -66,3 +66,25 @@ Catatan keputusan desain per fase. Acuan: `docs/GAP_ANALYSIS.md`. Branch `feat/e
 - `TenantResetService`/`TenantBackupService` menyertakan `invoices`, `invoice_items`, `voucher_sequences`.
 
 **Test**: `tests/Unit/Finance/TerbilangTest.php` (28 kasus), `tests/Feature/Finance/InvoiceDocumentTest.php` (8 test).
+
+## Fase 4: Laporan (2026-11-28)
+
+**Yang ditambahkan**
+- `App\Services\Reports\*`: `PeriodFilter` (tahun buku + bulan + mode Bulanan/Tahunan), `IncomeStatementReport`, `BalanceSheetReport`, `EquityChangeReport`, `CashFlowReport`, `GeneralLedgerReport`, `LedgerTotals` (agregat SQL `SUM … GROUP BY`, hasil string desimal BCMath).
+- `FinancialReportController` + satu kerangka tampilan (`reports/template/page|pdf|excel`) dengan partial isi per laporan, sehingga **web, PDF, dan Excel memakai data yang sama**. Setiap laporan: filter Tahun + Bulan + mode, tombol Cetak PDF dan Export Excel (`/reports/{laporan}/export/{pdf|xlsx}`; alamat PDF lama tetap berlaku).
+- **Laba Rugi** susunan template: Pendapatan → Beban Operasional → Laba Operasional → Biaya Lain → Laba/Rugi Bersih (grup HPP/Pendapatan Lain hanya tampil bila ada akunnya). Akun kontra mengurangi grup dan tampil dalam kurung (perbaikan bug template retur/potongan). Jurnal penutup dikecualikan.
+- **Neraca** per akhir bulan: Aktiva Lancar, Aktiva Tetap, Total Aktiva; Hutang; Ekuitas 300001–300005; Total Hutang + Ekuitas; badge BALANCE / CEK ULANG + selisih. Laba Periode Berjalan = laba 1 Januari s.d. tanggal posisi; laba tahun lalu yang belum ditutup (dan koreksi tutup buku bulanan lama) masuk baris Laba Ditahan, sehingga Neraca tetap seimbang sebelum maupun sesudah tutup buku.
+- **Perubahan Modal** format template per akun ekuitas (Prive dalam kurung) → Modal Akhir = Total Ekuitas Neraca.
+- **Arus Kas** metode langsung per Kode Arus Kas, Bulanan/Tahunan, + **rekonsiliasi** (Saldo Akhir vs saldo Kas/Bank di Neraca) dan daftar baris Kas/Bank tanpa kode. Proyeksi kas 3 bulan tetap ada di halaman web.
+- **Buku Besar** per akun (dropdown akun + rentang bulan): Tanggal, Bulan, Keterangan, No. Voucher, Nama Akun, Kode AK, Debet, Kredit, Saldo; saldo berjalan mengikuti saldo normal.
+- Hub "Laporan Keuangan" memakai layanan yang sama. Menu Laporan: Ringkasan, Buku Besar, Buku Besar Semua Akun, Neraca Saldo, Laba Rugi, Perubahan Modal, Neraca, Arus Kas, Kertas Kerja.
+- `FinanceScenarioSeeder` (skenario Agustus–September 2026) dan `TemplateScenarioTest`: semua angka di spesifikasi terbukti tepat.
+
+**Keputusan desain**
+- Saldo awal dibaca dari jurnal saldo awal (yang disinkronkan dari COA), tidak ditambahkan lagi dari kolom `opening_balance` agar tidak dobel.
+- Batas tanggal memakai `< hari berikutnya` (SQLite menyimpan tanggal sebagai `Y-m-d 00:00:00`).
+- Seperti template, Laba Rugi dan Neraca menampilkan semua akun aktif walau bernilai nol.
+- Halaman lama (Laba Rugi YTD, Neraca dengan kolom tahun lalu, Perubahan Modal ringkas, Arus Kas per kategori akun) dan `CashFlowController` dihapus. `CashFlowService`, `IncomeStatementService`, `EquityChangeService` tetap dipakai dashboard dan API (angka bersihnya sama); `EquityChangeService` kini mengenali Prive dari `is_contra`.
+- Fitur lama yang dipertahankan di laporan baru: catatan laporan per akun, penanda "Saldo tidak wajar", blok tanda tangan.
+
+**Test**: `TemplateScenarioTest` (14 test). Test lama yang memeriksa halaman laporan lama diperbarui ke format template (Rupiah `Rp 1.234.567`, label baru) tanpa mengubah angka yang diharapkan.

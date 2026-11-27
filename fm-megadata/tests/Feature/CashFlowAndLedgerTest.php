@@ -115,7 +115,11 @@ test('cash flow page renders for owner and admin', function () {
             ->assertOk()
             ->assertSee('Laporan Arus Kas')
             ->assertSee('Proyeksi Kas 3 Bulan')
-            ->assertSee('3.000.000,00');
+            // Jurnal ini dibuat tanpa Kode Arus Kas (data lama): saldo kas tetap tampil di rekonsiliasi
+            // dan barisnya didaftar sebagai "tanpa Kode Arus Kas".
+            ->assertSee('Rp 3.000.000')
+            ->assertSee('TIDAK COCOK')
+            ->assertSee('tanpa Kode Arus Kas');
     }
 });
 

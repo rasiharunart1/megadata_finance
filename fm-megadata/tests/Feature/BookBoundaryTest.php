@@ -66,7 +66,7 @@ test('balance sheet excludes archived book journals', function () {
     $response = $this->actingAs($this->user)->get('/reports/balance-sheet?year=2025&month=10');
 
     $response->assertOk();
-    $response->assertSee('2.000.000,00');   // kas buku berjalan
+    $response->assertSee('Rp 2.000.000');   // kas buku berjalan
     $response->assertDontSee('7.000.000,00'); // 5jt + 2jt = double-count
     $response->assertDontSee('5.000.000,00'); // saldo buku archived tidak muncul
 });
@@ -96,9 +96,9 @@ test('balance sheet identity holds: assets = liabilities + equity + retained ear
 
     $response->assertOk();
     // Aktiva kas = 2jt + 2jt - 500rb = 3.5jt
-    $response->assertSee('3.500.000,00');
+    $response->assertSee('Rp 3.500.000');
     // Ekuitas modal 2jt + LR net (2jt - 500rb = 1.5jt) = 3.5jt → identitas hold
-    $response->assertSee('1.500.000,00');
+    $response->assertSee('Rp 1.500.000');
     // Total pasiva tidak boleh 8.5jt (double-count buku 2023: +5jt)
     $response->assertDontSee('8.500.000,00');
 });
@@ -155,5 +155,5 @@ test('archived book still viewable when explicitly requested', function () {
     $response = $this->actingAs($this->user)->get('/reports/balance-sheet?year=2023&month=7');
 
     $response->assertOk();
-    $response->assertSee('5.000.000,00');
+    $response->assertSee('Rp 5.000.000');
 });

@@ -54,9 +54,10 @@ test('income statement shows revenue expense and profit', function () {
     $response = $this->actingAs($this->user)->get('/reports/income-statement?year=2026&month=1');
 
     $response->assertOk();
-    $response->assertSee('2.000.000,00');
-    $response->assertSee('500.000,00');
-    $response->assertSee('1.500.000,00'); // laba bersih
+    // Format template: Rupiah dengan titik ribuan.
+    $response->assertSee('Rp 2.000.000');
+    $response->assertSee('Rp 500.000');
+    $response->assertSee('Rp 1.500.000'); // laba bersih
 });
 
 test('income statement ignores draft journals', function () {
@@ -80,7 +81,7 @@ test('balance sheet shows assets liabilities equity', function () {
     $response = $this->actingAs($this->user)->get('/reports/balance-sheet?year=2026&month=1');
 
     $response->assertOk();
-    $response->assertSee('1.000.000,00');
+    $response->assertSee('Rp 1.000.000');
     $response->assertSee('BALANCE');
 });
 
@@ -93,8 +94,8 @@ test('balance sheet includes retained earnings', function () {
     $response = $this->actingAs($this->user)->get('/reports/balance-sheet?year=2026&month=1');
 
     $response->assertOk();
-    $response->assertSee('Laba / Rugi Tahun Berjalan');
-    $response->assertSee('2.000.000,00');
+    $response->assertSee('Laba Periode Berjalan');
+    $response->assertSee('Rp 2.000.000');
 });
 
 test('reports require authentication', function () {
@@ -112,13 +113,13 @@ test('profit_definitions_are_documented', function () {
         ->get('/reports/income-statement?year=2026&month=1');
 
     $incomeResponse->assertOk();
-    $incomeResponse->assertSee('Laba Bersih Kumulatif');
+    $incomeResponse->assertSee('Laba Operasional')->assertSee('Laba/Rugi Bersih');
 
     $balanceResponse = $this->actingAs($this->user)
         ->get('/reports/balance-sheet?year=2026&month=1');
 
     $balanceResponse->assertOk();
-    $balanceResponse->assertSee('Laba / Rugi Tahun Berjalan');
+    $balanceResponse->assertSee('Laba Periode Berjalan')->assertSee('dihitung sistem');
 });
 
 test('income statement lists each account and the detail adds up to the section totals', function () {
@@ -141,14 +142,16 @@ test('income statement lists each account and the detail adds up to the section 
     ], 'draft');
 
     $response = $this->actingAs($this->user)->get('/reports/income-statement?year=2026&month=1')->assertOk();
-    $details = $response->viewData('details');
+    $groups = $response->viewData('report')['groups'];
+    $sum = fn (array $rows) => array_reduce(array_column($rows, 'amount'), fn ($c, $v) => bcadd($c, $v, 2), '0.00');
 
-    expect(array_column($details['pendapatan'], 'code'))->toBe(['4010', '4020'])
-        ->and(array_sum(array_column($details['pendapatan'], 'amount')))->toBe($response->viewData('revenue'))
-        ->and(array_sum(array_column($details['biaya_operasional'], 'amount')))->toBe($response->viewData('opex'));
+    // Seperti template, semua akun aktif tampil (akun tanpa mutasi bernilai 0; jurnal draft tidak dihitung).
+    expect(array_column($groups['pendapatan']['rows'], 'code'))->toBe(['4010', '4020', '4030'])
+        ->and(array_column($groups['pendapatan']['rows'], 'amount'))->toBe(['1000000.00', '500000.00', '0.00'])
+        ->and($sum($groups['pendapatan']['rows']))->toBe($response->viewData('revenue'))
+        ->and($sum($groups['biaya_operasional']['rows']))->toBe($response->viewData('opex'));
 
-    $response->assertSee('Pendapatan Internet')->assertSee('Pendapatan Instalasi')->assertSee('Beban Listrik')
-        ->assertDontSee('Pendapatan Kosong');
+    $response->assertSee('Pendapatan Internet')->assertSee('Pendapatan Instalasi')->assertSee('Beban Listrik');
 });
 
 test('balance sheet and trial balance flag accounts with an abnormal balance but not contra accounts', function () {
@@ -212,7 +215,7 @@ test('equity changes report reconciles opening equity, net profit and drawings t
         ->and($data['closingEquity'])->toBe(1300.0);
 
     $this->actingAs($user)->get('/reports/equity-changes?year=2026&month=3')
-        ->assertOk()->assertSee('MODAL AKHIR')->assertSee('1.300,00');
+        ->assertOk()->assertSee('Modal Akhir')->assertSee('Rp 1.300')->assertSee('(Rp 80)'); // prive dalam kurung
     $this->actingAs($user)->get('/exports/equity-changes.pdf?year=2026&month=3')->assertOk()->assertDownload();
 });
 

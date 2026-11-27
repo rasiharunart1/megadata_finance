@@ -41,10 +41,14 @@ class Navigation
         ]);
 
         $groups[] = self::group('Laporan', 'laporan', true, [
-            self::item('Buku Besar', 'ledger.index', 'file-text', ['ledger.index', 'ledger.account']),
+            self::item('Ringkasan Laporan', 'reports.index', 'bar-chart', ['reports.index']),
+            self::item('Buku Besar', 'reports.general-ledger', 'file-text', ['reports.general-ledger']),
+            self::item('Buku Besar Semua Akun', 'ledger.index', 'file-text', ['ledger.index', 'ledger.account']),
             self::item('Neraca Saldo', 'ledger.trial-balance', 'scale', ['ledger.trial-balance']),
+            self::item('Laba Rugi', 'reports.income-statement', 'bar-chart', ['reports.income-statement']),
+            self::item('Perubahan Modal', 'reports.equity-changes', 'layers', ['reports.equity-changes']),
+            self::item('Neraca', 'reports.balance-sheet', 'scale', ['reports.balance-sheet']),
             self::item('Arus Kas', 'reports.cash-flow', 'wallet', ['reports.cash-flow']),
-            self::item('Laporan Keuangan', 'reports.index', 'bar-chart', ['reports.index', 'reports.income-statement', 'reports.balance-sheet', 'reports.equity-changes']),
             self::item('Kertas Kerja', 'reports.worksheet', 'table', ['reports.worksheet']),
         ]);
 

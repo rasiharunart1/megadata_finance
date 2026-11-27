@@ -35,23 +35,23 @@
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div class="card p-4">
                 <p class="text-xs text-muted-foreground font-semibold">Pendapatan YTD</p>
-                <p class="text-lg font-semibold text-success font-mono tabular-nums mt-1.5">Rp {{ number_format($revenue, 0, ',', '.') }}</p>
+                <p class="text-lg font-semibold text-success font-mono tabular-nums mt-1.5">{{ \App\Support\Money::format($revenue) }}</p>
             </div>
             <div class="card p-4">
                 <p class="text-xs text-muted-foreground font-semibold">Laba / (Rugi) YTD</p>
-                <p class="text-lg font-bold {{ $netProfit >= 0 ? 'text-primary' : 'text-destructive' }} font-mono tabular-nums mt-1.5">Rp {{ number_format($netProfit, 0, ',', '.') }}</p>
+                <p class="text-lg font-bold {{ bccomp($netProfit, '0', 2) >= 0 ? 'text-primary' : 'text-destructive' }} font-mono tabular-nums mt-1.5">{{ \App\Support\Money::format($netProfit) }}</p>
             </div>
             <div class="card p-4">
                 <p class="text-xs text-muted-foreground font-semibold">Total Aset</p>
-                <p class="text-lg font-semibold text-foreground font-mono tabular-nums mt-1.5">Rp {{ number_format($totalAssets, 0, ',', '.') }}</p>
+                <p class="text-lg font-semibold text-foreground font-mono tabular-nums mt-1.5">{{ \App\Support\Money::format($totalAssets) }}</p>
             </div>
             <div class="card p-4">
                 <p class="text-xs text-muted-foreground font-semibold">Total Hutang</p>
-                <p class="text-lg font-semibold text-destructive font-mono tabular-nums mt-1.5">Rp {{ number_format($totalLiabilities, 0, ',', '.') }}</p>
+                <p class="text-lg font-semibold text-destructive font-mono tabular-nums mt-1.5">{{ \App\Support\Money::format($totalLiabilities) }}</p>
             </div>
             <div class="card p-4">
                 <p class="text-xs text-muted-foreground font-semibold">Total Ekuitas</p>
-                <p class="text-lg font-semibold text-foreground font-mono tabular-nums mt-1.5">Rp {{ number_format($totalEquity, 0, ',', '.') }}</p>
+                <p class="text-lg font-semibold text-foreground font-mono tabular-nums mt-1.5">{{ \App\Support\Money::format($totalEquity) }}</p>
             </div>
         </div>
 

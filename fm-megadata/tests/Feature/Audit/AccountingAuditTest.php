@@ -6,7 +6,6 @@
  * dijalankan dan gagal; hasil eksekusinya tercatat di docs/finance-audit/07-TEST-RESULTS.md.
  */
 
-use App\Http\Controllers\ReportController;
 use App\Models\Account;
 use App\Models\CashFlowCode;
 use App\Models\Journal;
@@ -17,7 +16,10 @@ use App\Services\CashFlowService;
 use App\Services\EquityChangeService;
 use App\Services\JournalService;
 use App\Services\LedgerService;
-use Illuminate\Http\Request;
+use App\Services\Reports\BalanceSheetReport;
+use App\Services\Reports\EquityChangeReport;
+use App\Services\Reports\IncomeStatementReport;
+use App\Services\Reports\PeriodFilter;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
@@ -49,6 +51,11 @@ beforeEach(function () {
 
         return $journal;
     };
+
+    // Laporan format template (Reports\*) untuk Maret 2026.
+    $this->balanceSheet = fn () => app(BalanceSheetReport::class)->generate(PeriodFilter::monthly(2026, 3));
+    $this->incomeStatement = fn () => app(IncomeStatementReport::class)->generate(PeriodFilter::monthly(2026, 3));
+    $this->equityRow = fn (array $bs, string $name) => collect($bs['equity']['rows'])->firstWhere('name', $name)['amount'] ?? '0.00';
 
     // Baris akun Kas/Bank wajib membawa Kode Arus Kas (template Excel).
     $this->flowCode = CashFlowCode::create(['code' => 'OPR-001', 'name' => 'Penerimaan Pelanggan', 'activity' => 'operasi']);
@@ -148,11 +155,12 @@ test('AUD-D1 balance sheet equation holds: assets = liabilities + equity', funct
     ($this->post)('2026-03-03', [[$this->receivable, 8000, 0], [$this->revenue, 0, 8000]]);
     ($this->post)('2026-03-04', [[$this->expense, 3000, 0], [$this->cash, 0, 3000]]);
 
-    $data = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $data = ($this->balanceSheet)();
 
-    expect(round($data['totalAssets'], 2))->toBe(75000.0)
-        ->and(round($data['totalLiabilities'] + $data['totalEquity'], 2))->toBe(75000.0)
-        ->and($data['retainedEarnings'])->toBe(5000.0);
+    expect($data['totalAssets'])->toBe('75000.00')
+        ->and($data['totalLiabilitiesEquity'])->toBe('75000.00')
+        ->and($data['balanced'])->toBeTrue()
+        ->and($data['currentEarnings'])->toBe('5000.00');
 });
 
 test('AUD-D2 income statement nets contra entries (sales returns, expense refunds)', function () {
@@ -161,13 +169,13 @@ test('AUD-D2 income statement nets contra entries (sales returns, expense refund
     ($this->post)('2026-03-03', [[$this->expense, 400, 0], [$this->cash, 0, 400]]);
     ($this->post)('2026-03-04', [[$this->cash, 50, 0], [$this->expense, 0, 50]]);      // refund beban
 
-    $data = app(ReportController::class)->incomeStatement(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $data = ($this->incomeStatement)();
 
-    expect($data['revenue'])->toBe(900.0)
-        ->and($data['opex'])->toBe(350.0)
-        ->and($data['netProfit'])->toBe(550.0)
-        ->and($data['netProfitCumulative'])->toBe(550.0)
-        ->and($data['details']['pendapatan'][0]['amount'])->toBe(900.0);
+    expect($data['revenue'])->toBe('900.00')
+        ->and($data['opex'])->toBe('350.00')
+        ->and($data['netProfit'])->toBe('550.00')
+        ->and(($this->balanceSheet)()['currentEarnings'])->toBe('550.00')
+        ->and($data['groups']['pendapatan']['rows'][0]['amount'])->toBe('900.00');
 
     $dashboard = $this->actingAs($this->admin)->getJson('/dashboard/data?year=2026&month=3')->json('kpi');
     expect($dashboard['revenue'])->toEqual(900)
@@ -181,11 +189,11 @@ test('AUD-D2b closing journals do not zero out the income statement', function (
     ($this->post)('2026-03-31', [[$this->revenue, 1000, 0], [$this->expense, 0, 400], [$this->capital, 0, 600]])
         ->update(['type' => 'closing']);
 
-    $data = app(ReportController::class)->incomeStatement(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $data = ($this->incomeStatement)();
 
-    expect($data['revenue'])->toBe(1000.0)
-        ->and($data['opex'])->toBe(400.0)
-        ->and($data['netProfit'])->toBe(600.0);
+    expect($data['revenue'])->toBe('1000.00')
+        ->and($data['opex'])->toBe('400.00')
+        ->and($data['netProfit'])->toBe('600.00');
 });
 
 test('AUD-D6 balance sheet separates unclosed prior-year profit from current-year profit (ACC-04)', function () {
@@ -194,13 +202,15 @@ test('AUD-D6 balance sheet separates unclosed prior-year profit from current-yea
     ($this->post)('2026-03-01', [[$this->cash, 1000, 0], [$this->revenue, 0, 1000]]);
     ($this->post)('2026-03-02', [[$this->expense, 400, 0], [$this->cash, 0, 400]]);
 
-    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
-    $pl = app(ReportController::class)->incomeStatement(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $bs = ($this->balanceSheet)();
+    $pl = ($this->incomeStatement)();
 
-    expect($bs['priorYearsEarnings'])->toBe(700.0)
-        ->and($bs['currentYearEarnings'])->toBe(600.0)
-        ->and($bs['currentYearEarnings'])->toBe($pl['netProfit'])
-        ->and($bs['retainedEarnings'])->toBe(1300.0);
+    // Laba 2025 yang belum ditutup tampil sebagai Laba Ditahan; laba 2026 sebagai Laba Periode Berjalan.
+    expect(($this->equityRow)($bs, 'Laba Ditahan'))->toBe('700.00')
+        ->and($bs['currentEarnings'])->toBe('600.00')
+        ->and($bs['currentEarnings'])->toBe($pl['netProfit'])
+        ->and(bcadd(($this->equityRow)($bs, 'Laba Ditahan'), ($this->equityRow)($bs, 'Laba Periode Berjalan'), 2))->toBe('1300.00')
+        ->and($bs['balanced'])->toBeTrue();
 });
 
 test('AUD-D3 net income reconciles with equity movement (statement of changes in equity)', function () {
@@ -209,10 +219,11 @@ test('AUD-D3 net income reconciles with equity movement (statement of changes in
     ($this->post)('2026-03-03', [[$this->expense, 1200, 0], [$this->cash, 0, 1200]]);
 
     $eq = app(EquityChangeService::class)->compute(2026, 3);
-    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $bs = ($this->balanceSheet)();
 
     expect($eq['netProfit'])->toBe(1800.0)
-        ->and(round($eq['closingEquity'], 2))->toBe(round($bs['totalEquity'], 2));
+        ->and(sprintf('%.2f', $eq['closingEquity']))->toBe($bs['totalEquity'])
+        ->and(app(EquityChangeReport::class)->generate(PeriodFilter::monthly(2026, 3))['closingEquity'])->toBe($bs['totalEquity']);
 });
 
 test('AUD-D4 cash flow closing balance equals the cash account balance', function () {
@@ -232,11 +243,11 @@ test('AUD-D5 reversal + approval nets the original to zero in every report', fun
     $reversal->update(['status' => 'approved']);
 
     $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
-    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $bs = ($this->balanceSheet)();
 
     expect($tb->sum('debit'))->toEqual(0)
-        ->and($bs['totalAssets'])->toEqual(0)
-        ->and($bs['retainedEarnings'])->toEqual(0);
+        ->and($bs['totalAssets'])->toBe('0.00')
+        ->and($bs['currentEarnings'])->toBe('0.00');
 });
 
 // ---------- E. Precision ----------
@@ -295,10 +306,10 @@ test('AUD-B1 an account with a balance cannot be deactivated, so reports stay ba
     expect($this->equipment->fresh()->is_active)->toBeTrue();
 
     $tb = $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2026&month=3')->viewData('rows');
-    $bs = app(ReportController::class)->balanceSheet(new Request(['year' => 2026, 'month' => 3]))->getData();
+    $bs = ($this->balanceSheet)();
 
     expect(round($tb->sum('debit') - $tb->sum('credit'), 2))->toEqual(0.0)
-        ->and(round($bs['totalAssets'], 2))->toBe(round($bs['totalLiabilities'] + $bs['totalEquity'], 2));
+        ->and($bs['totalAssets'])->toBe($bs['totalLiabilitiesEquity']);
 });
 
 test('AUD-B1b an account whose balance is zero can still be deactivated', function () {

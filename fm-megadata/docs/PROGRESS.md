@@ -26,7 +26,7 @@ _Terakhir diperbarui: 2026-11-28_
 | 1 | Master data: Kode Arus Kas, COA template, Laba Periode Berjalan, halaman Saldo Awal, format Rupiah/tanggal | ✅ 2026-11-28 (migrasi belum dijalankan di DB dev/produksi) |
 | 2 | Jurnal inti: kode arus kas per baris, nomor voucher, mode Jenis Voucher | ✅ 2026-11-28 |
 | 3 | Dokumen: Invoice, cetak BKM/BKK/AJP, Terbilang | ✅ 2026-11-28 |
-| 4 | Laporan format template + rekonsiliasi kas | ⬜ |
+| 4 | Laporan format template + rekonsiliasi kas | ✅ 2026-11-28 |
 | 5 | Backfill kode arus kas data lama | ⬜ |
 | 6 | Tutup buku tahunan | ⬜ |
 

@@ -48,8 +48,8 @@ test('company admin only sees own accounts, journals and ledger', function () {
 test('cash flow report never mixes in another company cash', function () {
     $response = $this->actingAs($this->adminA)->get('/reports/cash-flow?year=2026&month=1');
 
-    $response->assertOk()->assertSee('1.111.000,00')->assertDontSee('7.777.000,00');
-    expect($response->viewData('report')['receipts'])->toBe(1111000.0);
+    $response->assertOk()->assertSee('Rp 1.111.000')->assertDontSee('7.777.000');
+    expect($response->viewData('report')['ledgerCash'])->toBe('1111000.00');
 });
 
 test('worksheet and trial balance never include another company', function () {

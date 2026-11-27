@@ -11,10 +11,14 @@ Per 2026-11-24 **belum ada modul yang diberi ✅ penuh**, karena audit Fase 2 da
 | Template jurnal | transaksi berulang | `JournalTemplateController`, `JournalTemplate*` | `/journal-templates*` | 🟡 |
 | Pajak | tarif per tanggal, hitung DPP/PPN, BHP-USO | `TaxRateController`, `TaxCalculationService`, `TaxRate` | `/tax-rates*`, `POST /journals/calculate` | 🟡 |
 | Buku Besar & Neraca Saldo | saldo berjalan per akun | `LedgerController`, `LedgerService` | `/ledger*` | 🟡 |
-| Laba Rugi | laporan kinerja | `ReportController`, `IncomeStatementService` | `/reports/income-statement` | 🟡 |
-| Neraca | posisi keuangan, komparatif YoY | `ReportController` | `/reports/balance-sheet` | 🟡 |
-| Arus Kas | kas operasi/investasi/pendanaan | `CashFlowController`, `CashFlowService` | `/reports/cash-flow` | 🟡 |
-| Perubahan Ekuitas | | `EquityChangeService` | `/reports/equity-changes` | 🟡 |
+| Laba Rugi | laporan kinerja (format template, Bulanan/Tahunan) | `FinancialReportController`, `Reports\IncomeStatementReport` | `/reports/income-statement` | 🟡 |
+| Neraca | posisi keuangan + BALANCE/CEK ULANG | `FinancialReportController`, `Reports\BalanceSheetReport` | `/reports/balance-sheet` | 🟡 |
+| Arus Kas | per Kode Arus Kas + rekonsiliasi + proyeksi | `FinancialReportController`, `Reports\CashFlowReport` | `/reports/cash-flow` | 🟡 |
+| Perubahan Modal | per akun ekuitas | `Reports\EquityChangeReport` | `/reports/equity-changes` | 🟡 |
+| Buku Besar per akun | template, rentang bulan | `Reports\GeneralLedgerReport` | `/reports/general-ledger` | 🟡 |
+| Invoice | tagihan → jurnal INV, PDF | `InvoiceController`, `InvoiceService` | `/invoices*` | 🟡 |
+| Kode Arus Kas | master kode | `CashFlowCodeController` | `/cash-flow-codes` | 🟡 |
+| Saldo Awal | tabel saldo awal + cek D=K | `OpeningBalanceController` | `/opening-balances` | 🟡 |
 | Kertas Kerja (Worksheet) | | `WorksheetController` | `/reports/worksheet` | 🟡 |
 | Export Excel/PDF | | `ExportController`, `app/Exports/` | `/exports/*` | 🟡 |
 | Periode & Tutup Buku | status periode, jurnal penutup | `PeriodController`, `ClosingService`, `Period` | `/periods*` | 🟡 |
