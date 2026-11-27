@@ -128,7 +128,7 @@ Ubah rumus → ubah kode → perbarui/ tambah test → perbarui bagian ini + `do
 - Selama **tidak ada periode `closed`/`archived`**, perubahan diizinkan dan dicatat sebelum/sesudah di log jurnal saldo awal.
 - Setelah ada periode ditutup, perubahan isi saldo awal **ditolak** (contoh: Kas 5.000.000 → 6.000.000 setelah Januari ditutup = ditolak). Koreksi lewat jurnal penyesuaian atau buka kembali periode. Mengganti nama akun (saldo tetap) tetap boleh.
 
-## Penomoran jurnal (FIN-006, diperbaiki 2026-11-25)
+## Penomoran jurnal (FIN-006, diperbaiki 2026-11-25; DIGANTI 2026-11-28, lihat bagian Fase 2 di bawah)
 - Format `J-TAHUN-NNNN` per perusahaan per tahun; urutan dihitung **numerik** (J-2026-9999 → J-2026-10000 → J-2026-10001). Nomor bersuffix (`-OB`) ikut dihitung agar angka tidak dipakai ulang.
 - Di PostgreSQL pembuatan nomor diserialkan dengan kunci advisory per (perusahaan, tahun); pemanggil harus berada di dalam `DB::transaction`.
 
@@ -152,3 +152,9 @@ Detail: `docs/GAP_ANALYSIS.md` dan `docs/CHANGELOG_FINANCE.md`.
 - **Kode Arus Kas** (`cash_flow_codes`): kelompok ditentukan kolom `activity` (operasi/investasi/pendanaan/internal), bukan awalan kode. `internal` = mutasi antar Kas/Bank, tidak masuk tiga kelompok laporan.
 - **Saldo awal**: total sisi Debit harus sama dengan total sisi Kredit; saldo negatif pindah sisi. Selisih diserap Laba Ditahan supaya Neraca tetap seimbang (keputusan pemilik Q4), tetapi halaman Saldo Awal menampilkan CEK ULANG beserta nilainya. Contoh: Kas 1.000.000 tanpa Modal → selisih 1.000.000 dicatat sebagai saldo awal Laba Ditahan (kredit).
 - **Format tampilan**: Rupiah "Rp 1.234.567", negatif dalam kurung "(Rp 110.000)", sen hanya bila ada; tanggal "22 Agustus 2026" (`App\Support\Money`, `App\Support\IndoDate`).
+
+## Penyelarasan template Excel, Fase 2 (2026-11-28)
+- **Kode Arus Kas wajib** pada setiap baris akun Kas/Bank (`is_cash`) dan **dilarang** pada baris akun lain. Pengecualian: jurnal saldo awal (`opening`) dan penutup (`closing`). Contoh: setor modal → D Kas 2.000.000 (FIN-001) / K Tambahan Modal 2.000.000 (tanpa kode).
+- **Akun Laba Periode Berjalan** tidak boleh muncul di jurnal mana pun (dihitung dari pendapatan & beban).
+- **Jenis voucher**: JU, BKM, BKK, AJP (form Jurnal), INV (Invoice). AJP ⇔ tipe `adjustment`. BKM/BKK: baris kas dibentuk sistem sebesar total rincian, jadi selalu seimbang.
+- **Nomor**: `PREFIX-YYYY-MM-NNN`, penghitung per (perusahaan, awalan, tahun) — contoh BKM-2026-08-014 lalu BKM-2026-09-015. Minimal 3 digit, melebar setelah 999. Tidak ada nomor dipakai ulang (penghitung baru mulai dari angka terbesar yang sudah ada). Dibuat di dalam `DB::transaction` dengan baris penghitung terkunci.

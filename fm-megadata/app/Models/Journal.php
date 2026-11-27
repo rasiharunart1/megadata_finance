@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'journal_no', 'period_id', 'transaction_date', 'type', 'asset_id', 'status',
-    'description', 'rejection_reason', 'total_debit', 'total_credit',
+    'journal_no', 'period_id', 'transaction_date', 'type', 'voucher_type', 'asset_id', 'status',
+    'description', 'counterparty', 'rejection_reason', 'total_debit', 'total_credit',
     'created_by', 'updated_by', 'approved_by', 'approved_at', 'reversed_journal_id',
 ])]
 class Journal extends Model
@@ -32,6 +32,32 @@ class Journal extends Model
 
     /** Tipe yang hanya dibuat oleh OpeningBalanceService dan ClosingService. */
     public const SYSTEM_TYPES = ['opening', 'closing'];
+
+    /**
+     * Jenis voucher (template Excel). JU/BKM/BKK/AJP dipilih di form Jurnal yang sama (satu pintu input);
+     * INV dibuat dari halaman Invoice. Menentukan awalan nomor jurnal.
+     */
+    public const VOUCHER_TYPES = [
+        'JU' => 'Jurnal Umum',
+        'BKM' => 'Bukti Kas Masuk',
+        'BKK' => 'Bukti Kas Keluar',
+        'AJP' => 'Ayat Jurnal Penyesuaian',
+        'INV' => 'Invoice',
+    ];
+
+    /** Jenis voucher yang bisa dipilih langsung di form Jurnal/API. */
+    public const MANUAL_VOUCHER_TYPES = ['JU', 'BKM', 'BKK', 'AJP'];
+
+    /** Jenis voucher efektif: kolom voucher_type, atau diturunkan dari tipe untuk jurnal lama. */
+    public function voucherType(): string
+    {
+        return $this->voucher_type ?? ($this->type === 'adjustment' ? 'AJP' : 'JU');
+    }
+
+    public function voucherLabel(): string
+    {
+        return self::VOUCHER_TYPES[$this->voucherType()] ?? $this->voucherType();
+    }
 
     protected $casts = [
         'transaction_date' => 'date',

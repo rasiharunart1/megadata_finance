@@ -3,6 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Models\Account;
+use App\Models\CashFlowCode;
 use App\Models\Journal;
 use App\Models\Period;
 
@@ -119,7 +120,14 @@ final class FinanceFixtures
             'description' => 'Uji finance',
             'year' => (int) substr($date, 0, 4),
             'month' => $month,
-            'lines' => array_map(fn ($l) => ['account_id' => $l[0]->id, 'debit' => $l[1], 'credit' => $l[2]], $lines),
+            'lines' => array_map(fn ($l) => ['account_id' => $l[0]->id, 'debit' => $l[1], 'credit' => $l[2],
+                'cash_flow_code_id' => $l[0]->is_cash ? self::cashFlowCode()->id : null], $lines),
         ];
+    }
+
+    /** Kode Arus Kas contoh untuk baris akun Kas/Bank (wajib sejak penyelarasan template Excel). */
+    public static function cashFlowCode(string $code = 'OPR-001', string $activity = 'operasi'): CashFlowCode
+    {
+        return CashFlowCode::firstOrCreate(['code' => $code], ['name' => 'Kode uji '.$code, 'activity' => $activity]);
     }
 }

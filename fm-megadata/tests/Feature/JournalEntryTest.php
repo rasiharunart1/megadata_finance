@@ -38,7 +38,8 @@ test('operator can create draft journal', function () {
 
     $response->assertRedirect();
     $this->assertDatabaseHas('journals', [
-        'journal_no' => 'J-2026-0001',
+        'journal_no' => 'JU-2026-01-001',
+        'voucher_type' => 'JU',
         'status' => 'draft',
         'total_debit' => 1000000,
         'created_by' => $this->operator->id,
@@ -50,7 +51,7 @@ test('journal auto-numbering increments', function () {
     $this->actingAs($this->operator)->post('/journals', journalPayload($this->period, $this->cash, $this->revenue));
     $this->actingAs($this->operator)->post('/journals', journalPayload($this->period, $this->cash, $this->revenue));
 
-    $this->assertDatabaseHas('journals', ['journal_no' => 'J-2026-0002']);
+    $this->assertDatabaseHas('journals', ['journal_no' => 'JU-2026-01-002']);
 });
 
 test('unbalanced journal is rejected', function () {

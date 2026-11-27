@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\IncomeStatementService;
 use App\Services\JournalService;
 use App\Support\TenantContext;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Finance\FinanceFixtures as Fx;
@@ -92,9 +93,9 @@ test('nomor jurnal dan kode akun boleh sama di dua tenant (unik per tenant)', fu
     expect($this->accountsA['cash']->code)->toBe($this->accountsB['cash']->code);
 
     TenantContext::set($this->tenantA->id);
-    $a = app(JournalService::class)->nextJournalNumber(2026);
+    $a = DB::transaction(fn () => app(JournalService::class)->nextJournalNumber('JU', '2026-03-10'));
     TenantContext::set($this->tenantB->id);
-    $b = app(JournalService::class)->nextJournalNumber(2026);
+    $b = DB::transaction(fn () => app(JournalService::class)->nextJournalNumber('JU', '2026-03-10'));
     TenantContext::forget();
 
     expect($a)->toBe($b);

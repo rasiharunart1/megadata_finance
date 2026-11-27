@@ -24,6 +24,7 @@ use App\Services\OpeningBalanceService;
 use App\Services\TaxCalculationService;
 use App\Support\TenantContext;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Activitylog\Models\Activity;
@@ -165,25 +166,30 @@ test('FIN-005 saldo awal: boleh diubah (dengan log) saat periode terbuka, ditola
     expect($cash->fresh()->name)->toBe('Kas Besar');
 });
 
-test('FIN-006 nomor jurnal berikutnya setelah J-2026-10000 adalah J-2026-10001', function () {
-    Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']], 'approved', 'transaction', 'J-2026-9999');
-    Fx::post($this->march, '2026-03-11', [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']], 'approved', 'transaction', 'J-2026-10000');
+// FIN-006 digantikan penomoran voucher PREFIX-YYYY-MM-NNN (keputusan pemilik Q3, 2026-11-28).
+test('FIN-006/Q3 nomor voucher melanjutkan angka terbesar yang sudah ada dan melebar setelah 999', function () {
+    Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']], 'approved', 'transaction', 'JU-2026-03-998');
+    Fx::post($this->march, '2026-03-11', [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']], 'approved', 'transaction', 'JU-2026-03-999');
 
-    expect(app(JournalService::class)->nextJournalNumber(2026))->toBe('J-2026-10001');
+    $next = DB::transaction(fn () => app(JournalService::class)->nextJournalNumber('JU', '2026-03-12'));
+    expect($next)->toBe('JU-2026-03-1000');
 });
 
-test('FIN-006 penomoran: nomor bersuffix dihitung, tahun terpisah, dan jurnal baru memakai nomor berikutnya', function () {
+test('FIN-006/Q3 penomoran: per awalan, reset tahunan, bulan hanya teks, nomor lama J- tidak mengganggu', function () {
     $line = fn () => [[$this->a['cash'], '1.00', '0'], [$this->a['revenue'], '0', '1.00']];
-    Fx::post($this->march, '2026-03-10', $line(), 'approved', 'transaction', 'J-2026-0007-OB');
     Fx::post($this->march, '2026-03-11', $line(), 'approved', 'transaction', 'J-2026-0003');
     $service = app(JournalService::class);
 
-    expect($service->nextJournalNumber(2026))->toBe('J-2026-0008')
-        ->and($service->nextJournalNumber(2027))->toBe('J-2027-0001');
-
     $first = $service->create(Fx::payload($line()), $this->admin->id);
-    $second = $service->create(Fx::payload($line()), $this->admin->id);
-    expect($first->journal_no)->toBe('J-2026-0008')->and($second->journal_no)->toBe('J-2026-0009');
+    $second = $service->create(Fx::payload($line(), '2026-03-20') + ['voucher_type' => 'BKM'], $this->admin->id);
+    $third = $service->create(Fx::payload($line(), '2026-03-21'), $this->admin->id);
+    expect($first->journal_no)->toBe('JU-2026-03-001')
+        ->and($second->journal_no)->toBe('BKM-2026-03-001')
+        ->and($third->journal_no)->toBe('JU-2026-03-002');
+
+    // Bulan berikutnya: penghitung berlanjut (reset tahunan). Tahun berikutnya: mulai 001.
+    expect(DB::transaction(fn () => $service->nextJournalNumber('JU', '2026-04-02')))->toBe('JU-2026-04-003')
+        ->and(DB::transaction(fn () => $service->nextJournalNumber('JU', '2027-01-02')))->toBe('JU-2027-01-001');
 });
 
 test('FIN-007 hitungan uang tanpa float (butuh PostgreSQL + helper uang)')->todo();

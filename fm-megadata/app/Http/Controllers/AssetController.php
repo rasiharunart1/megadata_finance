@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\Asset;
+use App\Models\CashFlowCode;
 use App\Models\Period;
 use App\Services\AssetDisposalService;
 use App\Services\DepreciationService;
@@ -336,6 +337,7 @@ class AssetController extends Controller
             'asset' => $asset,
             'cashAccounts' => Account::where('is_cash', true)->where('is_active', true)->orderBy('code')->get(),
             'gainLossAccounts' => AssetDisposalService::gainLossAccounts(),
+            'cashFlowCodes' => CashFlowCode::active()->ordered()->get(),
         ]);
     }
 
@@ -348,6 +350,7 @@ class AssetController extends Controller
             'disposal_date' => ['required', 'date'],
             'proceeds' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
             'cash_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'cash_flow_code_id' => ['nullable', 'integer'],
             'gain_loss_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
         ]);
         $validated['proceeds'] = $validated['proceeds'] ?? 0;

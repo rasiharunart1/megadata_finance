@@ -37,7 +37,8 @@ test('golden: penjualan jasa Rp 1.110.000 inklusif PPN 11% menjadi jurnal Kas 1.
     $result = app(TaxCalculationService::class)->calculate('ppn_inclusive', 1110000, Carbon::parse('2026-03-10'), 'keluaran', $this->a['revenue']->id, $this->a['cash']->id);
     $journal = app(JournalService::class)->create([
         'transaction_date' => '2026-03-10', 'type' => 'transaction', 'description' => 'Golden PPN', 'year' => 2026, 'month' => 3,
-        'lines' => $result['lines'],
+        // Kalkulator pajak tidak memilih Kode Arus Kas; pengguna mengisinya di baris kas.
+        'lines' => array_map(fn ($l) => $l + ['cash_flow_code_id' => (int) $l['account_id'] === $this->a['cash']->id ? Fx::cashFlowCode()->id : null], $result['lines']),
     ], $this->admin->id);
 
     $byAccount = $journal->lines->mapWithKeys(fn ($l) => [$l->account_id => [(string) $l->debit, (string) $l->credit]]);

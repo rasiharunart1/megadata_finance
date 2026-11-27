@@ -1,11 +1,6 @@
 @php
     $editMode = isset($journal);
-    $typeLabels = ['opening' => 'Saldo Awal', 'transaction' => 'Transaksi', 'adjustment' => 'Adjustment', 'closing' => 'Penutup', 'depreciation' => 'Penyusutan'];
-    // Hanya admin yang boleh menginput jurnal (route dilindungi role:admin).
-    // FIN-001: opening/closing hanya dibuat sistem. Jurnal sistem yang diedit tetap menampilkan tipenya sendiri.
-    $typeOptions = collect($typeLabels)
-        ->only(($editMode && in_array($journal->type, \App\Models\Journal::SYSTEM_TYPES, true)) ? [$journal->type] : \App\Models\Journal::MANUAL_TYPES)
-        ->all();
+    $isSystemJournal = $editMode && in_array($journal->type, \App\Models\Journal::SYSTEM_TYPES, true);
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 
     // Daftar akun datar dikelompokkan per kategori
@@ -14,6 +9,7 @@
         $group = \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category;
         $accountOptions[$group][$account->id] = $account->code . ' - ' . $account->name;
     }
+    $cashAccounts = $accounts->where('is_cash', true)->values();
 
     // Mode koreksi: form jurnal baru diisi salinan jurnal yang dibalik ($copyFrom), tinggal diperbaiki.
     $copyFrom = $editMode ? null : ($copyFrom ?? null);
@@ -21,14 +17,42 @@
     $defaultDate = $copyFrom && in_array($copyFrom->period?->status, ['open', 'adjustment'], true)
         ? $copyFrom->transaction_date->format('Y-m-d')
         : now()->format('Y-m-d');
-    $defaultType = $editMode ? $journal->type : ($copyFrom?->type ?? 'transaction');
-    if (! array_key_exists($defaultType, $typeOptions)) {
-        $defaultType = 'transaction';
-    }
     $defaultDescription = $editMode ? $journal->description : ($copyFrom ? 'Koreksi '.$copyFrom->journal_no.($copyFrom->description ? ': '.$copyFrom->description : '') : '');
 
-    $existingLines = $lineSource ? $lineSource->lines->map(fn ($l) => ['account_id' => $l->account_id, 'debit' => (float) $l->debit, 'credit' => (float) $l->credit, 'ref' => $l->ref])->values()->toArray() : [];
+    // Jenis voucher (satu pintu input: JU/BKM/BKK/AJP di form yang sama). Tipe jurnal JU: transaksi atau penyusutan.
+    $defaultVoucher = old('voucher_type', $lineSource?->voucherType() ?? ($defaultVoucherType ?? 'JU'));
+    if (! in_array($defaultVoucher, \App\Models\Journal::MANUAL_VOUCHER_TYPES, true)) {
+        $defaultVoucher = 'JU';
+    }
+    $defaultType = old('type', $lineSource?->type ?? 'transaction');
+    if (! $isSystemJournal && ! in_array($defaultType, ['transaction', 'depreciation'], true)) {
+        $defaultType = 'transaction';
+    }
+
+    // BKM/BKK: baris kas (sisi debit untuk BKM, kredit untuk BKK) menjadi header; sisanya rincian.
+    $sourceLines = $lineSource ? $lineSource->lines->values() : collect();
+    $cashHeader = ['account_id' => null, 'cash_flow_code_id' => null];
+    if ($lineSource && in_array($defaultVoucher, ['BKM', 'BKK'], true)) {
+        $cashSide = $defaultVoucher === 'BKM' ? 'debit' : 'credit';
+        $cashIndex = $sourceLines->search(fn ($l) => $l->account?->is_cash && (float) $l->{$cashSide} > 0);
+        if ($cashIndex !== false) {
+            $cashHeader = ['account_id' => $sourceLines[$cashIndex]->account_id, 'cash_flow_code_id' => $sourceLines[$cashIndex]->cash_flow_code_id];
+            $sourceLines = $sourceLines->forget($cashIndex)->values();
+        } else {
+            $defaultVoucher = 'JU';
+        }
+    }
+
+    $existingLines = $sourceLines->map(fn ($l) => [
+        'account_id' => $l->account_id,
+        'debit' => (float) $l->debit,
+        'credit' => (float) $l->credit,
+        'ref' => $l->ref,
+        'description' => $l->description,
+        'cash_flow_code_id' => $l->cash_flow_code_id,
+    ])->values()->toArray();
     $jsLines = json_encode($existingLines);
+    $codeOptions = $cashFlowCodes->map(fn ($c) => ['id' => $c->id, 'label' => $c->code.' - '.$c->name])->values();
 @endphp
 <form method="POST" action="{{ $editMode ? route('journals.update', $journal) : route('journals.store') }}" id="journal-form" data-ajax class="space-y-6">
     @csrf
@@ -65,22 +89,51 @@
                         @endif
                     </div>
                 @endif
+            </div>
         </div>
+
+        @if ($isSystemJournal)
+            <input type="hidden" name="type" value="{{ $journal->type }}">
+            <input type="hidden" name="voucher_type" value="{{ $journal->voucherType() === 'INV' ? 'JU' : $journal->voucherType() }}">
+            <p class="text-sm text-muted-foreground">Jurnal sistem ({{ \App\Models\Journal::TYPE_LABELS[$journal->type] ?? $journal->type }}): jenis dan tipenya tidak bisa diubah.</p>
+        @else
+            <div>
+                <span class="label">Jenis Voucher</span>
+                <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Jenis Voucher">
+                    @foreach (\App\Models\Journal::MANUAL_VOUCHER_TYPES as $code)
+                        @continue($code === 'AJP' && ! auth()->user()->isAdmin())
+                        <label class="cursor-pointer">
+                            <input type="radio" name="voucher_type" value="{{ $code }}" class="peer sr-only" @checked($defaultVoucher === $code)>
+                            <span class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500">
+                                <span class="font-mono font-semibold">{{ $code }}</span> {{ \App\Models\Journal::VOUCHER_TYPES[$code] }}
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                <p class="text-xs text-muted-foreground mt-1" id="voucher-hint"></p>
+                @error('voucher_type') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label class="label" for="transaction_date">Tanggal Transaksi</label>
                 <input id="transaction_date" name="transaction_date" type="date" value="{{ old('transaction_date', $editMode ? $journal->transaction_date->format('Y-m-d') : $defaultDate) }}" class="input" required>
                 @error('transaction_date') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
-            <div>
-                <label class="label" for="type">Tipe Jurnal</label>
-                <select id="type" name="type" class="input" required>
-                    @foreach ($typeOptions as $key => $label)
-                        <option value="{{ $key }}" @selected(old('type', $defaultType) == $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                @error('type') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
-            </div>
+            @unless ($isSystemJournal)
+                <div id="type-wrap">
+                    <label class="label" for="type">Tipe Jurnal</label>
+                    <select id="type" name="type" class="input" required>
+                        <option value="transaction" @selected($defaultType === 'transaction')>Transaksi</option>
+                        @if (auth()->user()->isAdmin())
+                            <option value="depreciation" @selected($defaultType === 'depreciation')>Penyusutan</option>
+                        @endif
+                        <option value="adjustment" hidden>Penyesuaian</option>
+                    </select>
+                    @error('type') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+            @endunless
             @if (! $editMode)
                 <div>
                     <label class="label" for="period_select">Periode</label>
@@ -97,16 +150,46 @@
                 </div>
             @endif
             <div class="{{ $editMode ? 'sm:col-span-2' : '' }}">
-                <label class="label" for="description">Deskripsi</label>
-                <input id="description" name="description" type="text" value="{{ old('description', $defaultDescription) }}" placeholder="Contoh: Pembayaran tagihan upstream bulan ini" class="input">
+                <label class="label" for="description">Keterangan</label>
+                <input id="description" name="description" type="text" value="{{ old('description', $defaultDescription) }}" placeholder="Contoh: Gaji karyawan bulan Agustus 2026" class="input">
                 @error('description') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
+        <div id="cash-header" class="grid gap-4 sm:grid-cols-3 rounded-md border border-border bg-surface-light/40 p-4 hidden">
+            <div>
+                <label class="label" for="counterparty" id="counterparty-label">Pembayaran dari</label>
+                <input id="counterparty" name="counterparty" type="text" maxlength="150" value="{{ old('counterparty', $lineSource?->counterparty) }}" class="input" placeholder="mis. Pemilik / nama pelanggan">
+                @error('counterparty') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label class="label" for="cash_account_id" id="cash-account-label">Diterima di (Kas/Bank)</label>
+                <select id="cash_account_id" name="cash_account_id" class="input">
+                    <option value="">-- Pilih akun Kas/Bank --</option>
+                    @foreach ($cashAccounts as $cash)
+                        <option value="{{ $cash->id }}" @selected((int) old('cash_account_id', $cashHeader['account_id']) === $cash->id)>{{ $cash->code }} - {{ $cash->name }}</option>
+                    @endforeach
+                </select>
+                @error('cash_account_id') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
+                @if ($cashAccounts->isEmpty())
+                    <p class="text-xs text-destructive mt-1">Belum ada akun bertanda Kas/Bank di Chart of Accounts.</p>
+                @endif
+            </div>
+            <div>
+                <label class="label" for="cash_flow_code_id">Kode Arus Kas</label>
+                <select id="cash_flow_code_id" name="cash_flow_code_id" class="input">
+                    <option value="">-- Pilih kode --</option>
+                    @foreach ($cashFlowCodes as $code)
+                        <option value="{{ $code->id }}" @selected((int) old('cash_flow_code_id', $cashHeader['cash_flow_code_id']) === $code->id)>{{ $code->code }} - {{ $code->name }}</option>
+                    @endforeach
+                </select>
             </div>
         </div>
     </div>
 
     <div class="card p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-foreground text-base">Baris Jurnal (Double Entry)</h2>
+            <h2 class="font-semibold text-foreground text-base" id="lines-title">Baris Jurnal (Double Entry)</h2>
             <button type="button" id="add-line" class="btn-secondary text-sm font-medium">+ Baris</button>
         </div>
 
@@ -193,27 +276,29 @@
         @enderror
 
         <div class="overflow-x-auto rounded-md border border-border">
-            <table class="table-fin min-w-[640px]" id="lines-table">
+            <table class="table-fin min-w-[900px]" id="lines-table">
                 <thead>
                     <tr>
                         <th class="w-8">#</th>
-                        <th class="min-w-[180px] max-w-[320px]">Akun</th>
-                        <th class="w-28">Ref</th>
-                        <th class="text-right w-40">Debit (Rp)</th>
-                        <th class="text-right w-40">Kredit (Rp)</th>
+                        <th class="min-w-[180px] max-w-[300px]">Akun</th>
+                        <th class="min-w-[140px]">Keterangan</th>
+                        <th class="w-24">Ref</th>
+                        <th class="min-w-[150px]" title="Wajib untuk akun Kas/Bank">Kode Arus Kas</th>
+                        <th class="text-right w-40" data-col="debit">Debit (Rp)</th>
+                        <th class="text-right w-40" data-col="credit">Kredit (Rp)</th>
                         <th class="w-12"></th>
                     </tr>
                 </thead>
                 <tbody id="lines-body"></tbody>
                 <tfoot>
                     <tr class="font-semibold bg-surface-light/50 border-t-2 border-border">
-                        <td colspan="3" class="text-right font-semibold text-foreground">Total</td>
-                        <td class="text-right font-mono font-semibold text-foreground" id="total-debit">0,00</td>
-                        <td class="text-right font-mono font-semibold text-foreground" id="total-credit">0,00</td>
+                        <td colspan="5" class="text-right font-semibold text-foreground">Total</td>
+                        <td class="text-right font-mono font-semibold text-foreground" id="total-debit" data-col="debit">0,00</td>
+                        <td class="text-right font-mono font-semibold text-foreground" id="total-credit" data-col="credit">0,00</td>
                         <td></td>
                     </tr>
                     <tr id="balance-row" class="hidden">
-                        <td colspan="6" class="text-center text-sm font-medium py-2.5 rounded-lg" id="balance-msg"></td>
+                        <td colspan="8" class="text-center text-sm font-medium py-2.5 rounded-lg" id="balance-msg"></td>
                     </tr>
                 </tfoot>
             </table>
@@ -229,6 +314,8 @@
 <script>
     window.accountOptions = {!! json_encode($accountOptions) !!};
     window.existingLines = {!! $jsLines !!};
+    window.cashAccountIds = {!! json_encode($cashAccounts->pluck('id')->all()) !!};
+    window.cashFlowCodeOptions = {!! json_encode($codeOptions) !!};
     window.accountByCode = {!! json_encode($accounts->mapWithKeys(fn ($a) => [$a->code => $a->id])->all()) !!};
     window.taxCalcConfig = {
         urls: {

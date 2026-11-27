@@ -114,6 +114,7 @@ class OpeningBalanceService
                 'period_id' => $period->id,
                 'transaction_date' => sprintf('%04d-%02d-01', $period->year, $period->month),
                 'type' => 'opening',
+                'voucher_type' => 'JU',
                 'status' => 'approved',
                 'description' => self::DESCRIPTION,
                 'total_debit' => $totalDebit,
@@ -124,7 +125,7 @@ class OpeningBalanceService
 
             if ($journal === null) {
                 $journal = Journal::create($attributes + [
-                    'journal_no' => $this->journalService->nextJournalNumber($period->year).'-OB',
+                    'journal_no' => $this->journalService->nextJournalNumber('JU', $attributes['transaction_date']),
                     'created_by' => $userId,
                 ]);
             } else {

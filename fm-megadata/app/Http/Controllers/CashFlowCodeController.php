@@ -51,11 +51,24 @@ class CashFlowCodeController extends Controller
     }
 
     /**
-     * Hapus kode. Setelah kode dipasang di baris jurnal (Fase 2), kode yang sudah dipakai hanya dinonaktifkan.
+     * Hapus kode. Kode yang sudah dipakai di baris jurnal hanya dinonaktifkan agar laporan lama tetap utuh.
      */
     public function destroy(Request $request, CashFlowCode $cashFlowCode): RedirectResponse
     {
         $label = $cashFlowCode->code;
+
+        if ($cashFlowCode->journalLines()->exists()) {
+            $cashFlowCode->update(['is_active' => false]);
+
+            activity('kode-arus-kas')
+                ->performedOn($cashFlowCode)
+                ->causedBy($request->user())
+                ->withProperties(['code' => $label, 'alasan' => 'sudah dipakai di jurnal'])
+                ->log("Menonaktifkan kode arus kas {$label}");
+
+            return redirect()->route('cash-flow-codes.index')
+                ->with('success', "Kode {$label} sudah dipakai di jurnal, jadi dinonaktifkan (tidak dihapus).");
+        }
         $cashFlowCode->delete();
 
         activity('kode-arus-kas')

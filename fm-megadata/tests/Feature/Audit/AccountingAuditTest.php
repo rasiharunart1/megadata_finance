@@ -8,6 +8,7 @@
 
 use App\Http\Controllers\ReportController;
 use App\Models\Account;
+use App\Models\CashFlowCode;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
@@ -49,9 +50,12 @@ beforeEach(function () {
         return $journal;
     };
 
+    // Baris akun Kas/Bank wajib membawa Kode Arus Kas (template Excel).
+    $this->flowCode = CashFlowCode::create(['code' => 'OPR-001', 'name' => 'Penerimaan Pelanggan', 'activity' => 'operasi']);
     $this->servicePayload = fn (array $lines, string $date = '2026-03-10', int $month = 3) => [
         'transaction_date' => $date, 'type' => 'transaction', 'description' => 'Audit', 'year' => 2026, 'month' => $month,
-        'lines' => array_map(fn ($l) => ['account_id' => $l[0]->id, 'debit' => $l[1], 'credit' => $l[2]], $lines),
+        'lines' => array_map(fn ($l) => ['account_id' => $l[0]->id, 'debit' => $l[1], 'credit' => $l[2],
+            'cash_flow_code_id' => $l[0]->is_cash ? $this->flowCode->id : null], $lines),
     ];
 });
 

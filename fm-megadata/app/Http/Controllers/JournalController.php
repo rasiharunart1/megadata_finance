@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
+use App\Models\CashFlowCode;
 use App\Models\Journal;
+use App\Models\JournalLine;
 use App\Models\Period;
 use App\Services\JournalService;
 use App\Services\TaxCalculationService;
@@ -12,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -55,16 +58,19 @@ class JournalController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $accounts = Account::where('is_active', true)
-            ->orderBy('code')
-            ->get();
+        // Indikator BALANCE global (template: Jurnal Transaksi K1 = IF(SUM(Debet)=SUM(Kredit))) atas semua jurnal approved.
+        $globalTotals = JournalLine::query()
+            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->where('journals.status', 'approved')
+            ->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')
+            ->first();
+        $globalBalance = [
+            'debit' => bcadd((string) $globalTotals->debit, '0', 2),
+            'credit' => bcadd((string) $globalTotals->credit, '0', 2),
+        ];
+        $globalBalance['balanced'] = bccomp($globalBalance['debit'], $globalBalance['credit'], 2) === 0;
 
-        $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
-            ->orderByDesc('year')
-            ->orderByDesc('month')
-            ->get();
-
-        return view('journals.index', compact('journals', 'accounts', 'openPeriods'));
+        return view('journals.index', $this->formData() + compact('journals', 'globalBalance'));
     }
 
     public function create(Request $request): View
@@ -74,16 +80,10 @@ class JournalController extends Controller
             ? Journal::with(['lines', 'period'])->find($request->integer('correct'))
             : null;
 
-        $accounts = Account::where('is_active', true)
-            ->orderBy('code')
-            ->get();
-
-        $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
-            ->orderByDesc('year')
-            ->orderByDesc('month')
-            ->get();
-
-        return view('journals.create', compact('accounts', 'openPeriods', 'copyFrom'));
+        return view('journals.create', $this->formData() + [
+            'copyFrom' => $copyFrom,
+            'defaultVoucherType' => in_array($request->input('voucher'), Journal::MANUAL_VOUCHER_TYPES, true) ? $request->input('voucher') : null,
+        ]);
     }
 
     /**
@@ -140,9 +140,15 @@ class JournalController extends Controller
             'lines.*.debit' => ['nullable', 'numeric', 'min:0'],
             'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
             'lines.*.ref' => ['nullable', 'string', 'max:30'],
+            'lines.*.description' => ['nullable', 'string', 'max:255'],
+            'lines.*.cash_flow_code_id' => ['nullable', 'integer'],
+            'voucher_type' => ['nullable', Rule::in(Journal::MANUAL_VOUCHER_TYPES)],
+            'counterparty' => ['nullable', 'string', 'max:150'],
+            'cash_account_id' => ['nullable', 'integer'],
+            'cash_flow_code_id' => ['nullable', 'integer'],
         ]);
 
-        if (! $request->user()->isAdmin() && in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true)) {
+        if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || ($validated['voucher_type'] ?? null) === 'AJP')) {
             abort(403, 'Jurnal penyesuaian/penutup/penyusutan hanya dapat dibuat oleh Admin atau Super Admin.');
         }
 
@@ -174,7 +180,7 @@ class JournalController extends Controller
 
     public function show(Journal $journal): View
     {
-        $journal->load(['lines.account', 'period', 'creator', 'editor', 'approver', 'reversedJournal', 'reversals']);
+        $journal->load(['lines.account', 'lines.cashFlowCode', 'period', 'creator', 'editor', 'approver', 'reversedJournal', 'reversals']);
 
         return view('journals.show', compact('journal'));
     }
@@ -185,16 +191,7 @@ class JournalController extends Controller
 
         $journal->load('lines.account');
 
-        $accounts = Account::where('is_active', true)
-            ->orderBy('code')
-            ->get();
-
-        $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
-            ->orderByDesc('year')
-            ->orderByDesc('month')
-            ->get();
-
-        return view('journals.edit', compact('journal', 'accounts', 'openPeriods'));
+        return view('journals.edit', $this->formData() + ['journal' => $journal]);
     }
 
     public function update(Request $request, Journal $journal, JournalService $service): RedirectResponse
@@ -220,9 +217,15 @@ class JournalController extends Controller
             'lines.*.debit' => ['nullable', 'numeric', 'min:0'],
             'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
             'lines.*.ref' => ['nullable', 'string', 'max:30'],
+            'lines.*.description' => ['nullable', 'string', 'max:255'],
+            'lines.*.cash_flow_code_id' => ['nullable', 'integer'],
+            'voucher_type' => ['nullable', Rule::in(Journal::MANUAL_VOUCHER_TYPES)],
+            'counterparty' => ['nullable', 'string', 'max:150'],
+            'cash_account_id' => ['nullable', 'integer'],
+            'cash_flow_code_id' => ['nullable', 'integer'],
         ]);
 
-        if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || in_array($journal->type, ['adjustment', 'closing', 'depreciation'], true))) {
+        if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || ($validated['voucher_type'] ?? null) === 'AJP' || in_array($journal->type, ['adjustment', 'closing', 'depreciation'], true))) {
             abort(403, 'Jurnal penyesuaian/penutup/penyusutan hanya dapat dikelola oleh Admin atau Super Admin.');
         }
 
@@ -265,14 +268,29 @@ class JournalController extends Controller
      */
     private function lineSnapshot(Journal $journal): array
     {
-        return $journal->lines()->with('account:id,code,name')->orderBy('line_order')->get()
+        return $journal->lines()->with(['account:id,code,name', 'cashFlowCode:id,code'])->orderBy('line_order')->get()
             ->map(fn ($line) => [
                 'akun' => trim(($line->account?->code ?? '').' '.($line->account?->name ?? '')),
                 'debit' => (string) $line->debit,
                 'kredit' => (string) $line->credit,
                 'ref' => $line->ref,
+                'kode_arus_kas' => $line->cashFlowCode?->code,
             ])
             ->all();
+    }
+
+    /**
+     * Data bersama form jurnal: akun aktif, periode terbuka, dan Kode Arus Kas aktif.
+     *
+     * @return array{accounts: Collection, openPeriods: Collection, cashFlowCodes: Collection}
+     */
+    private function formData(): array
+    {
+        return [
+            'accounts' => Account::where('is_active', true)->where('is_current_earnings', false)->orderBy('code')->get(),
+            'openPeriods' => Period::whereIn('status', ['open', 'adjustment'])->orderByDesc('year')->orderByDesc('month')->get(),
+            'cashFlowCodes' => CashFlowCode::active()->ordered()->get(),
+        ];
     }
 
     /**

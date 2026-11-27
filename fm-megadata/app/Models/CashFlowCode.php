@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Kode Arus Kas (mis. OPR-001 Penerimaan Pelanggan). Dipasang di baris jurnal akun kas/bank dan
@@ -69,6 +70,24 @@ class CashFlowCode extends Model
         }
 
         return $created;
+    }
+
+    /**
+     * ID kode aktif pertama untuk satu aktivitas, untuk jurnal yang dibuat sistem (mis. hasil penjualan
+     * aset → Investasi). Perusahaan yang belum punya kode sama sekali diberi kode bawaan dulu.
+     */
+    public static function defaultIdFor(string $activity): ?int
+    {
+        if (! static::query()->exists()) {
+            static::seedDefaults();
+        }
+
+        return static::active()->where('activity', $activity)->ordered()->value('id');
+    }
+
+    public function journalLines(): HasMany
+    {
+        return $this->hasMany(JournalLine::class);
     }
 
     public function scopeActive(Builder $query): Builder

@@ -17,7 +17,7 @@
                     <span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span>
                 </div>
                 <p class="text-sm text-muted-foreground mt-1">
-                    <span class="font-medium text-foreground">{{ $typeLabels[$journal->type] }}</span> &middot; <span class="font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</span> &middot; Periode {{ $months[$journal->period->month] }} {{ $journal->period->year }}
+                    <span class="font-medium text-foreground">{{ $journal->voucherLabel() }}</span> ({{ $typeLabels[$journal->type] }}) &middot; <span class="font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</span> &middot; Periode {{ $months[$journal->period->month] }} {{ $journal->period->year }}
                 </p>
                 <p class="text-xs text-muted-foreground mt-1">
                     Dibuat oleh <span class="font-semibold text-foreground">{{ $journal->creator?->name ?? '-' }}</span> ({{ $journal->creator?->roleLabel() ?? '-' }})
@@ -87,9 +87,15 @@
         <div class="card p-5 sm:p-6">
             <dl class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <dt class="text-xs text-muted-foreground">Deskripsi</dt>
+                    <dt class="text-xs text-muted-foreground">Keterangan</dt>
                     <dd class="mt-1">{{ $journal->description ?? '-' }}</dd>
                 </div>
+                @if ($journal->counterparty)
+                    <div>
+                        <dt class="text-xs text-muted-foreground">{{ $journal->voucherType() === 'BKK' ? 'Dibayarkan kepada' : ($journal->voucherType() === 'INV' ? 'Tagihan kepada' : 'Pembayaran dari') }}</dt>
+                        <dd class="mt-1">{{ $journal->counterparty }}</dd>
+                    </div>
+                @endif
                 <div>
                     <dt class="text-xs text-muted-foreground">Dibuat oleh</dt>
                     <dd class="mt-1">{{ $journal->creator?->name ?? '-' }} &middot; {{ $journal->created_at->format('d/m/Y H:i') }}</dd>
@@ -127,7 +133,9 @@
                         <th class="w-8">#</th>
                         <th class="whitespace-nowrap">Kode Akun</th>
                         <th>Nama Akun</th>
+                        <th>Tipe Akun</th>
                         <th>Ref</th>
+                        <th>Kode Arus Kas</th>
                         <th class="text-right">Debit</th>
                         <th class="text-right">Kredit</th>
                     </tr>
@@ -137,8 +145,10 @@
                         <tr class="hover:bg-muted/70 transition-colors">
                             <td class="font-mono text-xs text-muted-foreground">{{ $line->line_order }}</td>
                             <td class="whitespace-nowrap font-mono font-semibold text-primary text-xs">{{ $line->account->code }}</td>
-                            <td class="text-foreground">{{ $line->account->name }}</td>
+                            <td class="text-foreground">{{ $line->account->name }}@if ($line->description)<span class="block text-xs text-muted-foreground">{{ $line->description }}</span>@endif</td>
+                            <td class="text-xs text-muted-foreground">{{ $line->account->typeLabel() }}</td>
                             <td class="font-mono text-xs text-muted-foreground">{{ $line->ref ?? '' }}</td>
+                            <td class="font-mono text-xs">@if ($line->cashFlowCode)<span title="{{ $line->cashFlowCode->name }}">{{ $line->cashFlowCode->code }}</span>@elseif ($line->account->is_cash && ! in_array($journal->type, \App\Models\Journal::SYSTEM_TYPES, true))<span class="text-destructive">belum diisi</span>@endif</td>
                             <td class="text-right font-mono">{{ $line->debit > 0 ? number_format((float) $line->debit, 2, ',', '.') : '' }}</td>
                             <td class="text-right font-mono">{{ $line->credit > 0 ? number_format((float) $line->credit, 2, ',', '.') : '' }}</td>
                         </tr>
@@ -146,7 +156,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="font-semibold border-t-2 border-slate-300 bg-muted">
-                        <td colspan="4" class="text-right text-xs text-muted-foreground">Total</td>
+                        <td colspan="6" class="text-right text-xs text-muted-foreground">Total</td>
                         <td class="text-right font-mono text-foreground">{{ number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
                         <td class="text-right font-mono text-foreground">{{ number_format((float) $journal->total_credit, 2, ',', '.') }}</td>
                     </tr>

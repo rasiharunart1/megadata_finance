@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Models\CashFlowCode;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Services\JournalService;
@@ -57,7 +58,7 @@ class JournalApiController extends Controller
      */
     public function show(Journal $journal): JsonResponse
     {
-        $journal->load(['lines.account', 'period', 'creator', 'approver', 'reversedJournal', 'reversals']);
+        $journal->load(['lines.account', 'lines.cashFlowCode', 'period', 'creator', 'approver', 'reversedJournal', 'reversals']);
 
         return response()->json($journal);
     }
@@ -70,7 +71,8 @@ class JournalApiController extends Controller
     {
         $accounts = Account::where('is_active', true)
             ->orderBy('code')
-            ->get(['id', 'code', 'name', 'category', 'normal_balance']);
+            ->where('is_current_earnings', false)
+            ->get(['id', 'code', 'name', 'category', 'normal_balance', 'is_cash']);
 
         $openPeriods = Period::whereIn('status', ['open', 'adjustment'])
             ->orderByDesc('year')
@@ -85,6 +87,9 @@ class JournalApiController extends Controller
                 'adjustment' => 'Penyesuaian',
                 'depreciation' => 'Penyusutan',
             ],
+            'voucher_types' => collect(Journal::VOUCHER_TYPES)->only(Journal::MANUAL_VOUCHER_TYPES),
+            // Baris akun is_cash wajib membawa cash_flow_code_id; baris lain tidak boleh.
+            'cash_flow_codes' => CashFlowCode::active()->ordered()->get(['id', 'code', 'name', 'activity']),
         ]);
     }
 
@@ -103,9 +108,15 @@ class JournalApiController extends Controller
             'lines.*.account_id' => ['required', 'integer'],
             'lines.*.debit' => ['nullable', 'numeric', 'min:0'],
             'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.description' => ['nullable', 'string', 'max:255'],
+            'lines.*.cash_flow_code_id' => ['nullable', 'integer'],
+            'voucher_type' => ['nullable', Rule::in(Journal::MANUAL_VOUCHER_TYPES)],
+            'counterparty' => ['nullable', 'string', 'max:150'],
+            'cash_account_id' => ['nullable', 'integer'],
+            'cash_flow_code_id' => ['nullable', 'integer'],
         ]);
 
-        if (! $request->user()->isAdmin() && in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true)) {
+        if (! $request->user()->isAdmin() && (in_array($validated['type'], ['adjustment', 'closing', 'depreciation'], true) || ($validated['voucher_type'] ?? null) === 'AJP')) {
             return response()->json(['message' => 'Jurnal penyesuaian/penutup/penyusutan hanya dapat dibuat oleh Admin atau Super Admin.'], 403);
         }
 

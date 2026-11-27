@@ -47,6 +47,16 @@
                 </div>
 
                 <div>
+                    <label for="cash_flow_code_id" class="label">Kode Arus Kas <span class="text-muted-foreground font-normal">(bila ada hasil penjualan; kosong = kode Investasi pertama)</span></label>
+                    <select id="cash_flow_code_id" name="cash_flow_code_id" class="input">
+                        <option value="">— Otomatis (Investasi) —</option>
+                        @foreach ($cashFlowCodes as $code)
+                            <option value="{{ $code->id }}" @selected(old('cash_flow_code_id') == $code->id)>{{ $code->code }} — {{ $code->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
                     <label for="gain_loss_account_id" class="label">Akun Laba / Rugi Pelepasan <span class="text-muted-foreground font-normal">(bila ada selisih)</span></label>
                     <select id="gain_loss_account_id" name="gain_loss_account_id" class="input">
                         <option value="">— Pilih —</option>

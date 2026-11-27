@@ -13,6 +13,51 @@
 
     var accountOptions = window.accountOptions || {};
     var existingLines = window.existingLines || [];
+    var cashAccountIds = (window.cashAccountIds || []).map(function (id) { return String(id); });
+    var cashFlowCodeOptions = window.cashFlowCodeOptions || [];
+
+    function isCashAccount(id) {
+        return cashAccountIds.indexOf(String(id)) !== -1;
+    }
+
+    /** Jenis voucher terpilih: JU, BKM, BKK, atau AJP. */
+    function currentVoucher() {
+        var checked = form.querySelector('input[name="voucher_type"]:checked');
+        if (checked) return checked.value;
+        var hidden = form.querySelector('input[type="hidden"][name="voucher_type"]');
+        return hidden ? hidden.value : 'JU';
+    }
+
+    function buildCodeSelect(selectedId, idx) {
+        var sel = document.createElement('select');
+        sel.className = 'input';
+        sel.name = 'lines[' + idx + '][cash_flow_code_id]';
+        sel.setAttribute('aria-label', 'Kode Arus Kas');
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Kode --';
+        sel.appendChild(placeholder);
+        cashFlowCodeOptions.forEach(function (c) {
+            var opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.label;
+            if (parseInt(c.id, 10) === parseInt(selectedId, 10)) opt.selected = true;
+            sel.appendChild(opt);
+        });
+        return sel;
+    }
+
+    /** Kode Arus Kas hanya aktif (dan wajib) untuk baris akun Kas/Bank; baris lain dikosongkan. */
+    function syncCodeSelect(row) {
+        var account = row.querySelector('select[name$="[account_id]"]');
+        var code = row.querySelector('select[name$="[cash_flow_code_id]"]');
+        if (!account || !code) return;
+        var cash = isCashAccount(account.value);
+        code.disabled = !cash;
+        code.required = cash;
+        if (!cash) code.value = '';
+        code.title = cash ? 'Wajib: baris akun Kas/Bank' : 'Hanya untuk akun Kas/Bank';
+    }
 
     function fmt(n) {
         return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -55,7 +100,22 @@
         tdNo.textContent = idx + 1;
 
         var tdAccount = document.createElement('td');
-        tdAccount.appendChild(buildAccountSelect(line.account_id, idx));
+        var accountSelect = buildAccountSelect(line.account_id, idx);
+        accountSelect.addEventListener('change', function () { syncCodeSelect(row); });
+        tdAccount.appendChild(accountSelect);
+
+        var tdDesc = document.createElement('td');
+        var descInput = document.createElement('input');
+        descInput.type = 'text';
+        descInput.maxLength = 255;
+        descInput.name = 'lines[' + idx + '][description]';
+        descInput.className = 'input';
+        descInput.placeholder = '-';
+        descInput.value = line.description || '';
+        tdDesc.appendChild(descInput);
+
+        var tdCode = document.createElement('td');
+        tdCode.appendChild(buildCodeSelect(line.cash_flow_code_id, idx));
 
         var tdRef = document.createElement('td');
         var refInput = document.createElement('input');
@@ -68,6 +128,7 @@
         tdRef.appendChild(refInput);
 
         var tdDebit = document.createElement('td');
+        tdDebit.setAttribute('data-col', 'debit');
         var debitInput = document.createElement('input');
         debitInput.setAttribute('data-money', '');
         if (window.MoneyInput) { window.MoneyInput.enhance(debitInput); }
@@ -83,6 +144,7 @@
         tdDebit.appendChild(debitInput);
 
         var tdCredit = document.createElement('td');
+        tdCredit.setAttribute('data-col', 'credit');
         var creditInput = document.createElement('input');
         creditInput.setAttribute('data-money', '');
         if (window.MoneyInput) { window.MoneyInput.enhance(creditInput); }
@@ -114,11 +176,15 @@
 
         row.appendChild(tdNo);
         row.appendChild(tdAccount);
+        row.appendChild(tdDesc);
         row.appendChild(tdRef);
+        row.appendChild(tdCode);
         row.appendChild(tdDebit);
         row.appendChild(tdCredit);
         row.appendChild(tdDel);
         tbody.appendChild(row);
+        syncCodeSelect(row);
+        applyColumnMode(row);
     }
 
     function renumber() {
@@ -129,6 +195,10 @@
             if (sel) sel.name = 'lines[' + i + '][account_id]';
             var ref = row.querySelector('input[name$="[ref]"]');
             if (ref) ref.name = 'lines[' + i + '][ref]';
+            var desc = row.querySelector('input[name$="[description]"]');
+            if (desc) desc.name = 'lines[' + i + '][description]';
+            var code = row.querySelector('select[name$="[cash_flow_code_id]"]');
+            if (code) code.name = 'lines[' + i + '][cash_flow_code_id]';
             var debit = row.querySelector('input[name$="[debit]"]');
             if (debit) debit.name = 'lines[' + i + '][debit]';
             var credit = row.querySelector('input[name$="[credit]"]');
@@ -153,6 +223,13 @@
         }
 
         balanceRow.classList.remove('hidden');
+        var voucher = currentVoucher();
+        if (voucher === 'BKM' || voucher === 'BKK') {
+            var cashTotal = voucher === 'BKM' ? totalCredit : totalDebit;
+            balanceMsg.textContent = 'BALANCE - akun kas otomatis ' + (voucher === 'BKM' ? 'didebit' : 'dikredit') + ' sebesar ' + fmt(cashTotal);
+            balanceMsg.className = 'text-center text-sm font-medium py-2 text-emerald-700';
+            return;
+        }
         if (Math.abs(totalDebit - totalCredit) < 0.005) {
             balanceMsg.textContent = 'BALANCED - Debit = Kredit';
             balanceMsg.className = 'text-center text-sm font-medium py-2 text-emerald-700';
@@ -196,6 +273,89 @@
             selectPeriodForDate();
         }
     }
+
+    /**
+     * BKM: rincian hanya kolom Kredit (akun lawan), kas didebit otomatis dari header.
+     * BKK: rincian hanya kolom Debit, kas dikredit otomatis. JU/AJP: debit & kredit bebas.
+     */
+    function hiddenColumn() {
+        var voucher = currentVoucher();
+        if (voucher === 'BKM') return 'debit';
+        if (voucher === 'BKK') return 'credit';
+        return null;
+    }
+
+    function applyColumnMode(row) {
+        var hide = hiddenColumn();
+        ['debit', 'credit'].forEach(function (col) {
+            var cell = row.querySelector('[data-col="' + col + '"]');
+            if (!cell) return;
+            var hidden = col === hide;
+            cell.classList.toggle('hidden', hidden);
+            var input = cell.querySelector('input');
+            if (input && hidden) input.value = '';
+        });
+    }
+
+    var voucherHints = {
+        JU: 'Jurnal umum: isi debit dan kredit bebas. Baris akun Kas/Bank wajib diberi Kode Arus Kas.',
+        BKM: 'Bukti Kas Masuk: pilih akun Kas/Bank penerima di atas, lalu isi rincian sumber dana (sisi kredit).',
+        BKK: 'Bukti Kas Keluar: pilih akun Kas/Bank pembayar di atas, lalu isi rincian pengeluaran (sisi debit).',
+        AJP: 'Ayat Jurnal Penyesuaian: jurnal multi-baris bebas, total debit harus sama dengan total kredit.'
+    };
+
+    function applyVoucherMode() {
+        var voucher = currentVoucher();
+        var cashHeader = document.getElementById('cash-header');
+        var isCashVoucher = voucher === 'BKM' || voucher === 'BKK';
+        if (cashHeader) {
+            cashHeader.classList.toggle('hidden', !isCashVoucher);
+            var cashSelect = document.getElementById('cash_account_id');
+            var codeSelect = document.getElementById('cash_flow_code_id');
+            [cashSelect, codeSelect].forEach(function (el) {
+                if (!el) return;
+                el.disabled = !isCashVoucher;
+                el.required = isCashVoucher;
+            });
+            var counterparty = document.getElementById('counterparty');
+            if (counterparty) counterparty.disabled = !isCashVoucher;
+        }
+        var cpLabel = document.getElementById('counterparty-label');
+        if (cpLabel) cpLabel.textContent = voucher === 'BKK' ? 'Dibayarkan kepada' : 'Pembayaran dari';
+        var cashLabel = document.getElementById('cash-account-label');
+        if (cashLabel) cashLabel.textContent = voucher === 'BKK' ? 'Dibayar dari (Kas/Bank)' : 'Diterima di (Kas/Bank)';
+
+        var typeWrap = document.getElementById('type-wrap');
+        var typeSelect = document.getElementById('type');
+        if (typeWrap && typeSelect) {
+            if (voucher === 'AJP') {
+                typeSelect.value = 'adjustment';
+                typeWrap.classList.add('hidden');
+            } else if (voucher === 'JU') {
+                if (typeSelect.value === 'adjustment') typeSelect.value = 'transaction';
+                typeWrap.classList.remove('hidden');
+            } else {
+                typeSelect.value = 'transaction';
+                typeWrap.classList.add('hidden');
+            }
+        }
+
+        var hint = document.getElementById('voucher-hint');
+        if (hint) hint.textContent = voucherHints[voucher] || '';
+        var title = document.getElementById('lines-title');
+        if (title) title.textContent = isCashVoucher ? 'Rincian' : 'Baris Jurnal (Double Entry)';
+
+        var hide = hiddenColumn();
+        document.querySelectorAll('#lines-table thead [data-col], #lines-table tfoot [data-col]').forEach(function (cell) {
+            cell.classList.toggle('hidden', cell.getAttribute('data-col') === hide);
+        });
+        Array.prototype.forEach.call(tbody.children, applyColumnMode);
+        recalc();
+    }
+
+    form.querySelectorAll('input[name="voucher_type"]').forEach(function (radio) {
+        radio.addEventListener('change', applyVoucherMode);
+    });
 
     addBtn.addEventListener('click', function () { addLine(); });
 
@@ -497,5 +657,5 @@
         addLine();
         addLine();
     }
-    recalc();
+    applyVoucherMode();
 })();

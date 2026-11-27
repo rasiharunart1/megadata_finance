@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\Asset;
+use App\Models\CashFlowCode;
 use App\Models\Journal;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class AssetDisposalService
     public function __construct(private readonly JournalService $journalService) {}
 
     /**
-     * @param  array{disposal_date: string, proceeds: numeric, cash_account_id?: int|null, gain_loss_account_id?: int|null}  $data
+     * @param  array{disposal_date: string, proceeds: numeric, cash_account_id?: int|null, cash_flow_code_id?: int|null, gain_loss_account_id?: int|null}  $data
      */
     public function dispose(Asset $asset, array $data, int $userId): Journal
     {
@@ -60,7 +61,9 @@ class AssetDisposalService
 
             $lines = [];
             if ($proceeds > 0) {
-                $lines[] = ['account_id' => (int) $data['cash_account_id'], 'debit' => $proceeds, 'credit' => 0];
+                // Hasil penjualan aset = arus kas Investasi. Kode dari form, atau kode Investasi aktif pertama.
+                $codeId = $data['cash_flow_code_id'] ?? CashFlowCode::defaultIdFor('investasi');
+                $lines[] = ['account_id' => (int) $data['cash_account_id'], 'debit' => $proceeds, 'credit' => 0, 'cash_flow_code_id' => $codeId];
             }
             if ($accumulated > 0) {
                 $lines[] = ['account_id' => $asset->accumulated_depreciation_account_id, 'debit' => $accumulated, 'credit' => 0];

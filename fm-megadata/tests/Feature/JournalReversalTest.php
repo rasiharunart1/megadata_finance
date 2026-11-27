@@ -43,7 +43,8 @@ test('admin can reverse approved journal', function () {
     ]);
 
     $response->assertRedirect();
-    $reversal = Journal::where('journal_no', 'J-2026-0002')->first();
+    // Pembalik bernomor AJP (Ayat Jurnal Penyesuaian), penghitung sendiri per awalan.
+    $reversal = Journal::where('journal_no', 'AJP-2026-01-001')->first();
     expect($reversal)->not->toBeNull();
     expect($reversal->status)->toBe('draft');
     expect($reversal->type)->toBe('adjustment');

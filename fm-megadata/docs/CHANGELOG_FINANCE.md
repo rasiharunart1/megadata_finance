@@ -23,3 +23,29 @@ Catatan keputusan desain per fase. Acuan: `docs/GAP_ANALYSIS.md`. Branch `feat/e
 - Usulan kode berikutnya untuk kategori yang masih kosong di perusahaan berformat 6 digit masih memakai format bertanda hubung.
 
 **Test**: `tests/Feature/Finance/TemplateMasterDataTest.php` (11 test), `tests/Unit/Finance/FormattingTest.php` (14 kasus).
+
+## Fase 2: Jurnal inti (2026-11-28)
+
+**Yang ditambahkan**
+- **Kode Arus Kas per baris jurnal** (`journal_lines.cash_flow_code_id`). Ditegakkan di `JournalService::normalizeLines`, jadi berlaku untuk form, API, edit jurnal approved, dan pelepasan aset: baris akun Kas/Bank wajib punya kode aktif; baris akun lain tidak boleh punya kode. Jurnal saldo awal dan penutup dikecualikan (bukan arus kas). Reversal menyalin kode sehingga arus kasnya saling meniadakan di kode yang sama.
+- **Blokir akun Laba Periode Berjalan** (`is_current_earnings`) di semua jurnal; akun ini juga disembunyikan dari pilihan akun di form dan API.
+- **Jenis voucher** (`journals.voucher_type`: JU/BKM/BKK/AJP/INV) dan **pihak terkait** (`journals.counterparty`). Satu form Jurnal dengan pilihan Jenis Voucher (keputusan Q1):
+  - JU: debit/kredit bebas (tipe Transaksi atau Penyusutan).
+  - BKM: header akun Kas/Bank penerima + Kode Arus Kas + "Pembayaran dari"; rincian hanya sisi kredit. Baris kas didebit otomatis sebesar total.
+  - BKK: sama, label "Dibayarkan kepada", rincian sisi debit, kas dikredit otomatis.
+  - AJP: tipe `adjustment`, multi-baris bebas, khusus admin.
+- **Nomor voucher** `PREFIX-YYYY-MM-NNN` (`VoucherNumberGenerator`, tabel `voucher_sequences`, baris penghitung dikunci `lockForUpdate`). Reset tahunan (default, Q3) atau bulanan lewat `FINANCE_VOUCHER_RESET=monthly`. Nomor lama `J-…` tidak diubah. Jurnal sistem (saldo awal, penutup, penyusutan) memakai `JU-`; reversal memakai `AJP-`.
+- Kolom **Keterangan per baris** di form (dipakai untuk rincian voucher).
+- **Indikator BALANCE / CEK ULANG global** di halaman Jurnal (Σ debit vs Σ kredit seluruh jurnal approved).
+- Halaman detail jurnal menampilkan jenis voucher, pihak terkait, Tipe Akun, dan Kode Arus Kas per baris (baris kas tanpa kode ditandai "belum diisi").
+- Pelepasan aset: pilihan Kode Arus Kas; bila kosong dipakai kode Investasi pertama (`CashFlowCode::defaultIdFor`).
+- Hapus Kode Arus Kas yang sudah dipakai jurnal = dinonaktifkan.
+
+**Keputusan desain**
+- Tidak membuat tabel `journal_entries` baru; `journals` + `journal_lines` yang ada dipakai. "Posted" = status `approved` yang sudah ada.
+- `nextJournalNumber(int $year)` diganti `nextJournalNumber(string $voucherType, string $date)`. Test FIN-006 lama (format `J-`) ditulis ulang untuk format baru.
+- `public/js/journal-form.js` disalin dari `resources/js/journal-form.js` (salinan publik sebelumnya tertinggal; kini sama).
+
+**Catatan uji konkurensi**: test berjalan di SQLite (tanpa kunci baris nyata). Penguncian `lockForUpdate` + unique `(tenant_id, prefix, period_key)` bekerja di PostgreSQL; di test dibuktikan urutan & keunikan berurutan.
+
+**Test**: `tests/Feature/Finance/VoucherJournalTest.php` (15 test). Test lama yang memposting baris kas tanpa kode diperbarui (`Fx::payload` otomatis memberi kode).

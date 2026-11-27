@@ -12,8 +12,16 @@
     <div class="space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-4">
             <div>
-                <h1 class="page-title">Jurnal Umum</h1>
-                <p class="text-sm text-muted-foreground mt-0.5">Semua transaksi keuangan tercatat di sini dengan jejak audit lengkap.</p>
+                <h1 class="page-title">Jurnal Transaksi</h1>
+                <p class="text-sm text-muted-foreground mt-0.5">Semua transaksi (Jurnal Umum, Kas Masuk, Kas Keluar, Penyesuaian, Invoice) tercatat di sini dengan jejak audit lengkap.</p>
+                <p class="text-xs mt-2" data-testid="global-balance">
+                    @if ($globalBalance['balanced'])
+                        <span class="badge-approved">BALANCE</span>
+                    @else
+                        <span class="badge-rejected">CEK ULANG</span>
+                    @endif
+                    <span class="text-muted-foreground ml-1">Jurnal approved: debit {{ \App\Support\Money::format($globalBalance['debit']) }} &middot; kredit {{ \App\Support\Money::format($globalBalance['credit']) }}</span>
+                </p>
             </div>
             @if (Route::has('journals.create') && auth()->user()->isAdmin())
                 <button type="button" x-data @click="$dispatch('open-modal', 'create-journal')" class="btn-primary text-xs">+ Jurnal Baru</button>
@@ -75,7 +83,7 @@
                             <td class="whitespace-nowrap font-mono font-semibold text-primary text-xs">{{ $journal->journal_no }}</td>
                             <td class="whitespace-nowrap font-mono text-xs">{{ $journal->transaction_date->format('d/m/Y') }}</td>
                             <td class="hidden whitespace-nowrap text-xs text-muted-foreground 2xl:table-cell">{{ $months[$journal->period->month] }} {{ $journal->period->year }}</td>
-                            <td class="whitespace-nowrap"><span class="text-xs text-foreground">{{ $typeLabels[$journal->type] }}</span></td>
+                            <td class="whitespace-nowrap"><span class="text-xs text-foreground"><span class="font-mono font-semibold" title="{{ $journal->voucherLabel() }}">{{ $journal->voucherType() }}</span> &middot; {{ $typeLabels[$journal->type] }}</span></td>
                             <td class="min-w-[10rem] max-w-[14rem] truncate text-foreground" title="{{ $journal->description }}">{{ $journal->description ?? '—' }}</td>
                             <td class="num font-mono text-foreground font-medium">{{ 'Rp ' . number_format((float) $journal->total_debit, 2, ',', '.') }}</td>
                             <td class="whitespace-nowrap"><span class="{{ $statusMeta[$journal->status]['class'] }}">{{ $statusMeta[$journal->status]['label'] }}</span>@if ($journal->is_reversed) <span class="badge-adjustment" title="Sudah dibalik oleh reversal yang approved; pengaruh ke saldo nol">Dibalik</span>@endif</td>

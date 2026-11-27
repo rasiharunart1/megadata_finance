@@ -3,57 +3,34 @@
 namespace App\Services;
 
 use App\Models\Account;
+use App\Models\CashFlowCode;
 use App\Models\Journal;
 use App\Models\Period;
-use App\Support\TenantContext;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class JournalService
 {
+    public function __construct(private readonly VoucherNumberGenerator $numbers) {}
+
     /**
-     * Generate nomor jurnal berikutnya: J-YYYY-NNNN per tahun per perusahaan (FIN-006).
-     *
-     * Urutan dihitung NUMERIK, bukan urut teks: J-2026-9999 < J-2026-10000. Nomor bersuffix
-     * (mis. J-2026-0001-OB) tetap dihitung agar tidak ada angka yang dipakai ulang. Di PostgreSQL,
-     * kunci advisory per (perusahaan, tahun) menyerialkan pembuat nomor, termasuk jurnal pertama tahun
-     * itu yang belum punya baris untuk dikunci. Wajib dipanggil di dalam DB::transaction.
+     * Nomor jurnal berikutnya: PREFIX-YYYY-MM-NNN sesuai jenis voucher (keputusan pemilik Q3).
+     * Menggantikan format lama J-YYYY-NNNN; nomor lama tidak diubah. Wajib di dalam DB::transaction.
      */
-    public function nextJournalNumber(int $year): string
+    public function nextJournalNumber(string $voucherType, string $date): string
     {
-        $this->lockNumbering($year);
-
-        // Nomor polos "J-YYYY-N": panjang lalu teks = urut numerik (digit minimal 4, tanpa nol di depan tambahan).
-        $plain = Journal::where('journal_no', 'like', "J-{$year}-%")
-            ->where('journal_no', 'not like', "J-{$year}-%-%")
-            ->orderByRaw('LENGTH(journal_no) DESC')
-            ->orderByDesc('journal_no')
-            ->value('journal_no');
-
-        $seq = 0;
-        $candidates = Journal::where('journal_no', 'like', "J-{$year}-%-%")->pluck('journal_no')->push($plain);
-        foreach ($candidates as $number) {
-            if ($number !== null && preg_match('/^J-\d{4}-(\d+)/', $number, $m)) {
-                $seq = max($seq, (int) $m[1]);
-            }
-        }
-
-        return sprintf('J-%d-%04d', $year, $seq + 1);
-    }
-
-    private function lockNumbering(int $year): void
-    {
-        if (\DB::connection()->getDriverName() !== 'pgsql') {
-            return;
-        }
-
-        \DB::select('select pg_advisory_xact_lock(?)', [crc32('journal-no:'.(TenantContext::id() ?? 0).':'.$year)]);
+        return $this->numbers->next($voucherType, $date);
     }
 
     /**
      * Validasi + simpan jurnal multi-baris dalam satu transaction.
      *
-     * @param  array  $lines  [['account_id' => int, 'debit' => numeric, 'credit' => numeric], ...]
+     * $data: transaction_date, year, month, type, description, voucher_type (JU/BKM/BKK/AJP/INV, opsional),
+     * counterparty, lines [['account_id', 'debit', 'credit', 'ref', 'cash_flow_code_id'], ...].
+     * Untuk BKM/BKK: cash_account_id + cash_flow_code_id di header dan `lines` berisi akun lawan saja;
+     * baris kas dibentuk otomatis sebesar total (lihat expandCashVoucher).
+     * `journal_no` hanya untuk pemanggil internal (Invoice memakai nomornya sendiri).
      */
     public function create(array $data, int $userId): Journal
     {
@@ -82,35 +59,134 @@ class JournalService
 
             $this->validateDateInPeriod($data['transaction_date'], $period);
 
-            $lines = $this->normalizeLines($data['lines'] ?? []);
+            [$type, $voucherType] = $this->resolveTypes($data['type'] ?? 'transaction', $data['voucher_type'] ?? null);
+            $lines = $this->normalizeLines($this->expandCashVoucher($voucherType, $data), $type);
 
             $this->validateBalanced($lines);
 
             $journal = Journal::create([
-                'journal_no' => $this->nextJournalNumber($period->year),
+                'journal_no' => $data['journal_no'] ?? $this->nextJournalNumber($voucherType, $data['transaction_date']),
                 'period_id' => $period->id,
                 'transaction_date' => $data['transaction_date'],
-                'type' => $data['type'] ?? 'transaction',
+                'type' => $type,
+                'voucher_type' => $voucherType,
                 'asset_id' => $data['asset_id'] ?? null,
                 'description' => $data['description'] ?? null,
+                'counterparty' => $this->counterparty($data),
                 'status' => 'draft',
                 'total_debit' => $this->sumSide($lines, 'debit'),
                 'total_credit' => $this->sumSide($lines, 'credit'),
                 'created_by' => $userId,
             ]);
 
-            foreach ($lines as $i => $line) {
-                $journal->lines()->create([
-                    'account_id' => $line['account_id'],
-                    'debit' => $line['debit'],
-                    'credit' => $line['credit'],
-                    'ref' => $line['ref'] ?? null,
-                    'line_order' => $i + 1,
-                ]);
-            }
+            $this->storeLines($journal, $lines);
 
             return $journal;
         });
+    }
+
+    /**
+     * Pasangan (tipe, jenis voucher) yang konsisten. AJP selalu bertipe adjustment dan tipe adjustment
+     * selalu ber-voucher AJP; BKM/BKK/INV selalu transaksi. Tanpa voucher: JU (atau AJP untuk adjustment).
+     *
+     * @return array{0: string, 1: string}
+     */
+    public function resolveTypes(string $type, ?string $voucherType): array
+    {
+        $voucherType = $voucherType !== null && $voucherType !== '' ? strtoupper($voucherType) : null;
+
+        if ($voucherType !== null && ! array_key_exists($voucherType, Journal::VOUCHER_TYPES)) {
+            throw ValidationException::withMessages(['voucher_type' => 'Jenis voucher tidak dikenal.']);
+        }
+
+        return match (true) {
+            $voucherType === 'AJP', $voucherType === null && $type === 'adjustment' => ['adjustment', 'AJP'],
+            in_array($voucherType, ['BKM', 'BKK', 'INV'], true) => [in_array($type, Journal::SYSTEM_TYPES, true) ? $type : 'transaction', $voucherType],
+            default => [$type === 'adjustment' ? 'transaction' : $type, 'JU'],
+        };
+    }
+
+    /**
+     * BKM/BKK: header berisi akun Kas/Bank + Kode Arus Kas, rincian berisi akun lawan (BKM: kredit,
+     * BKK: debit). Baris kas dibentuk di sini sebesar total rincian, sehingga voucher pasti seimbang.
+     * Contoh BKM: Bank ICBC 2.650.000 (OPR-001) / Piutang Usaha 2.650.000.
+     * Tanpa cash_account_id (mis. lewat API dengan baris lengkap), baris dipakai apa adanya.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function expandCashVoucher(string $voucherType, array $data): array
+    {
+        $lines = $data['lines'] ?? [];
+        if (! in_array($voucherType, ['BKM', 'BKK'], true) || empty($data['cash_account_id'])) {
+            return $lines;
+        }
+
+        $cashAccount = Account::where('id', (int) $data['cash_account_id'])->where('is_active', true)->first();
+        if ($cashAccount === null || ! $cashAccount->is_cash) {
+            throw ValidationException::withMessages(['cash_account_id' => 'Pilih akun Kas/Bank yang aktif.']);
+        }
+
+        $counterSide = $voucherType === 'BKM' ? 'credit' : 'debit';
+        $otherSide = $counterSide === 'credit' ? 'debit' : 'credit';
+        $total = '0.00';
+        $counterLines = [];
+        foreach ($lines as $row) {
+            $amount = $this->toMoneyString($row[$counterSide] ?? null);
+            if ((int) ($row['account_id'] ?? 0) === 0 && bccomp($amount, '0', 2) === 0) {
+                continue;
+            }
+            if (bccomp($this->toMoneyString($row[$otherSide] ?? null), '0', 2) !== 0) {
+                throw ValidationException::withMessages([
+                    'lines' => $voucherType === 'BKM'
+                        ? 'Rincian Bukti Kas Masuk hanya diisi jumlah di sisi kredit; sisi debit adalah akun kas di atas.'
+                        : 'Rincian Bukti Kas Keluar hanya diisi jumlah di sisi debit; sisi kredit adalah akun kas di atas.',
+                ]);
+            }
+            $counterLines[] = [
+                'account_id' => $row['account_id'] ?? null,
+                $counterSide => $amount,
+                $otherSide => '0',
+                'ref' => $row['ref'] ?? null,
+                'description' => $row['description'] ?? null,
+                'cash_flow_code_id' => $row['cash_flow_code_id'] ?? null,
+            ];
+            $total = bcadd($total, $amount, 2);
+        }
+
+        $cashLine = [
+            'account_id' => $cashAccount->id,
+            $otherSide => $total,
+            $counterSide => '0',
+            'cash_flow_code_id' => $data['cash_flow_code_id'] ?? null,
+            'description' => $data['counterparty'] ?? null,
+        ];
+
+        return [$cashLine, ...$counterLines];
+    }
+
+    private function counterparty(array $data): ?string
+    {
+        $value = trim((string) ($data['counterparty'] ?? ''));
+
+        return $value === '' ? null : mb_substr($value, 0, 150);
+    }
+
+    /**
+     * @param  list<array{account_id: int, debit: string, credit: string, ref?: ?string, description?: ?string, cash_flow_code_id?: ?int}>  $lines
+     */
+    private function storeLines(Journal $journal, array $lines): void
+    {
+        foreach ($lines as $i => $line) {
+            $journal->lines()->create([
+                'account_id' => $line['account_id'],
+                'cash_flow_code_id' => $line['cash_flow_code_id'] ?? null,
+                'debit' => $line['debit'],
+                'credit' => $line['credit'],
+                'ref' => $line['ref'] ?? null,
+                'description' => $line['description'] ?? null,
+                'line_order' => $i + 1,
+            ]);
+        }
     }
 
     /**
@@ -131,34 +207,32 @@ class JournalService
     }
 
     /**
-     * Update jurnal draft (lines di-replace).
+     * Update jurnal (lines di-replace). Jenis voucher boleh diganti antara JU/BKM/BKK/AJP; nomor jurnal
+     * tetap (nomor tidak pernah dipakai ulang atau diubah setelah terbit).
      */
     public function updateDraft(Journal $journal, array $data): Journal
     {
         return \DB::transaction(function () use ($journal, $data) {
             $this->validateDateInPeriod($data['transaction_date'], $journal->period);
 
-            $lines = $this->normalizeLines($data['lines'] ?? []);
+            [$type, $voucherType] = in_array($journal->type, Journal::SYSTEM_TYPES, true)
+                ? [$journal->type, $journal->voucherType()]
+                : $this->resolveTypes($data['type'] ?? $journal->type, $data['voucher_type'] ?? $journal->voucher_type);
+            $lines = $this->normalizeLines($this->expandCashVoucher($voucherType, $data), $type);
             $this->validateBalanced($lines);
 
             $journal->update([
                 'transaction_date' => $data['transaction_date'],
-                'type' => $data['type'] ?? $journal->type,
+                'type' => $type,
+                'voucher_type' => $voucherType,
                 'description' => $data['description'] ?? null,
+                'counterparty' => $this->counterparty($data),
                 'total_debit' => $this->sumSide($lines, 'debit'),
                 'total_credit' => $this->sumSide($lines, 'credit'),
             ]);
 
             $journal->lines()->delete();
-            foreach ($lines as $i => $line) {
-                $journal->lines()->create([
-                    'account_id' => $line['account_id'],
-                    'debit' => $line['debit'],
-                    'credit' => $line['credit'],
-                    'ref' => $line['ref'] ?? null,
-                    'line_order' => $i + 1,
-                ]);
-            }
+            $this->storeLines($journal, $lines);
 
             return $journal->fresh();
         });
@@ -196,17 +270,23 @@ class JournalService
                 ]);
             }
 
+            // Kode arus kas ikut disalin agar pembalik meniadakan arus kas aslinya di kode yang sama.
             $lines = $journal->lines->map(fn ($l) => [
                 'account_id' => $l->account_id,
-                'debit' => (float) $l->credit,
-                'credit' => (float) $l->debit,
-            ])->toArray();
+                'cash_flow_code_id' => $l->cash_flow_code_id,
+                'debit' => (string) $l->credit,
+                'credit' => (string) $l->debit,
+                'ref' => $l->ref,
+                'description' => $l->description,
+            ])->values()->all();
 
+            $reversalDate = $this->reversalDate($period);
             $reversal = Journal::create([
-                'journal_no' => $this->nextJournalNumber($period->year),
+                'journal_no' => $this->nextJournalNumber('AJP', $reversalDate),
                 'period_id' => $period->id,
-                'transaction_date' => $this->reversalDate($period),
+                'transaction_date' => $reversalDate,
                 'type' => 'adjustment',
+                'voucher_type' => 'AJP',
                 'status' => 'draft',
                 'description' => 'Reversal '.$journal->journal_no.($reason ? ' - '.$reason : ''),
                 'total_debit' => $journal->total_credit,
@@ -215,15 +295,7 @@ class JournalService
                 'reversed_journal_id' => $journal->id,
             ]);
 
-            foreach ($lines as $i => $line) {
-                $reversal->lines()->create([
-                    'account_id' => $line['account_id'],
-                    'debit' => $line['debit'],
-                    'credit' => $line['credit'],
-                    'ref' => $line['ref'] ?? null,
-                    'line_order' => $i + 1,
-                ]);
-            }
+            $this->storeLines($reversal, $lines);
 
             // Jurnal asli TETAP approved dan tetap dihitung. Pengaruhnya baru hilang ketika
             // reversal ini di-approve (keduanya saling meniadakan). Bila reversal ditolak,
@@ -249,10 +321,20 @@ class JournalService
      * Bersihkan baris: buang baris kosong, pastikan account valid. Nominal diproses sebagai string desimal
      * (BCMath), bukan float, dan maksimal 2 angka di belakang koma sesuai kolom DECIMAL(18,2) (FIN-003).
      *
-     * @return list<array{account_id: int, debit: string, credit: string, ref: ?string}>
+     * Aturan template Excel (diperketat):
+     * - Baris akun Kas/Bank wajib punya Kode Arus Kas yang aktif; baris akun lain tidak boleh punya kode.
+     *   Jurnal saldo awal dan penutup dikecualikan (bukan arus kas).
+     * - Akun Laba Periode Berjalan (is_current_earnings) dihitung sistem, tidak boleh diisi lewat jurnal.
+     *
+     * @return list<array{account_id: int, debit: string, credit: string, ref: ?string, description: ?string, cash_flow_code_id: ?int}>
      */
-    private function normalizeLines(array $raw): array
+    private function normalizeLines(array $raw, string $type = 'transaction'): array
     {
+        $requiresCashFlowCode = ! in_array($type, Journal::SYSTEM_TYPES, true);
+        $accountIds = array_values(array_filter(array_map(fn ($row) => (int) ($row['account_id'] ?? 0), $raw)));
+        $accounts = Account::whereIn('id', $accountIds ?: [0])->where('is_active', true)->get()->keyBy('id');
+        $activeCodes = CashFlowCode::active()->pluck('id')->flip();
+
         $lines = [];
         foreach ($raw as $row) {
             $accountId = (int) ($row['account_id'] ?? 0);
@@ -263,9 +345,16 @@ class JournalService
                 continue;
             }
 
-            if (! Account::where('id', $accountId)->where('is_active', true)->exists()) {
+            $account = $accounts->get($accountId);
+            if ($account === null) {
                 throw ValidationException::withMessages([
                     'lines' => 'Akun tidak valid atau tidak aktif.',
+                ]);
+            }
+
+            if ($account->is_current_earnings) {
+                throw ValidationException::withMessages([
+                    'lines' => "Akun {$account->code} {$account->name} dihitung otomatis dari pendapatan dan beban, tidak boleh diisi lewat jurnal.",
                 ]);
             }
 
@@ -287,7 +376,34 @@ class JournalService
                 ]);
             }
 
-            $lines[] = ['account_id' => $accountId, 'debit' => $debit, 'credit' => $credit, 'ref' => trim((string) ($row['ref'] ?? '')) ?: null];
+            $codeId = (int) ($row['cash_flow_code_id'] ?? 0) ?: null;
+            if (! $requiresCashFlowCode) {
+                $codeId = null;
+            } elseif ($account->is_cash) {
+                if ($codeId === null) {
+                    throw ValidationException::withMessages([
+                        'lines' => "Baris akun {$account->code} {$account->name} (Kas/Bank) wajib diisi Kode Arus Kas.",
+                    ]);
+                }
+                if (! $activeCodes->has($codeId)) {
+                    throw ValidationException::withMessages([
+                        'lines' => 'Kode Arus Kas tidak valid atau tidak aktif.',
+                    ]);
+                }
+            } elseif ($codeId !== null) {
+                throw ValidationException::withMessages([
+                    'lines' => "Kode Arus Kas hanya untuk baris akun Kas/Bank; hapus kode di baris {$account->code} {$account->name}.",
+                ]);
+            }
+
+            $lines[] = [
+                'account_id' => $accountId,
+                'debit' => $debit,
+                'credit' => $credit,
+                'ref' => trim((string) ($row['ref'] ?? '')) ?: null,
+                'description' => trim((string) ($row['description'] ?? '')) ?: null,
+                'cash_flow_code_id' => $codeId,
+            ];
         }
 
         if (count($lines) < 2) {
@@ -340,7 +456,7 @@ class JournalService
 
         if (bccomp($debit, $credit, 2) !== 0) {
             throw ValidationException::withMessages([
-                'lines' => sprintf('Jurnal tidak balance: debit Rp %s vs kredit Rp %s.', number_format((float) $debit, 2), number_format((float) $credit, 2)),
+                'lines' => sprintf('Jurnal tidak balance: debit %s vs kredit %s.', Money::format($debit), Money::format($credit)),
             ]);
         }
     }
