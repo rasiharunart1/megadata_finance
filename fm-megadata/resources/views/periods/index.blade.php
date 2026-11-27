@@ -45,6 +45,58 @@
             </form>
         </div>
 
+        <div class="card p-5" data-testid="year-closing">
+            <h2 class="font-semibold text-foreground">Tutup Buku Tahunan</h2>
+            <p class="text-sm text-muted-foreground mt-1">
+                Menutup bulan hanya mengunci periode. Di akhir tahun, <strong>Tutup Buku Tahun</strong> membuat satu jurnal penutup tanggal 31 Desember
+                yang memindahkan Laba Periode Berjalan (seluruh pendapatan dan beban tahun itu) ke Laba Ditahan dan menutup semua bulan tahun itu.
+                Saldo akhir otomatis menjadi saldo awal tahun berikutnya.
+            </p>
+            <div class="mt-3 overflow-x-auto">
+                <table class="table-fin">
+                    <thead><tr><th>Tahun</th><th>Status</th><th class="text-right">Aksi</th></tr></thead>
+                    <tbody>
+                        @foreach ($years as $item)
+                            <tr>
+                                <td class="font-mono">{{ $item['year'] }}</td>
+                                <td>
+                                    @if ($item['journal'])
+                                        <span class="badge-approved">Sudah tutup buku</span>
+                                        <a href="{{ route('journals.show', $item['journal']) }}" class="text-xs text-primary hover:underline font-mono ml-1">{{ $item['journal']->journal_no }}</a>
+                                    @else
+                                        <span class="badge-draft">Belum tutup buku</span>
+                                        @if ($item['open_count'] > 0)
+                                            <span class="text-xs text-muted-foreground ml-1">{{ $item['open_count'] }} bulan masih terbuka</span>
+                                        @endif
+                                    @endif
+                                </td>
+                                <td class="text-right">
+                                    @if (auth()->user()->isAdmin())
+                                        @if ($item['journal'])
+                                            <form method="POST" action="{{ route('periods.reopen-year') }}" class="inline-flex items-center gap-1"
+                                                  onsubmit="return confirm('Batalkan tutup buku tahun {{ $item['year'] }}? Jurnal penutup tahunan dihapus dan Desember dibuka kembali.');">
+                                                @csrf
+                                                <input type="hidden" name="year" value="{{ $item['year'] }}">
+                                                <input type="text" name="reason" placeholder="Alasan" class="input text-xs w-36 py-1" required>
+                                                <button type="submit" class="btn-secondary text-xs">Batalkan Tutup Buku</button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('periods.close-year') }}" class="inline"
+                                                  onsubmit="return confirm('Tutup Buku Tahun {{ $item['year'] }}? Semua pendapatan dan beban tahun ini dipindah ke Laba Ditahan lewat jurnal penutup 31 Desember, dan semua bulan {{ $item['year'] }} ditutup. Pastikan semua jurnal sudah disetujui.');">
+                                                @csrf
+                                                <input type="hidden" name="year" value="{{ $item['year'] }}">
+                                                <button type="submit" class="btn-danger text-xs">Tutup Buku Tahun {{ $item['year'] }}</button>
+                                            </form>
+                                        @endif
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div class="card">
             <div class="overflow-x-auto">
             <table class="table-fin">
@@ -77,23 +129,17 @@
                                         </form>
                                         @if (auth()->user()->isAdmin())
                                             <form method="POST" action="{{ route('periods.close-book', $period) }}" class="inline"
-                                                  onsubmit="return confirm('Tutup buku periode ini? Jurnal penutup akan dibuat otomatis (pendapatan & beban dipindah ke ekuitas) dan periode menjadi CLOSED. Tindakan ini membuat jurnal penutup yang sudah approved.');">
+                                                  onsubmit="return confirm('Tutup periode ini? Data diperiksa lalu periode dikunci (CLOSED). Tidak ada jurnal penutup bulanan; laba dipindah ke Laba Ditahan saat Tutup Buku Tahunan.');">
                                                 @csrf
-                                                <button type="submit" class="btn-danger text-xs">Tutup Buku</button>
+                                                <button type="submit" class="btn-danger text-xs">Tutup Periode</button>
                                             </form>
                                         @endif
                                     @elseif ($period->status === 'adjustment')
                                         @if (auth()->user()->isAdmin())
                                             <form method="POST" action="{{ route('periods.close-book', $period) }}" class="inline"
-                                                  onsubmit="return confirm('Tutup buku periode ini? Jurnal penutup akan dibuat otomatis dan periode menjadi CLOSED.');">
+                                                  onsubmit="return confirm('Tutup periode ini? Data diperiksa lalu periode dikunci (CLOSED).');">
                                                 @csrf
-                                                <button type="submit" class="btn-danger text-xs">Tutup Buku</button>
-                                            </form>
-                                        @endif
-                                        @if (auth()->user()->isAdmin())
-                                            <form method="POST" action="{{ route('periods.close', $period) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="btn-secondary text-xs">Tutup (tanpa jurnal penutup)</button>
+                                                <button type="submit" class="btn-danger text-xs">Tutup Periode</button>
                                             </form>
                                         @endif
                                     @endif

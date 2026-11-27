@@ -191,6 +191,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/periods/{period}/adjustment', [PeriodController::class, 'setAdjustment'])->name('periods.adjustment');
     Route::post('/periods/{period}/close', [PeriodController::class, 'close'])->name('periods.close');
     Route::post('/periods/{period}/close-book', [PeriodController::class, 'closeBook'])->name('periods.close-book');
+    Route::post('/periods/close-year', [PeriodController::class, 'closeYear'])->name('periods.close-year');
+    Route::post('/periods/reopen-year', [PeriodController::class, 'reopenYear'])->name('periods.reopen-year');
     Route::post('/periods/{period}/archive', [PeriodController::class, 'archive'])->name('periods.archive');
     Route::post('/periods/{period}/reopen', [PeriodController::class, 'reopen'])->name('periods.reopen');
 });

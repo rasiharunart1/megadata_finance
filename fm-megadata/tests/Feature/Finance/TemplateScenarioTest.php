@@ -8,6 +8,7 @@
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Services\ClosingService;
 use App\Services\JournalService;
 use App\Services\Reports\BalanceSheetReport;
 use App\Services\Reports\CashFlowReport;
@@ -248,4 +249,42 @@ test('nomor voucher skenario mengikuti PREFIX-YYYY-MM-NNN', function () {
         'AJP-2026-08-001',
         'BKK-2026-09-002',  // penghitung BKK berlanjut sepanjang tahun
     ]);
+});
+
+test('Tutup Buku Tahun 2026: laba −110.000 pindah ke Laba Ditahan; saldo akhir jadi saldo awal 2027', function () {
+    $journal = ($this->in)(fn () => app(ClosingService::class)->closeYear(2026, $this->admin->id));
+
+    expect($journal->journal_no)->toBe('JU-2026-12-002')
+        ->and((string) $journal->lines->firstWhere('account_id', $this->acc['300004'])->debit)->toBe('110000.00');
+
+    // Laporan 2026 tidak berubah: laba tetap tampil sebagai laba tahun itu.
+    $pl2026 = ($this->in)(fn () => app(IncomeStatementReport::class)->generate(PeriodFilter::yearly(2026)));
+    $dec = ($this->in)(fn () => app(BalanceSheetReport::class)->generate(PeriodFilter::monthly(2026, 12)));
+    expect($pl2026['netProfit'])->toBe('-110000.00')
+        ->and(($this->amount)($dec['equity']['rows'], '300005'))->toBe('-110000.00')
+        ->and(($this->amount)($dec['equity']['rows'], '300004'))->toBe('0.00')
+        ->and($dec['totalEquity'])->toBe('2890000.00')
+        ->and($dec['balanced'])->toBeTrue();
+
+    // Januari 2027: laba 2026 sudah di Laba Ditahan, Laba Periode Berjalan mulai dari nol, kas terbawa.
+    ($this->in)(fn () => Period::create(['year' => 2027, 'month' => 1, 'status' => 'open']));
+    $jan = ($this->in)(fn () => app(BalanceSheetReport::class)->generate(PeriodFilter::monthly(2027, 1)));
+    $cf = ($this->in)(fn () => app(CashFlowReport::class)->generate(PeriodFilter::yearly(2027)));
+    expect(($this->amount)($jan['equity']['rows'], '300004'))->toBe('-110000.00')
+        ->and(($this->amount)($jan['equity']['rows'], '300005'))->toBe('0.00')
+        ->and($jan['totalEquity'])->toBe('2890000.00')
+        ->and($jan['totalAssets'])->toBe('4690000.00')
+        ->and($jan['balanced'])->toBeTrue()
+        ->and($cf['openingCash'])->toBe('4690000.00');
+
+    // Akun pendapatan mulai dari nol di 2027.
+    $ledger = ($this->in)(fn () => app(GeneralLedgerReport::class)->generate(
+        Account::find($this->acc['400001']), Carbon::parse('2027-01-01'), Carbon::parse('2027-01-31')));
+    expect($ledger['opening'])->toBe('0.00');
+
+    // Periode 2026 terkunci: jurnal baru ditolak.
+    expect(fn () => ($this->in)(fn () => app(JournalService::class)->create([
+        'transaction_date' => '2026-09-10', 'year' => 2026, 'month' => 9,
+        'lines' => [['account_id' => $this->acc['600004'], 'debit' => '1'], ['account_id' => $this->acc['210001'], 'credit' => '1']],
+    ], $this->admin->id)))->toThrow(ValidationException::class);
 });

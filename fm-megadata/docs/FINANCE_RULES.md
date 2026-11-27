@@ -61,7 +61,8 @@
 
 ## 5. Periode & tutup buku
 - Status: `open → adjustment → closed → archived`. ✅
-- Tutup buku: tolak bila masih ada draft/rejected; cek integritas (Neraca Saldo seimbang, total header = baris, tanggal dalam periode, tidak ada akun nonaktif bersaldo); buat **jurnal penutup** memindah saldo akun pendapatan & beban ke Laba Ditahan. ✅ (CTL-03)
+- Tutup bulan: tolak bila masih ada draft/rejected; cek integritas (Neraca Saldo seimbang, total header = baris, tanggal dalam periode, tidak ada akun nonaktif bersaldo); lalu periode dikunci **tanpa** jurnal penutup (sejak 2026-11-28, keputusan Q2). ✅
+- **Tutup Buku Tahun X**: jurnal penutup 31 Desember memindah saldo akun pendapatan & beban tahun itu ke Laba Ditahan, semua bulan tahun itu ditutup; bisa dibatalkan dengan alasan. ✅
 - Periode `archived` = buku historis; dikecualikan dari saldo berjalan. ✅
 - Timezone `Asia/Jakarta`. ✅
 - Tahun fiskal = tahun kalender (tidak dapat dikonfigurasi). ⬜

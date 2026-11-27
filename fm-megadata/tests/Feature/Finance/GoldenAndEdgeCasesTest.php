@@ -70,7 +70,9 @@ test('golden: Laba Rugi dan jurnal penutup (pendapatan 10jt, HPP 4jt, beban 3jt,
     $t = app(IncomeStatementService::class)->ytdTotals(2026, 3);
     expect($t)->toBe(['revenue' => 10000000.0, 'cogs' => 4000000.0, 'opex' => 3000000.0, 'otherIncome' => 200000.0, 'otherExpense' => 0.0]);
 
-    $closing = app(ClosingService::class)->closePeriod($this->march, $this->admin->id);
+    // Keputusan Q2: tutup bulan hanya mengunci; jurnal penutup dibuat oleh Tutup Buku Tahun.
+    expect(app(ClosingService::class)->closePeriod($this->march, $this->admin->id))->toBeNull();
+    $closing = app(ClosingService::class)->closeYear(2026, $this->admin->id);
     $lines = $closing->lines->mapWithKeys(fn ($l) => [$l->account_id => [(string) $l->debit, (string) $l->credit]]);
 
     // Pendapatan & pendapatan lain di-debit; HPP & beban di-kredit; Laba Ditahan di-kredit 3.200.000

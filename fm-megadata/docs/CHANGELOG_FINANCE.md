@@ -94,3 +94,14 @@ Catatan keputusan desain per fase. Acuan: `docs/GAP_ANALYSIS.md`. Branch `feat/e
 - Command `php artisan finance:backfill-cash-flow-codes [--tenant=ID] [--dry-run]`: mengisi Kode Arus Kas pada baris Kas/Bank jurnal lama dari akun lawannya (aturan klasifikasi laporan arus kas lama). Satu aktivitas → kode cadangan `OPR-LAIN` / `INV-LAIN` / `FIN-LAIN` (dibuat bila belum ada, bisa diganti nama); lawan hanya akun kas → `TRF-001`; campuran → tidak diisi dan dilaporkan untuk diisi manual. Jurnal saldo awal/penutup dilewati. Idempoten. Jalankan `--dry-run` dulu.
 - Tidak ada perubahan struktur lain yang memerlukan migrasi data: nomor jurnal lama, saldo awal, dan COA lama dipakai apa adanya.
 - **Test**: `tests/Feature/Finance/BackfillCashFlowCodesTest.php`.
+
+## Fase 6: Tutup buku tahunan (2026-11-28)
+
+**Yang berubah (keputusan Q2)**
+- **Tutup bulan** (`ClosingService::closePeriod`, tombol "Tutup Periode"): pemeriksaan integritas tetap sama, lalu periode dikunci. **Tidak ada lagi jurnal penutup bulanan**, sehingga Laba Periode Berjalan menumpuk sepanjang tahun seperti template.
+- **Tutup Buku Tahun X** (`ClosingService::closeYear`, kartu "Tutup Buku Tahunan" di halaman Periode): syarat tidak ada jurnal draft/ditolak dan pemeriksaan integritas tiap bulan lolos. Membuat satu jurnal penutup approved bertanggal 31 Desember (`JU-…`, deskripsi "Tutup Buku Tahun X") yang menolkan semua akun pendapatan/beban dan memindahkan laba/rugi ke Laba Ditahan, lalu menutup semua bulan tahun itu.
+- **Saldo akhir menjadi saldo awal tahun berikutnya** tanpa jurnal tambahan: laporan bersifat kumulatif, akun neraca terbawa dan akun pendapatan/beban mulai dari nol. Contoh skenario: setelah tutup 2026, Neraca Januari 2027 = Laba Ditahan −110.000, Laba Periode Berjalan 0, Kas+Bank 4.690.000.
+- **Batalkan Tutup Buku Tahun X** (`reopenYear`, alasan wajib, dicatat di log beserta isi jurnal yang dihapus): jurnal penutup tahunan dihapus dan Desember dibuka. Ditolak bila tahun berikutnya sudah ada yang ditutup. Membuka satu bulan di tahun yang sudah tutup buku ditolak.
+- Jurnal penutup bulanan lama (sebelum keputusan ini) tetap sah; tutup tahunan hanya menutup sisa saldo.
+
+**Test**: `ClosingTest` (diperbarui ke perilaku tahunan), `TemplateScenarioTest` (tutup buku 2026 → saldo awal 2027), golden test jurnal penutup memakai `closeYear`.

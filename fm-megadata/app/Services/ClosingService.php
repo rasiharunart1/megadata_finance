@@ -11,22 +11,33 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Tutup buku: buat jurnal penutup (type=closing) yang memindahkan
- * saldo semua akun nominal (pendapatan & beban) ke akun ekuitas laba ditahan,
- * lalu set periode menjadi closed.
+ * Tutup buku (keputusan pemilik Q2, 2026-11-28: TAHUNAN).
+ *
+ * - Tutup bulan (closePeriod): pemeriksaan integritas lalu periode dikunci (closed). TIDAK ada jurnal penutup,
+ *   sehingga Laba Periode Berjalan menumpuk sepanjang tahun seperti template Excel.
+ * - Tutup Buku Tahun X (closeYear): satu jurnal penutup bertanggal 31 Desember yang menolkan semua akun
+ *   pendapatan & beban tahun itu dan memindahkan labanya ke Laba Ditahan, lalu semua periode tahun itu
+ *   ditutup. Karena laporan bersifat kumulatif, saldo akhir tahun X otomatis menjadi saldo awal tahun X+1
+ *   (akun neraca terbawa, akun pendapatan/beban mulai dari nol).
+ * - Batal tutup buku tahun (reopenYear): jurnal penutup tahunan dihapus dan Desember dibuka lagi.
+ * Jurnal penutup bulanan lama (sebelum keputusan Q2) tetap sah; tutup tahunan hanya menutup sisanya.
  */
 class ClosingService
 {
+    public const YEAR_CLOSING_DESCRIPTION = 'Tutup Buku Tahun ';
+
     public function __construct(private readonly JournalService $journalService) {}
 
     /**
-     * @param  int  $userId  user super admin yang mengeksekusi
-     * @param  int|null  $retainedEarningsAccountId  akun ekuitas tujuan (default: akun ekuitas laba ditahan / akun ekuitas pertama)
-     * @return Journal|null Jurnal penutup, atau null bila periode ditutup tanpa jurnal penutup (tidak ada akun nominal bersaldo)
+     * Tutup bulan: periksa data lalu kunci periode. Tidak membuat jurnal penutup (tutup buku tahunan).
+     *
+     * @param  int  $userId  pengguna yang mengeksekusi
+     * @param  int|null  $retainedEarningsAccountId  tidak dipakai lagi (dipertahankan agar pemanggil lama tetap jalan)
+     * @return Journal|null selalu null sejak tutup buku tahunan
      */
     public function closePeriod(Period $period, int $userId, ?int $retainedEarningsAccountId = null): ?Journal
     {
-        return DB::transaction(function () use ($period, $userId, $retainedEarningsAccountId) {
+        return DB::transaction(function () use ($period) {
             if ($period->status === 'closed' || $period->status === 'archived') {
                 throw ValidationException::withMessages([
                     'period' => 'Periode sudah '.$period->status.'.',
@@ -42,17 +53,6 @@ class ClosingService
                 ]);
             }
 
-            // Sudah pernah ditutup?
-            $existingClosing = Journal::where('period_id', $period->id)
-                ->where('type', 'closing')
-                ->where('status', 'approved')
-                ->exists();
-            if ($existingClosing) {
-                throw ValidationException::withMessages([
-                    'period' => 'Periode ini sudah memiliki jurnal penutup.',
-                ]);
-            }
-
             $problems = $this->integrityProblems($period);
             if ($problems !== []) {
                 throw ValidationException::withMessages([
@@ -60,83 +60,165 @@ class ClosingService
                 ]);
             }
 
-            $retainedAccount = $this->resolveRetainedEarningsAccount($retainedEarningsAccountId);
+            $period->update(['status' => 'closed']);
 
-            // Saldo akun nominal s.d. akhir periode ini (approved)
-            $until = sprintf('%04d-%02d-01', $period->year, $period->month);
-            $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
+            return null;
+        });
+    }
 
-            $nominalAccounts = Account::where('is_active', true)
-                ->whereIn('category', Account::NOMINAL_CATEGORIES)
-                ->withSum(['journalLines as total_debit' => fn ($q) => $q
-                    ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                    ->where('journals.status', 'approved')
-                    ->where('journals.transaction_date', '<', $nextMonth)
-                    ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                    'debit')
-                ->withSum(['journalLines as total_credit' => fn ($q) => $q
-                    ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                    ->where('journals.status', 'approved')
-                    ->where('journals.transaction_date', '<', $nextMonth)
-                    ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                    'credit')
-                ->orderBy('code')
+    /** Jurnal penutup tahunan yang berlaku untuk tahun tertentu (null bila tahun belum ditutup). */
+    public function yearClosingJournal(int $year): ?Journal
+    {
+        return Journal::where('type', 'closing')
+            ->where('description', self::YEAR_CLOSING_DESCRIPTION.$year)
+            ->whereYear('transaction_date', $year)
+            ->first();
+    }
+
+    /**
+     * Tutup Buku Tahun X: jurnal penutup 31 Desember (pendapatan & beban → Laba Ditahan) lalu semua
+     * periode tahun itu ditutup.
+     *
+     * Contoh: laba 2026 = pendapatan 900.000 − beban 1.010.000 = −110.000 → D Pendapatan Jasa 900.000,
+     * K Gaji 1.000.000, K Admin Bank 10.000, D Laba Ditahan 110.000.
+     *
+     * @return Journal|null jurnal penutup, atau null bila tidak ada akun pendapatan/beban bersaldo
+     */
+    public function closeYear(int $year, int $userId, ?int $retainedEarningsAccountId = null): ?Journal
+    {
+        return DB::transaction(function () use ($year, $userId, $retainedEarningsAccountId) {
+            $periods = Period::where('year', $year)->orderBy('month')->lockForUpdate()->get();
+            if ($periods->isEmpty()) {
+                throw ValidationException::withMessages(['year' => "Belum ada periode tahun {$year}."]);
+            }
+            if ($this->yearClosingJournal($year) !== null) {
+                throw ValidationException::withMessages(['year' => "Tahun {$year} sudah ditutup."]);
+            }
+            if ($periods->every(fn (Period $p) => $p->status === 'archived')) {
+                throw ValidationException::withMessages(['year' => "Periode tahun {$year} sudah diarsipkan."]);
+            }
+
+            $blocking = Journal::whereIn('period_id', $periods->pluck('id'))->whereIn('status', ['draft', 'rejected'])->count();
+            if ($blocking > 0) {
+                throw ValidationException::withMessages([
+                    'year' => "Masih ada {$blocking} jurnal draft/rejected di tahun {$year}. Selesaikan dulu sebelum tutup buku.",
+                ]);
+            }
+
+            $problems = [];
+            foreach ($periods->where('status', '!=', 'archived') as $period) {
+                foreach ($this->integrityProblems($period) as $problem) {
+                    $problems[] = $period->label().': '.$problem;
+                }
+            }
+            if ($problems !== []) {
+                throw ValidationException::withMessages([
+                    'year' => 'Tutup buku tahun dibatalkan karena pemeriksaan data gagal: '.implode(' ', array_unique($problems)),
+                ]);
+            }
+
+            $retained = $this->resolveRetainedEarningsAccount($retainedEarningsAccountId);
+            $yearEnd = Carbon::create($year, 12, 31)->toDateString();
+            $december = $periods->firstWhere('month', 12)
+                ?? Period::create(['year' => $year, 'month' => 12, 'status' => 'open']);
+
+            // Saldo neto akun pendapatan/beban selama tahun ini (termasuk jurnal penutup bulanan lama, sehingga
+            // hanya sisa yang belum ditutup yang dipindah).
+            $nominal = JournalLine::query()
+                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+                ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
+                ->where('journals.status', 'approved')
+                ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES)
+                ->where('journals.transaction_date', '>=', sprintf('%04d-01-01', $year))
+                ->where('journals.transaction_date', '<', sprintf('%04d-01-01', $year + 1))
+                ->tap(fn ($q) => Journal::applyBookBoundary($q, $december))
+                ->groupBy('journal_lines.account_id', 'accounts.code')
+                ->orderBy('accounts.code')
+                ->selectRaw('journal_lines.account_id, accounts.code, COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')
                 ->get();
 
             $lines = [];
-            foreach ($nominalAccounts as $account) {
-                $net = (float) $account->total_debit - (float) $account->total_credit;
-                if (abs($net) <= 0.005) {
+            $profit = '0.00'; // kredit − debit seluruh akun nominal = laba bersih
+            foreach ($nominal as $row) {
+                $net = bcsub(bcadd((string) $row->debit, '0', 2), bcadd((string) $row->credit, '0', 2), 2); // debit − kredit
+                if (bccomp($net, '0', 2) === 0) {
                     continue;
                 }
-
-                // Akun pendapatan (saldo kredit) -> debit untuk menutup
-                // Akun beban (saldo debit) -> kredit untuk menutup
+                $profit = bcsub($profit, $net, 2);
+                $isDebitBalance = bccomp($net, '0', 2) > 0;
                 $lines[] = [
-                    'account_id' => $account->id,
-                    'debit' => $net < 0 ? abs($net) : 0,   // tutup pendapatan (saldo kredit)
-                    'credit' => $net > 0 ? $net : 0,       // tutup beban (saldo debit)
+                    'account_id' => (int) $row->account_id,
+                    'debit' => $isDebitBalance ? '0.00' : ltrim($net, '-'),
+                    'credit' => $isDebitBalance ? $net : '0.00',
+                    'description' => 'Penutupan saldo '.$row->code,
                 ];
             }
 
-            $netProfit = $nominalAccounts->sum(fn ($a) => (float) $a->total_credit - (float) $a->total_debit);
+            $journal = null;
+            if ($lines !== []) {
+                if (bccomp($profit, '0', 2) !== 0) {
+                    $lines[] = [
+                        'account_id' => $retained->id,
+                        'debit' => bccomp($profit, '0', 2) < 0 ? ltrim($profit, '-') : '0.00',
+                        'credit' => bccomp($profit, '0', 2) > 0 ? $profit : '0.00',
+                        'description' => 'Laba/rugi tahun '.$year.' ke '.$retained->name,
+                    ];
+                }
 
-            if (abs($netProfit) > 0.005) {
-                // Laba (netProfit > 0) -> kredit ekuitas; rugi -> debit ekuitas
-                $lines[] = [
-                    'account_id' => $retainedAccount->id,
-                    'debit' => $netProfit < 0 ? abs($netProfit) : 0,
-                    'credit' => $netProfit > 0 ? $netProfit : 0,
-                ];
+                $total = '0.00';
+                foreach ($lines as $line) {
+                    $total = bcadd($total, $line['debit'], 2);
+                }
+
+                $journal = Journal::create([
+                    'journal_no' => $this->journalService->nextJournalNumber('JU', $yearEnd),
+                    'period_id' => $december->id,
+                    'transaction_date' => $yearEnd,
+                    'type' => 'closing',
+                    'voucher_type' => 'JU',
+                    'status' => 'approved',
+                    'description' => self::YEAR_CLOSING_DESCRIPTION.$year,
+                    'total_debit' => $total,
+                    'total_credit' => $total,
+                    'created_by' => $userId,
+                    'approved_by' => $userId,
+                    'approved_at' => now(),
+                ]);
+                foreach ($lines as $i => $line) {
+                    $journal->lines()->create($line + ['line_order' => $i + 1]);
+                }
             }
 
-            if (count($lines) < 2) {
-                // Tidak ada akun nominal bersaldo: tutup periode tanpa jurnal penutup.
-                // (Tanpa throw — throw di dalam transaction akan me-rollback update status.)
-                $period->update(['status' => 'closed']);
+            Period::where('year', $year)->where('status', '!=', 'archived')->update(['status' => 'closed']);
 
-                return null;
+            return $journal;
+        });
+    }
+
+    /**
+     * Batalkan tutup buku tahun X: hapus jurnal penutup tahunan dan buka kembali Desember.
+     * Ditolak bila periode tahun berikutnya sudah ada yang ditutup (saldo awalnya bergantung pada tahun ini).
+     */
+    public function reopenYear(int $year): Journal
+    {
+        return DB::transaction(function () use ($year) {
+            $journal = $this->yearClosingJournal($year);
+            if ($journal === null) {
+                throw ValidationException::withMessages(['year' => "Tahun {$year} belum ditutup dengan tutup buku tahunan."]);
+            }
+            if (Period::where('year', '>', $year)->whereIn('status', ['closed', 'archived'])->exists()) {
+                throw ValidationException::withMessages(['year' => 'Periode tahun berikutnya sudah ditutup. Buka kembali tahun yang lebih baru dulu.']);
             }
 
-            $journal = $this->journalService->create([
-                'transaction_date' => Carbon::parse($until)->endOfMonth()->toDateString(), // tanggal terakhir periode
-                'type' => 'closing',
-                'description' => 'Jurnal penutup periode '.sprintf('%04d-%02d', $period->year, $period->month),
-                'year' => $period->year,
-                'month' => $period->month,
-                'lines' => $lines,
-            ], $userId);
+            $snapshot = $journal->lines()->with('account:id,code,name')->get()
+                ->map(fn ($l) => ['akun' => $l->account?->code.' '.$l->account?->name, 'debit' => (string) $l->debit, 'kredit' => (string) $l->credit])->all();
+            $journal->lines()->delete();
+            $journal->delete();
+            Period::where('year', $year)->where('month', 12)->update(['status' => 'open']);
 
-            // Jurnal penutup langsung approved (dieksekusi super admin)
-            $journal->update([
-                'status' => 'approved',
-                'approved_by' => $userId,
-                'approved_at' => now(),
-            ]);
+            $journal->setAttribute('deleted_lines', $snapshot);
 
-            $period->update(['status' => 'closed']);
-
-            return $journal->fresh();
+            return $journal;
         });
     }
 

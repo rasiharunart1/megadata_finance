@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Journal;
 use App\Models\Period;
+use App\Services\ClosingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PeriodController extends Controller
@@ -19,7 +21,15 @@ class PeriodController extends Controller
             ->orderByDesc('month')
             ->paginate(24);
 
-        return view('periods.index', compact('periods'));
+        $closing = app(ClosingService::class);
+        $years = Period::query()->select('year')->distinct()->orderByDesc('year')->pluck('year')
+            ->map(fn ($year) => [
+                'year' => (int) $year,
+                'journal' => $closing->yearClosingJournal((int) $year),
+                'open_count' => Period::where('year', $year)->whereIn('status', ['open', 'adjustment'])->count(),
+            ]);
+
+        return view('periods.index', compact('periods', 'years'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -61,6 +71,10 @@ class PeriodController extends Controller
             return redirect()->route('periods.index')->with('error', 'Periode terarsip tidak dapat dibuka kembali.');
         }
 
+        if (app(ClosingService::class)->yearClosingJournal((int) $period->year) !== null) {
+            return redirect()->route('periods.index')->with('error', "Tahun {$period->year} sudah tutup buku. Batalkan tutup buku tahun {$period->year} dulu.");
+        }
+
         $period->update(['status' => 'open']);
 
         activity('periode')
@@ -96,37 +110,84 @@ class PeriodController extends Controller
      * Tutup buku: buat jurnal penutup otomatis lalu closed.
      * Hanya super admin (keputusan workflow 9.1).
      */
-    public function closeBook(Request $request, Period $period, \App\Services\ClosingService $closingService): RedirectResponse
+    /**
+     * Tutup bulan: pemeriksaan integritas lalu periode dikunci. Sejak keputusan Q2 (2026-11-28) tidak ada
+     * jurnal penutup bulanan; laba dipindah ke Laba Ditahan lewat Tutup Buku Tahunan.
+     */
+    public function closeBook(Request $request, Period $period, ClosingService $closingService): RedirectResponse
     {
         if (! $request->user()->isAdmin()) {
             abort(403, 'Hanya Admin yang dapat mengeksekusi tutup buku.');
         }
 
         try {
-            $journal = $closingService->closePeriod($period, $request->user()->id, $request->input('retained_account_id'));
-        } catch (\Illuminate\Validation\ValidationException $e) {
+            $closingService->closePeriod($period, $request->user()->id);
+        } catch (ValidationException $e) {
             return redirect()->route('periods.index')->withErrors($e->errors());
-        }
-
-        if ($journal === null) {
-            activity('periode')
-                ->performedOn($period)
-                ->causedBy($request->user())
-                ->withProperties(['year' => $period->year, 'month' => $period->month])
-                ->log("Tutup buku periode {$period->year}-{$period->month} tanpa jurnal penutup (tidak ada akun nominal bersaldo)");
-
-            return redirect()->route('periods.index')
-                ->with('success', 'Tutup buku selesai. Tidak ada akun pendapatan/beban bersaldo, periode ditutup tanpa jurnal penutup.');
         }
 
         activity('periode')
             ->performedOn($period)
             ->causedBy($request->user())
-            ->withProperties(['year' => $period->year, 'month' => $period->month, 'closing_journal' => $journal->journal_no])
-            ->log("Tutup buku periode {$period->year}-{$period->month} dengan jurnal penutup {$journal->journal_no}");
+            ->withProperties(['year' => $period->year, 'month' => $period->month, 'status' => 'closed'])
+            ->log("Tutup periode {$period->year}-{$period->month} (dikunci, tanpa jurnal penutup)");
 
         return redirect()->route('periods.index')
-            ->with('success', "Tutup buku selesai. Jurnal penutup {$journal->journal_no} dibuat dan periode ditutup.");
+            ->with('success', "Periode {$period->label()} ditutup. Laba tetap tercatat sebagai Laba Periode Berjalan sampai Tutup Buku Tahun {$period->year}.");
+    }
+
+    /**
+     * Tutup Buku Tahun X: jurnal penutup 31 Desember (pendapatan & beban → Laba Ditahan) + tutup semua periode tahun itu.
+     */
+    public function closeYear(Request $request, ClosingService $closingService): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat mengeksekusi tutup buku tahunan.');
+        }
+        $validated = $request->validate(['year' => ['required', 'integer', 'min:2000', 'max:2100']]);
+        $year = (int) $validated['year'];
+
+        try {
+            $journal = $closingService->closeYear($year, $request->user()->id);
+        } catch (ValidationException $e) {
+            return redirect()->route('periods.index')->withErrors($e->errors());
+        }
+
+        activity('periode')
+            ->causedBy($request->user())
+            ->withProperties(['tahun' => $year, 'jurnal_penutup' => $journal?->journal_no, 'total' => $journal?->total_debit])
+            ->log("Tutup buku tahun {$year}".($journal ? " dengan jurnal penutup {$journal->journal_no}" : ' (tidak ada akun pendapatan/beban bersaldo)'));
+
+        return redirect()->route('periods.index')->with('success', $journal
+            ? "Tutup buku tahun {$year} selesai. Jurnal penutup {$journal->journal_no} memindahkan laba/rugi ke Laba Ditahan; saldo akhir menjadi saldo awal {$year}+1."
+            : "Tutup buku tahun {$year} selesai tanpa jurnal penutup (tidak ada akun pendapatan/beban bersaldo).");
+    }
+
+    /**
+     * Batalkan tutup buku tahun X (hapus jurnal penutup tahunan, buka kembali Desember). Alasan wajib.
+     */
+    public function reopenYear(Request $request, ClosingService $closingService): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat membatalkan tutup buku tahunan.');
+        }
+        $validated = $request->validate([
+            'year' => ['required', 'integer'],
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $journal = $closingService->reopenYear((int) $validated['year']);
+        } catch (ValidationException $e) {
+            return redirect()->route('periods.index')->withErrors($e->errors());
+        }
+
+        activity('periode')
+            ->causedBy($request->user())
+            ->withProperties(['tahun' => (int) $validated['year'], 'jurnal_penutup' => $journal->journal_no, 'baris_dihapus' => $journal->getAttribute('deleted_lines'), 'alasan' => $validated['reason']])
+            ->log("Membatalkan tutup buku tahun {$validated['year']}: {$validated['reason']}");
+
+        return redirect()->route('periods.index')->with('success', "Tutup buku tahun {$validated['year']} dibatalkan. Jurnal penutup {$journal->journal_no} dihapus dan Desember dibuka kembali.");
     }
 
     public function close(Request $request, Period $period): RedirectResponse

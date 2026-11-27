@@ -75,7 +75,7 @@ test('close book is blocked while an inactive account still has a balance', func
         ->and(app(ClosingService::class)->integrityProblems($this->period)[0])->toContain('1010 Kas');
 });
 
-test('close book creates closing journal and closes period', function () {
+test('tutup bulan hanya mengunci periode; Tutup Buku Tahun membuat jurnal penutup 31 Desember (keputusan Q2)', function () {
     createClosingJournal($this->period, [
         ['account_id' => $this->cash->id, 'debit' => 2000000, 'credit' => 0],
         ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 2000000],
@@ -86,28 +86,33 @@ test('close book creates closing journal and closes period', function () {
     ]);
 
     $service = app(ClosingService::class);
-    $journal = $service->closePeriod($this->period, $this->superAdmin->id);
 
-    expect($journal->type)->toBe('closing');
-    expect($journal->status)->toBe('approved');
-    expect($this->period->fresh()->status)->toBe('closed');
+    // Tutup bulan: periode terkunci, tanpa jurnal penutup.
+    expect($service->closePeriod($this->period, $this->superAdmin->id))->toBeNull()
+        ->and($this->period->fresh()->status)->toBe('closed')
+        ->and(Journal::where('type', 'closing')->exists())->toBeFalse();
+
+    // Tutup buku tahunan.
+    $journal = $service->closeYear(2026, $this->superAdmin->id);
+
+    expect($journal->type)->toBe('closing')
+        ->and($journal->status)->toBe('approved')
+        ->and($journal->transaction_date->toDateString())->toBe('2026-12-31')
+        ->and($journal->description)->toBe('Tutup Buku Tahun 2026')
+        ->and($journal->journal_no)->toStartWith('JU-2026-12-');
 
     // Jurnal penutup: pendapatan didebit 2jt, beban dikredit 500rb, laba ditahan dikredit 1.5jt
-    $revenueLine = $journal->lines()->where('account_id', $this->revenue->id)->first();
-    expect((float) $revenueLine->debit)->toBe(2000000.0);
+    expect((string) $journal->lines()->where('account_id', $this->revenue->id)->value('debit'))->toBe('2000000.00')
+        ->and((string) $journal->lines()->where('account_id', $this->expense->id)->value('credit'))->toBe('500000.00')
+        ->and((string) $journal->lines()->where('account_id', $this->retained->id)->value('credit'))->toBe('1500000.00');
 
-    $expenseLine = $journal->lines()->where('account_id', $this->expense->id)->first();
-    expect((float) $expenseLine->credit)->toBe(500000.0);
-
-    $retainedLine = $journal->lines()->where('account_id', $this->retained->id)->first();
-    expect((float) $retainedLine->credit)->toBe(1500000.0);
-
-    // Setelah penutup, akun nominal bersaldo nol
+    // Setelah penutup, akun nominal bersaldo nol; semua periode 2026 tertutup.
     $revenueBalance = $this->revenue->journalLines()
         ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
         ->where('journals.status', 'approved')
         ->sum(DB::raw('journal_lines.credit - journal_lines.debit'));
-    expect((float) $revenueBalance)->toBe(0.0);
+    expect((float) $revenueBalance)->toBe(0.0)
+        ->and(Period::where('year', 2026)->where('status', '!=', 'closed')->exists())->toBeFalse();
 });
 
 test('close book blocks when draft journals exist', function () {
@@ -159,18 +164,28 @@ test('close book refuses already closed period', function () {
         ->toThrow(ValidationException::class);
 });
 
-test('close book twice creates only one closing journal', function () {
+test('tutup buku tahun dua kali ditolak; dibatalkan lalu ditutup ulang menghasilkan satu jurnal penutup', function () {
     createClosingJournal($this->period, [
         ['account_id' => $this->cash->id, 'debit' => 1000000, 'credit' => 0],
         ['account_id' => $this->revenue->id, 'debit' => 0, 'credit' => 1000000],
     ]);
 
     $service = app(ClosingService::class);
-    $service->closePeriod($this->period, $this->superAdmin->id);
+    $service->closeYear(2026, $this->superAdmin->id);
 
-    // Reopen lalu tutup lagi -> harus ditolak karena sudah ada jurnal penutup approved
-    $this->period->update(['status' => 'open']);
+    expect(fn () => $service->closeYear(2026, $this->superAdmin->id))->toThrow(ValidationException::class);
 
-    expect(fn () => $service->closePeriod($this->period, $this->superAdmin->id))
-        ->toThrow(ValidationException::class);
+    // Bulan di tahun yang sudah tutup buku tidak bisa dibuka sendiri-sendiri.
+    $this->actingAs($this->admin)->post("/periods/{$this->period->id}/reopen", ['reason' => 'koreksi'])
+        ->assertSessionHas('error');
+    expect($this->period->fresh()->status)->toBe('closed');
+
+    $service->reopenYear(2026);
+    expect(Journal::where('type', 'closing')->count())->toBe(0)
+        ->and(Period::where('year', 2026)->where('month', 12)->value('status'))->toBe('open');
+
+    $this->actingAs($this->admin)->post('/periods/close-year', ['year' => 2026])->assertRedirect(route('periods.index'));
+    expect(Journal::where('type', 'closing')->count())->toBe(1);
+
+    $this->actingAs($this->admin)->get('/periods')->assertOk()->assertSee('Sudah tutup buku');
 });
