@@ -46,7 +46,7 @@
 | FIN-012 | Jurnal | Tidak ada perlindungan klik ganda (double-submit) | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 (token sekali pakai + Idempotency-Key) |
 | FIN-013 | Pajak | Nilai cadangan tarif & nomor akun pajak ditulis langsung di kode | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 (tarif cadangan dihapus; akun pajak lewat peran pajak per perusahaan) |
 | FIN-014 | Tenant | Super admin tanpa tenant bisa membuka laporan yang tidak ter-scope | 🟡 Medium | TERBUKTI (test) | ✅ Fixed 2026-12-03 |
-| FIN-015 | Buku Besar | Akun Laba Rugi bersaldo kumulatif lintas tahun bila Desember belum ditutup | 🟡 Medium | DIBACA | ❓ |
+| FIN-015 | Buku Besar | Akun Laba Rugi bersaldo kumulatif lintas tahun bila Desember belum ditutup | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-04 (akun Laba Rugi mulai 1 Januari; sisa tahun lalu tampil di Laba Ditahan + peringatan, tanpa memblokir) |
 | FIN-016 | Jurnal | Jurnal ditolak mengisi `approved_by/approved_at` | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (penolak tidak mengisi approved_*; tercatat di log) |
 | FIN-017 | Jurnal | Status `reversed` tidak pernah di-set (dokumen & dashboard menyiratkan ada) | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (status reversed tidak dipakai; dihapus dari filter & dashboard) |
 | FIN-018 | API/Pajak | Parameter periode tak divalidasi; `exists:accounts` tidak ter-scope | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (format periode divalidasi; aturan TenantAccount) |
@@ -147,6 +147,7 @@
 - **Lokasi:** `LedgerService.php` (saldo awal = semua `transaction_date < awal bulan`), `LedgerController::trialBalance` (kumulatif sejak awal).
 - **Dampak:** bila Desember tahun lalu belum ditutup, saldo awal Januari akun pendapatan/beban = sisa tahun lalu (Laba Rugi YTD sendiri mulai 1 Januari, jadi angka Buku Besar ≠ Laba Rugi). Bila Desember sudah ditutup, tidak masalah. Perlu dipastikan prosedur akhir tahun (❓Q4).
 - **Rekomendasi:** dokumentasikan wajib tutup buku sebelum tahun berikutnya, atau tampilkan peringatan. Efort: **S**.
+- **Status: ✅ Fixed 2026-12-04.** Q4 dijawab tanpa memblokir Januari: Buku Besar (halaman, per akun termasuk mode semua transaksi, laporan template, export), Neraca Saldo (halaman + Excel), dan Kertas Kerja memulai akun Laba Rugi dari nol per 1 Januari. Sisa laba/rugi tahun lalu yang belum ditutup dipindah ke Laba Ditahan hanya untuk tampilan (tanpa jurnal), sama dengan Neraca, sehingga Neraca Saldo tetap seimbang; tanpa akun Laba Ditahan muncul baris virtual. Peringatan "Tahun X belum ditutup buku" tampil sampai Tutup Buku Tahunan dijalankan. Kode: `App\Services\Reports\PriorYearCarryForward`, `TrialBalanceReport` (menggantikan hitungan ganda controller + export). Test: `AuditFindingsTest` FIN-015 (2 test). Batas: rentang Buku Besar template yang melintasi tahun tidak di-reset di tengah rentang.
 
 ### Temuan 🔵 Low (ringkas)
 - **FIN-016** `JournalController.php:368-369` (juga bulk `:515-516`, API): jurnal ditolak mengisi `approved_by/approved_at`; laporan "disetujui oleh" bisa menampilkan penolak. Pisahkan `rejected_by/rejected_at`. **S**.

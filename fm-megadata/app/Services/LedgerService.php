@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Services\Reports\PriorYearCarryForward;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -46,6 +47,9 @@ class LedgerService
             ->selectRaw('journal_lines.account_id, COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance')
             ->pluck('balance', 'account_id');
 
+        // FIN-015: akun Laba Rugi mulai 1 Januari; sisa tahun lalu yang belum ditutup ke Laba Ditahan.
+        $carryForward = PriorYearCarryForward::for($period, $from);
+
         $linesByAccount = JournalLine::query()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->where('journals.status', 'approved')
@@ -60,10 +64,10 @@ class LedgerService
             ->get()
             ->groupBy('account_id');
 
-        return $accounts->map(function (Account $account) use ($opening, $linesByAccount) {
+        return $accounts->map(function (Account $account) use ($opening, $linesByAccount, $carryForward) {
             // FIN-007: saldo berjalan dihitung tepat (BCMath); nilai float hanya bentuk keluaran untuk tampilan.
             $sign = $account->normal_balance === 'D' ? '1' : '-1';
-            $openingBalance = Money::mul(Money::normalize((string) ($opening[$account->id] ?? '0')), $sign);
+            $openingBalance = Money::mul(Money::add((string) ($opening[$account->id] ?? '0'), $carryForward->adjustment($account)), $sign);
             $running = $openingBalance;
             $totalDebit = '0.00';
             $totalCredit = '0.00';

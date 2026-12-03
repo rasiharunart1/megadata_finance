@@ -7,6 +7,8 @@ use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
 use App\Services\LedgerService;
+use App\Services\Reports\PriorYearCarryForward;
+use App\Services\Reports\TrialBalanceReport;
 use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -39,6 +41,7 @@ class LedgerController extends Controller
             'search' => $search,
             'periods' => $periods,
             'periodExists' => (bool) $period,
+            'carryForward' => PriorYearCarryForward::for($period, Carbon::create($year, $month, 1)),
         ]);
     }
 
@@ -56,14 +59,26 @@ class LedgerController extends Controller
 
         $lines = collect();
         $openingBalance = '0.00';
+        $carryForward = null;
 
         if ($allTransactions) {
-            $nextMonth = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->addMonth()->format('Y-m-d');
+            $monthStart = Carbon::parse(sprintf('%04d-%02d-01', $year, $month));
+            $nextMonth = $monthStart->copy()->addMonth()->format('Y-m-d');
+            // FIN-015: akun Laba Rugi hanya transaksi sejak 1 Januari; sisa tahun lalu yang belum ditutup
+            // tampil sebagai saldo awal Laba Ditahan, sehingga saldo akhir = Neraca Saldo.
+            $carryForward = PriorYearCarryForward::for($period, $monthStart);
+            $isNominal = in_array($account->category, Account::NOMINAL_CATEGORIES, true);
+            $openingSigned = $carryForward->adjustment($account);
+            if ($isNominal) {
+                $openingSigned = '0.00';
+            }
+            $openingBalance = $account->normal_balance === 'D' ? Money::normalize($openingSigned) : Money::mul($openingSigned, '-1');
             $lines = JournalLine::query()
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
                 ->where('journal_lines.account_id', $account->id)
                 ->where('journals.status', 'approved')
                 ->where('journals.transaction_date', '<', $nextMonth)
+                ->when($isNominal, fn ($q) => $q->where('journals.transaction_date', '>=', $monthStart->copy()->startOfYear()->format('Y-m-d')))
                 ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))
                 ->orderBy('journals.transaction_date')
                 ->orderBy('journals.id')
@@ -90,6 +105,9 @@ class LedgerController extends Controller
                 ->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')
                 ->first();
             $openingSigned = Money::sub((string) ($openingRow?->debit ?? '0'), (string) ($openingRow?->credit ?? '0'));
+            // FIN-015: akun Laba Rugi mulai 1 Januari; sisa tahun lalu yang belum ditutup ke Laba Ditahan.
+            $carryForward = PriorYearCarryForward::for($period, Carbon::parse($start));
+            $openingSigned = Money::add($openingSigned, $carryForward->adjustment($account));
             $openingBalance = $account->normal_balance === 'D' ? $openingSigned : Money::mul($openingSigned, '-1');
 
             $lines = JournalLine::query()
@@ -136,62 +154,22 @@ class LedgerController extends Controller
             'periods' => $periods,
             'periodExists' => (bool) $period,
             'allTransactions' => $allTransactions,
+            'carryForward' => $carryForward,
         ]);
     }
 
     /**
      * Neraca saldo: seluruh akun COA aktif dengan saldo kumulatif s.d. periode tertentu.
      */
-    public function trialBalance(Request $request): View
+    public function trialBalance(Request $request, TrialBalanceReport $report): View
     {
         $default = Period::defaultReportPeriod();
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
-        $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
-        $period = Period::where('year', $year)->where('month', $month)->first();
 
-        $accounts = Account::where('is_active', true)
-            ->withSum(['journalLines as total_debit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'debit')
-            ->withSum(['journalLines as total_credit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'credit')
-            ->orderBy('code')
-            ->get();
-
-        $rows = $accounts->map(function ($account) {
-            $net = Money::sub((string) ($account->total_debit ?? '0'), (string) ($account->total_credit ?? '0'));
-            $side = Money::cmp($net, '0');
-
-            return (object) [
-                'code' => $account->code,
-                'name' => $account->name,
-                'category' => $account->category,
-                'id' => $account->id,
-                'normal_balance' => $account->normal_balance,
-                'debit' => $side > 0 ? Money::toFloat($net) : 0,
-                'credit' => $side < 0 ? Money::toFloat(Money::abs($net)) : 0,
-                'debit_exact' => $side > 0 ? $net : '0.00',
-                'credit_exact' => $side < 0 ? Money::abs($net) : '0.00',
-                'abnormal' => $account->hasAbnormalBalance($net),
-            ];
-        })->values();
-
-        // FIN-007: total Neraca Saldo dijumlah tepat; float hanya bentuk keluaran.
-        $totalDebit = Money::toFloat(Money::add(...$rows->pluck('debit_exact')->all()));
-        $totalCredit = Money::toFloat(Money::add(...$rows->pluck('credit_exact')->all()));
-        $abnormalCount = $rows->where('abnormal', true)->count();
-
+        $data = $report->generate($year, $month);
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();
 
-        return view('ledger.trial-balance', compact('rows', 'totalDebit', 'totalCredit', 'abnormalCount', 'year', 'month', 'periods'));
+        return view('ledger.trial-balance', $data + compact('year', 'month', 'periods'));
     }
 }

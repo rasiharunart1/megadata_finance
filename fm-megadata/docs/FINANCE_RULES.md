@@ -63,6 +63,7 @@
 - Status: `open → adjustment → closed → archived`. ✅
 - Tutup bulan: tolak bila masih ada draft/rejected; cek integritas (Neraca Saldo seimbang, total header = baris, tanggal dalam periode, tidak ada akun nonaktif bersaldo); lalu periode dikunci **tanpa** jurnal penutup (sejak 2026-11-28, keputusan Q2). ✅
 - **Tutup Buku Tahun X**: jurnal penutup 31 Desember memindah saldo akun pendapatan & beban tahun itu ke Laba Ditahan, semua bulan tahun itu ditutup; bisa dibatalkan dengan alasan. ✅
+- **Akun Laba Rugi mulai 1 Januari (FIN-015).** Di Buku Besar, Neraca Saldo, dan Kertas Kerja, saldo akun pendapatan & beban dihitung sejak 1 Januari tahun yang dilihat. Bila tahun lalu belum ditutup buku, sisanya ditampilkan di Laba Ditahan (tanpa jurnal) dan muncul peringatan; transaksi tahun baru tidak diblokir. Contoh: 2026 laba 600.000 belum ditutup → Januari 2027 Pendapatan Jasa mulai 0, Laba Ditahan tampil 600.000 (kredit). Setelah Tutup Buku Tahunan 2026 angkanya sama dan peringatan hilang. ✅
 - Periode `archived` = buku historis; dikecualikan dari saldo berjalan. ✅
 - Timezone `Asia/Jakarta`. ✅
 - Tahun fiskal = tahun kalender (tidak dapat dikonfigurasi). ⬜

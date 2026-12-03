@@ -17,7 +17,7 @@ use Carbon\CarbonInterface;
 class GeneralLedgerReport
 {
     /**
-     * @return array{account: Account, opening: string, rows: list<array<string, mixed>>, totalDebit: string, totalCredit: string, closing: string}
+     * @return array{account: Account, opening: string, rows: list<array<string, mixed>>, totalDebit: string, totalCredit: string, closing: string, carryForward: PriorYearCarryForward}
      */
     public function generate(Account $account, CarbonInterface $from, CarbonInterface $to): array
     {
@@ -34,7 +34,10 @@ class GeneralLedgerReport
                 ->orWhere(fn ($o) => $o->where('journals.type', 'opening')->where('journals.transaction_date', '<', $endExclusive)))
             ->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')
             ->first();
-        $opening = $signed(LedgerTotals::money($openingRow?->debit), LedgerTotals::money($openingRow?->credit));
+        // FIN-015: akun Laba Rugi mulai 1 Januari; sisa tahun lalu yang belum ditutup ke Laba Ditahan.
+        $carryForward = PriorYearCarryForward::for($target, $from);
+        $openingDebitMinusCredit = bcadd(bcsub(LedgerTotals::money($openingRow?->debit), LedgerTotals::money($openingRow?->credit), 2), $carryForward->adjustment($account), 2);
+        $opening = $debitNormal ? $openingDebitMinusCredit : bcsub('0', $openingDebitMinusCredit, 2);
 
         $lines = LedgerTotals::approvedLines($target)
             ->leftJoin('cash_flow_codes', 'cash_flow_codes.id', '=', 'journal_lines.cash_flow_code_id')
@@ -82,6 +85,7 @@ class GeneralLedgerReport
             'totalDebit' => $totalDebit,
             'totalCredit' => $totalCredit,
             'closing' => $running,
+            'carryForward' => $carryForward,
         ];
     }
 }

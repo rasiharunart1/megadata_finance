@@ -89,10 +89,16 @@ test('worksheet carries prior balance into opening and keeps period movement sep
         ->and($cash->bs_debit)->toBe(4000000.0)
         ->and($cash->lr_debit)->toBe(0.0); // FIN-007: semua kolom float dari hasil BCMath
 
+    // FIN-015: akun pendapatan mulai nol per 1 Januari; laba Desember 2025 yang belum ditutup pindah ke Laba Ditahan.
     $revenue = $rows->firstWhere('code', '4010');
-    expect($revenue->end_credit)->toBe(4000000.0)
-        ->and($revenue->lr_credit)->toBe(4000000.0)
+    expect($revenue->open_credit)->toBe(0.0)
+        ->and($revenue->end_credit)->toBe(1000000.0)
+        ->and($revenue->lr_credit)->toBe(1000000.0)
         ->and($revenue->bs_credit)->toBe(0.0);
+
+    $retained = $rows->firstWhere('name', 'Laba Ditahan (laba tahun lalu belum ditutup)');
+    expect($retained->open_credit)->toBe(3000000.0)
+        ->and($retained->bs_credit)->toBe(3000000.0);
 });
 
 test('worksheet account code links to the account ledger', function () {

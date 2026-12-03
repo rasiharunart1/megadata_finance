@@ -54,6 +54,8 @@
             </form>
         </div>
 
+        <x-unclosed-year-warning :carry="$carryForward" />
+
         @unless ($periodExists)
             <div class="card border-l-4 border-amber-500 text-sm text-amber-700 p-4">
                 Periode {{ $months[$month] }} {{ $year }} belum dibuat. Tidak ada mutasi untuk ditampilkan.

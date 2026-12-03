@@ -42,6 +42,8 @@
                 </div>
             </div>
 
+            <x-unclosed-year-warning :carry="$carryForward" />
+
             <div class="overflow-x-auto sheet-scroll">
             <table class="table-fin min-w-[1100px]">
                 <thead>
@@ -69,7 +71,7 @@
                 <tbody>
                     @forelse ($rows as $row)
                         <tr>
-                            <td class="sticky-col whitespace-nowrap"><a href="{{ route('ledger.account', $row->id) }}" class="font-mono text-xs text-primary mr-1.5 font-medium hover:underline">{{ $row->code }}</a> {{ $row->name }}</td>
+                            <td class="sticky-col whitespace-nowrap">@if ($row->id)<a href="{{ route('ledger.account', $row->id) }}" class="font-mono text-xs text-primary mr-1.5 font-medium hover:underline">{{ $row->code }}</a> @endif{{ $row->name }}</td>
                             <td class="num font-mono border-l border-border">{{ $row->open_debit > 0 ? number_format($row->open_debit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono">{{ $row->open_credit > 0 ? number_format($row->open_credit, 2, ',', '.') : '' }}</td>
                             <td class="num font-mono border-l border-border text-success font-medium">{{ $row->mut_debit > 0 ? number_format($row->mut_debit, 2, ',', '.') : '' }}</td>

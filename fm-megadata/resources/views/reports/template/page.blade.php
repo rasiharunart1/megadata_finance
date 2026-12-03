@@ -70,6 +70,10 @@
             @endif
         </div>
 
+        @if ($reportKey === 'general-ledger' && $report)
+            <x-unclosed-year-warning :carry="$report['carryForward']" />
+        @endif
+
         <div class="card p-5 sm:p-6 overflow-x-auto">
             <div class="text-center mb-4">
                 <p class="font-semibold text-foreground uppercase">{{ $companyName }}</p>

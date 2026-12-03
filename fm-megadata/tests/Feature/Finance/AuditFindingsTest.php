@@ -30,7 +30,9 @@ use App\Services\OpeningBalanceService;
 use App\Services\PlanLimitService;
 use App\Services\Reports\BalanceSheetReport;
 use App\Services\Reports\CashFlowReport;
+use App\Services\Reports\GeneralLedgerReport;
 use App\Services\Reports\PeriodFilter;
+use App\Services\Reports\TrialBalanceReport;
 use App\Services\TaxCalculationService;
 use App\Support\Money;
 use App\Support\TenantContext;
@@ -424,7 +426,79 @@ test('FIN-014 super admin tanpa memilih perusahaan tidak boleh membuka laporan y
         ->get('/ledger/trial-balance?year=2026&month=3')->assertOk();
 });
 
-test('FIN-015 akun Laba Rugi bersaldo lintas tahun di Buku Besar (butuh keputusan Q4)')->todo();
+test('FIN-015 akun Laba Rugi mulai nol tiap 1 Januari; laba tahun lalu yang belum ditutup tampil di Laba Ditahan', function () {
+    $a = $this->a;
+    // 2026: laba 600.000 (pendapatan 1.000.000 - gaji 400.000), tahun 2026 BELUM ditutup buku.
+    Fx::post($this->march, '2026-03-10', [[$a['cash'], '1000000.00', '0'], [$a['revenue'], '0', '1000000.00']]);
+    Fx::post($this->march, '2026-03-20', [[$a['opex'], '400000.00', '0'], [$a['cash'], '0', '400000.00']]);
+    $january = Period::create(['year' => 2027, 'month' => 1, 'status' => 'open']);
+    Fx::post($january, '2027-01-15', [[$a['cash'], '200000.00', '0'], [$a['revenue'], '0', '200000.00']]);
+
+    $row = fn (array $tb, Account $acc) => $tb['rows']->firstWhere('id', $acc->id);
+
+    // Neraca Saldo Januari 2027: pendapatan hanya 2027, gaji nol, laba 2026 di Laba Ditahan; tetap seimbang.
+    $tb = app(TrialBalanceReport::class)->generate(2027, 1);
+    expect($row($tb, $a['revenue'])->credit)->toBe(200000.0)
+        ->and($row($tb, $a['opex'])->debit)->toBe(0)
+        ->and($row($tb, $a['retained'])->credit)->toBe(600000.0)
+        ->and($row($tb, $a['cash'])->debit)->toBe(800000.0)
+        ->and($tb['totalDebit'])->toBe($tb['totalCredit'])
+        ->and($tb['carryForward']->hasUnclosed())->toBeTrue()
+        ->and($tb['carryForward']->unclosedProfit())->toBe('600000.00');
+
+    // Buku Besar (halaman umum, laporan template, dan per akun) memakai saldo awal yang sama.
+    $sections = app(LedgerService::class)->sections(Carbon::create(2027, 1, 1), Carbon::create(2027, 1, 31))->keyBy(fn ($s) => $s->account->id);
+    expect($sections[$a['revenue']->id]->opening)->toBe(0.0)
+        ->and($sections[$a['revenue']->id]->closing)->toBe(200000.0)
+        ->and($sections[$a['retained']->id]->opening)->toBe(600000.0)
+        ->and($sections->has($a['opex']->id))->toBeFalse();
+
+    $gl = app(GeneralLedgerReport::class)->generate($a['revenue'], Carbon::create(2027, 1, 1), Carbon::create(2027, 1, 31));
+    expect($gl['opening'])->toBe('0.00')->and($gl['closing'])->toBe('200000.00');
+
+    $this->actingAs($this->admin)->get("/ledger/accounts/{$a['revenue']->id}?year=2027&month=1")
+        ->assertOk()->assertViewHas('openingBalance', 0.0)->assertViewHas('closingBalance', 200000.0)
+        ->assertSee('Tahun 2026 belum ditutup buku');
+    $this->actingAs($this->admin)->get("/ledger/accounts/{$a['revenue']->id}?year=2027&month=1&scope=all")
+        ->assertOk()->assertViewHas('closingBalance', 200000.0);
+    $this->actingAs($this->admin)->get("/ledger/accounts/{$a['retained']->id}?year=2027&month=1&scope=all")
+        ->assertOk()->assertViewHas('closingBalance', 600000.0);
+    $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2027&month=1')->assertOk()->assertSee('Tahun 2026 belum ditutup buku');
+
+    // Kertas kerja: kolom Laba Rugi hanya laba 2027.
+    $this->actingAs($this->admin)->get('/reports/worksheet?year=2027&month=1')->assertOk()->assertViewHas('netProfit', 200000.0);
+
+    // Tahun 2026 sebelum Januari tidak terpengaruh: pendapatan masih 1.000.000, tanpa peringatan.
+    $tb2026 = app(TrialBalanceReport::class)->generate(2026, 3);
+    expect($row($tb2026, $a['revenue'])->credit)->toBe(1000000.0)
+        ->and($tb2026['carryForward']->hasUnclosed())->toBeFalse();
+
+    // Setelah Tutup Buku Tahunan 2026 angkanya sama dan peringatan hilang (sisa nominal sudah nol).
+    app(ClosingService::class)->closeYear(2026, $this->admin->id);
+    $closed = app(TrialBalanceReport::class)->generate(2027, 1);
+    expect($row($closed, $a['revenue'])->credit)->toBe(200000.0)
+        ->and($row($closed, $a['retained'])->credit)->toBe(600000.0)
+        ->and($closed['carryForward']->hasUnclosed())->toBeFalse();
+    $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2027&month=1')->assertOk()->assertDontSee('belum ditutup buku');
+});
+
+test('FIN-015 COA tanpa akun Laba Ditahan: baris Laba Ditahan virtual menjaga Neraca Saldo seimbang', function () {
+    $a = $this->a;
+    $a['retained']->update(['is_retained_earnings' => false, 'is_active' => false]);
+    Fx::post($this->march, '2026-03-10', [[$a['opex'], '250000.00', '0'], [$a['cash'], '0', '250000.00']]);
+    Period::create(['year' => 2027, 'month' => 1, 'status' => 'open']);
+
+    $tb = app(TrialBalanceReport::class)->generate(2027, 1);
+    $virtual = $tb['rows']->firstWhere('id', null);
+
+    expect($virtual->name)->toBe('Laba Ditahan (laba tahun lalu belum ditutup)')
+        ->and($virtual->debit)->toBe(250000.0)
+        ->and($tb['totalDebit'])->toBe($tb['totalCredit'])
+        ->and($tb['carryForward']->unclosedProfit())->toBe('-250000.00');
+
+    $this->actingAs($this->admin)->get('/ledger/trial-balance?year=2027&month=1')->assertOk()->assertSee('Rugi tahun lalu');
+    $this->actingAs($this->admin)->get('/reports/worksheet?year=2027&month=1')->assertOk()->assertViewHas('netProfit', 0.0);
+});
 
 test('FIN-016 jurnal yang ditolak tidak boleh mengisi approved_by', function () {
     $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']], 'draft');
