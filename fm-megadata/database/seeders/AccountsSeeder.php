@@ -26,6 +26,11 @@ class AccountsSeeder extends Seeder
             );
         }
 
+        // Peran pajak workbook ISP (FIN-013): kalkulator pajak mencari akun lewat peran, bukan kode.
+        foreach (['1-10500' => 'ppn_in', '2-20500' => 'ppn_out', '2-20400' => 'bhp_payable', '9-90000' => 'bhp_expense'] as $code => $role) {
+            Account::where('code', $code)->update(['tax_role' => $role]);
+        }
+
         $this->command?->info('AccountsSeeder: '.count($accounts).' akun.');
     }
 }

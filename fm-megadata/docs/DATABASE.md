@@ -21,7 +21,7 @@ Tidak ada kolom `FLOAT/DOUBLE` untuk uang. ✅ (Risiko float ada di **kode PHP**
 | `tenants` | perusahaan pelanggan | `name, slug, plan_id, is_active, trial_ends_at`, branding & profil |
 | `plans` | paket langganan | `max_users, max_journals_per_month` (null = tanpa batas) |
 | `users` | pengguna | `role` (`super_admin/admin/owner`), `tenant_id`, 2FA, flag password |
-| `accounts` | Chart of Accounts | `code, name, category, normal_balance (D/K), is_contra, is_cash, cash_flow_activity, is_retained_earnings, is_current_earnings, opening_balance, is_active` |
+| `accounts` | Chart of Accounts | `code, name, category, normal_balance (D/K), is_contra, is_cash, cash_flow_activity, is_retained_earnings, is_current_earnings, tax_role (ppn_in/ppn_out/bhp_payable/bhp_expense, unik per tenant), opening_balance, is_active` |
 | `periods` | bulan akuntansi | `year, month, status (open/adjustment/closed/archived)` |
 | `journals` | header jurnal | `journal_no, period_id, transaction_date, type, voucher_type (JU/BKM/BKK/AJP/INV), counterparty, status, total_debit/credit, created_by, updated_by, approved_by, approved_at, reversed_journal_id, rejection_reason` |
 | `journal_lines` | baris jurnal | `journal_id, account_id, cash_flow_code_id (wajib untuk akun kas), debit, credit, ref, description, line_order` |

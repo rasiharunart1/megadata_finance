@@ -145,6 +145,16 @@
                                 <option value="K" @selected(old('normal_balance') === 'K')>K — Kredit (Hutang, Ekuitas & Pendapatan)</option>
                             </select>
                         <label class="mt-2 flex items-start gap-2 text-xs text-muted-foreground cursor-pointer"><input type="checkbox" name="is_contra" value="1" @checked(old('is_contra', false)) class="mt-0.5 rounded border-border text-primary focus:ring-brand-500"><span>Akun pengurang (contra): saldo normal sengaja berlawanan dengan kategorinya, mis. Akumulasi Penyusutan.</span></label>
+                        <div class="mt-3">
+                            <label class="label" for="tax_role">Peran Pajak <span class="text-muted-foreground font-normal">(opsional, untuk kalkulator PPN / BHP USO)</span></label>
+                            <select id="tax_role" name="tax_role" class="input">
+                                <option value="">Bukan akun pajak</option>
+                                @foreach (\App\Models\Account::TAX_ROLES as $roleKey => $roleMeta)
+                                    <option value="{{ $roleKey }}" @selected(old('tax_role', null) === $roleKey)>{{ $roleMeta['label'] }}</option>
+                                @endforeach
+                            </select>
+                            @error('tax_role') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
+                        </div>
                         </div>
                     </div>
 

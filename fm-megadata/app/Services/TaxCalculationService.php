@@ -17,14 +17,6 @@ use Illuminate\Validation\ValidationException;
  */
 class TaxCalculationService
 {
-    public const PPN_IN_ACCOUNT = '1-10500';
-
-    public const PPN_OUT_ACCOUNT = '2-20500';
-
-    public const BHP_PAYABLE_ACCOUNT = '2-20400';
-
-    public const BHP_EXPENSE_ACCOUNT = '9-90000';
-
     /**
      * Rate aktif untuk nama pajak pada tanggal transaksi (date-aware).
      * Rate disimpan sebagai pecahan (0.11 = 11%); tidak ada tebakan satuan (FIN-002).
@@ -122,13 +114,20 @@ class TaxCalculationService
     }
 
     /**
-     * Resolusi account_id dari kode akun (null jika tidak ada / tidak aktif).
+     * Akun untuk peran pajak (FIN-013). Peran ditandai per perusahaan di Chart of Accounts (kolom Peran Pajak);
+     * tidak ada lagi kode akun yang ditulis di kode program.
      */
-    public function accountIdByCode(string $code): ?int
+    public function accountIdForRole(string $role): int
     {
-        $account = Account::where('code', $code)->where('is_active', true)->first();
+        $account = Account::forTaxRole($role);
+        if ($account === null) {
+            $label = Account::TAX_ROLES[$role]['label'] ?? $role;
+            throw ValidationException::withMessages([
+                'mode' => "Belum ada akun dengan peran pajak \"{$label}\". Tandai akunnya di Chart of Accounts (Edit Akun > Peran Pajak).",
+            ]);
+        }
 
-        return $account?->id;
+        return $account->id;
     }
 
     /**
@@ -152,14 +151,8 @@ class TaxCalculationService
 
         if ($mode === 'bhp_uso') {
             $breakdown = $this->bhpUso($amount, $date);
-            $expenseId = $this->accountIdByCode(self::BHP_EXPENSE_ACCOUNT);
-            $payableId = $this->accountIdByCode(self::BHP_PAYABLE_ACCOUNT);
-
-            if (! $expenseId || ! $payableId) {
-                throw ValidationException::withMessages([
-                    'mode' => 'Akun BHP USO (9-90000 / 2-20400) belum tersedia di master CoA.',
-                ]);
-            }
+            $expenseId = $this->accountIdForRole('bhp_expense');
+            $payableId = $this->accountIdForRole('bhp_payable');
 
             $result['breakdown'] = $breakdown;
             $result['lines'] = [
@@ -185,12 +178,7 @@ class TaxCalculationService
 
         if ($direction === 'masukan') {
             // Nota belanja: PPN Masukan (aset), lawan akun kas/bank/hutang.
-            $taxAccountId = $this->accountIdByCode(self::PPN_IN_ACCOUNT);
-            if (! $taxAccountId) {
-                throw ValidationException::withMessages([
-                    'mode' => 'Akun PPN Masukan (1-10500) belum tersedia di master CoA.',
-                ]);
-            }
+            $taxAccountId = $this->accountIdForRole('ppn_in');
 
             $result['lines'] = [
                 ['account_id' => $mainAccountId, 'debit' => $breakdown['dpp'], 'credit' => 0],
@@ -199,12 +187,7 @@ class TaxCalculationService
             ];
         } else {
             // Nota penjualan: PPN Keluaran (hutang), lawan akun kas/bank/piutang.
-            $taxAccountId = $this->accountIdByCode(self::PPN_OUT_ACCOUNT);
-            if (! $taxAccountId) {
-                throw ValidationException::withMessages([
-                    'mode' => 'Akun PPN Keluaran (2-20500) belum tersedia di master CoA.',
-                ]);
-            }
+            $taxAccountId = $this->accountIdForRole('ppn_out');
 
             $result['lines'] = [
                 ['account_id' => $paymentAccountId, 'debit' => $breakdown['total'], 'credit' => 0],

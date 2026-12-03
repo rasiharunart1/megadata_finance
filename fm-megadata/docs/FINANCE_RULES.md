@@ -149,6 +149,8 @@ Ubah rumus → ubah kode → perbarui/ tambah test → perbarui bagian ini + `do
 - **Kuota jurnal paket (FIN-009):** yang dihitung hanya jurnal pengguna bertipe `transaction`/`adjustment` yang dibuat bulan ini (termasuk invoice), tanpa jurnal pembalik. Saldo awal, penutup, dan penyusutan tidak dihitung dan tidak pernah diblokir. Contoh: paket 50 jurnal habis → input jurnal baru ditolak, tetapi penyusutan bulanan dan tutup buku tetap jalan.
 - **Tutup periode (FIN-010):** semua jalur menutup periode wajib lolos pemeriksaan integritas (Neraca Saldo seimbang, total jurnal = baris, tanggal di dalam periode, akun nonaktif tidak bersaldo).
 - **Tarif BHP/USO (FIN-013):** wajib terdaftar di Tarif Pajak pada tanggal transaksi; tidak ada nilai cadangan. ⚠️ Tarif perlu diverifikasi konsultan pajak.
+- **Akun pajak (FIN-013):** kalkulator memakai akun yang ditandai Peran Pajak di Chart of Accounts (satu akun per peran per perusahaan): PPN Masukan (aset lancar), PPN Keluaran (hutang), Hutang BHP USO (hutang), Beban BHP USO (beban). Tanpa akun ber-peran, kalkulator menolak dengan pesan jelas.
+- **Buka kembali periode (FIN-011, Q3):** berurutan dari periode terbaru. Contoh: Februari–April ditutup → buka April, lalu Maret, baru Februari. Bulan di tahun yang sudah Tutup Buku Tahunan hanya bisa dibuka lewat Batalkan Tutup Buku Tahun.
 - **Konteks perusahaan (FIN-014):** data keuangan hanya bisa dibuka dalam konteks satu perusahaan; Super Admin harus memilih perusahaan dulu.
 
 ## Penyelarasan template Excel, Fase 1 (2026-11-28)

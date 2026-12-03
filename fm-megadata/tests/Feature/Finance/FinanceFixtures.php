@@ -25,12 +25,12 @@ final class FinanceFixtures
             'cash' => ['1-10100', 'Kas', 'aset_lancar', 'D', ['is_cash' => true]],
             'bank' => ['1-10200', 'Bank', 'aset_lancar', 'D', ['is_cash' => true]],
             'receivable' => ['1-10300', 'Piutang Usaha', 'aset_lancar', 'D', []],
-            'ppnIn' => ['1-10500', 'PPN Masukan', 'aset_lancar', 'D', []],
+            'ppnIn' => ['1-10500', 'PPN Masukan', 'aset_lancar', 'D', ['tax_role' => 'ppn_in']],
             'equipment' => ['1-20001', 'Peralatan', 'aset_tidak_lancar', 'D', []],
             'accum' => ['1-20002', 'Akumulasi Penyusutan Peralatan', 'aset_tidak_lancar', 'K', ['is_contra' => true]],
             'payable' => ['2-20100', 'Hutang Usaha', 'hutang', 'K', []],
-            'bhpPayable' => ['2-20400', 'Hutang BHP USO', 'hutang', 'K', []],
-            'ppnOut' => ['2-20500', 'PPN Keluaran', 'hutang', 'K', []],
+            'bhpPayable' => ['2-20400', 'Hutang BHP USO', 'hutang', 'K', ['tax_role' => 'bhp_payable']],
+            'ppnOut' => ['2-20500', 'PPN Keluaran', 'hutang', 'K', ['tax_role' => 'ppn_out']],
             'capital' => ['3-30000', 'Modal Pemilik', 'ekuitas', 'K', []],
             'retained' => ['3-30100', 'Laba Ditahan', 'ekuitas', 'K', ['is_retained_earnings' => true]],
             'revenue' => ['4-40100', 'Pendapatan Jasa', 'pendapatan', 'K', []],
@@ -39,7 +39,7 @@ final class FinanceFixtures
             'depExpense' => ['6-60200', 'Beban Penyusutan', 'biaya_operasional', 'D', []],
             'otherIncome' => ['7-70100', 'Pendapatan Bunga', 'pendapatan_lain', 'K', []],
             'otherExpense' => ['8-80100', 'Beban Administrasi Bank', 'beban_lain', 'D', []],
-            'bhpExpense' => ['9-90000', 'Beban BHP USO', 'biaya_operasional', 'D', []],
+            'bhpExpense' => ['9-90000', 'Beban BHP USO', 'biaya_operasional', 'D', ['tax_role' => 'bhp_expense']],
         ];
 
         $accounts = [];

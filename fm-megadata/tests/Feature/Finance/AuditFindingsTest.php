@@ -8,6 +8,7 @@
  * pemilik memakai ->todo().
  */
 
+use App\Models\Account;
 use App\Models\Asset;
 use App\Models\Journal;
 use App\Models\Period;
@@ -274,7 +275,30 @@ test('FIN-010 menutup periode tidak boleh lolos bila total jurnal tidak cocok de
     expect($this->march->fresh()->status)->toBe('closed');
 });
 
-test('FIN-011 aturan membuka ulang periode yang sudah punya jurnal penutup')->todo();
+test('FIN-011 periode dibuka kembali berurutan dari yang terbaru dan bisa ditutup ulang', function () {
+    $feb = Period::create(['year' => 2026, 'month' => 2, 'status' => 'open']);
+    $april = Period::create(['year' => 2026, 'month' => 4, 'status' => 'open']);
+    $closing = app(ClosingService::class);
+    foreach ([$feb, $this->march, $april] as $period) {
+        $closing->closePeriod($period, $this->admin->id);
+    }
+
+    // Februari tidak bisa dibuka selama Maret & April masih ditutup.
+    $this->actingAs($this->admin)->post("/periods/{$feb->id}/reopen", ['reason' => 'koreksi'])
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'April 2026') && str_contains($m, 'Maret 2026'));
+    expect($feb->fresh()->status)->toBe('closed');
+
+    // Dari yang terbaru: April, Maret, lalu Februari.
+    foreach ([$april, $this->march, $feb] as $period) {
+        $this->actingAs($this->admin)->post("/periods/{$period->id}/reopen", ['reason' => 'koreksi'])->assertSessionHas('success');
+        expect($period->fresh()->status)->toBe('open');
+    }
+
+    // Periode yang dibuka lagi bisa ditutup ulang (tidak lagi terhalang jurnal penutup bulanan lama).
+    Fx::post($feb, '2026-02-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']], 'approved', 'closing');
+    $this->actingAs($this->admin)->post("/periods/{$feb->id}/close-book")->assertSessionHasNoErrors();
+    expect($feb->fresh()->status)->toBe('closed');
+});
 
 test('FIN-012 klik ganda menyimpan satu jurnal saja')->todo();
 
@@ -411,4 +435,40 @@ test('FIN-002 form menyimpan persen sebagai pecahan, edit dan tampilan kembali k
 
     expect(TaxRate::orderBy('name')->get()->map(fn ($t) => (string) $t->rate)->all())
         ->toBe(['0.110000', '0.017500', '0.500000', '1.000000']);
+});
+
+test('FIN-013 kalkulator pajak memakai akun bertanda peran pajak, bukan kode akun tetap', function () {
+    TaxRate::create(['name' => 'PPN', 'rate' => 0.11, 'effective_from' => '2022-04-01', 'is_active' => true]);
+    $a = $this->a;
+
+    // Perusahaan dengan COA sendiri: PPN Masukan berkode lain, cukup ditandai perannya lewat form akun.
+    $custom = Account::create(['code' => '1-19999', 'name' => 'PPN Masukan (COA sendiri)', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => true]);
+    $this->actingAs($this->admin)->put("/accounts/{$custom->id}", [
+        'code' => '1-19999', 'name' => 'PPN Masukan (COA sendiri)', 'category' => 'aset_lancar', 'normal_balance' => 'D',
+        'is_active' => '1', 'tax_role' => 'ppn_in',
+    ])->assertSessionHasNoErrors();
+
+    expect($custom->fresh()->tax_role)->toBe('ppn_in')
+        ->and($a['ppnIn']->fresh()->tax_role)->toBeNull(); // satu akun per peran
+
+    $result = app(TaxCalculationService::class)->calculate('ppn_inclusive', 1110000, Carbon::parse('2026-03-10'), 'masukan', $a['opex']->id, $a['cash']->id);
+    expect(collect($result['lines'])->pluck('account_id')->all())->toContain($custom->id)
+        ->and(collect($result['lines'])->pluck('account_id')->all())->not->toContain($a['ppnIn']->id);
+
+    // Peran harus cocok kategori: PPN Keluaran tidak boleh di akun aset.
+    $this->actingAs($this->admin)->put("/accounts/{$custom->id}", [
+        'code' => '1-19999', 'name' => 'PPN Masukan (COA sendiri)', 'category' => 'aset_lancar', 'normal_balance' => 'D',
+        'is_active' => '1', 'tax_role' => 'ppn_out',
+    ])->assertSessionHasErrors('tax_role');
+
+    // Edit tanpa field peran (mis. ganti nama lewat jalur lain) tidak menghapus perannya.
+    $this->actingAs($this->admin)->put("/accounts/{$custom->id}", [
+        'code' => '1-19999', 'name' => 'PPN Masukan Baru', 'category' => 'aset_lancar', 'normal_balance' => 'D', 'is_active' => '1',
+    ])->assertSessionHasNoErrors();
+    expect($custom->fresh()->tax_role)->toBe('ppn_in');
+
+    // Tanpa akun ber-peran: pesan jelas, bukan memakai kode lama diam-diam.
+    Account::where('tax_role', 'ppn_out')->update(['tax_role' => null]);
+    expect(fn () => app(TaxCalculationService::class)->calculate('ppn_inclusive', 1110000, Carbon::parse('2026-03-10'), 'keluaran', $a['revenue']->id, $a['cash']->id))
+        ->toThrow(ValidationException::class, 'peran pajak "PPN Keluaran"');
 });

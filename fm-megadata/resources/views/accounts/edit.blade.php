@@ -45,6 +45,16 @@
                         <option value="K" @selected(old('normal_balance', $account->normal_balance) === 'K')>K — Kredit</option>
                     </select>
                         <label class="mt-2 flex items-start gap-2 text-xs text-muted-foreground cursor-pointer"><input type="checkbox" name="is_contra" value="1" @checked(old('is_contra', $account->is_contra)) class="mt-0.5 rounded border-border text-primary focus:ring-brand-500"><span>Akun pengurang (contra): saldo normal sengaja berlawanan dengan kategorinya, mis. Akumulasi Penyusutan.</span></label>
+                        <div class="mt-3">
+                            <label class="label" for="tax_role">Peran Pajak <span class="text-muted-foreground font-normal">(opsional, untuk kalkulator PPN / BHP USO)</span></label>
+                            <select id="tax_role" name="tax_role" class="input">
+                                <option value="">Bukan akun pajak</option>
+                                @foreach (\App\Models\Account::TAX_ROLES as $roleKey => $roleMeta)
+                                    <option value="{{ $roleKey }}" @selected(old('tax_role', $account->tax_role) === $roleKey)>{{ $roleMeta['label'] }}</option>
+                                @endforeach
+                            </select>
+                            @error('tax_role') <p class="mt-1 text-xs text-destructive">{{ $message }}</p> @enderror
+                        </div>
                         @if ($account->category === 'ekuitas' && ! $account->is_retained_earnings)
                             <label class="mt-2 flex items-start gap-2 text-xs text-muted-foreground cursor-pointer"><input type="checkbox" name="is_current_earnings" value="1" @checked(old('is_current_earnings', $account->is_current_earnings)) class="mt-0.5 rounded border-border text-primary focus:ring-brand-500"><span>Akun <strong>Laba Periode Berjalan</strong>: nilainya dihitung sistem dari pendapatan dan beban, tidak boleh diisi lewat jurnal manual. Hanya satu akun per perusahaan.</span></label>
                         @endif

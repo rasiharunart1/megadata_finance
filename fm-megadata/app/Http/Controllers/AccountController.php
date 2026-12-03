@@ -93,17 +93,20 @@ class AccountController extends Controller
             'is_contra' => ['boolean'],
             'is_cash' => ['boolean'],
             'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
+            'tax_role' => ['nullable', 'in:'.implode(',', array_keys(Account::TAX_ROLES))],
             'is_active' => ['boolean'],
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
         $validated['is_contra'] = $this->resolveContraFlag($validated);
+        $validated['tax_role'] = $this->resolveTaxRole($validated);
 
         $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
         $validated['is_cash'] = ($validated['is_cash'] ?? false) && in_array($validated['category'], Account::ASSET_CATEGORIES, true);
         $validated['cash_flow_activity'] = $validated['is_cash'] ? null : (($validated['cash_flow_activity'] ?? null) ?: null);
 
         $account = DB::transaction(function () use ($validated, $request) {
+            $this->releaseTaxRole($validated['tax_role'], null);
             $account = Account::create($validated + ['is_active' => $validated['is_active'] ?? false]);
             $this->openingBalances->sync($request->user()->id);
 
@@ -294,10 +297,17 @@ class AccountController extends Controller
             'cash_flow_activity' => ['nullable', 'in:'.implode(',', Account::CASH_FLOW_ACTIVITIES)],
             'is_active' => ['boolean'],
             'is_current_earnings' => ['boolean'],
+            'tax_role' => ['nullable', 'in:'.implode(',', array_keys(Account::TAX_ROLES))],
         ]);
 
         $this->validatePrefix($validated['code'], $validated['category']);
         $validated['is_contra'] = $this->resolveContraFlag($validated);
+        // Peran pajak hanya diubah bila field-nya dikirim (form edit); permintaan lain tidak menghapusnya.
+        if ($request->has('tax_role')) {
+            $validated['tax_role'] = $this->resolveTaxRole($validated);
+        } else {
+            unset($validated['tax_role']);
+        }
         $validated['is_current_earnings'] = ($validated['is_current_earnings'] ?? false)
             && $validated['category'] === 'ekuitas' && ! $account->is_retained_earnings;
 
@@ -321,6 +331,7 @@ class AccountController extends Controller
         }
 
         DB::transaction(function () use ($account, $validated, $request) {
+            $this->releaseTaxRole($validated['tax_role'] ?? null, $account->id);
             // Hanya satu akun Laba Periode Berjalan per perusahaan.
             if ($validated['is_current_earnings']) {
                 Account::where('id', '!=', $account->id)->where('is_current_earnings', true)->update(['is_current_earnings' => false]);
@@ -557,6 +568,30 @@ class AccountController extends Controller
         }
 
         return true;
+    }
+
+    /**
+     * Peran pajak harus cocok dengan kategori akun (mis. PPN Keluaran = hutang), agar jurnal pajak
+     * tidak terbalik sisi (FIN-013).
+     */
+    private function resolveTaxRole(array $validated): ?string
+    {
+        $role = ($validated['tax_role'] ?? null) ?: null;
+        if ($role !== null && ! in_array($validated['category'], Account::TAX_ROLES[$role]['categories'], true)) {
+            $label = Account::TAX_ROLES[$role]['label'];
+            $allowed = implode(', ', array_map(fn ($c) => Account::CATEGORY_LABEL[$c] ?? $c, Account::TAX_ROLES[$role]['categories']));
+            throw ValidationException::withMessages(['tax_role' => "Peran {$label} hanya untuk akun kategori {$allowed}."]);
+        }
+
+        return $role;
+    }
+
+    /** Satu akun per peran pajak per perusahaan: peran dipindah dari akun lain bila dipilih di akun ini. */
+    private function releaseTaxRole(?string $role, ?int $exceptId): void
+    {
+        if ($role !== null) {
+            Account::where('tax_role', $role)->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))->update(['tax_role' => null]);
+        }
     }
 
     private function validatePrefix(string $code, string $category): void

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_current_earnings', 'is_cash', 'cash_flow_activity', 'is_active', 'report_note'])]
+#[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_current_earnings', 'is_cash', 'cash_flow_activity', 'tax_role', 'is_active', 'report_note'])]
 class Account extends Model
 {
     use BelongsToTenant, HasFactory;
@@ -37,6 +37,19 @@ class Account extends Model
         'biaya_operasional' => 'Biaya Operasional (Beban Usaha)',
         'pendapatan_lain' => 'Pendapatan Lain',
         'beban_lain' => 'Beban Lain',
+    ];
+
+    /**
+     * Peran pajak akun (FIN-013): dipakai kalkulator pajak di form Jurnal. Satu akun per peran per perusahaan.
+     * Kategori yang wajar untuk tiap peran ikut divalidasi agar sisi debit/kredit jurnal pajak tidak terbalik.
+     *
+     * @var array<string, array{label: string, categories: list<string>}>
+     */
+    public const TAX_ROLES = [
+        'ppn_in' => ['label' => 'PPN Masukan', 'categories' => ['aset_lancar']],
+        'ppn_out' => ['label' => 'PPN Keluaran', 'categories' => ['hutang']],
+        'bhp_payable' => ['label' => 'Hutang BHP USO', 'categories' => ['hutang']],
+        'bhp_expense' => ['label' => 'Beban BHP USO', 'categories' => ['biaya_operasional', 'beban_lain', 'biaya_produksi']],
     ];
 
     /** Label Tipe Akun per kategori (istilah template Excel). */
@@ -195,6 +208,12 @@ class Account extends Model
             $this->category === 'aset_lancar' && str_starts_with(mb_strtolower((string) $this->name), 'piutang') => 'Piutang',
             default => self::TYPE_LABEL[$this->category] ?? $this->category,
         };
+    }
+
+    /** Akun aktif yang ditandai untuk peran pajak tertentu di perusahaan aktif. */
+    public static function forTaxRole(string $role): ?self
+    {
+        return static::where('tax_role', $role)->where('is_active', true)->first();
     }
 
     /** Akun Laba Periode Berjalan perusahaan aktif (null bila belum ditandai). */

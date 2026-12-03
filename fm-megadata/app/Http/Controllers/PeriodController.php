@@ -74,6 +74,19 @@ class PeriodController extends Controller
             return redirect()->route('periods.index')->with('error', "Tahun {$period->year} sudah tutup buku. Batalkan tutup buku tahun {$period->year} dulu.");
         }
 
+        // FIN-011 (Q3): buka kembali berurutan dari periode terbaru. Laporan periode yang lebih baru dihitung
+        // kumulatif, jadi angkanya akan berubah diam-diam bila periode sebelumnya diubah sementara periode
+        // itu tetap berstatus ditutup.
+        $laterClosed = Period::where('status', 'closed')
+            ->where(fn ($q) => $q->where('year', '>', $period->year)
+                ->orWhere(fn ($w) => $w->where('year', $period->year)->where('month', '>', $period->month)))
+            ->orderByDesc('year')->orderByDesc('month')
+            ->get();
+        if ($laterClosed->isNotEmpty()) {
+            return redirect()->route('periods.index')->with('error',
+                "Buka kembali dulu periode yang lebih baru: {$laterClosed->map->label()->implode(', ')}. Periode dibuka berurutan dari yang terbaru.");
+        }
+
         $period->update(['status' => 'open']);
 
         activity('periode')
