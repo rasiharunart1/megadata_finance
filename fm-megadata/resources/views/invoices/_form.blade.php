@@ -5,10 +5,14 @@
         : [['description' => '', 'quantity' => '1', 'unit_price' => '', 'account_id' => '']]);
 @endphp
 <form method="POST" action="{{ $editing ? route('invoices.update', $invoice) : route('invoices.store') }}" class="space-y-6"
-      x-data="invoiceForm(@js(array_values($initialItems)))">
+      x-data="invoiceForm(@js(array_values($initialItems)))"
+      onsubmit="var b = this.querySelector('button[type=submit]'); if (b) { b.disabled = true; b.textContent = 'Menyimpan...'; }">
     @csrf
     @if ($editing)
         @method('PUT')
+    @else
+        {{-- FIN-012: token sekali pakai, kiriman ganda tidak membuat invoice kedua --}}
+        <input type="hidden" name="submission_token" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
     @endif
 
     @if ($errors->any())

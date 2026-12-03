@@ -58,6 +58,9 @@
     @csrf
     @if ($editMode)
         @method('PUT')
+    @else
+        {{-- FIN-012: token sekali pakai, kiriman ganda tidak membuat jurnal kedua --}}
+        <input type="hidden" name="submission_token" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
     @endif
 
     <div class="card p-5 sm:p-6 space-y-4">

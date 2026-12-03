@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Invoice;
 use App\Models\Period;
 use App\Services\InvoiceService;
+use App\Support\IdempotencyGuard;
 use App\Support\TenantContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -49,9 +50,18 @@ class InvoiceController extends Controller
         $data = $this->validated($request);
 
         try {
-            $invoice = $this->invoices->create($data, $request->user()->id);
+            // FIN-012: token form sekali pakai; klik ganda tidak membuat invoice (dan jurnal INV) kedua.
+            [$outcome, $invoice] = app(IdempotencyGuard::class)->run('invoice.store', $request->input('submission_token'),
+                fn () => $this->invoices->create($data, $request->user()->id));
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors())->withInput();
+        }
+
+        if ($outcome === 'replayed' && ($existing = Invoice::find($invoice))) {
+            return redirect()->route('invoices.show', $existing)->with('success', "Invoice {$existing->invoice_no} sudah tersimpan sebelumnya; kiriman ganda diabaikan.");
+        }
+        if ($outcome === 'pending') {
+            return redirect()->route('invoices.index')->with('error', 'Permintaan yang sama sedang diproses. Tunggu sebentar lalu periksa daftar invoice.');
         }
 
         return redirect()->route('invoices.show', $invoice)

@@ -10,6 +10,7 @@
 
 use App\Models\Account;
 use App\Models\Asset;
+use App\Models\Invoice;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Models\Plan;
@@ -31,6 +32,7 @@ use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Activitylog\Models\Activity;
 use Tests\Feature\Finance\FinanceFixtures as Fx;
+use Tests\Feature\Finance\TemplateFixtures;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -300,7 +302,60 @@ test('FIN-011 periode dibuka kembali berurutan dari yang terbaru dan bisa ditutu
     expect($feb->fresh()->status)->toBe('closed');
 });
 
-test('FIN-012 klik ganda menyimpan satu jurnal saja')->todo();
+test('FIN-012 klik ganda / kirim ulang dengan token yang sama menyimpan satu jurnal saja', function () {
+    $a = $this->a;
+    $payload = Fx::payload([[$a['cash'], '100.00', '0'], [$a['revenue'], '0', '100.00']]) + ['submission_token' => 'token-uji-1'];
+
+    // Dua kiriman form biasa: kedua diarahkan ke jurnal yang sama.
+    $first = $this->actingAs($this->admin)->post('/journals', $payload);
+    $journal = Journal::sole();
+    $first->assertRedirect(route('journals.show', $journal));
+    $this->actingAs($this->admin)->post('/journals', $payload)
+        ->assertRedirect(route('journals.show', $journal))
+        ->assertSessionHas('success', fn ($m) => str_contains($m, 'kiriman ganda diabaikan'));
+
+    // Kiriman AJAX (form modal) dengan token yang sama juga tidak membuat jurnal baru.
+    $this->actingAs($this->admin)->postJson('/journals', $payload)
+        ->assertOk()->assertJsonPath('redirect', route('journals.show', $journal));
+    expect(Journal::count())->toBe(1);
+
+    // Kiriman pertama yang gagal validasi melepas token: setelah diperbaiki, token yang sama bisa dipakai.
+    $bad = Fx::payload([[$a['cash'], '100.00', '0'], [$a['revenue'], '0', '90.00']]) + ['submission_token' => 'token-uji-2'];
+    $this->actingAs($this->admin)->post('/journals', $bad)->assertSessionHasErrors('lines');
+    $good = Fx::payload([[$a['cash'], '90.00', '0'], [$a['revenue'], '0', '90.00']]) + ['submission_token' => 'token-uji-2'];
+    $this->actingAs($this->admin)->post('/journals', $good)->assertSessionHasNoErrors();
+    expect(Journal::count())->toBe(2);
+
+    // Tanpa token (klien lama) perilaku tidak berubah.
+    $this->actingAs($this->admin)->post('/journals', Fx::payload([[$a['cash'], '5.00', '0'], [$a['revenue'], '0', '5.00']]));
+    expect(Journal::count())->toBe(3);
+
+    // API: header Idempotency-Key.
+    Sanctum::actingAs($this->admin);
+    $api = Fx::payload([[$a['cash'], '7.00', '0'], [$a['revenue'], '0', '7.00']]);
+    $created = $this->postJson('/api/v1/journals', $api, ['Idempotency-Key' => 'api-key-1'])->assertCreated();
+    $this->postJson('/api/v1/journals', $api, ['Idempotency-Key' => 'api-key-1'])
+        ->assertOk()->assertHeader('Idempotent-Replayed', 'true')->assertJsonPath('id', $created->json('id'));
+    expect(Journal::count())->toBe(4);
+});
+
+test('FIN-012 klik ganda pada form invoice menyimpan satu invoice dan satu jurnal INV', function () {
+    [$tenant, $admin] = TemplateFixtures::company('fin012-inv');
+    TemplateFixtures::openPeriods($tenant, 2026, [8]);
+    $acc = TemplateFixtures::accountIds($tenant);
+    $data = [
+        'invoice_date' => '2026-08-22', 'customer_name' => 'Pelanggan Uji', 'receivable_account_id' => $acc['113001'],
+        'items' => [['description' => 'Jasa', 'quantity' => '1', 'unit_price' => '900000', 'account_id' => $acc['400001']]],
+        'submission_token' => 'invoice-token-1',
+    ];
+
+    $this->actingAs($admin)->post('/invoices', $data)->assertRedirect();
+    $this->actingAs($admin)->post('/invoices', $data)
+        ->assertSessionHas('success', fn ($m) => str_contains($m, 'kiriman ganda diabaikan'));
+
+    TemplateFixtures::within($tenant, fn () => expect(Invoice::count())->toBe(1)
+        ->and(Journal::where('voucher_type', 'INV')->count())->toBe(1));
+});
 
 test('FIN-013 BHP/USO tanpa tarif terdaftar tidak boleh memakai nilai cadangan diam-diam', function () {
     expect(fn () => app(TaxCalculationService::class)->calculate('bhp_uso', 1000000, Carbon::parse('2026-03-10'), 'keluaran', $this->a['revenue']->id, null))

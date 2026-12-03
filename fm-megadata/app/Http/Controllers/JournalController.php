@@ -11,6 +11,7 @@ use App\Models\JournalLine;
 use App\Models\Period;
 use App\Services\JournalService;
 use App\Services\TaxCalculationService;
+use App\Support\IdempotencyGuard;
 use App\Support\TenantContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -158,13 +159,19 @@ class JournalController extends Controller
         }
 
         try {
-            $journal = $service->create($validated, $request->user()->id);
+            // FIN-012: token form sekali pakai; klik ganda / kirim ulang tidak membuat jurnal kedua.
+            [$outcome, $journal] = app(IdempotencyGuard::class)->run('journal.store', $request->input('submission_token'),
+                fn () => $service->create($validated, $request->user()->id));
         } catch (ValidationException $e) {
             if ($request->expectsJson()) {
                 throw $e;
             }
 
             return redirect()->back()->withErrors($e->errors())->withInput();
+        }
+
+        if ($outcome !== 'created') {
+            return $this->duplicateSubmissionResponse($request, $outcome, $journal);
         }
 
         activity('jurnal')
@@ -181,6 +188,27 @@ class JournalController extends Controller
         }
 
         return $redirect;
+    }
+
+    /**
+     * Respons untuk kiriman ulang form yang sama (FIN-012): arahkan ke jurnal yang sudah dibuat,
+     * atau beri tahu bahwa kiriman pertama masih diproses.
+     */
+    private function duplicateSubmissionResponse(Request $request, string $outcome, ?int $journalId): RedirectResponse|JsonResponse
+    {
+        if ($outcome === 'replayed' && $journalId !== null && ($existing = Journal::find($journalId))) {
+            $message = "Jurnal {$existing->journal_no} sudah tersimpan sebelumnya; kiriman ganda diabaikan.";
+
+            return $request->expectsJson()
+                ? response()->json(['ok' => true, 'message' => $message, 'redirect' => route('journals.show', $existing)])
+                : redirect()->route('journals.show', $existing)->with('success', $message);
+        }
+
+        $message = 'Permintaan yang sama sedang diproses. Tunggu sebentar lalu periksa daftar jurnal.';
+
+        return $request->expectsJson()
+            ? response()->json(['ok' => false, 'message' => $message], 409)
+            : redirect()->route('journals.index')->with('error', $message);
     }
 
     /**

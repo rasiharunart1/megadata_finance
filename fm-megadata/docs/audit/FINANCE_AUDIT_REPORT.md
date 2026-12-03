@@ -43,7 +43,7 @@
 | FIN-009 | SaaS/Periode | Batas paket jurnal ikut memblokir tutup buku, penyusutan, reversal | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 |
 | FIN-010 | Periode | "Tutup periode" biasa melewati gerbang integritas | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 |
 | FIN-011 | Periode | Buka-ulang periode: tidak ada pengaman urutan & tutup-ulang tertahan | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 (dibuka berurutan dari yang terbaru; Q3) |
-| FIN-012 | Jurnal | Tidak ada perlindungan klik ganda (double-submit) | 🟡 Medium | DIBACA | Open |
+| FIN-012 | Jurnal | Tidak ada perlindungan klik ganda (double-submit) | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 (token sekali pakai + Idempotency-Key) |
 | FIN-013 | Pajak | Nilai cadangan tarif & nomor akun pajak ditulis langsung di kode | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 (tarif cadangan dihapus; akun pajak lewat peran pajak per perusahaan) |
 | FIN-014 | Tenant | Super admin tanpa tenant bisa membuka laporan yang tidak ter-scope | 🟡 Medium | TERBUKTI (test) | ✅ Fixed 2026-12-03 |
 | FIN-015 | Buku Besar | Akun Laba Rugi bersaldo kumulatif lintas tahun bila Desember belum ditutup | 🟡 Medium | DIBACA | ❓ |

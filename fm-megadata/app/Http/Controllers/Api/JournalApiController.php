@@ -8,6 +8,7 @@ use App\Models\CashFlowCode;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Services\JournalService;
+use App\Support\IdempotencyGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -122,9 +123,19 @@ class JournalApiController extends Controller
         }
 
         try {
-            $journal = $this->journalService->create($validated, $request->user()->id);
+            // FIN-012: header Idempotency-Key mencegah jurnal ganda saat klien mengulang permintaan.
+            [$outcome, $journal] = app(IdempotencyGuard::class)->run('api.journal.store', $request->header('Idempotency-Key'),
+                fn () => $this->journalService->create($validated, $request->user()->id));
         } catch (ValidationException $e) {
             return response()->json(['message' => 'Validasi gagal.', 'errors' => $e->errors()], 422);
+        }
+
+        if ($outcome === 'pending') {
+            return response()->json(['message' => 'Permintaan dengan Idempotency-Key yang sama sedang diproses.'], 409);
+        }
+        if ($outcome === 'replayed') {
+            return response()->json(Journal::with(['lines.account', 'period'])->findOrFail($journal), 200)
+                ->header('Idempotent-Replayed', 'true');
         }
 
         activity('jurnal')
