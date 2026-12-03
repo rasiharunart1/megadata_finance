@@ -308,8 +308,14 @@
         var voucher = currentVoucher();
         var cashHeader = document.getElementById('cash-header');
         var isCashVoucher = voucher === 'BKM' || voucher === 'BKK';
+        // AJP (template sheet Ayat Jurnal Penyesuaian) juga punya "Dibayarkan Kepada" dan "Nomor Invoice".
+        var hasHeader = isCashVoucher || voucher === 'AJP';
         if (cashHeader) {
-            cashHeader.classList.toggle('hidden', !isCashVoucher);
+            cashHeader.classList.toggle('hidden', !hasHeader);
+            ['cash-account-wrap', 'cash-code-wrap'].forEach(function (id) {
+                var wrap = document.getElementById(id);
+                if (wrap) wrap.classList.toggle('hidden', !isCashVoucher);
+            });
             var cashSelect = document.getElementById('cash_account_id');
             var codeSelect = document.getElementById('cash_flow_code_id');
             [cashSelect, codeSelect].forEach(function (el) {
@@ -318,12 +324,12 @@
                 el.required = isCashVoucher;
             });
             var counterparty = document.getElementById('counterparty');
-            if (counterparty) counterparty.disabled = !isCashVoucher;
+            if (counterparty) counterparty.disabled = !hasHeader;
             var invoiceSelect = document.getElementById('invoice_id');
-            if (invoiceSelect) invoiceSelect.disabled = !isCashVoucher;
+            if (invoiceSelect) invoiceSelect.disabled = !hasHeader;
         }
         var cpLabel = document.getElementById('counterparty-label');
-        if (cpLabel) cpLabel.textContent = voucher === 'BKK' ? 'Dibayarkan kepada' : 'Pembayaran dari';
+        if (cpLabel) cpLabel.textContent = voucher === 'BKM' ? 'Pembayaran dari' : 'Dibayarkan kepada';
         var cashLabel = document.getElementById('cash-account-label');
         if (cashLabel) cashLabel.textContent = voucher === 'BKK' ? 'Dibayar dari (Kas/Bank)' : 'Diterima di (Kas/Bank)';
 

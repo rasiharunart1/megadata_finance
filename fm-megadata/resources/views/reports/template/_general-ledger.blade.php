@@ -23,7 +23,7 @@
                     <td class="whitespace-nowrap">{{ \App\Support\IndoDate::format($row['date']) }}</td>
                     <td>{{ $row['month'] }}</td>
                     <td>{{ $row['description'] }}</td>
-                    <td class="font-mono text-xs">@if ($excel){{ $row['voucher'] }}@else<a href="{{ route('journals.show', $row['journal_id']) }}" class="text-primary hover:underline">{{ $row['voucher'] }}</a>@endif</td>
+                    <td class="font-mono text-xs">@if (empty($links)){{ $row['voucher'] }}@else<a href="{{ route('journals.show', $row['journal_id']) }}" class="text-primary hover:underline">{{ $row['voucher'] }}</a>@endif</td>
                     <td>{{ $row['account_name'] }}</td>
                     <td class="font-mono text-xs">{{ $row['cash_flow_code'] }}</td>
                     <td class="text-right num font-mono">{{ bccomp($row['debit'], '0', 2) ? $money($row['debit']) : '' }}</td>

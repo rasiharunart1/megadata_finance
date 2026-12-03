@@ -1,6 +1,6 @@
 # Progress
 
-_Terakhir diperbarui: 2026-11-28_
+_Terakhir diperbarui: 2026-12-03_
 
 ## Tujuan produk
 1. **Sekarang:** siap dipakai untuk pencatatan keuangan **UMKM** (jurnal, laporan, arus kas, tutup buku).
@@ -29,6 +29,7 @@ _Terakhir diperbarui: 2026-11-28_
 | 4 | Laporan format template + rekonsiliasi kas | ✅ 2026-11-28 |
 | 5 | Backfill kode arus kas data lama | ✅ 2026-11-28 (`finance:backfill-cash-flow-codes`; dijalankan di DB dev 2026-11-28: PT Puskomedia 321 baris operasi + 10 mutasi internal, 0 perlu manual; produksi belum) |
 | 6 | Tutup buku tahunan | ✅ 2026-11-28 |
+| + | Penutupan gap: laporan Jurnal Transaksi, bulan angka, field AJP, menu Profil Perusahaan, cek visual PDF/Excel | ✅ 2026-12-03 |
 
 Audit Fase 4 (FIN-009/010/013/014) dilanjutkan setelah pekerjaan ini, kecuali menyentuh file yang sama.
 

@@ -162,7 +162,7 @@
                 <input id="counterparty" name="counterparty" type="text" maxlength="150" value="{{ old('counterparty', $lineSource?->counterparty) }}" class="input" placeholder="mis. Pemilik / nama pelanggan">
                 @error('counterparty') <p class="text-xs text-destructive mt-1 font-medium">{{ $message }}</p> @enderror
             </div>
-            <div>
+            <div id="cash-account-wrap">
                 <label class="label" for="cash_account_id" id="cash-account-label">Diterima di (Kas/Bank)</label>
                 <select id="cash_account_id" name="cash_account_id" class="input">
                     <option value="">-- Pilih akun Kas/Bank --</option>
@@ -175,7 +175,7 @@
                     <p class="text-xs text-destructive mt-1">Belum ada akun bertanda Kas/Bank di Chart of Accounts.</p>
                 @endif
             </div>
-            <div>
+            <div id="cash-code-wrap">
                 <label class="label" for="cash_flow_code_id">Kode Arus Kas</label>
                 <select id="cash_flow_code_id" name="cash_flow_code_id" class="input">
                     <option value="">-- Pilih kode --</option>

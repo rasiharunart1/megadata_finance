@@ -2,6 +2,7 @@
     @php
         $money = fn ($v) => \App\Support\Money::format($v);
         $excel = false;
+        $links = true;
         $query = request()->except('format');
         $months = \App\Support\IndoDate::MONTHS;
         $yearOptions = collect($years ?? [])->push(now()->year)->when(isset($filter), fn ($c) => $c->push($filter->year))->unique()->sortDesc()->values();

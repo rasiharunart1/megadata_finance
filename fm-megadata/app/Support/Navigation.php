@@ -42,6 +42,7 @@ class Navigation
 
         $groups[] = self::group('Laporan', 'laporan', true, [
             self::item('Ringkasan Laporan', 'reports.index', 'bar-chart', ['reports.index']),
+            self::item('Jurnal Transaksi', 'reports.journal', 'book-open', ['reports.journal']),
             self::item('Buku Besar', 'reports.general-ledger', 'file-text', ['reports.general-ledger']),
             self::item('Buku Besar Semua Akun', 'ledger.index', 'file-text', ['ledger.index', 'ledger.account']),
             self::item('Neraca Saldo', 'ledger.trial-balance', 'scale', ['ledger.trial-balance']),
@@ -56,6 +57,7 @@ class Navigation
             self::item('Chart of Accounts', 'accounts.index', 'list', ['accounts.*']),
             self::item('Saldo Awal', 'opening-balances.index', 'scale', ['opening-balances.*']),
             self::item('Kode Arus Kas', 'cash-flow-codes.index', 'wallet', ['cash-flow-codes.*']),
+            $user->isAdmin() && ! $user->isSuperAdmin() ? self::item('Profil Perusahaan', 'settings.branding', 'building-2', ['settings.branding*']) : null,
             self::item('Tarif Pajak', 'tax-rates.index', 'percent', ['tax-rates.*']),
             self::item('Periode', 'periods.index', 'calendar', ['periods.*']),
             $user->isAdmin() ? self::item('Aset & Penyusutan', 'assets.index', 'package', ['assets.*']) : null,
@@ -65,7 +67,6 @@ class Navigation
             $groups[] = self::group('Administrasi', 'administrasi', false, [
                 $user->isSuperAdmin() ? self::item('Manajemen User', 'users.index', 'users', ['users.*']) : null,
                 $user->isSuperAdmin() ? self::item('Branding Platform', 'settings.platform-branding', 'palette', ['settings.platform-branding*']) : null,
-                ! $user->isSuperAdmin() ? self::item('Profil Perusahaan', 'settings.branding', 'building-2', ['settings.branding*']) : null,
                 self::item('Pejabat TTD', 'signatories.index', 'pen-line', ['signatories.*']),
                 ! $user->isSuperAdmin() ? self::item('Manajemen Data', 'data-management.index', 'database', ['data-management.*']) : null,
                 self::item('Log Aktivitas', 'audit-logs.index', 'history', ['audit-logs.*']),

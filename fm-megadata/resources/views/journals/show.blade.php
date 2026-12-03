@@ -105,7 +105,7 @@
                 @endif
                 @if ($journal->counterparty)
                     <div>
-                        <dt class="text-xs text-muted-foreground">{{ $journal->voucherType() === 'BKK' ? 'Dibayarkan kepada' : ($journal->voucherType() === 'INV' ? 'Tagihan kepada' : 'Pembayaran dari') }}</dt>
+                        <dt class="text-xs text-muted-foreground">{{ match ($journal->voucherType()) { 'BKM' => 'Pembayaran dari', 'INV' => 'Tagihan kepada', default => 'Dibayarkan kepada' } }}</dt>
                         <dd class="mt-1">{{ $journal->counterparty }}</dd>
                     </div>
                 @endif

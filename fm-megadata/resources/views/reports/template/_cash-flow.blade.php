@@ -54,7 +54,7 @@
                 @forelse ($r['uncodedLines'] as $line)
                     <tr>
                         <td>{{ \App\Support\IndoDate::format($line->journal->transaction_date) }}</td>
-                        <td class="font-mono text-xs">@if ($excel){{ $line->journal->journal_no }}@else<a href="{{ route('journals.show', $line->journal_id) }}" class="text-primary hover:underline">{{ $line->journal->journal_no }}</a>@endif</td>
+                        <td class="font-mono text-xs">@if (empty($links)){{ $line->journal->journal_no }}@else<a href="{{ route('journals.show', $line->journal_id) }}" class="text-primary hover:underline">{{ $line->journal->journal_no }}</a>@endif</td>
                         <td>{{ $line->account->code }} {{ $line->account->name }}</td>
                         <td>{{ $line->description ?: $line->journal->description }}</td>
                         <td class="text-right num font-mono">{{ (float) $line->debit > 0 ? $money($line->debit) : '' }}</td>

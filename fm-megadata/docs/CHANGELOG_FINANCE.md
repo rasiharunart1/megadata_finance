@@ -105,3 +105,11 @@ Catatan keputusan desain per fase. Acuan: `docs/GAP_ANALYSIS.md`. Branch `feat/e
 - Jurnal penutup bulanan lama (sebelum keputusan ini) tetap sah; tutup tahunan hanya menutup sisa saldo.
 
 **Test**: `ClosingTest` (diperbarui ke perilaku tahunan), `TemplateScenarioTest` (tutup buku 2026 → saldo awal 2027), golden test jurnal penutup memakai `closeYear`.
+
+## Penutupan gap template (2026-12-03)
+
+- **Laporan Jurnal Transaksi** (`Reports\JournalTransactionsReport`, menu Laporan > Jurnal Transaksi, `/reports/journal`): satu baris per baris jurnal approved dengan kolom template (Tanggal, Bulan, Keterangan, No. Voucher, Tipe Akun, No. Akun, Nama Akun, Debet, Kredit, Kode Arus Kas), status BALANCE / CEK ULANG global, hint "Isi Kode Arus Kas" untuk baris kas tanpa kode (kecuali saldo awal/penutup), filter Bulanan/Tahunan, PDF (landscape) dan Excel.
+- **Kolom Bulan berupa angka** (8, bukan "Agustus") di Jurnal Transaksi dan Buku Besar, seperti `=MONTH()` di template.
+- **AJP** kini punya "Dibayarkan Kepada" dan "Nomor Invoice" di form, detail jurnal, dan cetakan (seperti sheet Ayat Jurnal Penyesuaian); tanda tangan AJP "Dibuat Oleh, / Diterima Oleh,".
+- **Profil Perusahaan** dipindah ke menu Master Data.
+- **Hasil cetak & export diperiksa langsung** (PDF dirender ke gambar, Excel dibaca dengan openpyxl): semua nominal di Excel berupa angka. Perbaikan dari pemeriksaan ini: tanggal tanda tangan PDF berbahasa Indonesia (sebelumnya "December"), nomor voucher di PDF/Excel tidak lagi berupa tautan, baris kas BKM/BKK memakai keterangan voucher (bukan nama pihak), rincian voucher tanpa keterangan memakai keterangan voucher.

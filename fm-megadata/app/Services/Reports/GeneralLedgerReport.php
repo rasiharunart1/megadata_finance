@@ -4,7 +4,6 @@ namespace App\Services\Reports;
 
 use App\Models\Account;
 use App\Models\Period;
-use App\Support\IndoDate;
 use Carbon\CarbonInterface;
 
 /**
@@ -65,7 +64,7 @@ class GeneralLedgerReport
             $rows[] = [
                 'journal_id' => (int) $line->journal_id,
                 'date' => $date,
-                'month' => IndoDate::MONTHS[$date->month],
+                'month' => $date->month, // angka bulan seperti template (=MONTH(tanggal))
                 'description' => $line->line_description ?: $line->journal_description,
                 'voucher' => $line->journal_no,
                 'account_name' => $account->name,

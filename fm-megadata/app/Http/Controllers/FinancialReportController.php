@@ -12,6 +12,7 @@ use App\Services\Reports\CashFlowReport;
 use App\Services\Reports\EquityChangeReport;
 use App\Services\Reports\GeneralLedgerReport;
 use App\Services\Reports\IncomeStatementReport;
+use App\Services\Reports\JournalTransactionsReport;
 use App\Services\Reports\PeriodFilter;
 use App\Support\IndoDate;
 use App\Support\TenantContext;
@@ -36,6 +37,7 @@ class FinancialReportController extends Controller
         'equity-changes' => ['title' => 'Laporan Perubahan Modal', 'view' => 'equity-changes', 'yearly' => true],
         'cash-flow' => ['title' => 'Laporan Arus Kas', 'view' => 'cash-flow', 'yearly' => true],
         'general-ledger' => ['title' => 'Buku Besar', 'view' => 'general-ledger', 'yearly' => false],
+        'journal' => ['title' => 'Jurnal Transaksi', 'view' => 'journal', 'yearly' => true],
     ];
 
     public function incomeStatement(Request $request): View
@@ -62,6 +64,11 @@ class FinancialReportController extends Controller
         return $view->with('projection', app(CashFlowService::class)->forecast($filter->year, $filter->month));
     }
 
+    public function journal(Request $request): View
+    {
+        return $this->page('journal', $request);
+    }
+
     public function generalLedger(Request $request): View
     {
         return $this->page('general-ledger', $request);
@@ -79,7 +86,7 @@ class FinancialReportController extends Controller
         $this->logExport($request, $report, 'pdf', $data);
 
         return Pdf::loadView('reports.template.pdf', $data)
-            ->setPaper('a4', $report === 'general-ledger' ? 'landscape' : 'portrait')
+            ->setPaper('a4', in_array($report, ['general-ledger', 'journal'], true) ? 'landscape' : 'portrait')
             ->download($this->filename($report, $data, 'pdf'));
     }
 
@@ -133,6 +140,7 @@ class FinancialReportController extends Controller
             'balance-sheet' => $this->balanceSheetData($filter),
             'equity-changes' => ['report' => app(EquityChangeReport::class)->generate($filter)],
             'cash-flow' => ['report' => app(CashFlowReport::class)->generate($filter)],
+            'journal' => ['report' => app(JournalTransactionsReport::class)->generate($filter)],
         };
     }
 

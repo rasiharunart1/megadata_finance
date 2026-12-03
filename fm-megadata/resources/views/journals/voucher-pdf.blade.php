@@ -59,6 +59,11 @@
                 <td class="label">Nomor Invoice :</td><td>{{ $journal->invoice?->invoice_no ?? '-' }}</td>
                 <td></td><td></td>
             </tr>
+        @elseif ($voucher === 'AJP')
+            <tr>
+                <td class="label">Dibayarkan Kepada :</td><td>{{ $journal->counterparty ?? '-' }}</td>
+                <td class="label">Nomor Invoice :</td><td>{{ $journal->invoice?->invoice_no ?? '-' }}</td>
+            </tr>
         @elseif ($journal->counterparty)
             <tr><td class="label">Pihak :</td><td colspan="3">{{ $journal->counterparty }}</td></tr>
         @endif
@@ -74,7 +79,7 @@
                 @foreach ($details as $i => $line)
                     <tr>
                         <td>{{ $i + 1 }}</td>
-                        <td>{{ $line->description ?: $line->account->name }} <span class="muted">({{ $line->account->code }} {{ $line->account->name }})</span></td>
+                        <td>{{ $line->description ?: ($journal->description ?: $line->account->name) }} <span class="muted">({{ $line->account->code }} {{ $line->account->name }})</span></td>
                         <td class="num">{{ $money($line->{$detailSide}) }}</td>
                     </tr>
                 @endforeach
@@ -102,7 +107,7 @@
     @endif
 
     <table class="sign" style="margin-top: 36px">
-        <tr><td style="width: 50%">Dibuat Oleh,</td><td>{{ $voucher === 'BKK' ? 'Diterima Oleh,' : ($voucher === 'BKM' ? 'Diterima Oleh,' : 'Disetujui Oleh,') }}</td></tr>
+        <tr><td style="width: 50%">Dibuat Oleh,</td><td>{{ $voucher === 'JU' ? 'Disetujui Oleh,' : 'Diterima Oleh,' }}</td></tr>
         <tr><td style="padding-top: 56px">( {{ $journal->creator?->name ?? '_________________' }} )</td><td style="padding-top: 56px">( {{ $voucher === 'AJP' || $voucher === 'JU' ? ($journal->approver?->name ?? '_________________') : '_________________' }} )</td></tr>
     </table>
 </body>

@@ -6,6 +6,7 @@
  */
 
 use App\Models\Account;
+use App\Models\Invoice;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Services\ClosingService;
@@ -15,7 +16,9 @@ use App\Services\Reports\CashFlowReport;
 use App\Services\Reports\EquityChangeReport;
 use App\Services\Reports\GeneralLedgerReport;
 use App\Services\Reports\IncomeStatementReport;
+use App\Services\Reports\JournalTransactionsReport;
 use App\Services\Reports\PeriodFilter;
+use App\Support\Navigation;
 use Carbon\Carbon;
 use Database\Seeders\FinanceScenarioSeeder;
 use Illuminate\Validation\ValidationException;
@@ -131,7 +134,7 @@ test('Buku Besar Bank ICBC Agustus–September: 0 → 2.650.000 → 2.640.000 �
     expect($r['opening'])->toBe('0.00')
         ->and(array_column($r['rows'], 'balance'))->toBe(['2650000.00', '2640000.00', '1690000.00'])
         ->and(array_column($r['rows'], 'voucher'))->toBe(['BKM-2026-08-002', 'BKK-2026-08-001', 'BKK-2026-09-002'])
-        ->and($r['rows'][0]['month'])->toBe('Agustus')
+        ->and($r['rows'][0]['month'])->toBe(8)
         ->and($r['closing'])->toBe('1690000.00');
 });
 
@@ -287,4 +290,61 @@ test('Tutup Buku Tahun 2026: laba −110.000 pindah ke Laba Ditahan; saldo akhir
         'transaction_date' => '2026-09-10', 'year' => 2026, 'month' => 9,
         'lines' => [['account_id' => $this->acc['600004'], 'debit' => '1'], ['account_id' => $this->acc['210001'], 'credit' => '1']],
     ], $this->admin->id)))->toThrow(ValidationException::class);
+});
+
+test('Jurnal Transaksi Agustus 2026: satu baris per baris jurnal, bulan angka, BALANCE global', function () {
+    $r = ($this->in)(fn () => app(JournalTransactionsReport::class)->generate(PeriodFilter::monthly(2026, 8)));
+
+    // Saldo awal 2 + setor modal 2 + invoice 3 + pelunasan 2 + admin bank 2 + AJP gaji 3.
+    expect($r['rows'])->toHaveCount(14)
+        ->and($r['totalDebit'])->toBe('9310000.00')
+        ->and($r['totalCredit'])->toBe('9310000.00')
+        ->and($r['balanced'])->toBeTrue();
+
+    $first = $r['rows'][0];
+    expect($first['voucher'])->toBe('JU-2026-08-001')
+        ->and($first['month'])->toBe(8)
+        ->and($first['account_code'])->toBe('111001')
+        ->and($first['account_type'])->toBe('Cash/Bank')
+        ->and($first['needs_code'])->toBeFalse(); // jurnal saldo awal memang tanpa kode
+
+    $setor = collect($r['rows'])->firstWhere('voucher', 'BKM-2026-08-001');
+    expect($setor['cash_flow_code'])->toBe('FIN-001')->and($setor['debit'])->toBe('2000000.00');
+    expect(collect($r['rows'])->firstWhere('account_code', '220001')['account_type'])->toBe('Kewajiban');
+
+    $q = '?year=2026&month=8&mode=monthly';
+    $this->actingAs($this->admin)->get('/reports/journal'.$q)->assertOk()
+        ->assertSee('Jurnal Transaksi')->assertSee('BALANCE')->assertSee('INV-2026-08-001')->assertSee('Rp 9.310.000');
+    $this->actingAs($this->admin)->get('/reports/journal/export/pdf'.$q)->assertOk()->assertHeader('content-type', 'application/pdf');
+    $this->actingAs($this->admin)->get('/reports/journal/export/xlsx'.$q)->assertOk()->assertDownload();
+});
+
+test('AJP mencatat dan mencetak Dibayarkan Kepada serta Nomor Invoice', function () {
+    $invoice = ($this->in)(fn () => Invoice::sole());
+    $ajp = ($this->in)(fn () => app(JournalService::class)->create([
+        'transaction_date' => '2026-08-31', 'year' => 2026, 'month' => 8, 'voucher_type' => 'AJP',
+        'description' => 'Penyesuaian deposit', 'counterparty' => 'Rieska Dwi Rifayanti', 'invoice_id' => $invoice->id,
+        'lines' => [['account_id' => $this->acc['220001'], 'debit' => '1000'], ['account_id' => $this->acc['400001'], 'credit' => '1000']],
+    ], $this->admin->id));
+
+    $html = ($this->in)(fn () => view('journals.voucher-pdf', [
+        'journal' => $ajp->fresh(['lines.account', 'lines.cashFlowCode', 'invoice', 'creator', 'approver']),
+        'cashLine' => null,
+        'tenant' => $this->tenant->fresh(),
+    ])->render());
+
+    expect($html)->toContain('AYAT JURNAL PENYESUAIAN')
+        ->toContain('Dibayarkan Kepada :')->toContain('Rieska Dwi Rifayanti')
+        ->toContain('Nomor Invoice :')->toContain('INV-2026-08-001');
+    $this->actingAs($this->admin)->get("/journals/{$ajp->id}")->assertOk()->assertSee('Dibayarkan kepada');
+});
+
+test('Profil Perusahaan ada di menu Master Data untuk admin perusahaan', function () {
+    $groups = collect(Navigation::groups($this->admin));
+    $master = collect($groups->firstWhere('key', 'master')['items'])->pluck('label');
+    $admin = collect($groups->firstWhere('key', 'administrasi')['items'] ?? [])->pluck('label');
+
+    expect($master)->toContain('Profil Perusahaan')
+        ->and($admin)->not->toContain('Profil Perusahaan');
+    expect(collect($groups->firstWhere('key', 'laporan')['items'])->pluck('label'))->toContain('Jurnal Transaksi');
 });

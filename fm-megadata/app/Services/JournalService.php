@@ -160,7 +160,7 @@ class JournalService
             $otherSide => $total,
             $counterSide => '0',
             'cash_flow_code_id' => $data['cash_flow_code_id'] ?? null,
-            'description' => $data['counterparty'] ?? null,
+            'description' => null, // laporan memakai keterangan voucher; pihak tersimpan di header
         ];
 
         return [$cashLine, ...$counterLines];

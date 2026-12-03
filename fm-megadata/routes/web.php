@@ -128,6 +128,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/reports/equity-changes', [FinancialReportController::class, 'equityChanges'])->name('reports.equity-changes');
     Route::get('/reports/cash-flow', [FinancialReportController::class, 'cashFlow'])->name('reports.cash-flow');
     Route::get('/reports/general-ledger', [FinancialReportController::class, 'generalLedger'])->name('reports.general-ledger');
+    Route::get('/reports/journal', [FinancialReportController::class, 'journal'])->name('reports.journal');
     Route::get('/reports/{report}/export/{format}', [FinancialReportController::class, 'export'])->whereIn('format', ['pdf', 'xlsx'])->name('reports.export');
     // Alamat PDF lama tetap berlaku.
     Route::get('/exports/equity-changes.pdf', [FinancialReportController::class, 'pdf'])->defaults('report', 'equity-changes')->name('exports.equity-changes');
