@@ -38,7 +38,7 @@
 | FIN-004 | Aset | Penyusutan ditautkan ke aset lewat teks deskripsi jurnal | 🟠 High | DIBACA | ✅ Fixed 2026-11-25 |
 | FIN-005 | Saldo Awal | Edit saldo awal akun menulis ulang jurnal approved tanpa cek periode/log jurnal | 🟠 High | DIBACA | ✅ Fixed 2026-11-25 |
 | FIN-006 | Jurnal | Penomoran: urut teks (rusak di >9.999) dan rawan tabrakan | 🟠 High | DIBACA | ✅ Fixed 2026-11-25 |
-| FIN-007 | Semua | Hitungan uang di PHP memakai float | 🟡 Medium | DIHITUNG | Open |
+| FIN-007 | Semua | Hitungan uang di PHP memakai float | 🟡 Medium | DIHITUNG | ✅ Fixed 2026-12-04 (aritmetika uang BCMath; float hanya keluaran; uji nominal sangat besar butuh PostgreSQL) |
 | FIN-008 | Aset | Pelepasan aset menandai aset "dilepas" padahal jurnalnya masih draft | 🟡 Medium | DIBACA | ✅ Fixed 2026-11-25 |
 | FIN-009 | SaaS/Periode | Batas paket jurnal ikut memblokir tutup buku, penyusutan, reversal | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 |
 | FIN-010 | Periode | "Tutup periode" biasa melewati gerbang integritas | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 |

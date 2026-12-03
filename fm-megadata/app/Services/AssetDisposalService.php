@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Asset;
 use App\Models\CashFlowCode;
 use App\Models\Journal;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -39,44 +40,46 @@ class AssetDisposalService
                 throw ValidationException::withMessages(['disposal_date' => 'Tanggal pelepasan tidak boleh sebelum tanggal perolehan.']);
             }
 
-            $hasDraftDepreciation = $asset->accumulatedDepreciation(null, ['draft', 'approved'])
-                > $asset->accumulatedDepreciation();
+            $hasDraftDepreciation = Money::cmp($asset->accumulatedDepreciationAmount(null, ['draft', 'approved']), $asset->accumulatedDepreciationAmount()) > 0;
             if ($hasDraftDepreciation) {
                 throw ValidationException::withMessages([
                     'asset' => "Aset {$asset->code} masih punya jurnal penyusutan draft. Approve atau hapus dulu sebelum dilepas.",
                 ]);
             }
 
-            $cost = round((float) $asset->acquisition_cost, 2);
-            $accumulated = round($asset->accumulatedDepreciation(), 2);
-            $proceeds = round((float) ($data['proceeds'] ?? 0), 2);
-            $difference = round($proceeds + $accumulated - $cost, 2);
+            // FIN-007: nominal pelepasan dihitung tepat (BCMath).
+            $cost = Money::normalize((string) $asset->acquisition_cost);
+            $accumulated = $asset->accumulatedDepreciationAmount();
+            $proceeds = Money::normalize($data['proceeds'] ?? 0);
+            $difference = Money::sub(Money::add($proceeds, $accumulated), $cost);
 
-            if ($proceeds > 0 && empty($data['cash_account_id'])) {
+            if (Money::cmp($proceeds, '0') > 0 && empty($data['cash_account_id'])) {
                 throw ValidationException::withMessages(['cash_account_id' => 'Pilih akun kas/bank penerima hasil penjualan.']);
             }
-            if ($difference != 0 && empty($data['gain_loss_account_id'])) {
+            if (! Money::isZero($difference) && empty($data['gain_loss_account_id'])) {
                 throw ValidationException::withMessages(['gain_loss_account_id' => 'Pilih akun laba/rugi pelepasan aset.']);
             }
 
             $lines = [];
-            if ($proceeds > 0) {
+            if (Money::cmp($proceeds, '0') > 0) {
                 // Hasil penjualan aset = arus kas Investasi. Kode dari form, atau kode Investasi aktif pertama.
                 $codeId = $data['cash_flow_code_id'] ?? CashFlowCode::defaultIdFor('investasi');
                 $lines[] = ['account_id' => (int) $data['cash_account_id'], 'debit' => $proceeds, 'credit' => 0, 'cash_flow_code_id' => $codeId];
             }
-            if ($accumulated > 0) {
+            if (Money::cmp($accumulated, '0') > 0) {
                 $lines[] = ['account_id' => $asset->accumulated_depreciation_account_id, 'debit' => $accumulated, 'credit' => 0];
             }
-            if ($difference < 0) {
-                $lines[] = ['account_id' => (int) $data['gain_loss_account_id'], 'debit' => abs($difference), 'credit' => 0];
+            if (Money::cmp($difference, '0') < 0) {
+                $lines[] = ['account_id' => (int) $data['gain_loss_account_id'], 'debit' => Money::abs($difference), 'credit' => 0];
             }
             $lines[] = ['account_id' => $asset->asset_account_id, 'debit' => 0, 'credit' => $cost];
-            if ($difference > 0) {
+            if (Money::cmp($difference, '0') > 0) {
                 $lines[] = ['account_id' => (int) $data['gain_loss_account_id'], 'debit' => 0, 'credit' => $difference];
             }
 
-            $label = $difference > 0 ? 'laba' : ($difference < 0 ? 'rugi' : 'tanpa laba/rugi');
+            $label = match (Money::cmp($difference, '0')) {
+                1 => 'laba', -1 => 'rugi', default => 'tanpa laba/rugi'
+            };
             $journal = $this->journalService->create([
                 'transaction_date' => $date->toDateString(),
                 'type' => 'transaction',

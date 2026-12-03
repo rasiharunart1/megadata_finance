@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -57,10 +58,15 @@ class Asset extends Model
      */
     public function straightLineMonthly(): float
     {
-        $months = max(1, $this->useful_life_months);
-        $depreciable = (float) $this->acquisition_cost - (float) $this->salvage_value;
+        return Money::toFloat($this->straightLineMonthlyAmount());
+    }
 
-        return round($depreciable / $months, 2);
+    /** FIN-007: versi tepat (string desimal) dari straightLineMonthly. */
+    public function straightLineMonthlyAmount(): string
+    {
+        $months = max(1, (int) $this->useful_life_months);
+
+        return Money::div(Money::sub($this->acquisition_cost, $this->salvage_value), $months);
     }
 
     public const METHODS = [
@@ -78,24 +84,32 @@ class Asset extends Model
      */
     public function nextMonthlyDepreciation(): float
     {
+        return Money::toFloat($this->nextMonthlyDepreciationAmount());
+    }
+
+    /** FIN-007: versi tepat (string desimal) dari nextMonthlyDepreciation. */
+    public function nextMonthlyDepreciationAmount(): string
+    {
         if ($this->method !== 'declining_balance') {
-            return (float) ($this->monthly_depreciation ?? $this->straightLineMonthly());
+            return $this->monthly_depreciation !== null
+                ? Money::normalize((string) $this->monthly_depreciation)
+                : $this->straightLineMonthlyAmount();
         }
 
-        $accumulated = $this->accumulatedDepreciation(null, ['draft', 'approved']);
-        $remaining = round((float) $this->acquisition_cost - (float) $this->salvage_value - $accumulated, 2);
-        if ($remaining <= 0) {
-            return 0.0;
+        $accumulated = $this->accumulatedDepreciationAmount(null, ['draft', 'approved']);
+        $remaining = Money::sub(Money::sub($this->acquisition_cost, $this->salvage_value), $accumulated);
+        if (Money::cmp($remaining, '0') <= 0) {
+            return '0.00';
         }
 
-        $bookValue = (float) $this->acquisition_cost - $accumulated;
-        $months = max(1, $this->useful_life_months);
+        $bookValue = Money::sub($this->acquisition_cost, $accumulated);
+        $months = max(1, (int) $this->useful_life_months);
         $remainingMonths = max(1, $months - $this->depreciatedMonths());
 
-        $decliningAmount = $bookValue * 2 / $months;
-        $straightLineAmount = $remaining / $remainingMonths;
+        $decliningAmount = Money::div(Money::mul($bookValue, 2), $months);
+        $straightLineAmount = Money::div($remaining, $remainingMonths);
 
-        return round(min($remaining, max($decliningAmount, $straightLineAmount)), 2);
+        return Money::min($remaining, Money::max($decliningAmount, $straightLineAmount));
     }
 
     /**
@@ -116,6 +130,12 @@ class Asset extends Model
      */
     public function accumulatedDepreciation(?string $until = null, array $statuses = ['approved']): float
     {
+        return Money::toFloat($this->accumulatedDepreciationAmount($until, $statuses));
+    }
+
+    /** FIN-007: versi tepat (string desimal) dari accumulatedDepreciation, dijumlah di database. */
+    public function accumulatedDepreciationAmount(?string $until = null, array $statuses = ['approved']): string
+    {
         $q = JournalLine::where('account_id', $this->accumulated_depreciation_account_id)
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->whereIn('journals.status', $statuses)
@@ -126,7 +146,7 @@ class Asset extends Model
             $q->where('journals.transaction_date', '<=', $until);
         }
 
-        return (float) $q->sum('journal_lines.credit');
+        return Money::normalize((string) ($q->sum('journal_lines.credit') ?: '0'));
     }
 
     /**
@@ -134,6 +154,11 @@ class Asset extends Model
      */
     public function bookValue(?string $until = null): float
     {
-        return (float) $this->acquisition_cost - $this->accumulatedDepreciation($until);
+        return Money::toFloat($this->bookValueAmount($until));
+    }
+
+    public function bookValueAmount(?string $until = null): string
+    {
+        return Money::sub($this->acquisition_cost, $this->accumulatedDepreciationAmount($until));
     }
 }

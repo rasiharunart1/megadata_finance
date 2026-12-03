@@ -7,6 +7,7 @@ use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
 use App\Services\LedgerService;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -54,7 +55,7 @@ class LedgerController extends Controller
         $allTransactions = $request->input('scope') === 'all';
 
         $lines = collect();
-        $openingBalance = 0.0;
+        $openingBalance = '0.00';
 
         if ($allTransactions) {
             $nextMonth = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->addMonth()->format('Y-m-d');
@@ -85,10 +86,11 @@ class LedgerController extends Controller
             Journal::applyBookBoundary($openingQuery, $period);
 
             // Saldo sesuai saldo normal akun (debit-normal: D - K, kredit-normal: K - D)
-            $openingSigned = (float) ($openingQuery
-                ->selectRaw('COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance')
-                ->value('balance') ?? 0);
-            $openingBalance = $account->normal_balance === 'D' ? $openingSigned : -$openingSigned;
+            $openingRow = $openingQuery
+                ->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')
+                ->first();
+            $openingSigned = Money::sub((string) ($openingRow?->debit ?? '0'), (string) ($openingRow?->credit ?? '0'));
+            $openingBalance = $account->normal_balance === 'D' ? $openingSigned : Money::mul($openingSigned, '-1');
 
             $lines = JournalLine::query()
                 ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
@@ -103,21 +105,22 @@ class LedgerController extends Controller
         }
 
         // Hitung running balance
-        $running = (float) $openingBalance;
+        // FIN-007: saldo berjalan dihitung tepat (BCMath); float hanya untuk tampilan.
+        $running = Money::normalize((string) $openingBalance);
         $rows = $lines->map(function ($line) use (&$running, $account) {
             $movement = $account->normal_balance === 'D'
-                ? (float) $line->debit - (float) $line->credit
-                : (float) $line->credit - (float) $line->debit;
-            $running += $movement;
+                ? Money::sub((string) $line->debit, (string) $line->credit)
+                : Money::sub((string) $line->credit, (string) $line->debit);
+            $running = Money::add($running, $movement);
 
             return (object) [
                 'journal_id' => $line->journal_id,
                 'journal_no' => $line->journal_no,
                 'date' => $line->transaction_date,
                 'description' => $line->journal_description,
-                'debit' => (float) $line->debit,
-                'credit' => (float) $line->credit,
-                'balance' => $running,
+                'debit' => Money::toFloat((string) $line->debit),
+                'credit' => Money::toFloat((string) $line->credit),
+                'balance' => Money::toFloat($running),
             ];
         });
 
@@ -126,8 +129,8 @@ class LedgerController extends Controller
         return view('ledger.account', [
             'account' => $account,
             'rows' => $rows,
-            'openingBalance' => (float) $openingBalance,
-            'closingBalance' => $running,
+            'openingBalance' => Money::toFloat((string) $openingBalance),
+            'closingBalance' => Money::toFloat($running),
             'year' => $year,
             'month' => $month,
             'periods' => $periods,
@@ -165,7 +168,8 @@ class LedgerController extends Controller
             ->get();
 
         $rows = $accounts->map(function ($account) {
-            $net = (float) $account->total_debit - (float) $account->total_credit;
+            $net = Money::sub((string) ($account->total_debit ?? '0'), (string) ($account->total_credit ?? '0'));
+            $side = Money::cmp($net, '0');
 
             return (object) [
                 'code' => $account->code,
@@ -173,14 +177,17 @@ class LedgerController extends Controller
                 'category' => $account->category,
                 'id' => $account->id,
                 'normal_balance' => $account->normal_balance,
-                'debit' => $net > 0 ? abs($net) : 0,
-                'credit' => $net < 0 ? abs($net) : 0,
+                'debit' => $side > 0 ? Money::toFloat($net) : 0,
+                'credit' => $side < 0 ? Money::toFloat(Money::abs($net)) : 0,
+                'debit_exact' => $side > 0 ? $net : '0.00',
+                'credit_exact' => $side < 0 ? Money::abs($net) : '0.00',
                 'abnormal' => $account->hasAbnormalBalance($net),
             ];
         })->values();
 
-        $totalDebit = $rows->sum('debit');
-        $totalCredit = $rows->sum('credit');
+        // FIN-007: total Neraca Saldo dijumlah tepat; float hanya bentuk keluaran.
+        $totalDebit = Money::toFloat(Money::add(...$rows->pluck('debit_exact')->all()));
+        $totalCredit = Money::toFloat(Money::add(...$rows->pluck('credit_exact')->all()));
         $abnormalCount = $rows->where('abnormal', true)->count();
 
         $periods = Period::orderByDesc('year')->orderByDesc('month')->limit(24)->get();

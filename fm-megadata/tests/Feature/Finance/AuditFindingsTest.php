@@ -19,17 +19,20 @@ use App\Models\TaxRate;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AssetDisposalService;
+use App\Services\CashFlowService;
 use App\Services\ClosingService;
 use App\Services\DepreciationService;
 use App\Services\EquityChangeService;
 use App\Services\IncomeStatementService;
 use App\Services\JournalService;
+use App\Services\LedgerService;
 use App\Services\OpeningBalanceService;
 use App\Services\PlanLimitService;
 use App\Services\Reports\BalanceSheetReport;
 use App\Services\Reports\CashFlowReport;
 use App\Services\Reports\PeriodFilter;
 use App\Services\TaxCalculationService;
+use App\Support\Money;
 use App\Support\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -201,7 +204,31 @@ test('FIN-006/Q3 penomoran: per awalan, reset tahunan, bulan hanya teks, nomor l
         ->and(DB::transaction(fn () => $service->nextJournalNumber('JU', '2027-01-02')))->toBe('JU-2027-01-001');
 });
 
-test('FIN-007 hitungan uang tanpa float (butuh PostgreSQL + helper uang)')->todo();
+test('FIN-007 banyak nominal kecil dan nominal besar tetap tepat di buku besar, laporan, dan pajak', function () {
+    $a = $this->a;
+    // 300 jurnal x Rp 0,10 = Rp 30,00 tepat (float akan bergeser bila dijumlah di PHP).
+    for ($i = 0; $i < 300; $i++) {
+        Fx::post($this->march, '2026-03-10', [[$a['cash'], '0.10', '0'], [$a['revenue'], '0', '0.10']]);
+    }
+    // Nominal besar (13 digit penting): 12.345.678.901,23.
+    Fx::post($this->march, '2026-03-11', [[$a['bank'], '12345678901.23', '0'], [$a['capital'], '0', '12345678901.23']]);
+
+    $ledger = app(LedgerService::class)->sections(Carbon::parse('2026-03-01'), Carbon::parse('2026-03-31'));
+    $cash = $ledger->firstWhere('account.id', $a['cash']->id);
+    expect($cash->closing)->toBe(30.0)->and($cash->total_debit)->toBe(30.0);
+
+    $bs = app(BalanceSheetReport::class)->generate(PeriodFilter::monthly(2026, 3));
+    expect($bs['totalAssets'])->toBe('12345678931.23')
+        ->and($bs['currentEarnings'])->toBe('30.00')
+        ->and($bs['balanced'])->toBeTrue();
+
+    expect(app(CashFlowService::class)->forMonth(2026, 3)['closing'])->toBe(12345678931.23);
+
+    // PPN 11% atas 1.234.567.890,12: DPP = 1.112.223.324,43; PPN = 122.344.565,69 (BCMath, setengah ke atas).
+    $split = app(TaxCalculationService::class)->splitInclusive('1234567890.12', '0.11');
+    expect($split['dpp'])->toBe(1112223324.43)->and($split['tax'])->toBe(122344565.69)
+        ->and(Money::add((string) $split['dpp'], (string) $split['tax']))->toBe('1234567890.12');
+});
 
 test('FIN-008 aset tidak boleh tetap berstatus dilepas bila jurnal pelepasannya ditolak', function () {
     $asset = Asset::create([

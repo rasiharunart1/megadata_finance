@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Asset;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -45,8 +46,8 @@ class DepreciationService
                 ]);
             }
 
-            $monthly = $asset->nextMonthlyDepreciation();
-            if ($monthly <= 0) {
+            $monthly = $asset->nextMonthlyDepreciationAmount();
+            if (Money::cmp($monthly, '0') <= 0) {
                 throw ValidationException::withMessages([
                     'asset' => "Penyusutan bulanan aset {$asset->code} nol. Periksa cost/salvage/umur.",
                 ]);
@@ -63,10 +64,9 @@ class DepreciationService
             }
 
             // Cek aset sudah disusutkan penuh (draft ikut dihitung agar tidak berlebih)
-            $accumulated = $asset->accumulatedDepreciation(null, ['draft', 'approved']);
-            $depreciable = (float) $asset->acquisition_cost - (float) $asset->salvage_value;
-            $remaining = round($depreciable - $accumulated, 2);
-            if ($remaining <= 0) {
+            $accumulated = $asset->accumulatedDepreciationAmount(null, ['draft', 'approved']);
+            $remaining = Money::sub(Money::sub($asset->acquisition_cost, $asset->salvage_value), $accumulated);
+            if (Money::cmp($remaining, '0') <= 0) {
                 throw ValidationException::withMessages([
                     'asset' => "Aset {$asset->code} sudah disusutkan penuh (akumulasi {$accumulated}).",
                 ]);
@@ -75,7 +75,7 @@ class DepreciationService
             // FIN-023: bulan terakhir umur ekonomis menyerap seluruh sisa (termasuk sisa pembulatan,
             // mis. 10.000.000 / 3 = 3.333.333,33 x 2 + 3.333.333,34), sehingga tidak ada bulan ke-(umur+1).
             $isLastMonth = $asset->depreciatedMonths() + 1 >= max(1, (int) $asset->useful_life_months);
-            $amount = $isLastMonth ? $remaining : min($monthly, $remaining);
+            $amount = $isLastMonth ? $remaining : Money::min($monthly, $remaining);
 
             // Duplikasi: jurnal penyusutan aset ini pada periode ini sudah ada?
             $exists = Journal::where('period_id', $period->id)

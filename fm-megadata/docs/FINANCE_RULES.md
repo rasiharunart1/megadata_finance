@@ -13,7 +13,7 @@
 |---|---|
 | Kolom DB nominal = `DECIMAL(18,2)` (aset `15,2`). Tidak boleh FLOAT/DOUBLE. | ✅ |
 | Mata uang tunggal: Rupiah, 2 desimal. Tidak ada kurs. | ✅ |
-| Kode baru menghitung uang dengan **BCMath/string desimal**, bukan `float`. | 🎯 |
+| Kode baru menghitung uang dengan **BCMath/string desimal**, bukan `float`. | ✅ (FIN-007, 2026-12-04: semua perhitungan uang lewat `App\Support\Money`; float hanya bentuk keluaran) |
 | Kode lama memakai `(float)`/`round()` di `JournalService`, `LedgerController`, `ReportController`, `Account::bookBalance`, `Asset`, `TaxCalculationService`. Dampak pembulatan diukur di Fase 2. | ⏳ |
 | Backend selalu menghitung ulang; angka dari JS tidak dipercaya. | ✅ (`POST /journals/calculate`) ⏳ |
 

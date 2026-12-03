@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -60,12 +61,17 @@ class LedgerService
             ->groupBy('account_id');
 
         return $accounts->map(function (Account $account) use ($opening, $linesByAccount) {
-            $sign = $account->normal_balance === 'D' ? 1 : -1;
-            $openingBalance = (float) ($opening[$account->id] ?? 0) * $sign;
+            // FIN-007: saldo berjalan dihitung tepat (BCMath); nilai float hanya bentuk keluaran untuk tampilan.
+            $sign = $account->normal_balance === 'D' ? '1' : '-1';
+            $openingBalance = Money::mul(Money::normalize((string) ($opening[$account->id] ?? '0')), $sign);
             $running = $openingBalance;
+            $totalDebit = '0.00';
+            $totalCredit = '0.00';
 
-            $rows = ($linesByAccount[$account->id] ?? collect())->map(function ($line) use (&$running, $sign) {
-                $running += ((float) $line->debit - (float) $line->credit) * $sign;
+            $rows = ($linesByAccount[$account->id] ?? collect())->map(function ($line) use (&$running, &$totalDebit, &$totalCredit, $sign) {
+                $running = Money::add($running, Money::mul(Money::sub((string) $line->debit, (string) $line->credit), $sign));
+                $totalDebit = Money::add($totalDebit, (string) $line->debit);
+                $totalCredit = Money::add($totalCredit, (string) $line->credit);
 
                 return (object) [
                     'journal_id' => $line->journal_id,
@@ -75,20 +81,21 @@ class LedgerService
                     'date' => $line->transaction_date,
                     'description' => $line->journal_description,
                     'ref' => $line->ref,
-                    'debit' => (float) $line->debit,
-                    'credit' => (float) $line->credit,
-                    'balance' => $running,
+                    'debit' => Money::toFloat((string) $line->debit),
+                    'credit' => Money::toFloat((string) $line->credit),
+                    'balance' => Money::toFloat($running),
                 ];
-            });
+            })->values();
 
             return (object) [
                 'account' => $account,
-                'opening' => $openingBalance,
+                'opening' => Money::toFloat($openingBalance),
                 'rows' => $rows,
-                'total_debit' => $rows->sum('debit'),
-                'total_credit' => $rows->sum('credit'),
-                'closing' => $running,
+                'total_debit' => Money::toFloat($totalDebit),
+                'total_credit' => Money::toFloat($totalCredit),
+                'closing' => Money::toFloat($running),
+                'opening_is_zero' => Money::isZero($openingBalance),
             ];
-        })->filter(fn ($section) => $section->rows->isNotEmpty() || abs($section->opening) > 0.005)->values();
+        })->filter(fn ($section) => $section->rows->isNotEmpty() || ! $section->opening_is_zero)->values();
     }
 }

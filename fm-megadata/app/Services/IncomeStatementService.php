@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -58,8 +59,8 @@ class IncomeStatementService
             ->get();
 
         foreach ($rows as $row) {
-            $amount = (float) $row->amount;
-            if (abs($amount) < 0.005) {
+            $amount = Money::toFloat((string) $row->amount);
+            if (Money::isZero((string) $row->amount)) {
                 continue;
             }
             $details[$row->category][] = ['id' => (int) $row->id, 'code' => $row->code, 'name' => $row->name, 'amount' => $amount];
@@ -105,7 +106,11 @@ class IncomeStatementService
     {
         $rows = $this->totalsByPeriod($periodIds);
 
-        return ['revenue' => (float) $rows->sum('revenue'), 'expense' => (float) $rows->sum('expense')];
+        // FIN-007: dijumlah tepat.
+        return [
+            'revenue' => Money::toFloat(Money::add(...$rows->pluck('revenue')->all())),
+            'expense' => Money::toFloat(Money::add(...$rows->pluck('expense')->all())),
+        ];
     }
 
     /**
@@ -122,7 +127,7 @@ class IncomeStatementService
             ->selectRaw('accounts.code, accounts.name, SUM(journal_lines.debit - journal_lines.credit) as total')
             ->get()
             ->map(fn ($row) => ['code' => $row->code, 'name' => $row->name, 'total' => (float) $row->total])
-            ->filter(fn ($row) => $row['total'] > 0.005)
+            ->filter(fn ($row) => Money::cmp($row['total'], '0') > 0)
             ->sortByDesc('total')
             ->take($limit)
             ->values();

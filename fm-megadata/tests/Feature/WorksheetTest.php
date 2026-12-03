@@ -87,12 +87,12 @@ test('worksheet carries prior balance into opening and keeps period movement sep
         ->and($cash->mut_debit)->toBe(1000000.0)
         ->and($cash->end_debit)->toBe(4000000.0)
         ->and($cash->bs_debit)->toBe(4000000.0)
-        ->and($cash->lr_debit)->toBe(0);
+        ->and($cash->lr_debit)->toBe(0.0); // FIN-007: semua kolom float dari hasil BCMath
 
     $revenue = $rows->firstWhere('code', '4010');
     expect($revenue->end_credit)->toBe(4000000.0)
         ->and($revenue->lr_credit)->toBe(4000000.0)
-        ->and($revenue->bs_credit)->toBe(0);
+        ->and($revenue->bs_credit)->toBe(0.0);
 });
 
 test('worksheet account code links to the account ledger', function () {

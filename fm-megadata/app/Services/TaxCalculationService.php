@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\TaxRate;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -42,24 +43,27 @@ class TaxCalculationService
      * Nota termasuk PPN: pecah nilai total menjadi DPP + PPN.
      * Padanan Excel: L59 = F59 / 1.11 lalu PPN = F59 - L59.
      */
-    public function splitInclusive(float $amount, float $rate): array
+    public function splitInclusive(float|string $amount, float|string $rate): array
     {
-        $dpp = round($amount / (1 + $rate), 2);
-        $tax = round($amount - $dpp, 2);
+        // FIN-007: dihitung dengan BCMath; float hanya untuk bentuk keluaran lama (JSON/test).
+        $total = Money::round((string) Money::normalize($amount));
+        $dpp = Money::div($total, bcadd('1', $this->rateString($rate), 10));
+        $tax = Money::sub($total, $dpp);
 
-        return ['dpp' => $dpp, 'tax' => $tax, 'total' => round($amount, 2)];
+        return ['dpp' => Money::toFloat($dpp), 'tax' => Money::toFloat($tax), 'total' => Money::toFloat($total)];
     }
 
     /**
      * Nota belum termasuk PPN: hitung PPN di atas nilai dasar.
      * Padanan Excel: M21 = L21 * 1.11.
      */
-    public function addExclusive(float $amount, float $rate): array
+    public function addExclusive(float|string $amount, float|string $rate): array
     {
-        $tax = round($amount * $rate, 2);
-        $total = round($amount + $tax, 2);
+        $dpp = Money::normalize($amount);
+        $tax = Money::mul($dpp, $this->rateString($rate));
+        $total = Money::add($dpp, $tax);
 
-        return ['dpp' => round($amount, 2), 'tax' => $tax, 'total' => $total];
+        return ['dpp' => Money::toFloat($dpp), 'tax' => Money::toFloat($tax), 'total' => Money::toFloat($total)];
     }
 
     /**
@@ -73,16 +77,23 @@ class TaxCalculationService
         $bhpRate = $this->requiredRate('BHP USO', $date);
         $usoRate = $this->requiredRate('USO', $date);
 
-        $bhp = round($revenue * $bhpRate, 2);
-        $uso = round($revenue * $usoRate, 2);
+        $base = Money::normalize($revenue);
+        $bhp = Money::mul($base, $this->rateString($bhpRate));
+        $uso = Money::mul($base, $this->rateString($usoRate));
 
         return [
-            'bhp' => $bhp,
-            'uso' => $uso,
-            'total' => round($bhp + $uso, 2),
+            'bhp' => Money::toFloat($bhp),
+            'uso' => Money::toFloat($uso),
+            'total' => Money::toFloat(Money::add($bhp, $uso)),
             'bhp_rate' => $bhpRate,
             'uso_rate' => $usoRate,
         ];
+    }
+
+    /** Tarif sebagai string desimal persis (kolom DECIMAL(9,6)), tanpa noise float. */
+    private function rateString(float|string $rate): string
+    {
+        return is_string($rate) ? bcadd($rate, '0', 6) : rtrim(rtrim(sprintf('%.6F', $rate), '0'), '.');
     }
 
     /**
@@ -144,7 +155,7 @@ class TaxCalculationService
 
         $result = [
             'mode' => $mode,
-            'amount' => round($amount, 2),
+            'amount' => Money::toFloat(Money::normalize($amount)),
             'breakdown' => [],
             'lines' => [],
         ];

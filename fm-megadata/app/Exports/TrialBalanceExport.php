@@ -6,6 +6,7 @@ use App\Exports\Concerns\GridStyles;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -42,13 +43,15 @@ class TrialBalanceExport implements FromCollection, ShouldAutoSize, WithHeadings
             ->orderBy('code')
             ->get()
             ->map(function ($account) {
-                $net = (float) $account->total_debit - (float) $account->total_credit;
+                // FIN-007: selisih dihitung tepat; kolom Excel tetap angka.
+                $net = Money::sub((string) ($account->total_debit ?? '0'), (string) ($account->total_credit ?? '0'));
+                $side = Money::cmp($net, '0');
 
                 return (object) [
                     'code' => $account->code,
                     'name' => $account->name,
-                    'debit' => $net > 0 ? abs($net) : 0,
-                    'credit' => $net < 0 ? abs($net) : 0,
+                    'debit' => $side > 0 ? Money::toFloat($net) : 0,
+                    'credit' => $side < 0 ? Money::toFloat(Money::abs($net)) : 0,
                 ];
             })
             ->values();

@@ -52,7 +52,7 @@ class BalanceSheetReport
                 return null;
             }
             // Saldo tidak wajar (mis. Kas minus, Hutang bersaldo debit), toleransi Rp 1.
-            $isAbnormal = $account->hasAbnormalBalance((float) bcsub($sums['debit'], $sums['credit'], 2));
+            $isAbnormal = $account->hasAbnormalBalance(bcsub($sums['debit'], $sums['credit'], 2));
             if ($isAbnormal) {
                 $abnormal++;
             }

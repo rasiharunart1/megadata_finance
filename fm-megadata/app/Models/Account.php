@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 
 #[Fillable(['code', 'name', 'category', 'normal_balance', 'is_contra', 'opening_balance', 'is_retained_earnings', 'is_current_earnings', 'is_cash', 'cash_flow_activity', 'tax_role', 'is_active', 'report_note'])]
 class Account extends Model
@@ -154,12 +154,19 @@ class Account extends Model
      */
     public function bookBalance(): float
     {
+        return Money::toFloat($this->bookBalanceAmount());
+    }
+
+    /** FIN-007: versi tepat (string desimal) dari bookBalance. */
+    public function bookBalanceAmount(): string
+    {
         $query = $this->journalLines()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->where('journals.status', 'approved');
         Journal::applyBookBoundary($query, null);
+        $row = $query->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')->first();
 
-        return (float) $query->sum(DB::raw('journal_lines.debit - journal_lines.credit'));
+        return Money::sub(Money::normalize((string) ($row?->debit ?? '0')), Money::normalize((string) ($row?->credit ?? '0')));
     }
 
     /**
@@ -168,7 +175,7 @@ class Account extends Model
      */
     public function canBeDeactivated(): bool
     {
-        return abs((float) $this->opening_balance) < 0.005 && abs($this->bookBalance()) < 0.005;
+        return Money::isZero((string) $this->opening_balance) && Money::isZero($this->bookBalanceAmount());
     }
 
     /**
@@ -227,11 +234,12 @@ class Account extends Model
      * Saldo normal Debit seharusnya >= 0, saldo normal Kredit seharusnya <= 0.
      * Selisih di bawah Rp1 diabaikan (sisa pembulatan).
      */
-    public function hasAbnormalBalance(float $debitMinusCredit): bool
+    public function hasAbnormalBalance(float|string $debitMinusCredit): bool
     {
+        // FIN-007: perbandingan tepat; string desimal (dari laporan) maupun float (pemanggil lama) diterima.
         return $this->normal_balance === 'D'
-            ? $debitMinusCredit < -1.0
-            : $debitMinusCredit > 1.0;
+            ? Money::cmp($debitMinusCredit, '-1') < 0
+            : Money::cmp($debitMinusCredit, '1') > 0;
     }
 
     /** Saldo normal default dari kategori: D untuk aset & biaya, K untuk sisanya. */

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -51,53 +52,54 @@ class WorksheetController extends Controller
             ->orderBy('code')
             ->get();
 
-        $split = fn (float $net): array => [
-            $net > 0.005 ? $net : 0,
-            $net < -0.005 ? abs($net) : 0,
+        // FIN-007: dihitung tepat (BCMath); kolom baris tetap float untuk tampilan & export.
+        $split = fn (string $net): array => [
+            Money::cmp($net, '0') > 0 ? $net : '0.00',
+            Money::cmp($net, '0') < 0 ? Money::abs($net) : '0.00',
         ];
 
-        $rows = $accounts->map(function ($a) use ($split) {
-            $openNet = (float) $a->open_debit - (float) $a->open_credit;
-            $mutDebit = (float) $a->mut_debit;
-            $mutCredit = (float) $a->mut_credit;
-            $endNet = $openNet + $mutDebit - $mutCredit;
+        $exact = [];
+        $rows = $accounts->map(function ($a) use ($split, &$exact) {
+            $openNet = Money::sub((string) ($a->open_debit ?? '0'), (string) ($a->open_credit ?? '0'));
+            $mutDebit = Money::normalize((string) ($a->mut_debit ?? '0'));
+            $mutCredit = Money::normalize((string) ($a->mut_credit ?? '0'));
+            $endNet = Money::sub(Money::add($openNet, $mutDebit), $mutCredit);
 
             $isNominal = in_array($a->category, Account::NOMINAL_CATEGORIES, true);
 
             [$openDebit, $openCredit] = $split($openNet);
             [$endDebit, $endCredit] = $split($endNet);
 
-            return (object) [
-                'id' => $a->id,
-                'code' => $a->code,
-                'name' => $a->name,
-                'category' => $a->category,
-                'is_nominal' => $isNominal,
+            $values = [
                 'open_debit' => $openDebit,
                 'open_credit' => $openCredit,
                 'mut_debit' => $mutDebit,
                 'mut_credit' => $mutCredit,
                 'end_debit' => $endDebit,
                 'end_credit' => $endCredit,
-                'bs_debit' => $isNominal ? 0 : $endDebit,
-                'bs_credit' => $isNominal ? 0 : $endCredit,
-                'lr_debit' => $isNominal ? $endDebit : 0,
-                'lr_credit' => $isNominal ? $endCredit : 0,
+                'bs_debit' => $isNominal ? '0.00' : $endDebit,
+                'bs_credit' => $isNominal ? '0.00' : $endCredit,
+                'lr_debit' => $isNominal ? $endDebit : '0.00',
+                'lr_credit' => $isNominal ? $endCredit : '0.00',
             ];
-        })->filter(fn ($r) => abs($r->open_debit) + abs($r->open_credit) + abs($r->mut_debit) + abs($r->mut_credit) > 0.005)->values();
+            $isEmpty = Money::isZero($openDebit) && Money::isZero($openCredit) && Money::isZero($mutDebit) && Money::isZero($mutCredit);
+            if (! $isEmpty) {
+                $exact[] = $values;
+            }
 
-        $totals = (object) [
-            'open_debit' => $rows->sum('open_debit'),
-            'open_credit' => $rows->sum('open_credit'),
-            'mut_debit' => $rows->sum('mut_debit'),
-            'mut_credit' => $rows->sum('mut_credit'),
-            'end_debit' => $rows->sum('end_debit'),
-            'end_credit' => $rows->sum('end_credit'),
-            'bs_debit' => $rows->sum('bs_debit'),
-            'bs_credit' => $rows->sum('bs_credit'),
-            'lr_debit' => $rows->sum('lr_debit'),
-            'lr_credit' => $rows->sum('lr_credit'),
-        ];
+            return (object) ([
+                'id' => $a->id,
+                'code' => $a->code,
+                'name' => $a->name,
+                'category' => $a->category,
+                'is_nominal' => $isNominal,
+                'is_empty' => $isEmpty,
+            ] + array_map(fn (string $v) => Money::toFloat($v), $values));
+        })->reject(fn ($r) => $r->is_empty)->values();
+
+        $totals = (object) collect(['open_debit', 'open_credit', 'mut_debit', 'mut_credit', 'end_debit', 'end_credit', 'bs_debit', 'bs_credit', 'lr_debit', 'lr_credit'])
+            ->mapWithKeys(fn (string $field) => [$field => Money::toFloat(Money::add(...array_column($exact, $field)))])
+            ->all();
 
         $netProfit = $totals->lr_credit - $totals->lr_debit;
 

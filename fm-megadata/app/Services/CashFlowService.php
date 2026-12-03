@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -63,7 +64,7 @@ class CashFlowService
 
         $activities = [];
         foreach (self::ACTIVITY_LABEL as $key => $label) {
-            $activities[$key] = ['label' => $label, 'receipts' => 0.0, 'payments' => 0.0, 'net' => 0.0, 'lines' => []];
+            $activities[$key] = ['label' => $label, 'receipts' => '0.00', 'payments' => '0.00', 'net' => '0.00', 'lines' => []];
         }
 
         if ($cashIds !== []) {
@@ -87,8 +88,8 @@ class CashFlowService
                 ->get();
 
             foreach ($counterLines as $line) {
-                $flow = (float) $line->flow;
-                if (abs($flow) < 0.005) {
+                $flow = Money::normalize((string) $line->flow);
+                if (Money::isZero($flow)) {
                     continue;
                 }
 
@@ -97,25 +98,32 @@ class CashFlowService
                     'account_id' => $line->id,
                     'code' => $line->code,
                     'name' => $line->name,
-                    'flow' => $flow,
+                    'flow' => Money::toFloat($flow),
                 ];
-                $activities[$key][$flow > 0 ? 'receipts' : 'payments'] += abs($flow);
-                $activities[$key]['net'] += $flow;
+                $side = Money::cmp($flow, '0') > 0 ? 'receipts' : 'payments';
+                $activities[$key][$side] = Money::add($activities[$key][$side], Money::abs($flow));
+                $activities[$key]['net'] = Money::add($activities[$key]['net'], $flow);
             }
         }
 
-        $receipts = array_sum(array_column($activities, 'receipts'));
-        $payments = array_sum(array_column($activities, 'payments'));
-        $net = $receipts - $payments;
+        // FIN-007: dijumlah tepat; keluaran float untuk dashboard/proyeksi/test lama.
+        $receipts = Money::add(...array_column($activities, 'receipts'));
+        $payments = Money::add(...array_column($activities, 'payments'));
+        $net = Money::sub($receipts, $payments);
+        foreach ($activities as $key => $activity) {
+            foreach (['receipts', 'payments', 'net'] as $field) {
+                $activities[$key][$field] = Money::toFloat($activity[$field]);
+            }
+        }
 
         return [
             'year' => $year,
             'month' => $month,
-            'opening' => $opening,
-            'closing' => $opening + $net,
-            'receipts' => $receipts,
-            'payments' => $payments,
-            'net' => $net,
+            'opening' => Money::toFloat($opening),
+            'closing' => Money::toFloat(Money::add($opening, $net)),
+            'receipts' => Money::toFloat($receipts),
+            'payments' => Money::toFloat($payments),
+            'net' => Money::toFloat($net),
             'activities' => $activities,
             'cash_accounts' => $cashAccounts,
         ];
@@ -144,44 +152,45 @@ class CashFlowService
             $cursor->addMonth();
         }
 
-        $averageReceipts = array_sum(array_column($history, 'receipts')) / 3;
-        $averagePayments = array_sum(array_column($history, 'payments')) / 3;
+        $averageReceipts = Money::div(Money::add(...array_column($history, 'receipts')), 3);
+        $averagePayments = Money::div(Money::add(...array_column($history, 'payments')), 3);
+        $averageNet = Money::sub($averageReceipts, $averagePayments);
 
-        $balance = end($history)['closing'];
+        $balance = Money::normalize(end($history)['closing']);
         $forecast = [];
         $cursor = Carbon::create($year, $month, 1);
         for ($i = 0; $i < $horizon; $i++) {
             $cursor->addMonth();
             $opening = $balance;
-            $balance += $averageReceipts - $averagePayments;
+            $balance = Money::add($balance, $averageNet);
             $forecast[] = [
                 'year' => $cursor->year,
                 'month' => $cursor->month,
-                'opening' => $opening,
-                'receipts' => $averageReceipts,
-                'payments' => $averagePayments,
-                'net' => $averageReceipts - $averagePayments,
-                'closing' => $balance,
+                'opening' => Money::toFloat($opening),
+                'receipts' => Money::toFloat($averageReceipts),
+                'payments' => Money::toFloat($averagePayments),
+                'net' => Money::toFloat($averageNet),
+                'closing' => Money::toFloat($balance),
             ];
         }
 
         return [
             'history' => $history,
             'forecast' => $forecast,
-            'average_receipts' => $averageReceipts,
-            'average_payments' => $averagePayments,
+            'average_receipts' => Money::toFloat($averageReceipts),
+            'average_payments' => Money::toFloat($averagePayments),
             // Ambang aman: kas minimal setara 2 bulan pengeluaran rata-rata
-            'safety_threshold' => $averagePayments * 2,
+            'safety_threshold' => Money::toFloat(Money::mul($averagePayments, 2)),
         ];
     }
 
     /**
      * @param  array<int, int>  $cashIds
      */
-    private function cashBalance(array $cashIds, ?Period $period, callable $constraint): float
+    private function cashBalance(array $cashIds, ?Period $period, callable $constraint): string
     {
         if ($cashIds === []) {
-            return 0.0;
+            return '0.00';
         }
 
         $query = JournalLine::query()
@@ -191,6 +200,8 @@ class CashFlowService
         Journal::applyBookBoundary($query, $period);
         $constraint($query);
 
-        return (float) ($query->selectRaw('COALESCE(SUM(journal_lines.debit - journal_lines.credit), 0) as balance')->value('balance') ?? 0);
+        $row = $query->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as debit, COALESCE(SUM(journal_lines.credit), 0) as credit')->first();
+
+        return Money::sub((string) ($row?->debit ?? '0'), (string) ($row?->credit ?? '0'));
     }
 }
