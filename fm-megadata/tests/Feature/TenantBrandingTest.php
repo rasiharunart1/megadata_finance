@@ -77,8 +77,9 @@ test('operator cannot access branding page', function () {
         ->assertForbidden();
 });
 
-test('super admin without tenant context gets 404', function () {
+test('super admin without tenant context is sent to choose a company first (FIN-014)', function () {
     $this->actingAs($this->superAdmin)
         ->get('/settings/branding')
-        ->assertNotFound();
+        ->assertRedirect(route('platform.tenants.index'))
+        ->assertSessionHas('warning');
 });

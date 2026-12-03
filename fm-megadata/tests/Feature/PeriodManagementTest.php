@@ -3,6 +3,9 @@
 use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
+use Spatie\Activitylog\Models\Activity;
+
+beforeEach(fn () => enterCompanyAsSuperAdmin()); // FIN-014: super admin harus masuk ke satu perusahaan
 
 test('admin can create period', function () {
     $admin = User::factory()->admin()->create();
@@ -31,14 +34,14 @@ test('period with draft journals cannot be closed', function () {
     $response = $this->actingAs($superAdmin)->post("/periods/{$period->id}/close");
 
     $response->assertRedirect(route('periods.index', absolute: false));
-    $response->assertSessionHas('error');
+    $response->assertSessionHasErrors('period'); // gerbang tutup periode (FIN-010)
     expect($period->fresh()->status)->toBe('open');
 });
 
 test('period with approved journals can be closed', function () {
     $superAdmin = User::factory()->superAdmin()->create();
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
-    Journal::factory()->for($period)->create(['status' => 'approved']);
+    Journal::factory()->for($period)->create(['status' => 'approved', 'transaction_date' => '2026-01-15', 'total_debit' => 0, 'total_credit' => 0]);
 
     $response = $this->actingAs($superAdmin)->post("/periods/{$period->id}/close");
 
@@ -49,7 +52,7 @@ test('period with approved journals can be closed', function () {
 test('admin can close period', function () {
     $admin = User::factory()->admin()->create();
     $period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);
-    Journal::factory()->for($period)->create(['status' => 'approved']);
+    Journal::factory()->for($period)->create(['status' => 'approved', 'transaction_date' => '2026-01-15', 'total_debit' => 0, 'total_credit' => 0]);
 
     $response = $this->actingAs($admin)->post("/periods/{$period->id}/close");
 
@@ -93,7 +96,7 @@ test('reopen reason is recorded in audit log', function () {
 
     $this->actingAs($superAdmin)->post("/periods/{$period->id}/reopen", ['reason' => 'Koreksi jurnal salah input']);
 
-    $activity = \Spatie\Activitylog\Models\Activity::where('log_name', 'periode')->latest('id')->first();
+    $activity = Activity::where('log_name', 'periode')->latest('id')->first();
     expect($activity)->not->toBeNull();
     expect($activity->description)->toContain('Koreksi jurnal salah input');
     expect($activity->properties['alasan'])->toBe('Koreksi jurnal salah input');

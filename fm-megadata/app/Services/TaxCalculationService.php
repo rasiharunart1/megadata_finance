@@ -72,12 +72,14 @@ class TaxCalculationService
 
     /**
      * BHP + USO dari pendapatan kena pajak.
-     * Padanan Excel: K59 = I58 * 0.0175, K60 = I58 * 0.005, K61 = K59 + K60.
+     * Padanan Excel: K59 = I58 * tarif BHP, K60 = I58 * tarif USO, K61 = K59 + K60.
+     * FIN-013: tarif WAJIB terdaftar di menu Pajak pada tanggal transaksi; tidak ada nilai cadangan
+     * (dulu 1,75% dan 0,5% dipakai diam-diam). Tarif perlu diverifikasi konsultan pajak.
      */
     public function bhpUso(float $revenue, ?Carbon $date = null): array
     {
-        $bhpRate = $this->rateFor('BHP USO', $date) ?? 0.0175;
-        $usoRate = $this->rateFor('USO', $date) ?? 0.005;
+        $bhpRate = $this->requiredRate('BHP USO', $date);
+        $usoRate = $this->requiredRate('USO', $date);
 
         $bhp = round($revenue * $bhpRate, 2);
         $uso = round($revenue * $usoRate, 2);
@@ -89,6 +91,22 @@ class TaxCalculationService
             'bhp_rate' => $bhpRate,
             'uso_rate' => $usoRate,
         ];
+    }
+
+    /**
+     * Tarif yang wajib ada; tanpa tarif terdaftar perhitungan ditolak dengan pesan jelas.
+     */
+    private function requiredRate(string $name, ?Carbon $date): float
+    {
+        $rate = $this->rateFor($name, $date);
+        if ($rate === null) {
+            $label = ($date ?? now())->locale('id')->translatedFormat('j F Y');
+            throw ValidationException::withMessages([
+                'rate' => "Tarif {$name} yang berlaku pada {$label} belum terdaftar. Tambahkan di menu Tarif Pajak.",
+            ]);
+        }
+
+        return $rate;
     }
 
     /**

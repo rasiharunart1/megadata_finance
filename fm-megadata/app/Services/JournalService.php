@@ -36,7 +36,7 @@ class JournalService
     public function create(array $data, int $userId): Journal
     {
         return \DB::transaction(function () use ($data, $userId) {
-            if (! app(PlanLimitService::class)->canCreateJournal()) {
+            if (! app(PlanLimitService::class)->canCreateJournal(type: $data['type'] ?? 'transaction')) {
                 throw ValidationException::withMessages([
                     'month' => 'Limit jurnal bulan ini sudah tercapai sesuai paket langganan. Upgrade paket untuk melanjutkan.',
                 ]);

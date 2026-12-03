@@ -532,8 +532,14 @@
             var lines = [];
 
             if (mode === 'bhp_uso') {
-                var bhpRate = calcRate('bhp_uso') !== null ? calcRate('bhp_uso') : 0.0175;
-                var usoRate = calcRate('uso') !== null ? calcRate('uso') : 0.005;
+                // FIN-013: tanpa nilai cadangan; tarif harus terdaftar di menu Tarif Pajak.
+                var bhpRate = calcRate('bhp_uso');
+                var usoRate = calcRate('uso');
+                if (bhpRate === null || usoRate === null) {
+                    calcPreview.classList.remove('hidden');
+                    calcPreview.innerHTML = '<div class="text-rose-700">Tarif BHP USO / USO belum terdaftar di menu Tarif Pajak.</div>';
+                    return;
+                }
                 var bhp = Math.round(amount * bhpRate * 100) / 100;
                 var uso = Math.round(amount * usoRate * 100) / 100;
                 var total = Math.round((bhp + uso) * 100) / 100;

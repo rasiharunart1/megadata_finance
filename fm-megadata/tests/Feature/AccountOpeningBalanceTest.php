@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\OpeningBalanceService;
 
 beforeEach(function () {
+    enterCompanyAsSuperAdmin(); // FIN-014: super admin harus masuk ke satu perusahaan
     $this->admin = User::factory()->superAdmin()->create();
 });
 

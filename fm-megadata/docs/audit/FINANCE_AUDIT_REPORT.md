@@ -40,12 +40,12 @@
 | FIN-006 | Jurnal | Penomoran: urut teks (rusak di >9.999) dan rawan tabrakan | 🟠 High | DIBACA | ✅ Fixed 2026-11-25 |
 | FIN-007 | Semua | Hitungan uang di PHP memakai float | 🟡 Medium | DIHITUNG | Open |
 | FIN-008 | Aset | Pelepasan aset menandai aset "dilepas" padahal jurnalnya masih draft | 🟡 Medium | DIBACA | ✅ Fixed 2026-11-25 |
-| FIN-009 | SaaS/Periode | Batas paket jurnal ikut memblokir tutup buku, penyusutan, reversal | 🟡 Medium | DIBACA | Open |
-| FIN-010 | Periode | "Tutup periode" biasa melewati gerbang integritas | 🟡 Medium | DIBACA | Open |
+| FIN-009 | SaaS/Periode | Batas paket jurnal ikut memblokir tutup buku, penyusutan, reversal | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 |
+| FIN-010 | Periode | "Tutup periode" biasa melewati gerbang integritas | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 |
 | FIN-011 | Periode | Buka-ulang periode: tidak ada pengaman urutan & tutup-ulang tertahan | 🟡 Medium | DIBACA | Open |
 | FIN-012 | Jurnal | Tidak ada perlindungan klik ganda (double-submit) | 🟡 Medium | DIBACA | Open |
-| FIN-013 | Pajak | Nilai cadangan tarif & nomor akun pajak ditulis langsung di kode | 🟡 Medium | DIBACA | Open |
-| FIN-014 | Tenant | Super admin tanpa tenant bisa membuka laporan yang tidak ter-scope | 🟡 Medium | TERBUKTI (test) | Open |
+| FIN-013 | Pajak | Nilai cadangan tarif & nomor akun pajak ditulis langsung di kode | 🟡 Medium | DIBACA | 🟡 Sebagian 2026-12-03 (tarif cadangan dihapus; pemetaan akun pajak per perusahaan menunggu persetujuan migrasi) |
+| FIN-014 | Tenant | Super admin tanpa tenant bisa membuka laporan yang tidak ter-scope | 🟡 Medium | TERBUKTI (test) | ✅ Fixed 2026-12-03 |
 | FIN-015 | Buku Besar | Akun Laba Rugi bersaldo kumulatif lintas tahun bila Desember belum ditutup | 🟡 Medium | DIBACA | ❓ |
 | FIN-016 | Jurnal | Jurnal ditolak mengisi `approved_by/approved_at` | 🔵 Low | DIBACA | Open |
 | FIN-017 | Jurnal | Status `reversed` tidak pernah di-set (dokumen & dashboard menyiratkan ada) | 🔵 Low | DIBACA | Open |

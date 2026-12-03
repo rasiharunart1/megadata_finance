@@ -315,5 +315,7 @@ test('platform super admin without a company can call the stateless api without 
     $platformAdmin = User::factory()->superAdmin()->create();
 
     $this->actingAs($platformAdmin, 'sanctum')->getJson('/api/v1/auth/me')->assertOk();
-    $this->actingAs($platformAdmin, 'sanctum')->getJson('/api/v1/journals')->assertStatus(200);
+    // FIN-014: data keuangan tanpa konteks perusahaan ditolak (409), bukan data semua perusahaan tercampur.
+    $this->actingAs($platformAdmin, 'sanctum')->getJson('/api/v1/journals')->assertStatus(409)
+        ->assertJsonPath('message', fn ($m) => str_contains($m, 'Pilih perusahaan'));
 });

@@ -4,6 +4,7 @@ use App\Models\Account;
 use App\Models\Journal;
 use App\Models\Period;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->operator = User::factory()->admin()->create();
@@ -51,6 +52,10 @@ test('owner cannot approve journal', function () {
 });
 
 test('self approval is allowed', function () {
+    $tenant = enterCompanyAsSuperAdmin(); // FIN-014
+    foreach (['periods', 'accounts', 'journals', 'journal_lines'] as $table) {
+        DB::table($table)->whereNull('tenant_id')->update(['tenant_id' => $tenant->id]);
+    }
     // Hanya super admin SaaS yang boleh self-approve (override platform).
     $superAdmin = User::factory()->superAdmin()->create();
     $this->journal->update(['created_by' => $superAdmin->id]);

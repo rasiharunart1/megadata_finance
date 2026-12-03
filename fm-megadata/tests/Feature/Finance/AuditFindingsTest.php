@@ -21,6 +21,7 @@ use App\Services\DepreciationService;
 use App\Services\IncomeStatementService;
 use App\Services\JournalService;
 use App\Services\OpeningBalanceService;
+use App\Services\PlanLimitService;
 use App\Services\TaxCalculationService;
 use App\Support\TenantContext;
 use Carbon\Carbon;
@@ -230,20 +231,34 @@ test('FIN-008 menghapus draft jurnal pelepasan juga mencabut status dilepas', fu
     expect($asset->fresh()->isDisposed())->toBeFalse()->and($asset->fresh()->is_active)->toBeTrue();
 });
 
-test('FIN-009 batas jurnal paket tidak boleh memblokir tutup buku', function () {
+test('FIN-009 batas jurnal paket tidak memblokir tutup buku, penyusutan, dan reversal; jurnal pengguna tetap dibatasi', function () {
     $plan = Plan::create(['name' => 'Kecil', 'slug' => 'kecil', 'max_users' => 5, 'max_journals_per_month' => 2, 'price_monthly' => 0, 'is_active' => true]);
     $tenant = Tenant::create(['name' => 'Kecil Co', 'slug' => 'kecil-co', 'plan_id' => $plan->id, 'is_active' => true]);
     TenantContext::set($tenant->id);
     $a = Fx::chart();
     $period = Period::create(['year' => 2026, 'month' => 3, 'status' => 'open']);
-    Fx::post($period, '2026-03-05', [[$a['cash'], '1000.00', '0'], [$a['revenue'], '0', '1000.00']]);
-    Fx::post($period, '2026-03-06', [[$a['opex'], '400.00', '0'], [$a['cash'], '0', '400.00']]);
+    $service = app(JournalService::class);
 
-    $closing = app(ClosingService::class)->closePeriod($period, $this->admin->id);
+    // Kuota 2 jurnal habis oleh jurnal transaksi pengguna.
+    $first = $service->create(Fx::payload([[$a['cash'], '1000.00', '0'], [$a['revenue'], '0', '1000.00']]), $this->admin->id);
+    $service->create(Fx::payload([[$a['opex'], '400.00', '0'], [$a['cash'], '0', '400.00']]), $this->admin->id);
+    expect(fn () => $service->create(Fx::payload([[$a['opex'], '1.00', '0'], [$a['cash'], '0', '1.00']]), $this->admin->id))
+        ->toThrow(ValidationException::class, 'Limit jurnal');
 
-    expect($closing)->not->toBeNull()->and($period->fresh()->status)->toBe('closed');
+    // Proses sistem tetap jalan: penyusutan, reversal, tutup buku tahunan.
+    $depreciation = $service->create(Fx::payload([[$a['depExpense'], '100.00', '0'], [$a['accum'], '0', '100.00']], '2026-03-31', 3, 'depreciation'), $this->admin->id);
+    expect($depreciation->type)->toBe('depreciation');
+
+    $first->update(['status' => 'approved']);
+    expect($service->reverse($first->fresh('lines'), $this->admin->id)->reversed_journal_id)->toBe($first->id);
+
+    Journal::query()->update(['status' => 'approved']);
+    expect(app(ClosingService::class)->closeYear(2026, $this->admin->id))->not->toBeNull();
+
+    // Pemakaian kuota hanya menghitung jurnal pengguna (2), bukan penyusutan/reversal/penutup.
+    expect(app(PlanLimitService::class)->journalUsage($tenant)['current'])->toBe(2);
     TenantContext::forget();
-})->skip('FIN-009: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+});
 
 test('FIN-010 menutup periode tidak boleh lolos bila total jurnal tidak cocok dengan barisnya', function () {
     $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']]);
@@ -252,7 +267,12 @@ test('FIN-010 menutup periode tidak boleh lolos bila total jurnal tidak cocok de
     $this->actingAs($this->admin)->post("/periods/{$this->march->id}/close");
 
     expect($this->march->fresh()->status)->not->toBe('closed');
-})->skip('FIN-010: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+    // Setelah total diperbaiki, rute yang sama menutup periode (gerbang lolos).
+    $journal->update(['total_debit' => '100.00']);
+    $this->actingAs($this->admin)->post("/periods/{$this->march->id}/close")->assertRedirect(route('periods.index'));
+    expect($this->march->fresh()->status)->toBe('closed');
+});
 
 test('FIN-011 aturan membuka ulang periode yang sudah punya jurnal penutup')->todo();
 
@@ -260,8 +280,14 @@ test('FIN-012 klik ganda menyimpan satu jurnal saja')->todo();
 
 test('FIN-013 BHP/USO tanpa tarif terdaftar tidak boleh memakai nilai cadangan diam-diam', function () {
     expect(fn () => app(TaxCalculationService::class)->calculate('bhp_uso', 1000000, Carbon::parse('2026-03-10'), 'keluaran', $this->a['revenue']->id, null))
-        ->toThrow(ValidationException::class);
-})->skip('FIN-013: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+        ->toThrow(ValidationException::class, 'belum terdaftar');
+
+    // Dengan tarif terdaftar, perhitungan memakai tarif itu (bukan angka cadangan lama).
+    TaxRate::create(['name' => 'BHP USO', 'rate' => 0.02, 'effective_from' => '2026-01-01', 'is_active' => true]);
+    TaxRate::create(['name' => 'USO', 'rate' => 0.01, 'effective_from' => '2026-01-01', 'is_active' => true]);
+    $r = app(TaxCalculationService::class)->bhpUso(1000000, Carbon::parse('2026-03-10'));
+    expect($r['bhp'])->toBe(20000.0)->and($r['uso'])->toBe(10000.0);
+});
 
 test('FIN-014 super admin tanpa memilih perusahaan tidak boleh membuka laporan yang tercampur', function () {
     foreach (['x', 'y'] as $slug) {
@@ -273,10 +299,19 @@ test('FIN-014 super admin tanpa memilih perusahaan tidak boleh membuka laporan y
         TenantContext::forget();
     }
 
-    $response = $this->actingAs(User::factory()->superAdmin()->create())->get('/ledger/trial-balance?year=2026&month=3');
+    $superAdmin = User::factory()->superAdmin()->create();
+    $response = $this->actingAs($superAdmin)->get('/ledger/trial-balance?year=2026&month=3');
 
     expect($response->status())->not->toBe(200);
-})->skip('FIN-014: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+    $response->assertRedirect(route('platform.tenants.index'));
+    $this->actingAs($superAdmin)->get('/reports/balance-sheet?year=2026&month=3')->assertRedirect(route('platform.tenants.index'));
+    $this->actingAs($superAdmin)->getJson('/journals')->assertStatus(409);
+
+    // Setelah masuk ke satu perusahaan, hanya data perusahaan itu yang tampil.
+    $tenantX = Tenant::where('slug', 'fin14-x')->first();
+    $this->actingAs($superAdmin)->withSession(['tenant_context_id' => $tenantX->id])
+        ->get('/ledger/trial-balance?year=2026&month=3')->assertOk();
+});
 
 test('FIN-015 akun Laba Rugi bersaldo lintas tahun di Buku Besar (butuh keputusan Q4)')->todo();
 

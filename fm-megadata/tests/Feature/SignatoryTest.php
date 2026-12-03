@@ -5,6 +5,7 @@ use App\Models\Period;
 use App\Models\User;
 
 beforeEach(function () {
+    enterCompanyAsSuperAdmin(); // FIN-014: super admin harus masuk ke satu perusahaan
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
     $this->admin = User::factory()->create(['role' => 'admin']);
 });

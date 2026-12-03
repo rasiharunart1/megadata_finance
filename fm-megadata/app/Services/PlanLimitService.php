@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\TenantContext;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Enforcement limit paket: max_users & max_journals_per_month.
@@ -37,11 +38,22 @@ class PlanLimitService
         return $current < $max;
     }
 
-    public function canCreateJournal(?Tenant $tenant = null): bool
+    /**
+     * Jurnal yang dihitung kuota paket (FIN-009): jurnal buatan pengguna bertipe transaksi/penyesuaian
+     * (termasuk invoice) yang dibuat bulan ini. Jurnal sistem (saldo awal, penutup, penyusutan) dan
+     * jurnal pembalik tidak dihitung, karena proses akhir bulan tidak boleh terhenti oleh kuota.
+     */
+    public const QUOTA_TYPES = ['transaction', 'adjustment'];
+
+    /**
+     * Apakah jurnal bertipe ini boleh dibuat? Jurnal sistem selalu boleh. Bila dipanggil di dalam
+     * DB::transaction, baris perusahaan dikunci agar dua simpan bersamaan tidak sama-sama lolos kuota.
+     */
+    public function canCreateJournal(?Tenant $tenant = null, string $type = 'transaction'): bool
     {
         $tenant ??= TenantContext::tenant();
 
-        if ($tenant === null || $tenant->plan_id === null) {
+        if ($tenant === null || $tenant->plan_id === null || ! in_array($type, self::QUOTA_TYPES, true)) {
             return true;
         }
 
@@ -51,13 +63,20 @@ class PlanLimitService
             return true;
         }
 
-        $startOfMonth = Carbon::now()->startOfMonth();
+        if (DB::transactionLevel() > 0) {
+            Tenant::whereKey($tenant->id)->lockForUpdate()->first();
+        }
 
-        $current = Journal::where('tenant_id', $tenant->id)
-            ->where('created_at', '>=', $startOfMonth)
+        return $this->journalsThisMonth($tenant) < $max;
+    }
+
+    private function journalsThisMonth(Tenant $tenant): int
+    {
+        return Journal::where('tenant_id', $tenant->id)
+            ->where('created_at', '>=', Carbon::now()->startOfMonth())
+            ->whereIn('type', self::QUOTA_TYPES)
+            ->whereNull('reversed_journal_id')
             ->count();
-
-        return $current < $max;
     }
 
     public function userUsage(Tenant $tenant): array
@@ -77,10 +96,7 @@ class PlanLimitService
     public function journalUsage(Tenant $tenant): array
     {
         $max = $tenant->plan?->max_journals_per_month;
-        $startOfMonth = Carbon::now()->startOfMonth();
-        $current = Journal::where('tenant_id', $tenant->id)
-            ->where('created_at', '>=', $startOfMonth)
-            ->count();
+        $current = $this->journalsThisMonth($tenant);
 
         return [
             'current' => $current,

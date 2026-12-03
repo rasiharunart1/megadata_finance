@@ -16,6 +16,10 @@ Format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Tanggal `YYYY-M
 ### Fixed
 - 2026-11-25: **FIN-004** jurnal penyusutan ditautkan ke aset lewat kolom baru `journals.asset_id` (migrasi `2026_11_25_000002`, backfill by kode `[KODE]` hanya bila tepat satu aset cocok). Akumulasi/bulan penyusutan dan cek duplikasi kini memakai `asset_id`, bukan teks keterangan.
 - 2026-11-25: FIN-008 — menolak atau menghapus draft jurnal pelepasan aset otomatis mencabut status "dilepas" aset (event model `Journal`).
+- 2026-12-03: **FIN-009** kuota jurnal paket hanya menghitung jurnal pengguna bertipe transaksi/penyesuaian (termasuk invoice, tanpa reversal); jurnal sistem (saldo awal, penutup, penyusutan) tidak pernah diblokir. Pengecekan kuota mengunci baris perusahaan di dalam transaksi agar simpan bersamaan tidak melewati batas.
+- 2026-12-03: **FIN-010** rute lama `POST /periods/{id}/close` kini lewat gerbang integritas yang sama dengan Tutup Periode (`ClosingService::closePeriod`).
+- 2026-12-03: **FIN-013 (sebagian)** tarif BHP USO/USO tidak lagi punya nilai cadangan 1,75%/0,5% (di server maupun pratinjau form); tanpa tarif terdaftar perhitungan ditolak dengan pesan jelas. Pemetaan akun pajak per perusahaan belum (butuh migrasi).
+- 2026-12-03: **FIN-014** middleware `company` (`EnsureCompanyContext`): Super Admin yang belum masuk ke perusahaan tidak bisa membuka halaman/API data keuangan (web diarahkan ke daftar perusahaan, API 409). Helper test `enterCompanyAsSuperAdmin()` untuk test yang bertindak sebagai super admin di data perusahaan.
 - 2026-11-25: **FIN-023** bulan terakhir umur aset menyerap sisa pembulatan penyusutan; tidak ada jurnal Rp 0,01 di bulan ke-(umur+1).
 - 2026-11-25: **FIN-006** penomoran jurnal dihitung numerik (aman melewati 9.999/tahun), nomor bersuffix ikut dihitung, dan kunci advisory PostgreSQL per (perusahaan, tahun) mencegah nomor kembar saat input bersamaan.
 - 2026-11-25: **FIN-005** mengubah saldo awal akun ditolak bila sudah ada periode ditutup; perubahan yang diizinkan dicatat sebelum/sesudah di log jurnal saldo awal; jurnal tidak ditulis ulang bila isinya tidak berubah.

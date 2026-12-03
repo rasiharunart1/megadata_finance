@@ -74,7 +74,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::put('/settings/platform-branding', [PlatformBrandingController::class, 'update'])->name('settings.platform-branding.update');
 });
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'company', 'role:admin'])->group(function () {
     Route::post('/signatories/bulk', [SignatoryController::class, 'bulk'])->name('signatories.bulk');
     Route::delete('/signatories/bulk-destroy', [SignatoryController::class, 'bulkDestroy'])->name('signatories.bulk-destroy');
     Route::resource('signatories', SignatoryController::class)->except(['show', 'create', 'edit']);
@@ -87,7 +87,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/settings/branding', [TenantBrandingController::class, 'update'])->name('settings.branding.update');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'company'])->group(function () {
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
 
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
@@ -120,7 +120,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy')->middleware('role:admin');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'company'])->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     // Laporan format template Excel (web + PDF + Excel dari data yang sama).
     Route::get('/reports/income-statement', [FinancialReportController::class, 'incomeStatement'])->name('reports.income-statement');
@@ -168,7 +168,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/journals/{journal}', [JournalController::class, 'show'])->name('journals.show');
 });
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'company', 'role:admin'])->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('/audit-logs/{activity}', [AuditLogController::class, 'show'])->name('audit-logs.show');
 

@@ -355,6 +355,7 @@ test('bulk update journal templates deactivates', function () {
 // ---------- SIGNATORIES BULK ----------
 
 test('bulk destroy signatories as super admin', function () {
+    enterCompanyAsSuperAdmin(); // FIN-014
     $s1 = Signatory::create(['name' => 'Penyusun A', 'position' => 'Operator', 'role_type' => 'maker', 'is_active' => true]);
     $s2 = Signatory::create(['name' => 'Pemeriksa A', 'position' => 'Admin', 'role_type' => 'reviewer', 'is_active' => true]);
 

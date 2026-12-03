@@ -8,6 +8,7 @@ use App\Services\ClosingService;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
+    enterCompanyAsSuperAdmin(); // FIN-014: super admin harus masuk ke satu perusahaan
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
     $this->admin = User::factory()->create(['role' => 'admin']);
     $this->period = Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']);

@@ -145,6 +145,12 @@ Ubah rumus → ubah kode → perbarui/ tambah test → perbarui bagian ini + `do
 - `asset_id` hanya diisi sistem saat jurnal penyusutan dibuat; tidak bisa diubah lewat edit jurnal. Jurnal pembalik (type adjustment) tidak membawa `asset_id` sehingga tidak mengurangi akumulasi aset.
 - Migrasi mengisi jurnal lama bila `[KODE]` cocok tepat satu aset dalam perusahaan yang sama; sisanya dibiarkan kosong dan dicatat di log "FIN-004 jurnal penyusutan tidak ditautkan".
 
+## Audit Medium (2026-12-03)
+- **Kuota jurnal paket (FIN-009):** yang dihitung hanya jurnal pengguna bertipe `transaction`/`adjustment` yang dibuat bulan ini (termasuk invoice), tanpa jurnal pembalik. Saldo awal, penutup, dan penyusutan tidak dihitung dan tidak pernah diblokir. Contoh: paket 50 jurnal habis → input jurnal baru ditolak, tetapi penyusutan bulanan dan tutup buku tetap jalan.
+- **Tutup periode (FIN-010):** semua jalur menutup periode wajib lolos pemeriksaan integritas (Neraca Saldo seimbang, total jurnal = baris, tanggal di dalam periode, akun nonaktif tidak bersaldo).
+- **Tarif BHP/USO (FIN-013):** wajib terdaftar di Tarif Pajak pada tanggal transaksi; tidak ada nilai cadangan. ⚠️ Tarif perlu diverifikasi konsultan pajak.
+- **Konteks perusahaan (FIN-014):** data keuangan hanya bisa dibuka dalam konteks satu perusahaan; Super Admin harus memilih perusahaan dulu.
+
 ## Penyelarasan template Excel, Fase 1 (2026-11-28)
 Detail: `docs/GAP_ANALYSIS.md` dan `docs/CHANGELOG_FINANCE.md`.
 - **Grup laporan = `accounts.category`**, ditebak dari kode bila perlu: 111–113 aset lancar, 12x aktiva tetap (aset tidak lancar), 2 hutang, 3 ekuitas, 4 pendapatan, 6 beban operasional, 8 biaya lain. Format lama `1-10100` tetap didukung.

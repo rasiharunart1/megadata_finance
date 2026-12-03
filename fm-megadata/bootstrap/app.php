@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureCompanyContext;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureTenantActive;
 use App\Http\Middleware\RequirePasswordChange;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureRole::class,
+            'company' => EnsureCompanyContext::class,
         ]);
 
         // Tenant context + blokir tenant suspended untuk semua request web.

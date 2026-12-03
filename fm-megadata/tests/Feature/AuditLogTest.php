@@ -122,6 +122,7 @@ test('operator cannot access audit log', function () {
 });
 
 test('super admin can access audit log', function () {
+    enterCompanyAsSuperAdmin(); // FIN-014
     $superAdmin = User::factory()->superAdmin()->create();
 
     $response = $this->actingAs($superAdmin)->get('/audit-logs');

@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Tenant;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -16,8 +19,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => \App\Support\TenantContext::forget())
-    ->afterEach(fn () => \App\Support\TenantContext::forget())
+    ->beforeEach(fn () => TenantContext::forget())
+    ->afterEach(fn () => TenantContext::forget())
     ->in('Feature');
 
 /*
@@ -49,4 +52,22 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Super Admin wajib "masuk" ke satu perusahaan sebelum membuka data keuangan (FIN-014, middleware `company`).
+ * Membuat perusahaan uji, menjadikannya konteks aktif (data yang dibuat sesudahnya milik perusahaan itu),
+ * dan menyimpan pilihan perusahaan di session untuk request berikutnya dalam test yang sama.
+ */
+function enterCompanyAsSuperAdmin(): Tenant
+{
+    $tenant = Tenant::create([
+        'name' => 'Perusahaan Uji',
+        'slug' => 'uji-'.Str::lower(Str::random(8)),
+        'is_active' => true,
+    ]);
+    TenantContext::set($tenant->id);
+    test()->withSession(['tenant_context_id' => $tenant->id]);
+
+    return $tenant;
 }

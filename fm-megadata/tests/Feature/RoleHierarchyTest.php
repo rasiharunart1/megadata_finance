@@ -133,6 +133,7 @@ test('admin lolos di route manajemen (accounts create)', function () {
 });
 
 test('super admin SaaS bypass semua role check', function () {
+    enterCompanyAsSuperAdmin(); // FIN-014
     $this->actingAs($this->superAdmin)
         ->get('/users')
         ->assertOk();

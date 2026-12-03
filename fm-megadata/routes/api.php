@@ -16,6 +16,10 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['auth:sanctum', SetTenantContext::class, EnsureTenantActive::class])->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::delete('/auth/token', [AuthController::class, 'revokeToken']);
+    });
+
+    // FIN-014: data keuangan wajib konteks perusahaan (super admin tanpa perusahaan ditolak 409).
+    Route::middleware(['auth:sanctum', SetTenantContext::class, EnsureTenantActive::class, 'company'])->group(function (): void {
 
         // Jurnal: semua role bisa melihat; membuat draft hanya admin (owner = view only)
         Route::get('/journals', [JournalApiController::class, 'index']);

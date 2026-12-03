@@ -6,8 +6,10 @@ use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\TenantContext;
 
 beforeEach(function () {
+    enterCompanyAsSuperAdmin(); // FIN-014: super admin harus masuk ke satu perusahaan
     $this->superAdmin = User::factory()->superAdmin()->create();
 });
 
@@ -297,6 +299,7 @@ test('bulk users creates valid rows with default password', function () {
     $response = $this->actingAs($this->superAdmin)->postJson('/users/bulk', ['data' => $data, 'tenant_id' => $tenant->id]);
 
     $response->assertOk()->assertJsonPath('created', 2);
+    TenantContext::forget();
     $this->assertDatabaseHas('users', ['name' => 'Budi Santoso', 'email' => 'budi@megadata.local', 'role' => 'owner']);
     $this->assertDatabaseHas('users', ['name' => 'Sari Dewi', 'email' => 'sari@megadata.local', 'role' => 'admin']);
 

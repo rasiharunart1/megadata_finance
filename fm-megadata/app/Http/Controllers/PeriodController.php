@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Journal;
 use App\Models\Period;
 use App\Services\ClosingService;
 use Illuminate\Http\RedirectResponse;
@@ -190,30 +189,13 @@ class PeriodController extends Controller
         return redirect()->route('periods.index')->with('success', "Tutup buku tahun {$validated['year']} dibatalkan. Jurnal penutup {$journal->journal_no} dihapus dan Desember dibuka kembali.");
     }
 
-    public function close(Request $request, Period $period): RedirectResponse
+    /**
+     * Rute lama "tutup periode" (tanpa tombol di UI). FIN-010: tidak boleh lagi melewati gerbang integritas,
+     * jadi disamakan dengan Tutup Periode (ClosingService::closePeriod).
+     */
+    public function close(Request $request, Period $period, ClosingService $closingService): RedirectResponse
     {
-        if (! $request->user()->isAdmin()) {
-            abort(403, 'Hanya Admin yang dapat menutup periode.');
-        }
-
-        $blocking = Journal::where('period_id', $period->id)
-            ->whereIn('status', ['draft', 'rejected'])
-            ->count();
-
-        if ($blocking > 0) {
-            return redirect()->route('periods.index')
-                ->with('error', "Tidak dapat menutup periode: masih ada {$blocking} jurnal draft/rejected. Selesaikan dulu.");
-        }
-
-        $period->update(['status' => 'closed']);
-
-        activity('periode')
-            ->performedOn($period)
-            ->causedBy($request->user())
-            ->withProperties(['year' => $period->year, 'month' => $period->month, 'status' => 'closed'])
-            ->log("Menutup periode {$period->year}-{$period->month}");
-
-        return redirect()->route('periods.index')->with('success', 'Periode ditutup.');
+        return $this->closeBook($request, $period, $closingService);
     }
 
     public function archive(Request $request, Period $period): RedirectResponse

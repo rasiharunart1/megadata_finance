@@ -5,6 +5,7 @@ use App\Models\Asset;
 use App\Models\User;
 
 beforeEach(function () {
+    enterCompanyAsSuperAdmin(); // FIN-014: super admin harus masuk ke satu perusahaan
     $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
 
     $this->assetAccount = Account::create(['code' => '1-13100', 'name' => 'Peralatan', 'category' => 'aset_lancar', 'normal_balance' => 'D']);
