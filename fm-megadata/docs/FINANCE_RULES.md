@@ -152,6 +152,7 @@ Ubah rumus → ubah kode → perbarui/ tambah test → perbarui bagian ini + `do
 - **Akun pajak (FIN-013):** kalkulator memakai akun yang ditandai Peran Pajak di Chart of Accounts (satu akun per peran per perusahaan): PPN Masukan (aset lancar), PPN Keluaran (hutang), Hutang BHP USO (hutang), Beban BHP USO (beban). Tanpa akun ber-peran, kalkulator menolak dengan pesan jelas.
 - **Buka kembali periode (FIN-011, Q3):** berurutan dari periode terbaru. Contoh: Februari–April ditutup → buka April, lalu Maret, baru Februari. Bulan di tahun yang sudah Tutup Buku Tahunan hanya bisa dibuka lewat Batalkan Tutup Buku Tahun.
 - **Klik ganda (FIN-012):** satu kiriman form Jurnal/Invoice (token sekali pakai) atau satu `Idempotency-Key` API menghasilkan paling banyak satu jurnal/invoice.
+- **Setujui / tolak / hapus jurnal (FIN-016, FIN-021):** hanya jurnal draft di periode `open`/`adjustment`, di dalam transaksi dengan kunci baris. Approve juga mensyaratkan total header = jumlah baris. Penolakan tidak mengisi kolom persetujuan; penolak dan alasannya tercatat di log aktivitas.
 - **Konteks perusahaan (FIN-014):** data keuangan hanya bisa dibuka dalam konteks satu perusahaan; Super Admin harus memilih perusahaan dulu.
 
 ## Penyelarasan template Excel, Fase 1 (2026-11-28)

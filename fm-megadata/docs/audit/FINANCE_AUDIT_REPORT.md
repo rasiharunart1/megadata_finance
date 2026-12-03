@@ -47,13 +47,13 @@
 | FIN-013 | Pajak | Nilai cadangan tarif & nomor akun pajak ditulis langsung di kode | 🟡 Medium | DIBACA | ✅ Fixed 2026-12-03 (tarif cadangan dihapus; akun pajak lewat peran pajak per perusahaan) |
 | FIN-014 | Tenant | Super admin tanpa tenant bisa membuka laporan yang tidak ter-scope | 🟡 Medium | TERBUKTI (test) | ✅ Fixed 2026-12-03 |
 | FIN-015 | Buku Besar | Akun Laba Rugi bersaldo kumulatif lintas tahun bila Desember belum ditutup | 🟡 Medium | DIBACA | ❓ |
-| FIN-016 | Jurnal | Jurnal ditolak mengisi `approved_by/approved_at` | 🔵 Low | DIBACA | Open |
-| FIN-017 | Jurnal | Status `reversed` tidak pernah di-set (dokumen & dashboard menyiratkan ada) | 🔵 Low | DIBACA | Open |
-| FIN-018 | API/Pajak | Parameter periode tak divalidasi; `exists:accounts` tidak ter-scope | 🔵 Low | DIBACA | Open |
-| FIN-019 | Arus Kas | "Penerimaan/Pembayaran" dihitung neto per akun lawan | 🔵 Low | DIBACA | Open |
-| FIN-020 | Ekuitas | Prive dikenali dari nama akun (regex) | 🔵 Low | DIBACA | Open |
-| FIN-021 | Jurnal | Hapus draft & approve tidak atomik / tidak cek periode | 🔵 Low | DIBACA | Open |
-| FIN-022 | API | Neraca API menghitung ulang sendiri (logika ganda) | 🔵 Low | DIBACA | Open |
+| FIN-016 | Jurnal | Jurnal ditolak mengisi `approved_by/approved_at` | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (penolak tidak mengisi approved_*; tercatat di log) |
+| FIN-017 | Jurnal | Status `reversed` tidak pernah di-set (dokumen & dashboard menyiratkan ada) | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (status reversed tidak dipakai; dihapus dari filter & dashboard) |
+| FIN-018 | API/Pajak | Parameter periode tak divalidasi; `exists:accounts` tidak ter-scope | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (format periode divalidasi; aturan TenantAccount) |
+| FIN-019 | Arus Kas | "Penerimaan/Pembayaran" dihitung neto per akun lawan | 🔵 Low | DIBACA | ✅ Sesuai desain 2026-12-03 (Arus Kas resmi per Kode Arus Kas, neto per kode seperti template) |
+| FIN-020 | Ekuitas | Prive dikenali dari nama akun (regex) | 🔵 Low | DIBACA | ✅ Fixed 2026-11-28 (prive dari is_contra, nama hanya untuk COA lama) |
+| FIN-021 | Jurnal | Hapus draft & approve tidak atomik / tidak cek periode | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (approve/tolak/hapus atomik + cek periode) |
+| FIN-022 | API | Neraca API menghitung ulang sendiri (logika ganda) | 🔵 Low | DIBACA | ✅ Fixed 2026-12-03 (API Neraca memakai BalanceSheetReport) |
 | FIN-023 | Aset | Sisa pembulatan Rp 0,01 memunculkan jurnal penyusutan bulan ke-(umur+1) | 🔵 Low | DIHITUNG | ✅ Fixed 2026-11-25 |
 
 ---

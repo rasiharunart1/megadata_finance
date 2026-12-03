@@ -12,6 +12,7 @@ use App\Models\Account;
 use App\Models\Asset;
 use App\Models\Invoice;
 use App\Models\Journal;
+use App\Models\JournalLine;
 use App\Models\Period;
 use App\Models\Plan;
 use App\Models\TaxRate;
@@ -20,10 +21,14 @@ use App\Models\User;
 use App\Services\AssetDisposalService;
 use App\Services\ClosingService;
 use App\Services\DepreciationService;
+use App\Services\EquityChangeService;
 use App\Services\IncomeStatementService;
 use App\Services\JournalService;
 use App\Services\OpeningBalanceService;
 use App\Services\PlanLimitService;
+use App\Services\Reports\BalanceSheetReport;
+use App\Services\Reports\CashFlowReport;
+use App\Services\Reports\PeriodFilter;
 use App\Services\TaxCalculationService;
 use App\Support\TenantContext;
 use Carbon\Carbon;
@@ -399,16 +404,34 @@ test('FIN-016 jurnal yang ditolak tidak boleh mengisi approved_by', function () 
 
     $this->actingAs($this->admin)->post("/journals/{$journal->id}/reject", ['rejection_reason' => 'tidak lengkap'])->assertRedirect();
 
-    expect($journal->fresh()->approved_by)->toBeNull();
-})->skip('FIN-016: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+    expect($journal->fresh()->approved_by)->toBeNull()
+        ->and($journal->fresh()->approved_at)->toBeNull()
+        ->and($journal->fresh()->status)->toBe('rejected');
 
-test('FIN-017 status reversed pada jurnal asli (butuh keputusan: pakai atau hapus)')->todo();
+    // Penolak tetap tercatat di log aktivitas.
+    $log = Activity::where('subject_id', $journal->id)->where('description', 'like', 'Menolak jurnal%')->latest('id')->first();
+    expect($log->causer_id)->toBe($this->admin->id)->and($log->properties['alasan'])->toBe('tidak lengkap');
+});
+
+test('FIN-017 status reversed tidak dipakai: jurnal dibalik tetap approved dan berlabel Dibalik', function () {
+    $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']]);
+    $reversal = app(JournalService::class)->reverse($journal->fresh('lines'), $this->admin->id);
+    $reversal->update(['status' => 'approved']);
+
+    expect($journal->fresh()->status)->toBe('approved');
+    $this->actingAs($this->admin)->get('/journals')->assertOk()
+        ->assertSee('Dibalik')
+        ->assertDontSee('<option value="reversed"', false);
+});
 
 test('FIN-018 API: parameter periode tidak valid tidak boleh menghasilkan error 500', function () {
     Sanctum::actingAs($this->admin);
 
-    expect($this->getJson('/api/v1/journals?period=abc')->status())->toBeLessThan(500);
-})->skip('FIN-018: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+    expect($this->getJson('/api/v1/journals?period=abc')->status())->toBeLessThan(500)
+        ->and($this->getJson('/api/v1/journals?period=2026')->status())->toBeLessThan(500);
+    $this->getJson('/api/v1/journals?period=2026-03')->assertOk();
+    $this->actingAs($this->admin)->get('/journals?period=abc')->assertOk();
+});
 
 test('FIN-018b kalkulator pajak menolak akun milik perusahaan lain', function () {
     $other = Tenant::create(['name' => 'Lain', 'slug' => 'fin18-lain', 'is_active' => true]);
@@ -428,12 +451,35 @@ test('FIN-018b kalkulator pajak menolak akun milik perusahaan lain', function ()
         'main_account_id' => $foreign['opex']->id, 'payment_account_id' => $mine['cash']->id,
     ]);
 
-    expect($response->status())->toBe(422);
-})->skip('FIN-018b: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+    expect($response->status())->toBe(422)
+        ->and($response->json('errors.main_account_id.0'))->toBe('Akun tidak ditemukan di perusahaan ini.');
+});
 
-test('FIN-019 penerimaan dan pembayaran Arus Kas dari akun lawan yang sama (butuh keputusan tampilan)')->todo();
+test('FIN-019 (sesuai desain template) arus kas per Kode Arus Kas bersifat neto dan tetap cocok dengan kas Neraca', function () {
+    $code = Fx::cashFlowCode('OPR-004', 'operasi');
+    // Satu kode dengan kas masuk 500 dan kas keluar 200 dalam sebulan tampil neto 300, seperti SUMIFS template.
+    Fx::post($this->march, '2026-03-05', [[$this->a['cash'], '500.00', '0'], [$this->a['revenue'], '0', '500.00']]);
+    Fx::post($this->march, '2026-03-06', [[$this->a['opex'], '200.00', '0'], [$this->a['cash'], '0', '200.00']]);
+    JournalLine::where('account_id', $this->a['cash']->id)->update(['cash_flow_code_id' => $code->id]);
 
-test('FIN-020 prive dikenali dari penanda akun, bukan nama (butuh keputusan desain)')->todo();
+    $r = app(CashFlowReport::class)->generate(PeriodFilter::monthly(2026, 3));
+    expect(collect($r['sections']['operasi']['rows'])->firstWhere('code', 'OPR-004')['amount'])->toBe('300.00')
+        ->and($r['reconciled'])->toBeTrue();
+});
+
+test('FIN-020 prive dikenali dari penanda akun kontra, bukan nama', function () {
+    // Nama tidak mengandung "prive/penarikan/pengambilan", tetapi akun ekuitas kontra (saldo normal Debit).
+    $drawing = Account::create(['code' => '3-30900', 'name' => 'Ambil Pribadi Pemilik', 'category' => 'ekuitas', 'normal_balance' => 'D', 'is_contra' => true, 'is_active' => true]);
+    Fx::post($this->march, '2026-03-05', [[$this->a['cash'], '1000.00', '0'], [$this->a['capital'], '0', '1000.00']]);
+    Fx::post($this->march, '2026-03-06', [[$drawing, '150.00', '0'], [$this->a['cash'], '0', '150.00']]);
+
+    $equity = app(EquityChangeService::class)->compute(2026, 3);
+    expect($equity['drawings'])->toBe(150.0)->and($equity['otherAdditions'])->toBe(1000.0);
+
+    $bs = app(BalanceSheetReport::class)->generate(PeriodFilter::monthly(2026, 3));
+    expect(collect($bs['equity']['rows'])->firstWhere('code', '3-30900')['amount'])->toBe('-150.00')
+        ->and($bs['balanced'])->toBeTrue();
+});
 
 test('FIN-021 jurnal draft pada periode tertutup tidak boleh di-approve', function () {
     $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']], 'draft');
@@ -442,7 +488,43 @@ test('FIN-021 jurnal draft pada periode tertutup tidak boleh di-approve', functi
     $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve");
 
     expect($journal->fresh()->status)->toBe('draft');
-})->skip('FIN-021: bug terbukti, lihat docs/audit/FINANCE_AUDIT_REPORT.md. Hapus skip setelah diperbaiki.');
+
+    // Tolak dan hapus draft di periode tertutup juga ditolak; jurnal tetap utuh.
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/reject", ['rejection_reason' => 'x']);
+    $this->actingAs($this->admin)->delete("/journals/{$journal->id}");
+    expect($journal->fresh()->status)->toBe('draft')->and($journal->fresh()->lines()->count())->toBe(2);
+
+    // Bulk approve melewati jurnal di periode tertutup.
+    $this->actingAs($this->admin)->post('/journals/bulk-approve', ['ids' => [$journal->id]])->assertSessionHas('success', fn ($m) => str_contains($m, '1 dilewati'));
+    expect($journal->fresh()->status)->toBe('draft');
+
+    // Setelah periode dibuka, approve berjalan dalam transaksi dan mencatat penyetuju.
+    $this->march->update(['status' => 'open']);
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve")->assertSessionHas('success');
+    expect($journal->fresh()->status)->toBe('approved')->and($journal->fresh()->approved_by)->toBe($this->admin->id);
+});
+
+test('FIN-021b approve menolak jurnal yang total headernya tidak cocok dengan barisnya', function () {
+    $journal = Fx::post($this->march, '2026-03-10', [[$this->a['cash'], '100.00', '0'], [$this->a['revenue'], '0', '100.00']], 'draft');
+    $journal->update(['total_debit' => '999.00', 'total_credit' => '999.00']);
+
+    $this->actingAs($this->admin)->post("/journals/{$journal->id}/approve")->assertSessionHas('error', fn ($m) => str_contains($m, 'tidak balance'));
+    expect($journal->fresh()->status)->toBe('draft');
+});
+
+test('FIN-022 Neraca API memakai layanan yang sama dengan halaman Neraca', function () {
+    Fx::post($this->march, '2026-03-05', [[$this->a['cash'], '1000.00', '0'], [$this->a['capital'], '0', '1000.00']]);
+    Fx::post($this->march, '2026-03-06', [[$this->a['cash'], '250.00', '0'], [$this->a['revenue'], '0', '250.00']]);
+    Sanctum::actingAs($this->admin);
+
+    $api = $this->getJson('/api/v1/reports/balance-sheet?year=2026&month=3')->assertOk();
+    $web = app(BalanceSheetReport::class)->generate(PeriodFilter::monthly(2026, 3));
+
+    expect($api->json('total_assets'))->toEqual((float) $web['totalAssets'])
+        ->and($api->json('total_equity'))->toEqual((float) $web['totalEquity'])
+        ->and($api->json('balanced'))->toBeTrue()
+        ->and(collect($api->json('equity'))->firstWhere('name', 'Laba Periode Berjalan')['balance'])->toEqual(250);
+});
 
 test('FIN-023 penyusutan 10.000.000 selama 3 bulan tepat 10.000.000, tidak ada bulan ke-4', function () {
     $periods = [Period::create(['year' => 2026, 'month' => 1, 'status' => 'open']), Period::create(['year' => 2026, 'month' => 2, 'status' => 'open']), $this->march];

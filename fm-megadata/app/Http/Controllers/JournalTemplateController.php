@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesBulkActions;
 use App\Models\Account;
 use App\Models\JournalTemplate;
+use App\Rules\TenantAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class JournalTemplateController extends Controller
@@ -158,6 +160,7 @@ class JournalTemplateController extends Controller
             foreach ($templates as $template) {
                 if ($template->is_active === $activate) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -219,7 +222,7 @@ class JournalTemplateController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'lines' => ['required', 'array', 'min:2'],
-            'lines.*.account_id' => ['required', 'integer', 'exists:accounts,id'],
+            'lines.*.account_id' => ['required', 'integer', new TenantAccount],
             'lines.*.side' => ['required', 'in:debit,credit'],
             'lines.*.amount_type' => ['required', 'in:fixed,ratio'],
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
@@ -228,7 +231,7 @@ class JournalTemplateController extends Controller
         // Validasi: minimal 1 debit + 1 kredit
         $sides = collect($validated['lines'])->pluck('side')->unique()->values()->all();
         if (count($sides) < 2) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'lines' => 'Template harus punya minimal satu baris debit dan satu baris kredit.',
             ]);
         }
@@ -239,7 +242,7 @@ class JournalTemplateController extends Controller
             $debitRatio = collect($validated['lines'])->where('side', 'debit')->sum('amount');
             $creditRatio = collect($validated['lines'])->where('side', 'credit')->sum('amount');
             if (abs($debitRatio - $creditRatio) > 0.0001) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'lines' => sprintf('Total rasio tidak balance: debit %s%% vs kredit %s%%.', $debitRatio, $creditRatio),
                 ]);
             }

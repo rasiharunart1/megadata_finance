@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Account;
 use App\Models\Journal;
-use App\Models\JournalLine;
 use App\Models\Period;
-use App\Services\EquityChangeService;
 use App\Services\IncomeStatementService;
-use Carbon\Carbon;
+use App\Services\Reports\BalanceSheetReport;
+use App\Services\Reports\PeriodFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -89,85 +87,33 @@ class ReportApiController extends Controller
 
     /**
      * GET /api/v1/reports/balance-sheet?year=&month= — Neraca s.d. akhir bulan.
+     *
+     * FIN-022: memakai BalanceSheetReport, sumber angka yang sama dengan halaman Neraca (web, PDF, Excel),
+     * sehingga API tidak bisa berbeda hasil. Bentuk respons lama dipertahankan; nominal dikirim sebagai angka JSON.
      */
-    public function balanceSheet(Request $request): JsonResponse
+    public function balanceSheet(Request $request, BalanceSheetReport $report): JsonResponse
     {
         $default = Period::defaultReportPeriod();
         $year = (int) $request->input('year', $default->year);
         $month = (int) $request->input('month', $default->month);
-        $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
-        $period = Period::where('year', $year)->where('month', $month)->first();
+        $r = $report->generate(PeriodFilter::monthly($year, $month));
 
-        $accounts = Account::where('is_active', true)
-            ->whereIn('category', Account::BALANCE_CATEGORIES)
-            ->withSum(['journalLines as total_debit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'debit')
-            ->withSum(['journalLines as total_credit' => fn ($q) => $q
-                ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                ->where('journals.status', 'approved')
-                ->where('journals.transaction_date', '<', $nextMonth)
-                ->tap(fn ($q) => Journal::applyBookBoundary($q, $period))],
-                'credit')
-            ->orderBy('code')
-            ->get();
-
-        $assets = $accounts->whereIn('category', Account::ASSET_CATEGORIES)
-            ->map(fn ($a) => ['code' => $a->code, 'name' => $a->name, 'balance' => (float) $a->total_debit - (float) $a->total_credit])
-            ->filter(fn ($r) => abs($r['balance']) > 0.005)
+        $rows = fn (array $rows) => collect($rows)
+            ->filter(fn ($row) => bccomp($row['amount'], '0', 2) !== 0)
+            ->map(fn ($row) => ['code' => $row['code'], 'name' => $row['name'], 'balance' => (float) $row['amount']])
             ->values();
-
-        $liabilities = $accounts->where('category', 'hutang')
-            ->map(fn ($a) => ['code' => $a->code, 'name' => $a->name, 'balance' => (float) $a->total_credit - (float) $a->total_debit])
-            ->filter(fn ($r) => abs($r['balance']) > 0.005)
-            ->values();
-
-        // Laba rugi bersih kumulatif dari awal buku (NET nominal balances) —
-        // otomatis benar sebelum maupun sesudah jurnal penutup (closing).
-        $retainedEarnings = $this->netNominalBalance($year, $month, $period);
-        $priorYearsEarnings = app(EquityChangeService::class)->netNominalBalance(sprintf('%04d-01-01', $year), $period);
-
-        $equity = $accounts->where('category', 'ekuitas')
-            ->map(fn ($a) => ['code' => $a->code, 'name' => $a->name, 'balance' => (float) $a->total_credit - (float) $a->total_debit])
-            ->filter(fn ($r) => abs($r['balance']) > 0.005)
-            ->values()
-            ->when(abs($priorYearsEarnings) > 0.005, fn ($rows) => $rows->push(['code' => 'LABA_LALU', 'name' => 'Laba Rugi Tahun Lalu (belum ditutup)', 'balance' => $priorYearsEarnings]))
-            ->push(['code' => 'LABA', 'name' => 'Laba Rugi Tahun Berjalan', 'balance' => $retainedEarnings - $priorYearsEarnings]);
 
         return response()->json([
             'year' => $year,
             'month' => $month,
-            'assets' => $assets,
-            'liabilities' => $liabilities,
-            'equity' => $equity,
-            'total_assets' => $assets->sum('balance'),
-            'total_liabilities' => $liabilities->sum('balance'),
-            'total_equity' => $equity->sum('balance'),
+            'assets' => $rows(array_merge(...array_column($r['assetGroups'], 'rows'))),
+            'liabilities' => $rows($r['liabilities']['rows']),
+            'equity' => $rows($r['equity']['rows']),
+            'total_assets' => (float) $r['totalAssets'],
+            'total_liabilities' => (float) $r['totalLiabilities'],
+            'total_equity' => (float) $r['totalEquity'],
+            'balanced' => $r['balanced'],
+            'difference' => (float) $r['difference'],
         ]);
-    }
-
-    /**
-     * Laba rugi bersih kumulatif dari awal buku berjalan s.d. akhir bulan tertentu,
-     * dihitung dari saldo NET akun nominal (credit - debit). Immune terhadap jurnal
-     * penutup: closing men-debit pendapatan dan men-kredit beban sehingga net tetap benar.
-     */
-    private function netNominalBalance(int $year, int $month, ?Period $period): float
-    {
-        $until = sprintf('%04d-%02d-01', $year, $month);
-        $nextMonth = Carbon::parse($until)->addMonth()->format('Y-m-d');
-
-        $query = JournalLine::query()
-            ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.status', 'approved')
-            ->where('journals.transaction_date', '<', $nextMonth)
-            ->whereIn('accounts.category', Account::NOMINAL_CATEGORIES);
-        Journal::applyBookBoundary($query, $period);
-
-        return (float) $query->sum(\DB::raw('journal_lines.credit - journal_lines.debit'));
     }
 }

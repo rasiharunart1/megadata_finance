@@ -86,7 +86,8 @@ class DashboardController extends Controller
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
-        $statusBreakdown = collect(['draft' => 0, 'approved' => 0, 'rejected' => 0, 'reversed' => 0])
+        // FIN-017: status `reversed` tidak pernah dipakai; jurnal asli tetap approved dan dibatalkan oleh jurnal pembalik.
+        $statusBreakdown = collect(['draft' => 0, 'approved' => 0, 'rejected' => 0])
             ->merge($statusRows->map(fn ($v) => (int) $v));
 
         // ===== Top 5 beban: periode berjalan; bila kosong fallback ke periode tren terakhir =====

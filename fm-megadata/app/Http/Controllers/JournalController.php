@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Journal;
 use App\Models\JournalLine;
 use App\Models\Period;
+use App\Rules\TenantAccount;
 use App\Services\JournalService;
 use App\Services\TaxCalculationService;
 use App\Support\IdempotencyGuard;
@@ -53,8 +54,9 @@ class JournalController extends Controller
             $query->where('type', $request->type);
         }
 
-        if ($request->filled('period')) {
-            [$year, $month] = explode('-', $request->period);
+        // FIN-018: format periode YYYY-M atau YYYY-MM; nilai lain diabaikan (bukan error 500).
+        if ($request->filled('period') && preg_match('/^(\d{4})-(\d{1,2})$/', (string) $request->period, $periodMatch)) {
+            [, $year, $month] = $periodMatch;
             $query->whereHas('period', fn ($q) => $q->where('year', $year)->where('month', $month));
         }
 
@@ -112,8 +114,8 @@ class JournalController extends Controller
             'amount' => ['required', 'numeric', 'min:0.01'],
             'date' => ['nullable', 'date'],
             'direction' => ['required', 'in:masukan,keluaran'],
-            'main_account_id' => ['required', 'integer', 'exists:accounts,id'],
-            'payment_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'main_account_id' => ['required', 'integer', new TenantAccount],
+            'payment_account_id' => ['nullable', 'integer', new TenantAccount],
         ]);
 
         try {
@@ -394,14 +396,11 @@ class JournalController extends Controller
             abort(403, 'Hanya jurnal draft yang bisa dihapus.');
         }
 
-        activity('jurnal')
-            ->performedOn($journal)
-            ->causedBy(auth()->user())
-            ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit])
-            ->log("Menghapus jurnal draft {$journal->journal_no}");
-
-        $journal->lines()->delete();
-        $journal->delete();
+        try {
+            $this->journalService->deleteDraft($journal, auth()->user());
+        } catch (ValidationException $e) {
+            return redirect()->route('journals.show', $journal)->with('error', collect($e->errors())->flatten()->first());
+        }
 
         return redirect()->route('journals.index')
             ->with('success', "Jurnal {$journal->journal_no} dihapus.");
@@ -417,27 +416,11 @@ class JournalController extends Controller
             abort(403, 'Maker-checker: Anda tidak bisa menyetujui jurnal yang Anda buat sendiri.');
         }
 
-        if ($journal->status !== 'draft') {
-            return redirect()->route('journals.show', $journal)
-                ->with('error', 'Hanya jurnal draft yang bisa disetujui.');
+        try {
+            $this->journalService->approve($journal, $request->user());
+        } catch (ValidationException $e) {
+            return redirect()->route('journals.show', $journal)->with('error', collect($e->errors())->flatten()->first());
         }
-
-        if (! $journal->isBalanced()) {
-            return redirect()->route('journals.show', $journal)
-                ->with('error', 'Jurnal tidak balance, tidak bisa disetujui.');
-        }
-
-        $journal->update([
-            'status' => 'approved',
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
-
-        activity('jurnal')
-            ->performedOn($journal)
-            ->causedBy($request->user())
-            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'approved'])
-            ->log("Menyetujui jurnal {$journal->journal_no}");
 
         return redirect()->route('journals.show', $journal)
             ->with('success', "Jurnal {$journal->journal_no} disetujui.");
@@ -453,23 +436,11 @@ class JournalController extends Controller
             'rejection_reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        if ($journal->status !== 'draft') {
-            return redirect()->route('journals.show', $journal)
-                ->with('error', 'Hanya jurnal draft yang bisa ditolak.');
+        try {
+            $this->journalService->reject($journal, $request->user(), $validated['rejection_reason']);
+        } catch (ValidationException $e) {
+            return redirect()->route('journals.show', $journal)->with('error', collect($e->errors())->flatten()->first());
         }
-
-        $journal->update([
-            'status' => 'rejected',
-            'rejection_reason' => $validated['rejection_reason'],
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
-
-        activity('jurnal')
-            ->performedOn($journal)
-            ->causedBy($request->user())
-            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'rejected', 'alasan' => $validated['rejection_reason']])
-            ->log("Menolak jurnal {$journal->journal_no}");
 
         return redirect()->route('journals.show', $journal)
             ->with('success', "Jurnal {$journal->journal_no} ditolak.");
@@ -543,31 +514,18 @@ class JournalController extends Controller
             $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
 
             foreach ($journals as $journal) {
-                if ($journal->status !== 'draft' || ! $journal->isBalanced()) {
-                    $skipped++;
-
-                    continue;
-                }
-
                 if ($journal->created_by === $request->user()->id && ! $request->user()->canSelfApprove()) {
                     $skipped++;
 
                     continue;
                 }
 
-                $journal->update([
-                    'status' => 'approved',
-                    'approved_by' => $request->user()->id,
-                    'approved_at' => now(),
-                ]);
-
-                activity('jurnal')
-                    ->performedOn($journal)
-                    ->causedBy($request->user())
-                    ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'approved'])
-                    ->log("Menyetujui jurnal {$journal->journal_no}");
-
-                $approved++;
+                try {
+                    $this->journalService->approve($journal, $request->user());
+                    $approved++;
+                } catch (ValidationException) {
+                    $skipped++; // bukan draft / tidak balance / periode tertutup
+                }
             }
 
             return [$approved, $skipped];
@@ -575,7 +533,7 @@ class JournalController extends Controller
 
         $message = "Bulk approve: {$approved} jurnal disetujui.";
         if ($skipped > 0) {
-            $message .= " {$skipped} dilewati (bukan draft / tidak balance / jurnal sendiri).";
+            $message .= " {$skipped} dilewati (bukan draft / tidak balance / periode tertutup / jurnal sendiri).";
         }
 
         return redirect()->route('journals.index')->with('success', $message);
@@ -600,26 +558,12 @@ class JournalController extends Controller
             $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
 
             foreach ($journals as $journal) {
-                if ($journal->status !== 'draft' || $journal->sourceInvoice()->exists()) {
-                    $skipped++;
-
-                    continue;
+                try {
+                    $this->journalService->reject($journal, $request->user(), $validated['rejection_reason']);
+                    $rejected++;
+                } catch (ValidationException) {
+                    $skipped++; // bukan draft / periode tertutup
                 }
-
-                $journal->update([
-                    'status' => 'rejected',
-                    'rejection_reason' => $validated['rejection_reason'],
-                    'approved_by' => $request->user()->id,
-                    'approved_at' => now(),
-                ]);
-
-                activity('jurnal')
-                    ->performedOn($journal)
-                    ->causedBy($request->user())
-                    ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'rejected', 'alasan' => $validated['rejection_reason']])
-                    ->log("Menolak jurnal {$journal->journal_no}");
-
-                $rejected++;
             }
 
             return [$rejected, $skipped];
@@ -643,21 +587,19 @@ class JournalController extends Controller
             $journals = Journal::whereIn('id', $ids)->lockForUpdate()->get();
 
             foreach ($journals as $journal) {
-                if ($journal->status !== 'draft') {
+                // Jurnal INV dihapus lewat pembatalan invoice agar invoice tidak kehilangan jurnalnya.
+                if ($journal->sourceInvoice()->exists()) {
                     $skipped++;
 
                     continue;
                 }
 
-                activity('jurnal')
-                    ->performedOn($journal)
-                    ->causedBy($request->user())
-                    ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit])
-                    ->log("Menghapus jurnal draft {$journal->journal_no}");
-
-                $journal->lines()->delete();
-                $journal->delete();
-                $deleted++;
+                try {
+                    $this->journalService->deleteDraft($journal, $request->user());
+                    $deleted++;
+                } catch (ValidationException) {
+                    $skipped++; // bukan draft / periode tertutup
+                }
             }
 
             return [$deleted, $skipped];
@@ -665,7 +607,7 @@ class JournalController extends Controller
 
         $message = "Bulk hapus: {$deleted} jurnal draft dihapus.";
         if ($skipped > 0) {
-            $message .= " {$skipped} dilewati (hanya draft yang bisa dihapus).";
+            $message .= " {$skipped} dilewati (hanya draft di periode terbuka; jurnal invoice lewat halaman Invoice).";
         }
 
         return redirect()->route('journals.index')->with('success', $message);

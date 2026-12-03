@@ -45,7 +45,8 @@
                     <label class="label" for="status">Status</label>
                     <select id="status" name="status" class="input w-32" onchange="this.form.requestSubmit()">
                         <option value="">Semua</option>
-                        @foreach ($statusMeta as $key => $meta)
+                        {{-- FIN-017: status "reversed" tidak pernah dipakai (jurnal dibalik tetap approved + label "Dibalik"). --}}
+                        @foreach (collect($statusMeta)->except('reversed') as $key => $meta)
                             <option value="{{ $key }}" @selected(request('status') == $key)>{{ $meta['label'] }}</option>
                         @endforeach
                     </select>

@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Asset;
 use App\Models\CashFlowCode;
 use App\Models\Period;
+use App\Rules\TenantAccount;
 use App\Services\AssetDisposalService;
 use App\Services\DepreciationService;
 use App\Support\BulkParser;
@@ -349,9 +350,9 @@ class AssetController extends Controller
         $validated = $request->validate([
             'disposal_date' => ['required', 'date'],
             'proceeds' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
-            'cash_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'cash_account_id' => ['nullable', 'integer', new TenantAccount],
             'cash_flow_code_id' => ['nullable', 'integer'],
-            'gain_loss_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'gain_loss_account_id' => ['nullable', 'integer', new TenantAccount],
         ]);
         $validated['proceeds'] = $validated['proceeds'] ?? 0;
 
@@ -506,9 +507,9 @@ class AssetController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:50', 'unique:assets,code'.($assetId ? ','.$assetId : '')],
             'name' => ['required', 'string', 'max:255'],
-            'asset_account_id' => ['required', 'exists:accounts,id'],
-            'accumulated_depreciation_account_id' => ['required', 'exists:accounts,id'],
-            'expense_account_id' => ['required', 'exists:accounts,id'],
+            'asset_account_id' => ['required', new TenantAccount],
+            'accumulated_depreciation_account_id' => ['required', new TenantAccount],
+            'expense_account_id' => ['required', new TenantAccount],
             'acquisition_cost' => ['required', 'numeric', 'min:0'],
             'quantity' => ['nullable', 'numeric', 'min:0'],
             'unit' => ['nullable', 'string', 'max:20'],

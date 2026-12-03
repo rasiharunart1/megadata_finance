@@ -41,8 +41,9 @@ class JournalApiController extends Controller
             $query->where('type', $request->type);
         }
 
-        if ($request->filled('period')) {
-            [$year, $month] = explode('-', $request->period);
+        // FIN-018: format periode YYYY-M atau YYYY-MM; nilai lain diabaikan (bukan error 500).
+        if ($request->filled('period') && preg_match('/^(\d{4})-(\d{1,2})$/', (string) $request->period, $periodMatch)) {
+            [, $year, $month] = $periodMatch;
             $query->whereHas('period', fn ($q) => $q->where('year', $year)->where('month', $month));
         }
 
@@ -160,25 +161,11 @@ class JournalApiController extends Controller
             return response()->json(['message' => 'Maker-checker: Anda tidak bisa menyetujui jurnal yang Anda buat sendiri.'], 403);
         }
 
-        if ($journal->status !== 'draft') {
-            return response()->json(['message' => 'Hanya jurnal draft yang bisa disetujui.'], 422);
+        try {
+            $this->journalService->approve($journal, $request->user(), 'api');
+        } catch (ValidationException $e) {
+            return response()->json(['message' => collect($e->errors())->flatten()->first(), 'errors' => $e->errors()], 422);
         }
-
-        if (! $journal->isBalanced()) {
-            return response()->json(['message' => 'Jurnal tidak balance, tidak bisa disetujui.'], 422);
-        }
-
-        $journal->update([
-            'status' => 'approved',
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
-
-        activity('jurnal')
-            ->performedOn($journal)
-            ->causedBy($request->user())
-            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'approved', 'via' => 'api'])
-            ->log("Menyetujui jurnal {$journal->journal_no} (API)");
 
         return response()->json($journal->fresh()->load(['lines.account', 'period']));
     }
@@ -196,22 +183,11 @@ class JournalApiController extends Controller
             'rejection_reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        if ($journal->status !== 'draft') {
-            return response()->json(['message' => 'Hanya jurnal draft yang bisa ditolak.'], 422);
+        try {
+            $this->journalService->reject($journal, $request->user(), $validated['rejection_reason'], 'api');
+        } catch (ValidationException $e) {
+            return response()->json(['message' => collect($e->errors())->flatten()->first(), 'errors' => $e->errors()], 422);
         }
-
-        $journal->update([
-            'status' => 'rejected',
-            'rejection_reason' => $validated['rejection_reason'],
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
-
-        activity('jurnal')
-            ->performedOn($journal)
-            ->causedBy($request->user())
-            ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'rejected', 'alasan' => $validated['rejection_reason'], 'via' => 'api'])
-            ->log("Menolak jurnal {$journal->journal_no} (API)");
 
         return response()->json($journal->fresh()->load(['lines.account', 'period']));
     }

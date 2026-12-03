@@ -7,6 +7,7 @@ use App\Models\CashFlowCode;
 use App\Models\Invoice;
 use App\Models\Journal;
 use App\Models\Period;
+use App\Models\User;
 use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -254,6 +255,102 @@ class JournalService
 
             return $journal->fresh();
         });
+    }
+
+    /**
+     * Setujui jurnal draft (dipakai halaman web, bulk, dan API). FIN-021: atomik dengan kunci baris,
+     * status dan periode diperiksa ulang di dalam transaksi. Hak akses & maker-checker diperiksa pemanggil.
+     */
+    public function approve(Journal $journal, User $user, string $via = 'web'): Journal
+    {
+        return \DB::transaction(function () use ($journal, $user, $via) {
+            $journal = $this->lockDraftInOpenPeriod($journal, 'disetujui');
+
+            if (! $journal->isBalanced()
+                || bccomp($this->linesTotal($journal, 'debit'), (string) $journal->total_debit, 2) !== 0
+                || bccomp($this->linesTotal($journal, 'credit'), (string) $journal->total_credit, 2) !== 0) {
+                throw ValidationException::withMessages(['journal' => 'Jurnal tidak balance, tidak bisa disetujui.']);
+            }
+
+            $journal->update(['status' => 'approved', 'approved_by' => $user->id, 'approved_at' => now()]);
+
+            activity('jurnal')
+                ->performedOn($journal)
+                ->causedBy($user)
+                ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'approved'] + ($via === 'web' ? [] : ['via' => $via]))
+                ->log("Menyetujui jurnal {$journal->journal_no}".($via === 'api' ? ' (API)' : ''));
+
+            return $journal;
+        });
+    }
+
+    /**
+     * Tolak jurnal draft. FIN-016: penolak TIDAK dicatat di approved_by/approved_at (kolom itu khusus
+     * persetujuan); siapa yang menolak dan kapan tercatat di log aktivitas beserta alasannya.
+     */
+    public function reject(Journal $journal, User $user, string $reason, string $via = 'web'): Journal
+    {
+        return \DB::transaction(function () use ($journal, $user, $reason, $via) {
+            $journal = $this->lockDraftInOpenPeriod($journal, 'ditolak');
+
+            $journal->update([
+                'status' => 'rejected',
+                'rejection_reason' => $reason,
+                'approved_by' => null,
+                'approved_at' => null,
+            ]);
+
+            activity('jurnal')
+                ->performedOn($journal)
+                ->causedBy($user)
+                ->withProperties(['journal_no' => $journal->journal_no, 'status' => 'rejected', 'alasan' => $reason] + ($via === 'web' ? [] : ['via' => $via]))
+                ->log("Menolak jurnal {$journal->journal_no}".($via === 'api' ? ' (API)' : ''));
+
+            return $journal;
+        });
+    }
+
+    /**
+     * Hapus jurnal draft beserta barisnya dalam satu transaksi (FIN-021). Jurnal di periode tertutup tidak boleh diubah.
+     */
+    public function deleteDraft(Journal $journal, User $user): void
+    {
+        \DB::transaction(function () use ($journal, $user) {
+            $journal = $this->lockDraftInOpenPeriod($journal, 'dihapus');
+
+            activity('jurnal')
+                ->performedOn($journal)
+                ->causedBy($user)
+                ->withProperties(['journal_no' => $journal->journal_no, 'total' => $journal->total_debit])
+                ->log("Menghapus jurnal draft {$journal->journal_no}");
+
+            $journal->lines()->delete();
+            $journal->delete();
+        });
+    }
+
+    /** Kunci baris jurnal, pastikan masih draft dan periodenya masih menerima perubahan. */
+    private function lockDraftInOpenPeriod(Journal $journal, string $action): Journal
+    {
+        $locked = Journal::whereKey($journal->id)->lockForUpdate()->firstOrFail();
+
+        if ($locked->status !== 'draft') {
+            throw ValidationException::withMessages(['journal' => "Hanya jurnal draft yang bisa {$action}."]);
+        }
+
+        $period = $locked->period()->first();
+        if (! in_array($period?->status, ['open', 'adjustment'], true)) {
+            throw ValidationException::withMessages([
+                'journal' => "Periode jurnal sudah {$period?->status}. Jurnal tidak bisa {$action}; buka kembali periodenya dulu.",
+            ]);
+        }
+
+        return $locked;
+    }
+
+    private function linesTotal(Journal $journal, string $side): string
+    {
+        return bcadd((string) ($journal->lines()->sum($side) ?: '0'), '0', 2);
     }
 
     /**
