@@ -6,7 +6,7 @@
         </div>
 
         @if (session('temporary_password'))
-            <div class="card p-5 border-l-4 border-amber-500 space-y-2" data-testid="temporary-password">
+            <div class="alert-warning p-5 space-y-2" data-testid="temporary-password">
                 <h3 class="text-[15px] font-semibold text-foreground">Password sementara untuk {{ session('temporary_for') }}</h3>
                 <div class="font-mono text-lg select-all rounded-lg border px-3 py-2" style="border-color: var(--input-border);">{{ session('temporary_password') }}</div>
                 <p class="text-xs text-muted-foreground">Hanya tampil sekali dan tidak disimpan dalam bentuk terbaca. Berikan lewat jalur aman; pemohon wajib menggantinya saat login.</p>

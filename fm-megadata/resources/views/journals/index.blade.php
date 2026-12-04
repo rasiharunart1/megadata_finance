@@ -1,8 +1,8 @@
 @php
     $statusMeta = [
         'draft' => ['label' => 'Draft', 'class' => 'badge-draft'],
-        'approved' => ['label' => 'Approved', 'class' => 'badge-approved'],
-        'rejected' => ['label' => 'Rejected', 'class' => 'badge-rejected'],
+        'approved' => ['label' => 'Disetujui', 'class' => 'badge-approved'],
+        'rejected' => ['label' => 'Ditolak', 'class' => 'badge-rejected'],
         'reversed' => ['label' => 'Reversed', 'class' => 'badge-adjustment'],
     ];
     $typeLabels = ['opening' => 'Saldo Awal', 'transaction' => 'Transaksi', 'adjustment' => 'Adjustment', 'closing' => 'Penutup', 'depreciation' => 'Penyusutan'];

@@ -1,8 +1,8 @@
 @php
     $statusMeta = [
         'draft' => ['label' => 'Draft', 'class' => 'badge-draft'],
-        'approved' => ['label' => 'Approved', 'class' => 'badge-approved'],
-        'rejected' => ['label' => 'Rejected', 'class' => 'badge-rejected'],
+        'approved' => ['label' => 'Disetujui', 'class' => 'badge-approved'],
+        'rejected' => ['label' => 'Ditolak', 'class' => 'badge-rejected'],
         'reversed' => ['label' => 'Reversed', 'class' => 'badge-adjustment'],
     ];
     $typeLabels = ['opening' => 'Saldo Awal', 'transaction' => 'Transaksi', 'adjustment' => 'Adjustment', 'closing' => 'Penutup', 'depreciation' => 'Penyusutan'];
@@ -65,14 +65,14 @@
         </div>
 
         @if ($journal->status === 'rejected' && $journal->rejection_reason)
-            <div class="card p-4 sm:p-5 border-l-4 border-rose-500">
+            <div class="alert-danger p-4 sm:p-5">
                 <p class="text-xs text-destructive font-semibold">Alasan Penolakan</p>
                 <p class="text-sm text-rose-800 mt-1">{{ $journal->rejection_reason }}</p>
             </div>
         @endif
 
         @if ($journal->status === 'draft' && auth()->user()->isAdmin())
-            <div class="card p-4 sm:p-5 border-l-4 border-brand-600">
+            <div class="alert-info p-4 sm:p-5">
                 <p class="text-sm font-semibold text-foreground">Aksi Approval</p>
                 <div class="flex flex-wrap gap-3 mt-3">
                     <form method="POST" action="{{ route('journals.approve', $journal) }}">

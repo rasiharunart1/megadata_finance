@@ -16,7 +16,7 @@
     @endif
 
     @if ($errors->any())
-        <div class="rounded-md border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 px-4 py-2 text-sm text-destructive" role="alert">
+        <div class="alert-danger px-4 py-2 text-sm text-destructive" role="alert">
             @foreach ($errors->all() as $error)
                 <p>{{ $error }}</p>
             @endforeach

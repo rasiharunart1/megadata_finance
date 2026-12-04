@@ -6,7 +6,12 @@ if (!data) {
     throw new Error('window.dashboardData tidak ditemukan');
 }
 
-const fmtRp = (v) => 'Rp ' + Number(v).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+// Format Rupiah aplikasi: negatif dalam kurung, sama dengan App\Support\Money::format.
+const fmtRp = (v) => {
+    const n = Number(v);
+    const text = 'Rp ' + Math.abs(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+    return n < 0 ? '(' + text + ')' : text;
+};
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtShort = (v) => {
     const n = Number(v);
@@ -16,27 +21,31 @@ const fmtShort = (v) => {
     return n.toLocaleString('id-ID');
 };
 
-// ===== Chart.js: gaya neumorphic, IBM Plex Mono =====
-Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, monospace';
-Chart.defaults.font.size = 11;
+// ===== Chart.js: font antarmuka, warna dari token CSS (ikut aksen & tema) =====
+Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+Chart.defaults.font.size = 12;
 Chart.defaults.animation = false; // data-driven update, tanpa animasi slop
 
 // ===== Theme-aware: warna chart mengikuti dark/light mode =====
 const isDark = () => document.documentElement.classList.contains('dark');
 
+const token = (name, alpha = 1) => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value ? `hsl(${value} / ${alpha})` : 'gray';
+};
+
 const chartPalette = () => ({
-    text: isDark() ? '#A6B4C8' : '#5A6A80',
-    grid: isDark() ? 'rgba(255,255,255,0.09)' : 'rgba(163,177,198,0.35)',
-    border: isDark() ? 'rgba(255,255,255,0.09)' : 'rgba(163,177,198,0.35)',
-    doughnutBorder: isDark() ? '#2C3542' : '#E3EAF4',
-    revenue: isDark() ? '#48A6DC' : '#2683C6',
-    expense: isDark() ? '#F43F5E' : '#BE123C',
-    top: isDark() ? '#48A6DC' : '#217AB8',
+    text: token('--muted-foreground'),
+    grid: token('--border', isDark() ? 0.9 : 0.8),
+    border: token('--border'),
+    doughnutBorder: token('--card'),
+    revenue: token('--primary'),
+    expense: isDark() ? '#FF8FA3' : '#C2264B',
+    top: token('--primary', 0.85),
     status: {
-        draft: isDark() ? '#E3B341' : '#D9A62E',
-        approved: isDark() ? '#10B981' : '#12996C',
-        rejected: isDark() ? '#F43F5E' : '#BE123C',
-        reversed: isDark() ? '#94A3B8' : '#8B99AC',
+        draft: isDark() ? '#F5C04A' : '#C07A00',
+        approved: token('--success'),
+        rejected: token('--destructive'),
     },
 });
 
@@ -61,7 +70,7 @@ if (trendCanvas) {
                     borderWidth: 0,
                     barPercentage: 0.75,
                     categoryPercentage: 0.7,
-                    borderRadius: 4,
+                    borderRadius: 6,
                 },
                 {
                     label: 'Beban',
@@ -99,7 +108,7 @@ if (trendCanvas) {
 // --- Chart 2: Status jurnal periode berjalan (doughnut) ---
 const statusCanvas = document.getElementById('chart-status');
 let statusChart = null;
-const statusLabels = { draft: 'Draft', approved: 'Approved', rejected: 'Rejected', reversed: 'Reversed' };
+const statusLabels = { draft: 'Draft', approved: 'Disetujui', rejected: 'Ditolak' };
 if (statusCanvas) {
     statusChart = new Chart(statusCanvas, {
         type: 'doughnut',
@@ -121,7 +130,7 @@ if (statusCanvas) {
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: { boxWidth: 10, boxHeight: 10, padding: 10 },
+                    labels: { boxWidth: 10, boxHeight: 10, padding: 14, usePointStyle: true },
                 },
                 tooltip: {
                     callbacks: { label: (ctx) => ctx.label + ': ' + ctx.parsed + ' jurnal' },
@@ -161,7 +170,15 @@ if (topCanvas) {
             },
             scales: {
                 x: { grid: { color: chartPalette().grid, tickBorderDash: [2, 2] }, ticks: { callback: fmtShort } },
-                y: { grid: { display: false } },
+                y: {
+                    grid: { display: false },
+                    ticks: {
+                        callback(value) {
+                            const label = String(this.getLabelForValue(value));
+                            return label.length > 34 ? label.slice(0, 33) + '…' : label;
+                        },
+                    },
+                },
             },
         },
     });
@@ -175,18 +192,17 @@ function renderRecent(rows) {
     if (!tbody) return;
     const statusMeta = {
         draft: ['Draft', 'badge-draft'],
-        approved: ['Approved', 'badge-approved'],
-        rejected: ['Rejected', 'badge-rejected'],
-        reversed: ['Reversed', 'badge-reversed'],
+        approved: ['Disetujui', 'badge-approved'],
+        rejected: ['Ditolak', 'badge-rejected'],
     };
     tbody.innerHTML = rows
         .map(
             (j, i) => `<tr>
                 <td class="rownum">${i + 1}</td>
-                <td><a href="${esc(j.url)}" class="font-mono text-brand-600 hover:underline">${esc(j.journal_no)}</a></td>
+                <td><a href="${esc(j.url)}" class="font-mono text-primary hover:underline">${esc(j.journal_no)}</a></td>
                 <td class="whitespace-nowrap">${esc(j.date)}</td>
                 <td class="max-w-xs truncate">${esc(j.description)}</td>
-                <td class="num font-mono">${fmtRp(j.total)}</td>
+                <td class="num">${fmtRp(j.total)}</td>
                 <td><span class="${statusMeta[j.status]?.[1] ?? 'badge-reversed'}">${statusMeta[j.status]?.[0] ?? esc(j.status)}</span></td>
                 <td>${esc(j.creator)}</td>
             </tr>`
@@ -206,12 +222,12 @@ function renderPending(rows) {
     box.closest('[data-pending-card]')?.classList.remove('hidden');
     box.innerHTML = rows
         .map(
-            (j) => `<div class="flex items-center justify-between py-2">
-                <div>
-                    <a href="${esc(j.url)}" class="font-mono text-brand-700 hover:underline">${esc(j.journal_no)}</a>
-                    <span class="text-sm text-slate-500 ml-2">${esc(j.description)}</span>
+            (j) => `<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+                <div class="min-w-0">
+                    <a href="${esc(j.url)}" class="font-mono text-primary hover:underline">${esc(j.journal_no)}</a>
+                    <span class="text-sm text-muted-foreground ml-2">${esc(j.description)}</span>
                 </div>
-                <div class="text-sm text-slate-500">${esc(j.creator)} &middot; ${fmtRp(j.total)}</div>
+                <div class="text-sm text-muted-foreground tabular-nums">${esc(j.creator)} &middot; ${fmtRp(j.total)}</div>
             </div>`
         )
         .join('');
@@ -236,7 +252,8 @@ function applyData(d) {
         profitYtd.classList.toggle('text-destructive', d.kpi.profitYtd < 0);
         profitYtd.classList.toggle('text-foreground', d.kpi.profitYtd >= 0);
     }
-    set('kpi-pending', String(d.kpi.pending));
+    const pending = el('kpi-pending');
+    if (pending && pending.firstChild) pending.firstChild.textContent = String(d.kpi.pending) + ' ';
 
     // Charts
     if (trendChart) {
@@ -273,13 +290,13 @@ async function poll() {
         if (!res.ok) return;
         applyData(await res.json());
         if (dot) {
-            dot.classList.remove('bg-slate-400');
-            dot.classList.add('bg-debit');
+            dot.classList.remove('bg-muted-foreground');
+            dot.classList.add('bg-success');
         }
     } catch {
         if (dot) {
-            dot.classList.remove('bg-debit');
-            dot.classList.add('bg-slate-400');
+            dot.classList.remove('bg-success');
+            dot.classList.add('bg-muted-foreground');
         }
     }
 }

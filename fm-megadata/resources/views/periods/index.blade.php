@@ -17,7 +17,7 @@
         </div>
 
         @if ($errors->any())
-            <div class="card border-l-4 border-rose-500 text-sm text-destructive p-4 space-y-1">
+            <div class="alert-danger text-sm text-destructive p-4 space-y-1">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
@@ -106,7 +106,7 @@
                         <th>Periode</th>
                         <th>Status</th>
                         <th class="num">Draft</th>
-                        <th class="num">Approved</th>
+                        <th class="num">Disetujui</th>
                         <th class="num">Rejected</th>
                         <th class="text-right">Aksi</th>
                     </tr>

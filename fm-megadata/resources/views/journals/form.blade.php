@@ -284,7 +284,7 @@
         </details>
 
         @error('lines')
-            <div class="rounded-lg border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-destructive dark:text-rose-300 px-4 py-2 font-medium">{{ $message }}</div>
+            <div class="alert-danger text-sm text-destructive px-4 py-2 font-medium">{{ $message }}</div>
         @enderror
 
         <div class="overflow-x-auto rounded-md border border-border">

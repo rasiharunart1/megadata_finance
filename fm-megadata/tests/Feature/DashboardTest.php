@@ -59,5 +59,5 @@ test('dashboard page renders the period picker with the selected month', functio
     $this->actingAs($this->user)->get('/dashboard?year=2025&month=1')
         ->assertOk()
         ->assertSee('Januari 2025')
-        ->assertSee('YTD');
+        ->assertSee('Tahun berjalan');
 });

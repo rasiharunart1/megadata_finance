@@ -41,12 +41,13 @@
             <div x-cloak x-show="sidebarOpen" x-transition.opacity class="backdrop fixed inset-0 z-30 lg:hidden" @click="sidebarOpen = false" aria-hidden="true"></div>
 
             <!-- Sidebar -->
-            <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-                   class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200"
+            <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-[110%]'"
+                   class="glass fixed inset-y-0 left-0 z-40 flex w-[17rem] shrink-0 flex-col rounded-r-3xl text-sidebar-foreground transition-transform duration-300 ease-out lg:inset-y-3 lg:left-3 lg:w-64 lg:rounded-3xl"
+                   style="box-shadow: 0 20px 50px -20px rgb(10 16 40 / .35)"
                    aria-label="Navigasi utama">
-                <div class="flex h-14 shrink-0 items-center gap-2.5 px-4">
+                <div class="flex h-16 shrink-0 items-center gap-3 px-4">
                     @if (! $platform && ($brandHasCustomLogo ?? false))
-                        <img src="{{ $brandLogoUrl }}" alt="" class="h-8 w-8 object-contain select-none" draggable="false">
+                        <img src="{{ $brandLogoUrl }}" alt="" class="h-9 w-9 rounded-xl object-contain select-none" draggable="false">
                     @else
                         <img src="{{ ! $platform && ($brandLogoUrl ?? null) ? $brandLogoUrl : asset('images/logo.svg') }}" alt="" class="h-8 w-8 object-contain select-none dark:hidden" draggable="false">
                         <img src="{{ asset('images/logo-light.svg') }}" alt="" class="hidden h-8 w-8 object-contain select-none dark:block" draggable="false">
@@ -59,7 +60,7 @@
                 </div>
 
                 @if ($contextTenant)
-                    <div class="mx-3 mb-2 rounded-md border bg-background p-3">
+                    <div class="soft-inset mx-3 mb-2 p-3">
                         <div class="text-[11px] text-muted-foreground">Mengelola perusahaan</div>
                         <div class="truncate text-sm font-medium">{{ $contextTenant->name ?? '-' }}</div>
                         <form method="POST" action="{{ route('platform.exit') }}" class="mt-2">
@@ -92,10 +93,10 @@
                 </nav>
 
                 <!-- Menu akun -->
-                <div class="shrink-0 border-t border-sidebar-border p-3">
+                <div class="shrink-0 border-t border-sidebar-border/60 p-3">
                     <x-dropdown align="left" direction="up" width="w-56" contentClasses="p-1">
                         <x-slot name="trigger">
-                            <button type="button" class="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <button type="button" class="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition-colors hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 <span class="avatar h-8 w-8 text-xs">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                                 <span class="min-w-0 flex-1 leading-tight">
                                     <span class="block truncate text-sm font-medium">{{ $user->name }}</span>
@@ -121,10 +122,10 @@
                 </div>
             </aside>
 
-            <div class="flex min-w-0 flex-1 flex-col transition-[margin] duration-200" :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'">
-                <!-- Topbar -->
-                <header class="sticky top-0 z-20">
-                    <div class="topbar gap-2 px-4 sm:px-6">
+            <div class="flex min-w-0 flex-1 flex-col transition-[margin] duration-300 ease-out" :class="sidebarOpen ? 'lg:ml-[17.5rem]' : 'lg:ml-0'">
+                <!-- Topbar (kaca melayang) -->
+                <header class="sticky top-0 z-20 px-3 pt-3 sm:px-4 lg:pl-3">
+                    <div class="topbar gap-2 px-3 sm:px-4">
                         <button type="button" @click="sidebarOpen = !sidebarOpen" class="icon-btn -ml-2" aria-label="Tampilkan/sembunyikan menu" :aria-expanded="sidebarOpen.toString()">
                             <x-icon name="panel-left" class="h-[18px] w-[18px]" />
                         </button>
@@ -169,14 +170,34 @@
                     </div>
                 </header>
 
-                <main class="mx-auto w-full max-w-screen-2xl min-w-0 flex-1 p-4 sm:p-6">
+                <main class="mx-auto w-full max-w-screen-2xl min-w-0 flex-1 px-3 pb-28 pt-5 sm:px-5 sm:pt-6 lg:pb-6 lg:pl-3">
                     {{ $slot }}
                 </main>
 
-                <footer class="px-4 pb-4 pt-2 text-xs text-muted-foreground sm:px-6">
+                <footer class="hidden px-4 pb-4 pt-2 text-xs text-muted-foreground sm:px-6 lg:block">
                     {{ $brandName }}{{ $platform ? ' Platform' : '' }} &mdash; {{ now()->format('Y') }}
                 </footer>
             </div>
+
+            <!-- Navigasi bawah ponsel -->
+            @php
+                $journalsActive = request()->routeIs('journals.*');
+                $reportsActive = request()->routeIs('reports.*', 'ledger.*');
+            @endphp
+            <nav class="bottom-nav" aria-label="Navigasi cepat">
+                @if ($platform)
+                    <a href="{{ route('platform.dashboard') }}" class="{{ request()->routeIs('platform.dashboard') ? 'active' : '' }}"><x-icon name="layout-dashboard" /> Ringkasan</a>
+                    <a href="{{ route('platform.tenants.index') }}" class="{{ request()->routeIs('platform.tenants.*') ? 'active' : '' }}"><x-icon name="building-2" /> Perusahaan</a>
+                @elseif ($dashboardItem)
+                    <a href="{{ $dashboardItem['href'] }}" class="{{ $dashboardItem['active'] ? 'active' : '' }}" @if ($dashboardItem['active']) aria-current="page" @endif><x-icon name="layout-dashboard" /> Beranda</a>
+                    <a href="{{ route('journals.index') }}" class="{{ $journalsActive && ! request()->routeIs('journals.create') ? 'active' : '' }}"><x-icon name="book-open" /> Jurnal</a>
+                    @if ($user->isAdmin() && Route::has('journals.create'))
+                        <a href="{{ route('journals.create') }}" class="fab" aria-label="Buat jurnal baru"><x-icon name="plus" /></a>
+                    @endif
+                    <a href="{{ route('reports.index') }}" class="{{ $reportsActive ? 'active' : '' }}"><x-icon name="bar-chart" /> Laporan</a>
+                @endif
+                <button type="button" @click="sidebarOpen = true" :aria-expanded="sidebarOpen.toString()"><x-icon name="menu" /> Menu</button>
+            </nav>
 
             <x-command-menu :items="$commandItems" />
             <x-toaster />

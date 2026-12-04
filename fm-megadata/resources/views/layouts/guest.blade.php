@@ -10,7 +10,7 @@
 
         @include('layouts.head')
     </head>
-    <body class="font-sans antialiased bg-muted/40 text-foreground">
+    <body class="font-sans antialiased bg-background text-foreground">
         <!-- Toggle tema -->
         <button type="button" onclick="toggleTheme()" class="icon-btn fixed right-4 top-4 z-50" aria-label="Ganti tema gelap/terang" title="Ganti tema">
             <x-icon name="moon" class="h-[18px] w-[18px] dark:hidden" />

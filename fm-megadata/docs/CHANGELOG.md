@@ -11,7 +11,7 @@ Format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Tanggal `YYYY-M
 - 2026-11-24: Slash command `.claude/commands/`: `start-session`, `end-session`, `finance-check`, `new-feature`.
 
 ### Changed
-- _(belum ada)_
+- 2026-12-04: **Redesign UI "Kaca & Konter" (glassmorphism + neumorphism), tahap 1.** Kaca buram hanya untuk lapisan melayang (sidebar, topbar, dialog, dropdown, toast, navigasi bawah ponsel); neumorphism untuk permukaan yang disentuh (kartu timbul, input cekung, tombol sekunder tertekan, menu aktif cekung). Token warna baru terang/gelap, netral merek (aksen cukup lewat `--primary`). Sidebar kaca melayang + topbar kaca; ponsel mendapat navigasi bawah dengan tombol Jurnal baru. Palet lama di view (`rose/emerald/amber/brand/slate`) dipetakan ke token di `tailwind.config.js`, kotak bergaris sisi diganti `alert-*`. Dashboard: angka Rupiah utuh dengan negatif dalam kurung, grafik memakai warna token, label status berbahasa Indonesia. Fallback padat untuk browser tanpa `backdrop-filter` dan `prefers-reduced-transparency`; gaya cetak tanpa efek. Tanpa perubahan skema, rumus, route, atau auth.
 
 ### Fixed
 - 2026-11-25: **FIN-004** jurnal penyusutan ditautkan ke aset lewat kolom baru `journals.asset_id` (migrasi `2026_11_25_000002`, backfill by kode `[KODE]` hanya bila tepat satu aset cocok). Akumulasi/bulan penyusutan dan cek duplikasi kini memakai `asset_id`, bukan teks keterangan.

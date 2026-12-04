@@ -56,7 +56,7 @@
             </div>
         </div>
 
-        <div id="bulk-errors" class="hidden rounded-lg border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-destructive dark:text-rose-300 px-4 py-2 space-y-1 font-medium"></div>
+        <div id="bulk-errors" class="alert-danger hidden text-sm text-destructive px-4 py-2 space-y-1 font-medium"></div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-border">
             <button type="button" id="bulk-submit" class="btn-primary">Simpan Semua (Bulk)</button>

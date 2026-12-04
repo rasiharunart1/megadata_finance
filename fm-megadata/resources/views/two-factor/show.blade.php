@@ -6,13 +6,13 @@
         </div>
 
         @if ($required && ! $enabled)
-            <div class="card p-4 border-l-4 border-amber-500 text-sm text-amber-800">
+            <div class="alert-warning p-4 text-sm">
                 Role <strong>{{ $user->roleLabel() }}</strong> wajib memakai 2FA. Selesaikan pengaturan di bawah untuk melanjutkan memakai aplikasi.
             </div>
         @endif
 
         @if ($recoveryCodes)
-            <div class="card p-5 sm:p-6 border-l-4 border-emerald-500 space-y-3" data-testid="recovery-codes">
+            <div class="alert-success p-5 sm:p-6 space-y-3" data-testid="recovery-codes">
                 <h2 class="text-base font-semibold text-foreground">Kode pemulihan</h2>
                 <p class="text-sm text-muted-foreground">Simpan kode ini di tempat aman (mis. password manager). Kode ini <strong>hanya tampil sekali</strong> dan dipakai bila ponsel Anda hilang. Setiap kode berlaku satu kali.</p>
                 <div class="grid grid-cols-2 gap-2 font-mono text-sm">

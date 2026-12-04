@@ -47,7 +47,7 @@
                 </div>
 
                 @error('lines')
-                    <div class="border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-sm text-destructive dark:text-rose-400 p-3 rounded-r-lg">{{ $message }}</div>
+                    <div class="alert-danger text-sm text-destructive p-3">{{ $message }}</div>
                 @enderror
 
                 <div class="overflow-x-auto rounded-md border border-border">
