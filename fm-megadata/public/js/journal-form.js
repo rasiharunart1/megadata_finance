@@ -96,15 +96,17 @@
         var row = document.createElement('tr');
 
         var tdNo = document.createElement('td');
-        tdNo.className = 'text-slate-400';
+        tdNo.className = 'stack-title text-slate-400';
         tdNo.textContent = idx + 1;
 
         var tdAccount = document.createElement('td');
+        tdAccount.setAttribute('data-label', 'Akun');
         var accountSelect = buildAccountSelect(line.account_id, idx);
         accountSelect.addEventListener('change', function () { syncCodeSelect(row); });
         tdAccount.appendChild(accountSelect);
 
         var tdDesc = document.createElement('td');
+        tdDesc.setAttribute('data-label', 'Keterangan');
         var descInput = document.createElement('input');
         descInput.type = 'text';
         descInput.maxLength = 255;
@@ -115,9 +117,13 @@
         tdDesc.appendChild(descInput);
 
         var tdCode = document.createElement('td');
+        tdCode.setAttribute('data-label', 'Kode Arus Kas');
+        tdCode.className = 'stack-half pair-b';
         tdCode.appendChild(buildCodeSelect(line.cash_flow_code_id, idx));
 
         var tdRef = document.createElement('td');
+        tdRef.setAttribute('data-label', 'Ref');
+        tdRef.className = 'stack-half pair-a';
         var refInput = document.createElement('input');
         refInput.type = 'text';
         refInput.maxLength = 30;
@@ -129,6 +135,8 @@
 
         var tdDebit = document.createElement('td');
         tdDebit.setAttribute('data-col', 'debit');
+        tdDebit.setAttribute('data-label', 'Debit (Rp)');
+        tdDebit.className = 'stack-half pair-a';
         var debitInput = document.createElement('input');
         debitInput.setAttribute('data-money', '');
         if (window.MoneyInput) { window.MoneyInput.enhance(debitInput); }
@@ -145,6 +153,8 @@
 
         var tdCredit = document.createElement('td');
         tdCredit.setAttribute('data-col', 'credit');
+        tdCredit.setAttribute('data-label', 'Kredit (Rp)');
+        tdCredit.className = 'stack-half pair-b';
         var creditInput = document.createElement('input');
         creditInput.setAttribute('data-money', '');
         if (window.MoneyInput) { window.MoneyInput.enhance(creditInput); }
@@ -160,7 +170,7 @@
         tdCredit.appendChild(creditInput);
 
         var tdDel = document.createElement('td');
-        tdDel.className = 'text-center';
+        tdDel.className = 'stack-corner text-center';
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors';

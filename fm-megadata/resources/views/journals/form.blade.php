@@ -102,12 +102,12 @@
         @else
             <div>
                 <span class="label">Jenis Voucher</span>
-                <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Jenis Voucher">
+                <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="radiogroup" aria-label="Jenis Voucher">
                     @foreach (\App\Models\Journal::MANUAL_VOUCHER_TYPES as $code)
                         @continue($code === 'AJP' && ! auth()->user()->isAdmin())
                         <label class="cursor-pointer">
                             <input type="radio" name="voucher_type" value="{{ $code }}" class="peer sr-only" @checked($defaultVoucher === $code)>
-                            <span class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500">
+                            <span class="flex h-full items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm sm:inline-flex sm:py-1.5 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500">
                                 <span class="font-mono font-semibold">{{ $code }}</span> {{ \App\Models\Journal::VOUCHER_TYPES[$code] }}
                             </span>
                         </label>
@@ -287,8 +287,8 @@
             <div class="alert-danger text-sm text-destructive px-4 py-2 font-medium">{{ $message }}</div>
         @enderror
 
-        <div class="overflow-x-auto rounded-md border border-border">
-            <table class="table-fin min-w-[900px]" id="lines-table">
+        <div class="-mx-1 overflow-x-auto md:mx-0 md:rounded-md md:border md:border-border">
+            <table class="table-fin table-stack stack-fields md:min-w-[900px]" id="lines-table">
                 <thead>
                     <tr>
                         <th class="w-8">#</th>
@@ -304,10 +304,10 @@
                 <tbody id="lines-body"></tbody>
                 <tfoot>
                     <tr class="font-semibold bg-surface-light/50 border-t-2 border-border">
-                        <td colspan="5" class="text-right font-semibold text-foreground">Total</td>
-                        <td class="text-right font-mono font-semibold text-foreground" id="total-debit" data-col="debit">0,00</td>
-                        <td class="text-right font-mono font-semibold text-foreground" id="total-credit" data-col="credit">0,00</td>
-                        <td></td>
+                        <td colspan="5" class="stack-hide text-right font-semibold text-foreground">Total</td>
+                        <td class="text-right font-mono font-semibold text-foreground" id="total-debit" data-col="debit" data-label="Total Debit">0,00</td>
+                        <td class="text-right font-mono font-semibold text-foreground" id="total-credit" data-col="credit" data-label="Total Kredit">0,00</td>
+                        <td class="stack-hide"></td>
                     </tr>
                     <tr id="balance-row" class="hidden">
                         <td colspan="8" class="text-center text-sm font-medium py-2.5 rounded-lg" id="balance-msg"></td>

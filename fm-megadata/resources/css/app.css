@@ -472,6 +472,26 @@
         .table-stack td.stack-actions .input { height: 2.25rem; flex: 1 1 10rem; width: auto; }
         .table-stack td.stack-actions:not(:has(*)) { display: none; }
         .table-stack td.stack-empty { justify-content: center; text-align: center; }
+        .table-stack td.hidden, .table-stack tr.hidden { display: none; }
+        .table-stack tfoot, .table-stack tfoot tr { display: block; width: 100%; }
+        .table-stack tfoot tr { margin-top: 0.625rem; }
+
+        /* Varian form (baris berisi input): label di atas field, input 16px agar iOS tidak zoom,
+           tombol hapus di pojok kartu, nomor baris tampil sebagai "Baris N". */
+        .table-stack.stack-fields tbody tr { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.625rem; }
+        .table-stack.stack-fields tbody td { grid-column: 1 / -1; }
+        .table-stack.stack-fields tbody td.stack-half { grid-column: auto; }
+        .table-stack.stack-fields tbody td.pair-a:has(+ td.pair-b.hidden),
+        .table-stack.stack-fields tbody td.pair-a.hidden + td.pair-b { grid-column: 1 / -1; }
+        .table-stack.stack-fields tbody td[data-label] { flex-direction: column; align-items: stretch; gap: 0.25rem; text-align: left; }
+        .table-stack.stack-fields td[data-label]::before { font-size: 0.75rem; }
+        .table-stack.stack-fields :is(.input, select.input, input.input) { height: 2.75rem; font-size: 1rem; border-radius: 0.75rem; }
+        .table-stack.stack-fields td.stack-title { gap: 0.3rem; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); padding-right: 3rem !important; }
+        .table-stack.stack-fields td.stack-title::before { content: 'Baris'; }
+        .table-stack.stack-fields td.stack-corner { position: absolute; top: 0.5rem; right: 0.5rem; width: auto; padding: 0 !important; }
+        .table-stack.stack-fields td.stack-corner button { width: 2.5rem; height: 2.5rem; }
+        .table-stack.stack-fields tfoot td { font-weight: 600; }
+        .table-stack.stack-fields tfoot tr:first-child { border-radius: 1rem; }
     }
 
     /* Baris total gaya akuntansi: garis atas tunggal, bawah ganda */
