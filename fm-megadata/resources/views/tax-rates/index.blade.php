@@ -15,7 +15,7 @@
 
         <div class="card p-0 overflow-hidden">
             <div class="sheet-scroll">
-                <table class="table-fin">
+                <table class="table-fin table-stack">
                     <thead>
                         <tr>
                             <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua tarif"></th>
@@ -32,17 +32,17 @@
                             <tr class="hover:bg-muted/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $taxRate->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $taxRates->firstItem() + $loop->index }}</td>
-                                <td class="font-medium text-foreground">{{ $taxRate->name }}</td>
-                                <td class="num font-mono font-medium text-foreground">{{ $taxRate->rate_percent }}%</td>
-                                <td class="font-mono text-xs text-muted-foreground">{{ $taxRate->effective_from->format('d M Y') }}</td>
-                                <td class="text-center">
+                                <td class="stack-title font-medium text-foreground">{{ $taxRate->name }}</td>
+                                <td data-label="Tarif (%)" class="num font-mono font-medium text-foreground">{{ $taxRate->rate_percent }}%</td>
+                                <td data-label="Berlaku Dari" class="font-mono text-xs text-muted-foreground">{{ $taxRate->effective_from->format('d M Y') }}</td>
+                                <td data-label="Status" class="text-center">
                                     @if ($taxRate->is_active)
                                         <span class="badge-approved">Aktif</span>
                                     @else
                                         <span class="badge-rejected">Nonaktif</span>
                                     @endif
                                 </td>
-                                <td class="text-right whitespace-nowrap">
+                                <td class="stack-actions text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <a href="{{ route('tax-rates.edit', $taxRate) }}" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</a>
                                         @if ($taxRate->is_active)
@@ -58,7 +58,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted-foreground py-10">Belum ada tarif pajak.</td>
+                                <td colspan="7" class="stack-empty text-center text-muted-foreground py-10">Belum ada tarif pajak.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -17,7 +17,7 @@
                 <button type="submit" class="btn-secondary">Cari</button>
             </form>
             <div class="sheet-scroll">
-                <table class="table-fin">
+                <table class="table-fin table-stack">
                     <thead>
                         <tr>
                             <th class="text-left">Nomor Invoice</th>
@@ -31,18 +31,18 @@
                     <tbody>
                         @forelse ($invoices as $invoice)
                             <tr class="hover:bg-muted/70">
-                                <td><a href="{{ route('invoices.show', $invoice) }}" class="font-mono font-semibold text-primary hover:underline">{{ $invoice->invoice_no }}</a></td>
-                                <td>{{ \App\Support\IndoDate::format($invoice->invoice_date) }}</td>
-                                <td>{{ $invoice->customer_name }}</td>
-                                <td class="font-mono text-xs">{{ $invoice->order_no ?? '-' }}</td>
-                                <td class="text-right font-mono">{{ $money($invoice->total) }}</td>
-                                <td class="text-center">
+                                <td class="stack-title"><a href="{{ route('invoices.show', $invoice) }}" class="font-mono font-semibold text-primary hover:underline">{{ $invoice->invoice_no }}</a></td>
+                                <td data-label="Tanggal">{{ \App\Support\IndoDate::format($invoice->invoice_date) }}</td>
+                                <td data-label="Tagihan Kepada">{{ $invoice->customer_name }}</td>
+                                <td data-label="Nomor Pesanan" class="font-mono text-xs">{{ $invoice->order_no ?? '-' }}</td>
+                                <td data-label="Total" class="text-right font-mono">{{ $money($invoice->total) }}</td>
+                                <td data-label="Status" class="text-center">
                                     @php($label = $invoice->statusLabel())
                                     <span class="{{ match ($label) { 'Disetujui' => 'badge-approved', 'Draft' => 'badge-draft', default => 'badge-rejected' } }}">{{ $label }}</span>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-center text-muted-foreground py-10">Belum ada invoice.</td></tr>
+                            <tr><td colspan="6" class="stack-empty text-center text-muted-foreground py-10">Belum ada invoice.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -3,7 +3,7 @@
         'draft' => ['label' => 'Draft', 'class' => 'badge-draft'],
         'approved' => ['label' => 'Disetujui', 'class' => 'badge-approved'],
         'rejected' => ['label' => 'Ditolak', 'class' => 'badge-rejected'],
-        'reversed' => ['label' => 'Reversed', 'class' => 'badge-reversed'],
+        'reversed' => ['label' => 'Dibalik', 'class' => 'badge-reversed'],
     ];
     $d = $chartData;
 @endphp

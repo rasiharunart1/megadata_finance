@@ -13,7 +13,7 @@
 
         <div class="card p-0 overflow-hidden">
             <div class="sheet-scroll">
-                <table class="table-fin">
+                <table class="table-fin table-stack">
                     <thead>
                         <tr>
                             <th class="text-left">Kode</th>
@@ -28,10 +28,10 @@
                     <tbody>
                         @forelse ($codes as $code)
                             <tr class="hover:bg-muted/70 transition-colors">
-                                <td class="font-mono font-medium text-primary">{{ $code->code }}</td>
-                                <td class="text-foreground">{{ $code->name }}</td>
-                                <td><span class="badge-adjustment">{{ $code->activityLabel() }}</span></td>
-                                <td class="text-center">
+                                <td class="stack-title font-mono font-medium text-primary">{{ $code->code }}</td>
+                                <td data-label="Keterangan" class="text-foreground">{{ $code->name }}</td>
+                                <td data-label="Tipe Arus Kas"><span class="badge-adjustment">{{ $code->activityLabel() }}</span></td>
+                                <td data-label="Status" class="text-center">
                                     @if ($code->is_active)
                                         <span class="badge-approved">Aktif</span>
                                     @else
@@ -39,7 +39,7 @@
                                     @endif
                                 </td>
                                 @if ($isAdmin)
-                                    <td class="text-right whitespace-nowrap">
+                                    <td class="stack-actions text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1.5">
                                             <button type="button" x-data @click="$dispatch('open-modal', 'edit-cash-flow-code-{{ $code->id }}')" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</button>
                                             <form method="POST" action="{{ route('cash-flow-codes.destroy', $code) }}" class="inline"
@@ -54,7 +54,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center text-muted-foreground py-10">Belum ada kode arus kas.</td>
+                                <td colspan="5" class="stack-empty text-center text-muted-foreground py-10">Belum ada kode arus kas.</td>
                             </tr>
                         @endforelse
                     </tbody>

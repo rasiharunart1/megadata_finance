@@ -35,6 +35,7 @@
     <body class="font-sans antialiased bg-background text-foreground">
         <div class="min-h-screen flex"
              x-data="{ sidebarOpen: window.innerWidth >= 1024 }"
+             x-init="window.matchMedia('(min-width: 1024px)').addEventListener('change', e => sidebarOpen = e.matches)"
              @keydown.escape.window="if (window.innerWidth < 1024) sidebarOpen = false">
 
             <!-- Overlay sidebar (mobile: Sheet) -->

@@ -13,7 +13,7 @@
 
         <div class="card p-0 overflow-hidden">
             <div class="sheet-scroll">
-                <table class="table-fin">
+                <table class="table-fin table-stack">
                     <thead>
                         <tr>
                             <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua pejabat"></th>
@@ -30,23 +30,23 @@
                             <tr class="hover:bg-muted/70 transition-colors">
                                 <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $signatory->id }}" form="bulk-form"></td>
                                 <td class="rownum">{{ $loop->index + 1 }}</td>
-                                <td class="font-medium text-foreground">{{ $signatory->name }}</td>
-                                <td class="text-foreground">{{ $signatory->position }}</td>
-                                <td>
+                                <td class="stack-title font-medium text-foreground">{{ $signatory->name }}</td>
+                                <td data-label="Jabatan" class="text-foreground">{{ $signatory->position }}</td>
+                                <td data-label="Peran TTD">
                                     @if ($signatory->role_type === 'approver')
                                         <span class="badge-approved">Menyetujui (Approver)</span>
                                     @else
                                         <span class="badge-adjustment">Dibuat oleh (Maker)</span>
                                     @endif
                                 </td>
-                                <td class="text-center">
+                                <td data-label="Status" class="text-center">
                                     @if ($signatory->is_active)
                                         <span class="badge-approved">Aktif</span>
                                     @else
                                         <span class="badge-rejected">Nonaktif</span>
                                     @endif
                                 </td>
-                                <td class="text-right whitespace-nowrap">
+                                <td class="stack-actions text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button" x-data @click="$dispatch('open-modal', 'edit-signatory-{{ $signatory->id }}')" class="btn-secondary !px-2.5 !py-1 text-xs">Edit</button>
                                         <form method="POST" action="{{ route('signatories.destroy', $signatory) }}" class="inline"
@@ -60,7 +60,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted-foreground py-10">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
+                                <td colspan="7" class="stack-empty text-center text-muted-foreground py-10">Belum ada pejabat TTD. Tambahkan untuk muncul di blok tanda tangan laporan.</td>
                             </tr>
                         @endforelse
                     </tbody>

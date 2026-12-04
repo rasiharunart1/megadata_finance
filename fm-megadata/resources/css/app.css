@@ -430,6 +430,50 @@
     }
     .table-fin tbody tr:hover td, .table-spread tbody tr:hover td { background: var(--row-hover); }
 
+    /* .table-stack: di bawah md, tiap baris tabel menjadi kartu. Label kolom diambil dari data-label
+       pada <td>. Dipakai untuk daftar berisi aksi (periode, master data) agar tombol tidak tersembunyi
+       di ujung kanan gulir horizontal. Tabel laporan angka tidak memakai ini. */
+    @media (max-width: 767.98px) {
+        .table-stack { border: 0; padding: 0.75rem; }
+        .table-stack thead { display: none; }
+        .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+        .table-stack tbody { display: flex; flex-direction: column; gap: 0.625rem; }
+        .table-stack tr {
+            border-radius: 1rem;
+            padding: 0.75rem 0.875rem;
+            background: hsl(var(--card));
+            box-shadow: 4px 4px 10px hsl(var(--neu-lo) / 0.35), -4px -4px 10px hsl(var(--neu-hi) / 0.8);
+        }
+        .table-stack tbody tr:hover td { background: transparent; }
+        .table-stack td {
+            display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+            max-width: none !important; padding: 0.3rem 0 !important;
+            border: 0 !important; text-align: right; white-space: normal;
+        }
+        .table-stack td.num { width: 100%; }
+        .table-stack td[data-label]::before {
+            content: attr(data-label);
+            @apply font-sans;
+            flex-shrink: 0; text-align: left;
+            font-size: 0.75rem; font-weight: 500; color: hsl(var(--muted-foreground));
+        }
+        .table-stack td.rownum, .table-stack td:empty, .table-stack td.stack-hide { display: none; }
+        /* Judul kartu: sel pertama yang ditandai stack-title, tanpa label, rata kiri dan tebal. */
+        .table-stack td.stack-title { justify-content: flex-start; text-align: left; font-size: 0.9375rem; font-weight: 600; }
+        /* Sel aksi: baris tombol penuh di bawah kartu. */
+        .table-stack td.stack-actions {
+            flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem;
+            margin-top: 0.375rem; padding-top: 0.625rem !important;
+            border-top: 1px solid hsl(var(--border)) !important;
+        }
+        .table-stack td.stack-actions > * { margin: 0 !important; }
+        .table-stack td.stack-actions form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
+        .table-stack td.stack-actions :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ghost, .btn-danger-soft) { height: 2.25rem; }
+        .table-stack td.stack-actions .input { height: 2.25rem; flex: 1 1 10rem; width: auto; }
+        .table-stack td.stack-actions:not(:has(*)) { display: none; }
+        .table-stack td.stack-empty { justify-content: center; text-align: center; }
+    }
+
     /* Baris total gaya akuntansi: garis atas tunggal, bawah ganda */
     .table-fin tr.total-row td {
         @apply font-semibold;
@@ -558,6 +602,20 @@
         box-shadow: 0 8px 18px -6px hsl(var(--destructive) / 0.5);
     }
     .btn-danger:hover:not(:disabled) { filter: brightness(1.06); }
+    /* Di dalam baris tabel, tombol hapus versi lembut: aksi berulang per baris tidak boleh berteriak. */
+    .btn-danger-soft { @apply btn; }
+    .table-fin td .btn-danger,
+    .btn-danger-soft {
+        background: hsl(var(--destructive) / 0.1);
+        color: hsl(var(--destructive));
+        box-shadow: none;
+    }
+    .table-fin td .btn-danger:hover:not(:disabled),
+    .btn-danger-soft:hover:not(:disabled) {
+        background: hsl(var(--destructive));
+        color: hsl(var(--destructive-foreground));
+        filter: none;
+    }
     .btn-success {
         @apply btn text-white;
         background: hsl(var(--success));
@@ -679,6 +737,10 @@
     .alert-danger  { background: hsl(var(--destructive) / 0.08); border-color: hsl(var(--destructive) / 0.4); }
     .alert-success { background: hsl(var(--success) / 0.08); border-color: hsl(var(--success) / 0.4); }
     .alert-info    { background: hsl(var(--primary) / 0.07); border-color: hsl(var(--primary) / 0.35); }
+
+    /* Baris geser horizontal tanpa scrollbar (mis. tombol aksi di ponsel) */
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
 
     /* Judul halaman seragam */
     .page-header { @apply mb-6 flex flex-wrap items-end justify-between gap-3; }

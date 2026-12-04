@@ -13,8 +13,8 @@
         <div class="card overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-border">
                 <form method="GET" action="{{ route('accounts.index') }}" class="flex flex-wrap items-center gap-3">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode / nama akun..." class="input !w-64">
-                    <select name="category" class="input !w-48" onchange="this.form.requestSubmit()">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode / nama akun..." class="input w-full sm:!w-64">
+                    <select name="category" class="input w-full sm:!w-48" onchange="this.form.requestSubmit()">
                         <option value="">Semua Kategori</option>
                         @foreach (\App\Models\Account::CATEGORY_LABEL as $value => $label)
                             <option value="{{ $value }}" @selected(request('category') === $value)>{{ $label }}</option>
@@ -28,7 +28,39 @@
                 </form>
             </div>
 
-            <div class="overflow-x-auto sheet-scroll">
+            {{-- Ponsel: daftar kartu. Tanpa kotak centang massal; bulk tetap di tampilan tabel (layar lebar). --}}
+            <ul class="space-y-2.5 p-3 md:hidden" aria-label="Daftar akun">
+                @forelse ($accounts as $account)
+                    <li class="neo-raised-sm rounded-2xl p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-mono text-xs font-medium text-primary">{{ $account->code }} <span class="text-muted-foreground">· {{ $account->normal_balance === 'D' ? 'Debit' : 'Kredit' }}</span></p>
+                                <p class="mt-0.5 font-medium text-foreground">{{ $account->name }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category }}</p>
+                            </div>
+                            {!! $account->is_active ? '<span class="badge-approved shrink-0">Aktif</span>' : '<span class="badge-rejected shrink-0">Nonaktif</span>' !!}
+                        </div>
+                        <div class="mt-3 space-y-2.5">
+                            <p class="flex items-baseline justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted-foreground">Saldo awal <span class="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{{ \App\Support\Money::format($account->opening_balance) }}</span></p>
+                            <div class="flex justify-end gap-1.5">
+                                <a href="{{ route('ledger.account', $account) }}" class="btn-secondary btn-sm">Buku Besar</a>
+                                <a href="{{ route('accounts.edit', $account) }}" class="btn-secondary btn-sm">Edit</a>
+                                @unless ($account->is_retained_earnings)
+                                    <form method="POST" action="{{ route('accounts.destroy', $account) }}" onsubmit="return confirm('Nonaktifkan/hapus akun {{ addslashes($account->name) }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger-soft btn-sm">Hapus</button>
+                                    </form>
+                                @endunless
+                            </div>
+                        </div>
+                    </li>
+                @empty
+                    <li class="px-2 py-8 text-center text-sm text-muted-foreground">Belum ada akun.</li>
+                @endforelse
+            </ul>
+
+            <div class="hidden overflow-x-auto sheet-scroll md:block">
                 <table class="table-fin">
                     <thead>
                         <tr>
@@ -57,7 +89,7 @@
                                 </td>
                                 <td class="max-w-[11rem]"><span class="badge-adjustment !whitespace-normal !text-left">{{ \App\Models\Account::CATEGORY_LABEL[$account->category] ?? $account->category }}</span></td>
                                 <td class="text-center font-mono font-semibold">{{ $account->normal_balance }}</td>
-                                <td class="num font-mono">{{ number_format((float) $account->opening_balance, 2, ',', '.') }}</td>
+                                <td class="num font-mono">{{ \App\Support\Money::format($account->opening_balance, false) }}</td>
                                 <td class="text-center">{!! $account->is_active ? '<span class="badge-approved">Aktif</span>' : '<span class="badge-rejected">Nonaktif</span>' !!}</td>
                                 <td class="text-right whitespace-nowrap space-x-1">
                                     <a href="{{ route('ledger.account', $account) }}" class="btn-secondary !px-2.5 !py-1 text-xs">Buku Besar</a>

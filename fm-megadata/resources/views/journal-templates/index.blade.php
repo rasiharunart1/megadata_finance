@@ -12,7 +12,7 @@
 
         <div class="card overflow-hidden">
             <div class="overflow-x-auto">
-            <table class="table-fin">
+            <table class="table-fin table-stack">
                 <thead>
                     <tr>
                         <th class="rownum"><input type="checkbox" id="bulk-select-all" onclick="bulkToggleAll(this)" aria-label="Pilih semua template"></th>
@@ -29,13 +29,13 @@
                         <tr>
                             <td class="rownum"><input type="checkbox" name="ids[]" value="{{ $template->id }}" form="bulk-form"></td>
                             <td class="rownum font-mono text-muted-foreground">{{ $templates->firstItem() + $loop->index }}</td>
-                            <td class="font-medium text-foreground">{{ $template->name }}</td>
-                            <td class="max-w-md truncate text-muted-foreground text-xs">{{ $template->description ?? '-' }}</td>
-                            <td class="num font-mono font-medium">{{ $template->lines_count }}</td>
-                            <td>
+                            <td class="stack-title font-medium text-foreground">{{ $template->name }}</td>
+                            <td data-label="Deskripsi" class="max-w-md truncate text-muted-foreground text-xs">{{ $template->description ?? '-' }}</td>
+                            <td data-label="Baris" class="num font-mono font-medium">{{ $template->lines_count }}</td>
+                            <td data-label="Status">
                                 <span class="{{ $template->is_active ? 'badge-approved' : 'badge-draft' }}">{{ $template->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                             </td>
-                            <td class="text-right space-x-3">
+                            <td class="stack-actions text-right space-x-3">
                                 <a href="{{ route('journal-templates.edit', $template) }}" class="text-primary hover:text-primary font-medium text-sm">Edit</a>
                                 @if ($template->is_active)
                                     <form method="POST" action="{{ route('journal-templates.destroy', $template) }}" class="inline" onsubmit="return confirm('Hapus permanen template {{ $template->name }}? Baris template ikut terhapus dan tindakan ini tidak dapat dibatalkan.')">
@@ -47,7 +47,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted-foreground py-10">Belum ada template. Buat template untuk transaksi yang sering diulang.</td></tr>
+                        <tr><td colspan="7" class="stack-empty text-center text-muted-foreground py-10">Belum ada template. Buat template untuk transaksi yang sering diulang.</td></tr>
                     @endforelse
                 </tbody>
             </table>

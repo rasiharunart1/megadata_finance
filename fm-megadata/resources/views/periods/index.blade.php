@@ -1,9 +1,9 @@
 @php
     $statusMeta = [
-        'open' => ['label' => 'Open', 'class' => 'badge-approved'],
-        'adjustment' => ['label' => 'Adjustment', 'class' => 'badge-adjustment'],
-        'closed' => ['label' => 'Closed', 'class' => 'badge-rejected'],
-        'archived' => ['label' => 'Archived', 'class' => 'badge-draft'],
+        'open' => ['label' => 'Terbuka', 'class' => 'badge-approved'],
+        'adjustment' => ['label' => 'Penyesuaian', 'class' => 'badge-adjustment'],
+        'closed' => ['label' => 'Ditutup', 'class' => 'badge-rejected'],
+        'archived' => ['label' => 'Diarsipkan', 'class' => 'badge-draft'],
     ];
     $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
 @endphp
@@ -12,7 +12,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="page-title">Periode Akuntansi</h1>
-                <p class="text-sm text-muted-foreground">Kelola siklus bulanan pembukuan. Jurnal hanya bisa diinput pada periode open/adjustment.</p>
+                <p class="text-sm text-muted-foreground">Kelola siklus bulanan pembukuan. Jurnal hanya bisa diinput pada periode berstatus Terbuka atau Penyesuaian.</p>
             </div>
         </div>
 
@@ -53,13 +53,13 @@
                 Saldo akhir otomatis menjadi saldo awal tahun berikutnya.
             </p>
             <div class="mt-3 overflow-x-auto">
-                <table class="table-fin">
+                <table class="table-fin table-stack">
                     <thead><tr><th>Tahun</th><th>Status</th><th class="text-right">Aksi</th></tr></thead>
                     <tbody>
                         @foreach ($years as $item)
                             <tr>
-                                <td class="font-mono">{{ $item['year'] }}</td>
-                                <td>
+                                <td class="stack-title font-mono">{{ $item['year'] }}</td>
+                                <td data-label="Status">
                                     @if ($item['journal'])
                                         <span class="badge-approved">Sudah tutup buku</span>
                                         <a href="{{ route('journals.show', $item['journal']) }}" class="text-xs text-primary hover:underline font-mono ml-1">{{ $item['journal']->journal_no }}</a>
@@ -70,7 +70,7 @@
                                         @endif
                                     @endif
                                 </td>
-                                <td class="text-right">
+                                <td class="stack-actions text-right">
                                     @if (auth()->user()->isAdmin())
                                         @if ($item['journal'])
                                             <form method="POST" action="{{ route('periods.reopen-year') }}" class="inline-flex items-center gap-1"
@@ -99,7 +99,7 @@
 
         <div class="card">
             <div class="overflow-x-auto">
-            <table class="table-fin">
+            <table class="table-fin table-stack">
                 <thead>
                     <tr>
                         <th class="rownum">#</th>
@@ -107,7 +107,7 @@
                         <th>Status</th>
                         <th class="num">Draft</th>
                         <th class="num">Disetujui</th>
-                        <th class="num">Rejected</th>
+                        <th class="num">Ditolak</th>
                         <th class="text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -115,12 +115,12 @@
                     @forelse ($periods as $period)
                         <tr>
                             <td class="rownum">{{ $periods->firstItem() + $loop->index }}</td>
-                            <td class="font-medium">{{ $months[$period->month] }} {{ $period->year }}</td>
-                            <td><span class="{{ $statusMeta[$period->status]['class'] }}">{{ $statusMeta[$period->status]['label'] }}</span></td>
-                            <td class="num font-mono text-xs">{{ $period->draft_count }}</td>
-                            <td class="num font-mono text-xs">{{ $period->approved_count }}</td>
-                            <td class="num font-mono text-xs">{{ $period->rejected_count }}</td>
-                            <td class="text-right space-x-2">
+                            <td class="stack-title font-medium">{{ $months[$period->month] }} {{ $period->year }}</td>
+                            <td data-label="Status"><span class="{{ $statusMeta[$period->status]['class'] }}">{{ $statusMeta[$period->status]['label'] }}</span></td>
+                            <td class="num font-mono text-xs" data-label="Draft">{{ $period->draft_count }}</td>
+                            <td class="num font-mono text-xs" data-label="Disetujui">{{ $period->approved_count }}</td>
+                            <td class="num font-mono text-xs" data-label="Ditolak">{{ $period->rejected_count }}</td>
+                            <td class="stack-actions text-right space-x-2">
                                 @can('admin')
                                     @if ($period->status === 'open')
                                         <form method="POST" action="{{ route('periods.adjustment', $period) }}" class="inline">
@@ -161,7 +161,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted-foreground py-8">Belum ada periode. Buat periode pertama di atas.</td></tr>
+                        <tr><td colspan="7" class="stack-empty text-center text-muted-foreground py-8">Belum ada periode. Buat periode pertama di atas.</td></tr>
                     @endforelse
                 </tbody>
             </table>
