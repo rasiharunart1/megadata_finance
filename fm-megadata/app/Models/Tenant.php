@@ -12,16 +12,59 @@ class Tenant extends Model
     protected $fillable = [
         'name', 'company_name', 'address', 'city', 'province', 'postal_code', 'latitude', 'longitude', 'logo', 'slug', 'plan_id', 'is_active', 'trial_ends_at',
         'contact_email', 'contact_phone', 'notes',
+        'approval_status', 'self_registered', 'approved_at', 'approved_by', 'rejected_at', 'rejection_reason',
+    ];
+
+    /** Status persetujuan perusahaan (daftar mandiri menunggu persetujuan Super Admin). */
+    public const APPROVAL_PENDING = 'pending';
+
+    public const APPROVAL_APPROVED = 'approved';
+
+    public const APPROVAL_REJECTED = 'rejected';
+
+    public const APPROVAL_LABELS = [
+        self::APPROVAL_PENDING => 'Menunggu persetujuan',
+        self::APPROVAL_APPROVED => 'Disetujui',
+        self::APPROVAL_REJECTED => 'Ditolak',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'self_registered' => 'boolean',
             'latitude' => 'float',
             'longitude' => 'float',
             'trial_ends_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'rejected_at' => 'datetime',
         ];
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return $this->approval_status === self::APPROVAL_PENDING;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->approval_status === self::APPROVAL_REJECTED;
+    }
+
+    /** Boleh memakai fitur aplikasi: sudah disetujui (status aktif/suspend dicek terpisah). */
+    public function isApproved(): bool
+    {
+        return $this->approval_status === null || $this->approval_status === self::APPROVAL_APPROVED;
+    }
+
+    public function approvalLabel(): string
+    {
+        return self::APPROVAL_LABELS[$this->approval_status] ?? self::APPROVAL_LABELS[self::APPROVAL_APPROVED];
     }
 
     public function plan(): BelongsTo

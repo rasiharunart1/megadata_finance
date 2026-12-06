@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\TwoFactorService;
 use App\Support\TenantContext;
@@ -37,6 +38,13 @@ class AuthController extends Controller
         if (! $user->is_active) {
             throw ValidationException::withMessages([
                 'email' => 'Akun tidak aktif. Hubungi admin.',
+            ]);
+        }
+
+        $tenant = $user->tenant_id ? Tenant::find($user->tenant_id) : null;
+        if ($tenant && ! $tenant->isApproved()) {
+            throw ValidationException::withMessages([
+                'email' => 'Perusahaan Anda belum disetujui administrator platform.',
             ]);
         }
 

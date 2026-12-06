@@ -209,6 +209,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platf
     Route::put('/tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
     Route::post('/tenants/{tenant}/switch', [TenantController::class, 'switch'])->name('tenants.switch');
     Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
+    Route::post('/tenants/{tenant}/approve', [TenantController::class, 'approve'])->name('tenants.approve');
+    Route::post('/tenants/{tenant}/reject', [TenantController::class, 'reject'])->name('tenants.reject');
     Route::post('/tenants/bulk-update', [TenantController::class, 'bulkUpdate'])->name('tenants.bulk-update');
     Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
     Route::post('/tenants/{tenant}/reset', [TenantController::class, 'reset'])->name('tenants.reset');
@@ -222,6 +224,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platf
     Route::get('/plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
     Route::put('/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
     Route::post('/plans/{plan}/toggle', [PlanController::class, 'toggle'])->name('plans.toggle');
+    Route::delete('/plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
 
     Route::get('/password-requests', [PasswordResetRequestAdminController::class, 'index'])->name('password-requests.index');
     Route::post('/password-requests/{passwordRequest}/process', [PasswordResetRequestAdminController::class, 'process'])->middleware('throttle:30,1')->name('password-requests.process');

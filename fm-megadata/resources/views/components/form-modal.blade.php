@@ -5,9 +5,10 @@
     'title',
     'description' => null,
     'maxWidth' => '2xl',
+    'show' => false,
 ])
 
-<x-modal :name="$name" :maxWidth="$maxWidth">
+<x-modal :name="$name" :maxWidth="$maxWidth" :show="$show">
     <div class="space-y-4 p-5 sm:p-6">
         <div class="flex items-start justify-between gap-3">
             <div class="space-y-1">

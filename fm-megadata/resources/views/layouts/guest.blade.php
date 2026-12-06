@@ -6,7 +6,7 @@
         <meta name="robots" content="noindex, nofollow, noarchive">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Masuk · {{ config('brand.name') }}</title>
+        <title>{{ $title }} · {{ config('brand.name') }}</title>
 
         @include('layouts.head')
     </head>
@@ -24,7 +24,7 @@
                 <p class="text-sm text-muted-foreground">{{ config('brand.tagline') }}</p>
             </div>
 
-            <div class="w-full max-w-sm">
+            <div class="w-full {{ $width === 'lg' ? 'max-w-2xl' : 'max-w-sm' }}">
                 {{ $slot }}
             </div>
 

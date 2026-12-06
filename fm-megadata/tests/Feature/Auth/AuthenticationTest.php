@@ -51,15 +51,14 @@ test('users can logout', function () {
     $response->assertRedirect('/');
 });
 
-test('registration page is disabled', function () {
-    $this->get('/register')->assertNotFound();
-});
-
-test('registration post is disabled', function () {
+test('legacy breeze registration fields are rejected', function () {
+    // Pendaftaran publik kini lewat alur perusahaan + OTP (SelfRegistrationTest); payload Breeze lama tidak membuat user.
     $this->post('/register', [
         'name' => 'Intruder',
         'email' => 'intruder@megadata.local',
         'password' => 'password123',
         'password_confirmation' => 'password123',
-    ])->assertNotFound();
+    ])->assertSessionHasErrors(['company_name', 'email']);
+
+    $this->assertGuest();
 });

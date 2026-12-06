@@ -35,7 +35,7 @@ class TenantOnboardingService
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
                 'slug' => $data['slug'] ?? Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
-                'plan_id' => $data['plan_id'] ?? Plan::where('slug', 'trial')->value('id'),
+                'plan_id' => $data['plan_id'] ?? Plan::where('slug', Plan::DEFAULT_SLUG)->value('id'),
                 'is_active' => true,
                 'trial_ends_at' => ($data['trial_days'] ?? null) ? now()->addDays((int) $data['trial_days']) : null,
                 'contact_email' => $data['contact_email'] ?? null,
@@ -87,7 +87,8 @@ class TenantOnboardingService
         return User::create([
             'name' => $data['admin_name'],
             'email' => $data['admin_email'],
-            'password' => Hash::make($data['admin_password']),
+            // Pendaftaran mandiri mengirim password yang sudah di-hash (teks asli tidak disimpan selama menunggu OTP).
+            'password' => $data['admin_password_hash'] ?? Hash::make($data['admin_password']),
             'role' => 'admin',
             'is_active' => true,
             'tenant_id' => $tenant->id,

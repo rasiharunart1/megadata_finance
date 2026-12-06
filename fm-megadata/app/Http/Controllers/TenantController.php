@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Services\PlanLimitService;
 use App\Services\TenantBackupService;
 use App\Services\TenantOnboardingService;
+use App\Services\TenantRegistrationService;
 use App\Services\TenantResetService;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -27,13 +28,18 @@ class TenantController extends Controller
                 ->orWhere('slug', 'ilike', "%{$search}%")))
             ->when($request->input('status') === 'active', fn ($q) => $q->where('is_active', true))
             ->when($request->input('status') === 'suspended', fn ($q) => $q->where('is_active', false))
+            ->when(in_array($request->input('approval'), array_keys(Tenant::APPROVAL_LABELS), true),
+                fn ($q) => $q->where('approval_status', $request->input('approval')))
+            // Pendaftaran yang menunggu persetujuan tampil paling atas.
+            ->orderByRaw("case when approval_status = 'pending' then 0 else 1 end")
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
 
         $plans = Plan::where('is_active', true)->orderBy('price_monthly')->get();
+        $pendingCount = Tenant::where('approval_status', Tenant::APPROVAL_PENDING)->count();
 
-        return view('platform.tenants.index', compact('tenants', 'plans'));
+        return view('platform.tenants.index', compact('tenants', 'plans', 'pendingCount'));
     }
 
     public function create(): View
@@ -79,7 +85,7 @@ class TenantController extends Controller
 
     public function show(Tenant $tenant): View
     {
-        $tenant->load('plan', 'users');
+        $tenant->load('plan', 'users', 'approver');
 
         $limitService = app(PlanLimitService::class);
 
@@ -88,7 +94,9 @@ class TenantController extends Controller
             'journals' => $limitService->journalUsage($tenant),
         ];
 
-        return view('platform.tenants.show', compact('tenant', 'usage'));
+        $plans = Plan::where('is_active', true)->orderBy('price_monthly')->get();
+
+        return view('platform.tenants.show', compact('tenant', 'usage', 'plans'));
     }
 
     public function edit(Tenant $tenant): View
@@ -166,6 +174,40 @@ class TenantController extends Controller
             ->log("Tenant {$status}: {$tenant->name}");
 
         return redirect()->route('platform.tenants.show', $tenant)->with('success', "Tenant {$tenant->name} {$status}.");
+    }
+
+    /** Setujui perusahaan yang mendaftar sendiri. Paket boleh diganti saat menyetujui. */
+    public function approve(Request $request, Tenant $tenant, TenantRegistrationService $registration): RedirectResponse
+    {
+        $validated = $request->validate([
+            'plan_id' => ['nullable', 'integer', 'exists:plans,id'],
+        ]);
+
+        if ($tenant->approval_status === Tenant::APPROVAL_APPROVED) {
+            return back()->with('error', "{$tenant->name} sudah disetujui.");
+        }
+
+        $registration->approve($tenant, $request->user(), isset($validated['plan_id']) ? (int) $validated['plan_id'] : null);
+
+        return redirect()->route('platform.tenants.show', $tenant)
+            ->with('success', "{$tenant->name} disetujui. Admin perusahaan sudah diberi tahu lewat email.");
+    }
+
+    /** Tolak pendaftaran perusahaan; alasan dikirim ke email pendaftar. */
+    public function reject(Request $request, Tenant $tenant, TenantRegistrationService $registration): RedirectResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ], ['reason.required' => 'Tulis alasan penolakan; alasan ini dikirim ke pendaftar.']);
+
+        if ($tenant->approval_status !== Tenant::APPROVAL_PENDING) {
+            return back()->with('error', 'Hanya pendaftaran yang menunggu persetujuan yang bisa ditolak.');
+        }
+
+        $registration->reject($tenant, $request->user(), $validated['reason']);
+
+        return redirect()->route('platform.tenants.show', $tenant)
+            ->with('success', "Pendaftaran {$tenant->name} ditolak. Pendaftar sudah diberi tahu lewat email.");
     }
 
     // ===== BULK ACTIONS (select / select-all di halaman index) =====

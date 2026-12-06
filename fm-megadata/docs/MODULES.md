@@ -27,6 +27,7 @@ Per 2026-11-24 **belum ada modul yang diberi ✅ penuh**, karena audit Fase 2 da
 | Audit log | jejak perubahan, arsip | `AuditLogController`, `ArchiveActivityLogs` | `/audit-logs*` | 🟡 |
 | Penandatangan | blok tanda tangan laporan | `SignatoryController` | `/signatories*` | 🟡 |
 | Pengguna & role | | `UserController`, `EnsureRole` | `/users*` | 🟡 |
+| Pendaftaran mandiri & OTP email | daftar perusahaan via Gmail + OTP, persetujuan super admin, lupa password via kode email | `Auth\TenantRegistrationController`, `Auth\PasswordOtpController`, `TenantRegistrationService`, `EmailOtpService`, `EmailOtp`, `app/Mail/*` | `/register*`, `/forgot-password/email*`, `/registration/status`, `POST /platform/tenants/{tenant}/approve\|reject` | 🟡 |
 | 2FA & akun | TOTP, recovery, reset password | `TwoFactorController`, `TwoFactorService` | `/two-factor*` | 🟡 |
 | Dashboard | ringkasan | `DashboardController` | `/dashboard*` | 🟡 |
 | API v1 | token, jurnal, laporan ringkas | `Api/*` | `/api/v1/*` | 🟡 |

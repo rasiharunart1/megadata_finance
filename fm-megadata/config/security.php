@@ -66,4 +66,41 @@ return [
         'window' => 1,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kode OTP via email (daftar perusahaan, lupa password)
+    |--------------------------------------------------------------------------
+    |
+    | Kode 6 digit dikirim lewat email (SMTP Gmail, lihat MAIL_* di .env). Yang disimpan hanya HMAC-nya.
+    | Setelah max_attempts kali salah, kode hangus dan pengguna harus meminta kode baru.
+    |
+    */
+
+    'otp' => [
+        'length' => 6,
+        'ttl_minutes' => (int) env('OTP_TTL_MINUTES', 10),
+        'max_attempts' => 5,
+        // Jeda minimal sebelum boleh minta kirim ulang, dan batas kirim per email per jam.
+        'resend_cooldown_seconds' => 60,
+        'max_sends_per_hour' => 5,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pendaftaran perusahaan mandiri
+    |--------------------------------------------------------------------------
+    |
+    | Perusahaan baru mendaftar sendiri, verifikasi email dengan OTP, lalu menunggu persetujuan
+    | Super Admin. allowed_email_domains: hanya domain ini yang boleh dipakai mendaftar.
+    |
+    */
+
+    'registration' => [
+        'enabled' => (bool) env('SELF_REGISTRATION_ENABLED', true),
+        'allowed_email_domains' => array_values(array_filter(array_map(
+            fn ($domain) => strtolower(trim($domain)),
+            explode(',', (string) env('REGISTRATION_EMAIL_DOMAINS', 'gmail.com'))
+        ))),
+    ],
+
 ];

@@ -16,6 +16,49 @@
             </div>
         </div>
 
+        @if ($tenant->isPendingApproval())
+        <section class="card space-y-4 border-warning/40 p-4 sm:p-5" aria-labelledby="approval-heading">
+            <div class="flex items-start gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-warning/10 text-warning"><x-icon name="history" class="h-5 w-5" /></span>
+                <div>
+                    <h3 id="approval-heading" class="text-[15px] font-semibold text-foreground">Pendaftaran menunggu persetujuan</h3>
+                    <p class="text-[13px] text-muted-foreground">
+                        Didaftarkan sendiri {{ \App\Support\IndoDate::format($tenant->created_at) }}. Email admin sudah terverifikasi lewat kode OTP.
+                        Admin perusahaan belum bisa memakai fitur apa pun sampai Anda menyetujui.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
+                <form method="POST" action="{{ route('platform.tenants.approve', $tenant) }}" class="flex flex-col gap-2 sm:flex-row sm:items-end"
+                      onsubmit="return confirm('Setujui {{ e($tenant->name) }}? Admin perusahaan akan menerima email dan bisa langsung memakai aplikasi.')">
+                    @csrf
+                    <div>
+                        <label for="approve-plan" class="form-label">Paket</label>
+                        <select id="approve-plan" name="plan_id" class="form-input">
+                            @foreach ($plans as $plan)
+                                <option value="{{ $plan->id }}" @selected($plan->id === $tenant->plan_id)>
+                                    {{ $plan->name }} — {{ \App\Support\Money::format($plan->price_monthly) }}/bln{{ $plan->id === $tenant->plan_id ? ' (dipilih pendaftar)' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-success !py-2 !px-4 text-[13px]"><x-icon name="circle-check" /> Setujui</button>
+                </form>
+                <button type="button" x-data @click="$dispatch('open-modal', 'reject-tenant')" class="btn-danger-soft !py-2 !px-4 text-[13px]">Tolak pendaftaran</button>
+            </div>
+        </section>
+        @elseif ($tenant->isRejected())
+        <div class="alert-danger text-[13px]">
+            <p class="font-semibold">Pendaftaran ditolak {{ $tenant->rejected_at ? \App\Support\IndoDate::format($tenant->rejected_at) : '' }}</p>
+            <p class="mt-1 whitespace-pre-line">{{ $tenant->rejection_reason }}</p>
+        </div>
+        @elseif ($tenant->self_registered && $tenant->approved_at)
+        <p class="text-[12px] text-muted-foreground">
+            Mendaftar sendiri · disetujui {{ \App\Support\IndoDate::format($tenant->approved_at) }}{{ $tenant->approver ? ' oleh '.$tenant->approver->name : '' }}
+        </p>
+        @endif
+
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="card p-4">
                 <div class="text-xs text-muted-foreground font-semibold">Paket</div>
@@ -23,7 +66,11 @@
             </div>
             <div class="card p-4">
                 <div class="text-xs text-muted-foreground font-semibold">Status</div>
-                <div class="mt-1 text-lg font-semibold {{ $tenant->is_active ? 'text-success' : 'text-destructive' }}">{{ $tenant->is_active ? 'Aktif' : 'Suspended' }}</div>
+                @if (! $tenant->isApproved())
+                    <div class="mt-1 text-lg font-semibold {{ $tenant->isRejected() ? 'text-muted-foreground' : 'text-warning' }}">{{ $tenant->approvalLabel() }}</div>
+                @else
+                    <div class="mt-1 text-lg font-semibold {{ $tenant->is_active ? 'text-success' : 'text-destructive' }}">{{ $tenant->is_active ? 'Aktif' : 'Suspended' }}</div>
+                @endif
             </div>
             <div class="card p-4">
                 <div class="text-xs text-muted-foreground font-semibold">User</div>
@@ -69,6 +116,28 @@
             </div>
         </div>
     </div>
+
+    @if ($tenant->isPendingApproval())
+    <x-form-modal name="reject-tenant" title="Tolak Pendaftaran" maxWidth="lg" :show="$errors->has('reason')">
+        <form method="POST" action="{{ route('platform.tenants.reject', $tenant) }}" class="space-y-4">
+            @csrf
+            <p class="text-[13px] text-muted-foreground">
+                Alasan penolakan dikirim ke email admin <strong class="text-foreground">{{ $tenant->name }}</strong> dan tampil di halaman status pendaftaran mereka.
+            </p>
+            <div>
+                <label for="reject-reason" class="form-label">Alasan penolakan</label>
+                <textarea id="reject-reason" name="reason" rows="4" required minlength="5" maxlength="1000"
+                          class="form-input @error('reason') input-error @enderror"
+                          placeholder="Contoh: Data perusahaan tidak dapat kami verifikasi. Silakan hubungi kami lewat WhatsApp.">{{ old('reason') }}</textarea>
+                @error('reason')<p class="form-error">{{ $message }}</p>@enderror
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" x-data @click="$dispatch('close-modal', 'reject-tenant')" class="btn-secondary !py-2 !px-4 text-[13px]">Batal</button>
+                <button type="submit" class="btn-danger !py-2 !px-4 text-[13px]">Tolak &amp; kirim email</button>
+            </div>
+        </form>
+    </x-form-modal>
+    @endif
 
     <x-form-modal name="reset-tenant" title="Reset Data Perusahaan" maxWidth="2xl">
         <form method="POST" action="{{ route('platform.tenants.reset', $tenant) }}" class="space-y-4" onsubmit="return confirm('PERINGATAN: Semua data tenant akan dihapus dan di-reset ke kondisi awal. Backup JSON otomatis dibuat lebih dulu. Lanjutkan?')">

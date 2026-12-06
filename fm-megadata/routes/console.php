@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\EmailOtpService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -21,3 +22,9 @@ Schedule::command('logs:verify')
     ->when(fn () => (bool) config('archive.enabled'));
 
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+// Hapus kode OTP email yang sudah kedaluwarsa lebih dari sehari.
+Schedule::call(fn () => app(EmailOtpService::class)->prune())
+    ->name('email-otp:prune')
+    ->dailyAt('03:15')
+    ->onOneServer();

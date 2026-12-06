@@ -173,8 +173,20 @@ TWO_FACTOR_REQUIRED_ROLES=super_admin
 # Isolasi tenant di level database (aktifkan setelah langkah 8)
 RLS_ENABLED=false
 
-# Email (isi bila reset password via email dipakai)
+# Email: Gmail SMTP + App Password (lihat "6a. Email Gmail" di bawah)
 MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=akunanda@gmail.com
+MAIL_PASSWORD="xxxx xxxx xxxx xxxx"
+MAIL_FROM_ADDRESS=akunanda@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+
+# Pendaftaran perusahaan mandiri (OTP email + persetujuan super admin)
+SELF_REGISTRATION_ENABLED=true
+REGISTRATION_EMAIL_DOMAINS=gmail.com
+OTP_TTL_MINUTES=10
 ```
 
 Lalu:
@@ -182,6 +194,20 @@ Lalu:
 ```bash
 chmod 640 .env
 ```
+
+### 6a. Email Gmail (kode OTP pendaftaran & lupa password)
+
+1. Pakai akun Gmail khusus aplikasi (mis. `noreply.namabisnis@gmail.com`), bukan akun pribadi.
+2. Aktifkan **2-Step Verification**: myaccount.google.com → Security → 2-Step Verification.
+3. Buat **App Password**: myaccount.google.com/apppasswords → nama aplikasi bebas (mis. `FM Megadata`) → salin 16 karakter yang muncul. Ini yang diisi ke `MAIL_PASSWORD`, bukan password Gmail.
+4. `MAIL_FROM_ADDRESS` harus sama dengan `MAIL_USERNAME` (Gmail menolak/menulis ulang alamat pengirim lain).
+5. Port 587 + `MAIL_SCHEME=null` (STARTTLS). Bila hosting memblokir 587, pakai `MAIL_PORT=465` + `MAIL_SCHEME=smtps`.
+6. Uji setelah `php artisan config:clear`:
+   ```bash
+   php artisan tinker --execute 'Mail::raw("Tes SMTP", fn ($m) => $m->to("emailanda@gmail.com")->subject("Tes"));'
+   ```
+
+Batas Gmail biasa sekitar **500 email/hari**. Kode OTP dikirim langsung (tanpa antrean); email pemberitahuan (pendaftaran baru, disetujui, ditolak) lewat queue, jadi worker `fm-queue` (langkah 10) wajib berjalan.
 
 ## 7. Install dependency dan build
 
@@ -336,5 +362,7 @@ Setelah itu:
 | `rls:enable`: "Set RLS_ENABLED=true di .env lebih dulu" padahal sudah | Config masih ter-cache: `php artisan config:clear`. Cek juga `grep -n RLS_ENABLED .env` (sed tidak menambah baris yang tidak ada). |
 | `rls:check`: "Role database : postgres" | `.env` masih memakai superuser. Buat role dengan `tools/ops/postgres-roles.sql` lalu set `DB_USERNAME=fm_app`. |
 | `PHP Warning: Module "xxx" is already loaded` | Ekstensi dimuat dua kali. Hapus baris `extension=xxx` yang dobel di `/www/server/php/83/etc/php.ini` dan `php-cli.ini`. |
+| Kode OTP tidak terkirim, log: `535 5.7.8 Username and Password not accepted` | `MAIL_PASSWORD` harus App Password 16 karakter, dan 2-Step Verification aktif. Jalankan `php artisan config:clear`. |
+| OTP terkirim tetapi email "disetujui/ditolak" tidak sampai | Queue worker `fm-queue` mati. Cek Supervisor, lalu `php artisan queue:failed`. |
 | Logo tidak tampil | `php artisan storage:link` belum dijalankan. |
 | `Vite manifest not found` | `npm run build` belum dijalankan. |

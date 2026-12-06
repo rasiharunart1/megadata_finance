@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Plan extends Model
 {
+    /** Paket bawaan untuk perusahaan yang dibuat manual tanpa memilih paket (TenantOnboardingService). */
+    public const DEFAULT_SLUG = 'trial';
+
     protected $fillable = [
         'name', 'slug', 'price_monthly', 'max_users', 'max_journals_per_month',
         'is_active', 'description',
@@ -25,6 +28,11 @@ class Plan extends Model
     public function tenants(): HasMany
     {
         return $this->hasMany(Tenant::class);
+    }
+
+    public function isDefault(): bool
+    {
+        return $this->slug === self::DEFAULT_SLUG;
     }
 
     public function isUnlimitedUsers(): bool

@@ -11,6 +11,30 @@
             </a>
         </div>
 
+        @php
+            $approvalFilter = request('approval');
+            $approvalTabs = ['' => 'Semua'] + \App\Models\Tenant::APPROVAL_LABELS;
+        @endphp
+        <nav class="flex flex-wrap items-center gap-2" aria-label="Filter status persetujuan">
+            @foreach ($approvalTabs as $key => $label)
+                <a href="{{ route('platform.tenants.index', array_filter(['approval' => $key ?: null, 'search' => request('search'), 'status' => request('status')])) }}"
+                   class="chip !text-xs {{ (string) $approvalFilter === (string) $key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground' }}"
+                   @if ((string) $approvalFilter === (string) $key) aria-current="page" @endif>
+                    {{ $label }}
+                    @if ($key === \App\Models\Tenant::APPROVAL_PENDING && $pendingCount > 0)
+                        <span class="ml-1 rounded-full bg-warning px-1.5 font-mono text-[10px] text-white">{{ $pendingCount }}</span>
+                    @endif
+                </a>
+            @endforeach
+        </nav>
+
+        @if ($pendingCount > 0 && $approvalFilter !== \App\Models\Tenant::APPROVAL_PENDING)
+            <div class="alert-warning text-sm">
+                {{ $pendingCount }} pendaftaran perusahaan menunggu persetujuan Anda.
+                <a href="{{ route('platform.tenants.index', ['approval' => \App\Models\Tenant::APPROVAL_PENDING]) }}" class="font-medium underline underline-offset-4">Tinjau sekarang</a>
+            </div>
+        @endif
+
         <div class="card p-4 sm:p-5">
             <div class="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
                 <table class="table-spread w-full text-[13px]">
@@ -36,7 +60,11 @@
                             </td>
                             <td>{{ $t->plan?->name ?? '-' }}</td>
                             <td>
-                                @if ($t->is_active)
+                                @if ($t->isPendingApproval())
+                                    <span class="chip !text-xs text-amber-700 bg-amber-100/70 dark:text-amber-300 dark:bg-amber-900/30">Menunggu persetujuan</span>
+                                @elseif ($t->isRejected())
+                                    <span class="chip !text-xs text-muted-foreground bg-muted">Ditolak</span>
+                                @elseif ($t->is_active)
                                     <span class="chip !text-xs text-success bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-900/30">Aktif</span>
                                 @else
                                     <span class="chip !text-xs text-destructive bg-rose-100/70 dark:text-rose-300 dark:bg-rose-900/30">Suspended</span>
@@ -47,8 +75,13 @@
                             <td class="text-[12px] text-muted-foreground">{{ $t->trial_ends_at?->format('d M Y') ?? '-' }}</td>
                             <td>
                                 <div class="flex items-center justify-end gap-1.5">
+                                    @if ($t->isPendingApproval())
+                                    <a href="{{ route('platform.tenants.show', $t) }}" class="btn-primary !py-1 !px-2.5 text-[12px]">Tinjau</a>
+                                    @endif
                                     <a href="{{ route('platform.tenants.edit', $t) }}" class="btn-secondary !py-1 !px-2.5 text-[12px]">Edit</a>
-                                    @if ($t->is_active)
+                                    @if (! $t->isApproved())
+                                    {{-- Pendaftaran belum disetujui: setujui/tolak dari halaman detail. --}}
+                                    @elseif ($t->is_active)
                                     <form method="POST" action="{{ route('platform.tenants.suspend', $t) }}" onsubmit="return confirm('Suspend tenant {{ $t->name }}? User perusahaan tidak bisa login.')">
                                         @csrf
                                         <button type="submit" class="btn-secondary !py-1 !px-2.5 text-[12px] text-destructive">Suspend</button>

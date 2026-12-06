@@ -20,8 +20,8 @@
             <div>
                 <div class="mb-2 flex items-center justify-between">
                     <label for="password" class="label !mb-0">Password</label>
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Lupa password?</a>
+                    @if (Route::has('password.otp'))
+                        <a href="{{ route('password.otp') }}" class="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Lupa password?</a>
                     @endif
                 </div>
                 <input id="password" type="password" name="password" required autocomplete="current-password"
@@ -36,5 +36,12 @@
 
             <button type="submit" class="btn-primary w-full">Masuk</button>
         </form>
+
+        @if (config('security.registration.enabled') && Route::has('register'))
+            <div class="border-t border-border px-6 py-4 text-center text-sm text-muted-foreground">
+                Belum punya akun?
+                <a href="{{ route('register') }}" class="font-medium text-primary underline-offset-4 hover:underline">Daftarkan perusahaan</a>
+            </div>
+        @endif
     </div>
 </x-guest-layout>

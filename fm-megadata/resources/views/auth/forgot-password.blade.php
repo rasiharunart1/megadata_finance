@@ -1,4 +1,4 @@
-﻿<x-guest-layout>
+<x-guest-layout>
     <div class="card !p-6">
         <h1 class="text-xl font-semibold tracking-tight">Lupa password</h1>
         <p class="mt-1 text-sm text-muted-foreground">
@@ -31,6 +31,7 @@
             <button type="submit" class="btn-primary w-full">Kirim permintaan</button>
         </form>
 
-        <p class="mt-4 text-center text-sm"><a href="{{ route('login') }}" class="text-primary underline-offset-4 hover:underline font-medium">Kembali ke login</a></p>
+        <p class="mt-4 text-center text-sm text-muted-foreground">Masih bisa membuka email? <a href="{{ route('password.otp') }}" class="text-primary underline-offset-4 hover:underline font-medium">Reset lewat kode email</a> (lebih cepat).</p>
+        <p class="mt-2 text-center text-sm"><a href="{{ route('login') }}" class="text-primary underline-offset-4 hover:underline font-medium">Kembali ke login</a></p>
     </div>
 </x-guest-layout>
