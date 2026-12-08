@@ -1,6 +1,6 @@
 # Progress
 
-_Terakhir diperbarui: 2026-12-06_
+_Terakhir diperbarui: 2026-12-08_
 
 ## Tujuan produk
 1. **Sekarang:** siap dipakai untuk pencatatan keuangan **UMKM** (jurnal, laporan, arus kas, tutup buku).
@@ -34,7 +34,10 @@ _Terakhir diperbarui: 2026-12-06_
 Audit Fase 4 (FIN-009/010/013/014) dilanjutkan setelah pekerjaan ini, kecuali menyentuh file yang sama.
 
 ## Pendaftaran mandiri + OTP Gmail (branch `feat/self-registration-otp`, 2026-12-06)
-Selesai di kode + test (belum di-commit). Keputusan pemilik: hanya @gmail.com; kirim lewat SMTP Gmail + App Password; OTP untuk verifikasi daftar & lupa password; perusahaan baru wajib disetujui super admin; tidak ada free trial di pendaftaran (hanya paket berbayar aktif). Sebelum dipakai di produksi: isi `MAIL_*` Gmail di `.env` server, `php artisan migrate --force`, pastikan queue worker jalan (lihat `docs/deploy/SETUP-UBUNTU-AAPANEL.md` 6a).
+Selesai dan sudah di `main` (`a8139fb`). Keputusan pemilik: hanya @gmail.com; kirim lewat SMTP Gmail + App Password; OTP untuk verifikasi daftar & lupa password; perusahaan baru wajib disetujui super admin; tidak ada free trial di pendaftaran (hanya paket berbayar aktif). Sebelum dipakai di produksi: isi `MAIL_*` Gmail di `.env` server, `php artisan migrate --force`, pastikan queue worker jalan (lihat `docs/deploy/SETUP-UBUNTU-AAPANEL.md` 6a).
+
+## Gerbang persetujuan + dashboard analitik (branch `feat/pending-gate-dashboard-analytics`, 2026-12-08)
+Selesai. Perusahaan yang belum disetujui melihat pop-up "Menunggu persetujuan administrator" yang tidak bisa ditutup (semua route fitur tetap ditolak middleware). Dashboard: 4 KPI + perbandingan bulan lalu + sparkline, ringkasan otomatis, tren 12 bulan + tabel, rasio kunci (ambang umum UMKM, bisa disesuaikan pemilik), laba per bulan, posisi kas, komposisi pendapatan/beban, arus kas per aktivitas, struktur pendanaan, aktivitas pembukuan. Tanpa migration; di server cukup `npm run build`.
 
 ## Sudah ada sebelumnya (jangan diulang)
 Audit lama `docs/finance-audit/01–13` dengan temuan ACC-01..07, CTL-01..03, DATA-01, PERF-01, SEC-01/02, DEP-01 (hampir semua Fixed; lihat `11-BUG-AND-ISSUE-REGISTER.md`). Audit baru memverifikasi ulang secara independen, bukan menimpa.

@@ -134,6 +134,31 @@ class IncomeStatementService
     }
 
     /**
+     * Rincian neto per akun dalam satu periode untuk satu sisi laba rugi (komposisi dashboard).
+     * Pendapatan = kredit - debit, beban = debit - kredit; akun bernilai nol atau negatif dilewati.
+     * Diurutkan dari nilai terbesar. Nilai uang berupa string desimal (BCMath).
+     *
+     * @param  'income'|'expense'  $side
+     * @return Collection<int, array{code: string, name: string, total: string}>
+     */
+    public function breakdownByAccount(int $periodId, string $side): Collection
+    {
+        $categories = $side === 'income' ? Account::INCOME_CATEGORIES : Account::EXPENSE_CATEGORIES;
+        $net = $side === 'income' ? 'journal_lines.credit - journal_lines.debit' : 'journal_lines.debit - journal_lines.credit';
+
+        return $this->baseQuery()
+            ->where('journals.period_id', $periodId)
+            ->whereIn('accounts.category', $categories)
+            ->groupBy('accounts.code', 'accounts.name')
+            ->selectRaw("accounts.code, accounts.name, SUM({$net}) as total")
+            ->get()
+            ->map(fn ($row) => ['code' => $row->code, 'name' => $row->name, 'total' => Money::normalize((string) $row->total)])
+            ->filter(fn ($row) => Money::cmp($row['total'], '0') > 0)
+            ->sort(fn ($a, $b) => Money::cmp($b['total'], $a['total']) ?: strcmp($a['code'], $b['code']))
+            ->values();
+    }
+
+    /**
      * Baris jurnal approved non-penutup pada akun nominal.
      */
     private function baseQuery(): Builder

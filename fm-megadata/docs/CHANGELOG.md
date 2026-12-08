@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Tanggal `YYYY-M
 ## [Belum dirilis]
 
 ### Added
+- 2026-12-06: **Dashboard analitik** (`DashboardAnalyticsService`, data di `/dashboard/data` → `analytics`): kartu KPI (pendapatan, beban, laba bersih + margin, saldo kas & bank) dengan perubahan % vs bulan lalu dan sparkline 12 periode; ringkasan otomatis (insight); grafik pendapatan vs beban (+ tabel angka), laba bersih per bulan (laba/rugi), posisi kas akhir bulan; komposisi pendapatan & beban (5 akun terbesar + Lainnya); rasio kunci (margin, rasio beban, rasio lancar, DER, ketahanan kas) dengan status panduan umum; arus kas per aktivitas; struktur pendanaan aset; aktivitas pembukuan + kuota jurnal paket. Angka dari service laporan resmi (BCMath); palet chart divalidasi CVD/kontras (`--viz-1`, `--viz-2`). Method baru `IncomeStatementService::breakdownByAccount`.
+- 2026-12-06: Perusahaan yang belum disetujui kini melihat **pop-up "Menunggu persetujuan administrator"** di atas tampilan aplikasi (samar); seluruh elemen lain `inert`, semua route fitur tetap ditolak middleware.
 - 2026-12-06: **CRUD paket langganan lengkap** (`/platform/plans`): tambah, ubah, aktif/nonaktif, dan **hapus** (`DELETE /platform/plans/{plan}`, hanya bila tidak dipakai perusahaan). Form bersama `platform/plans/_form.blade.php` dengan kode (slug, otomatis dari nama), deskripsi (tampil di pendaftaran), harga, batas user/jurnal, status aktif. Paket bawaan `trial` (`Plan::DEFAULT_SLUG`) tidak bisa dihapus dan kodenya dikunci. Perubahan paket dicatat di log `platform` (sebelum/sesudah). Test: `tests/Feature/PlanCrudTest.php`.
 
 ### Fixed

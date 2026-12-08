@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Journal;
 use App\Models\Period;
+use App\Services\DashboardAnalyticsService;
 use App\Services\IncomeStatementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,10 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __construct(private IncomeStatementService $incomeStatement) {}
+    public function __construct(
+        private IncomeStatementService $incomeStatement,
+        private DashboardAnalyticsService $analytics,
+    ) {}
 
     public function index(Request $request): View|RedirectResponse
     {
@@ -160,6 +164,7 @@ class DashboardController extends Controller
             'topExpenses' => $topExpenses->all(),
             'recent' => $recentJournals->all(),
             'pending' => $myPending->all(),
+            'analytics' => $currentPeriod ? $this->analytics->build($currentPeriod) : null,
             'updatedAt' => now()->format('H:i:s'),
         ];
     }

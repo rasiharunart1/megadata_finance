@@ -87,6 +87,10 @@
         --ring: 228 70% 50%;
         --radius: 0.875rem;
 
+        /* Chart (dashboard). Divalidasi dataviz validate_palette.js terhadap --card: lolos CVD & kontras 3:1. */
+        --viz-1: 228 70% 50%;   /* #264ad9 seri 1 (pendapatan) */
+        --viz-2: 21 75% 49%;    /* #d9601f seri 2 (beban) */
+
         --sidebar: 220 40% 97%;
         --sidebar-foreground: 224 24% 22%;
         --sidebar-border: 0 0% 100%;
@@ -163,6 +167,8 @@
         --border: 226 20% 22%;
         --input: 224 14% 42%;
         --ring: 228 92% 72%;
+        --viz-1: 228 92% 72%;   /* #7690f9 */
+        --viz-2: 20 81% 52%;    /* #e76624 */
 
         --sidebar: 226 30% 13%;
         --sidebar-foreground: 222 24% 86%;
@@ -784,6 +790,34 @@
         box-shadow: 0 10px 22px -6px hsl(var(--primary) / 0.7), inset 0 1px 0 hsl(0 0% 100% / 0.25);
     }
     .bottom-nav .fab svg { @apply h-6 w-6; }
+
+    /* ===== Dashboard analitik (dataviz: garis tipis, grid hairline, status = ikon + teks) ===== */
+    .delta-chip {
+        @apply inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums;
+    }
+    .delta-chip[data-tone="good"] { color: hsl(var(--success)); background: hsl(var(--success) / 0.12); }
+    .delta-chip[data-tone="bad"] { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.1); }
+    .delta-chip[data-tone="flat"] { color: hsl(var(--muted-foreground)); background: hsl(var(--muted)); }
+
+    .meter { @apply h-2 w-full overflow-hidden rounded-full; background: hsl(var(--viz-1) / 0.14); }
+    .meter > span { @apply block h-full rounded-full; background: hsl(var(--viz-1)); }
+    .meter[data-status="warning"] { background: hsl(var(--warning) / 0.16); }
+    .meter[data-status="warning"] > span { background: hsl(var(--warning)); }
+    .meter[data-status="critical"] { background: hsl(var(--destructive) / 0.14); }
+    .meter[data-status="critical"] > span { background: hsl(var(--destructive)); }
+
+    .rank-bar { @apply h-2 rounded-full; min-width: 2px; }
+    .rank-bar[data-series="1"] { background: hsl(var(--viz-1)); }
+    .rank-bar[data-series="2"] { background: hsl(var(--viz-2)); }
+    .rank-track { @apply h-2 w-full rounded-full; background: hsl(var(--muted)); }
+
+    .status-text[data-status="good"] { color: hsl(var(--success)); }
+    .status-text[data-status="warning"] { color: hsl(var(--warning)); }
+    .status-text[data-status="critical"] { color: hsl(var(--destructive)); }
+
+    .seg-bar { @apply flex h-7 w-full gap-0.5 overflow-hidden rounded; }
+    .seg-bar > span { @apply flex items-center overflow-hidden whitespace-nowrap rounded px-2 text-[11px] font-semibold text-white; }
+    .dark .seg-bar > span { color: hsl(228 50% 10%); }
 }
 
 @media (prefers-reduced-motion: reduce) {

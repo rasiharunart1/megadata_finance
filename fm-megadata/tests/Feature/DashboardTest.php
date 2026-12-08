@@ -61,3 +61,55 @@ test('dashboard page renders the period picker with the selected month', functio
         ->assertSee('Januari 2025')
         ->assertSee('Tahun berjalan');
 });
+
+test('dashboard analytics compare with previous month and break down composition', function () {
+    $this->cash->update(['is_cash' => true]);
+
+    $a = $this->actingAs($this->user)->getJson('/dashboard/data?year=2025&month=2')->assertOk()->json('analytics');
+
+    // Februari vs Januari: pendapatan 500 vs 1000 (turun 50%), laba 300, margin 60%.
+    expect($a['previousLabel'])->toBe('Januari 2025')
+        ->and($a['tiles']['revenue']['value'])->toEqual(500)
+        ->and($a['tiles']['revenue']['previous'])->toEqual(1000)
+        ->and($a['tiles']['revenue']['deltaPct'])->toEqual(-50.0)
+        ->and($a['tiles']['profit']['value'])->toEqual(300)
+        ->and($a['tiles']['profit']['margin'])->toEqual(60.0)
+        ->and($a['ytd']['revenue'])->toEqual(1500);
+
+    // Kas: Jan +1000; Feb +500 -200 → saldo akhir 1300, arus bersih 300.
+    expect($a['tiles']['cash']['value'])->toEqual(1300)
+        ->and($a['tiles']['cash']['net'])->toEqual(300)
+        ->and(collect($a['trend'])->pluck('label')->all())->toBe(['Jan 2025', 'Feb 2025']);
+
+    // Komposisi beban: satu akun = 100%.
+    expect($a['expenseMix']['items'])->toHaveCount(1)
+        ->and($a['expenseMix']['items'][0]['code'])->toBe('6010')
+        ->and($a['expenseMix']['items'][0]['share'])->toEqual(100.0);
+
+    $ratios = collect($a['ratios'])->keyBy('key');
+    expect($ratios['margin']['status'])->toBe('good')
+        ->and($ratios['expense_ratio']['value'])->toEqual(40.0)
+        // rata-rata kas keluar 2 bulan = 100 → 1300 / 100 = 13 bulan
+        ->and($ratios['runway']['value'])->toEqual(13.0);
+
+    expect(collect($a['insights'])->pluck('text')->implode(' '))
+        ->toContain('Pendapatan turun 50,0% dibanding Januari 2025');
+
+    expect($a['bookkeeping']['approved'])->toBe(2)
+        ->and($a['bookkeeping']['draft'])->toBe(0);
+});
+
+test('dashboard composition folds the tail into lainnya', function () {
+    foreach (range(1, 7) as $i) {
+        $account = Account::create(['code' => '60'.(20 + $i), 'name' => 'Beban '.$i, 'category' => 'biaya_operasional', 'normal_balance' => 'D', 'is_active' => true]);
+        ($this->post)($this->feb, '2025-02-15', $account, $this->cash, 10 * $i);
+    }
+
+    $mix = $this->actingAs($this->user)->getJson('/dashboard/data?year=2025&month=2')->json('analytics.expenseMix');
+
+    expect($mix['items'])->toHaveCount(6)
+        ->and($mix['items'][0]['code'])->toBe('6010')
+        ->and($mix['items'][5]['code'])->toBeNull()
+        ->and($mix['items'][5]['name'])->toBe('Lainnya (3 akun)')
+        ->and($mix['total'])->toEqual(480);
+});

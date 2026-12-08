@@ -146,7 +146,16 @@ test('pending tenant admin is redirected to status page and blocked from api', f
     $this->post('/register/verify', ['code' => lastOtpCode('budi.maju@gmail.com')]);
 
     $this->get('/dashboard')->assertRedirect(route('registration.status'));
-    $this->get(route('registration.status'))->assertOk()->assertSee('sedang ditinjau');
+    $this->get(route('registration.status'))
+        ->assertOk()
+        ->assertSee('Menunggu persetujuan administrator')
+        ->assertSee('aria-modal="true"', false);
+
+    // Semua fitur ditolak dan dikembalikan ke pop-up persetujuan.
+    foreach (['/journals', '/accounts', '/reports/income-statement', '/users'] as $url) {
+        $this->get($url)->assertRedirect(route('registration.status'));
+    }
+    $this->getJson('/dashboard/data')->assertForbidden();
 
     $this->postJson('/api/v1/auth/token', ['email' => 'budi.maju@gmail.com', 'password' => 'rahasia123'])
         ->assertStatus(422);
