@@ -105,3 +105,19 @@ test('halaman error menampilkan branding tenant jika dalam konteks tenant', func
     $response->assertStatus(404);
     $response->assertSee('Citra Fiber Net');
 });
+
+test('parameter ID model wajib angka sehingga ID bukan angka menghasilkan 404, bukan error 500 PostgreSQL', function () {
+    // Di PostgreSQL, /journals/abc gagal casting bigint (SQLSTATE 22P02) bila route tidak dibatasi angka.
+    foreach (['journals/{journal}', 'invoices/{invoice}', 'accounts/{account}/edit', 'api/v1/journals/{journal}', 'platform/tenants/{tenant}'] as $uri) {
+        $route = collect(Route::getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === $uri);
+
+        expect($route)->not->toBeNull()
+            ->and(array_values($route->wheres))->toContain('[0-9]+');
+    }
+
+    $tenant = Tenant::create(['name' => 'PT Uji', 'slug' => 'pt-uji', 'is_active' => true]);
+    $admin = User::factory()->admin()->forTenant($tenant->id)->create();
+
+    $this->actingAs($admin)->get('/journals/abc')->assertNotFound();
+    $this->actingAs($admin)->get('/accounts/abc/edit')->assertNotFound();
+});

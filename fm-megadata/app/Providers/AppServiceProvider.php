@@ -9,6 +9,7 @@ use App\Support\TenantContext;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Parameter ID model wajib angka. Tanpa ini, URL seperti /journals/abc membuat
+        // PostgreSQL gagal casting bigint (SQLSTATE 22P02) dan berujung error 500, bukan 404.
+        Route::patterns(array_fill_keys([
+            'account', 'asset', 'activity', 'invoice', 'journal', 'journal_template',
+            'plan', 'tenant', 'tax_rate', 'user',
+        ], '[0-9]+'));
+
         // Proses konsol (migrate, queue, schedule, arsip) tepercaya: boleh lintas perusahaan bila RLS aktif.
         if ($this->app->runningInConsole()) {
             TenantContext::allowPlatformAccess(true);
