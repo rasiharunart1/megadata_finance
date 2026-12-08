@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Account;
+use App\Models\CashFlowCode;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\TenantOnboardingService;
@@ -175,4 +177,23 @@ test('platform form classes are styled', function () {
     }
 
     expect($css)->toContain('.form-input')->and($css)->toContain('.form-label')->and($css)->toContain('.form-error');
+});
+
+test('membuat perusahaan baru tidak memasang COA otomatis, walau field lama coa_template dikirim', function () {
+    $this->actingAs($this->master)->get('/platform/tenants/create')
+        ->assertOk()
+        ->assertDontSee('name="coa_template"', false);
+
+    $this->actingAs($this->master)->post('/platform/tenants', [
+        'name' => 'Perusahaan Tanpa COA',
+        'admin_name' => 'Admin Tanpa COA',
+        'admin_email' => 'admin@tanpa-coa.test',
+        'admin_password' => 'Password#123',
+        'coa_template' => '1',
+    ])->assertRedirect();
+
+    $created = Tenant::where('name', 'Perusahaan Tanpa COA')->firstOrFail();
+
+    expect(Account::withoutGlobalScopes()->where('tenant_id', $created->id)->count())->toBe(0)
+        ->and(CashFlowCode::withoutGlobalScopes()->where('tenant_id', $created->id)->count())->toBeGreaterThan(0);
 });

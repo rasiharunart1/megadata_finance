@@ -58,8 +58,8 @@ class TenantOnboardingService
     /**
      * Seed data default tenant: admin + tarif pajak + periode bulan berjalan + Kode Arus Kas bawaan.
      *
-     * COA hanya dipasang bila diminta (`coa_template` = true): template 39 akun UMKM jasa
-     * (ChartOfAccountsTemplateService). Tanpa itu admin mengisi sendiri via form atau import Excel.
+     * COA tidak pernah dipasang otomatis: admin perusahaan mengisi sendiri via form, import Excel,
+     * atau tombol "Pasang COA template" di halaman Chart of Accounts (ChartOfAccountsTemplateService).
      *
      * Dipakai saat onboarding tenant baru dan saat reset tenant
      * (TenantResetService) supaya tidak ada duplikasi logika seed.
@@ -73,10 +73,6 @@ class TenantOnboardingService
             $this->seedTaxRates();
             $this->seedInitialPeriod();
             CashFlowCode::seedDefaults();
-
-            if (! empty($data['coa_template'])) {
-                app(ChartOfAccountsTemplateService::class)->install();
-            }
         } finally {
             TenantContext::forget();
         }

@@ -128,13 +128,6 @@
                         <p class="mt-1 text-xs text-muted-foreground">Catat dan bagikan ke admin melalui jalur aman; password ini tidak ditampilkan lagi setelah disimpan.</p>
                         @error('admin_password')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
-                    <div class="sm:col-span-2">
-                        <input type="hidden" name="coa_template" value="0">
-                        <label class="flex items-start gap-2 text-sm text-foreground cursor-pointer">
-                            <input type="checkbox" name="coa_template" value="1" @checked(old('coa_template', true)) class="mt-0.5 rounded border-slate-300 text-primary focus:ring-brand-500">
-                            <span>Pasang <strong>COA template</strong> (39 akun UMKM jasa: Kas, Bank, Piutang, Hutang, Modal, Pendapatan, Beban). Bisa diubah setelahnya. Kosongkan bila perusahaan akan mengimpor COA sendiri.</span>
-                        </label>
-                    </div>
                 </div>
             </section>
 

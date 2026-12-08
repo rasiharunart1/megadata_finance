@@ -45,7 +45,6 @@ class FinanceScenarioSeeder extends Seeder
                 'admin_name' => 'Admin Maju Mundur',
                 'admin_email' => "admin+{$slug}@example.test",
                 'admin_password' => Str::password(16),
-                'coa_template' => true,
             ]);
             TenantContext::set($tenant->id);
             $userId = User::where('tenant_id', $tenant->id)->value('id');

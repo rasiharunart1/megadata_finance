@@ -7,6 +7,7 @@ use App\Models\CashFlowCode;
 use App\Models\Period;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\ChartOfAccountsTemplateService;
 use App\Services\TenantOnboardingService;
 use App\Support\TenantContext;
 
@@ -30,8 +31,17 @@ final class TemplateFixtures
             'admin_name' => 'Admin '.$slug,
             'admin_email' => "admin@{$slug}.test",
             'admin_password' => 'Password#123',
-            'coa_template' => $coaTemplate,
         ]);
+
+        // Onboarding tidak lagi memasang COA; fixture memasang template secara eksplisit.
+        if ($coaTemplate) {
+            TenantContext::set($tenant->id);
+            try {
+                app(ChartOfAccountsTemplateService::class)->install();
+            } finally {
+                TenantContext::forget();
+            }
+        }
 
         return [$tenant, User::where('email', "admin@{$slug}.test")->first()];
     }

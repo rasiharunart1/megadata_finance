@@ -25,8 +25,17 @@ function makeTemplateTenant(string $slug, bool $coaTemplate = true): array
         'admin_name' => 'Admin '.$slug,
         'admin_email' => "admin@{$slug}.test",
         'admin_password' => 'Password#123',
-        'coa_template' => $coaTemplate,
     ]);
+
+    // Onboarding tidak lagi memasang COA; fixture memasang template secara eksplisit.
+    if ($coaTemplate) {
+        TenantContext::set($tenant->id);
+        try {
+            app(ChartOfAccountsTemplateService::class)->install();
+        } finally {
+            TenantContext::forget();
+        }
+    }
 
     return [$tenant, User::where('email', "admin@{$slug}.test")->first()];
 }
@@ -41,7 +50,7 @@ function inTenant(Tenant $tenant, callable $callback): mixed
     }
 }
 
-test('onboarding dengan COA template memasang 39 akun beserta penandanya', function () {
+test('COA template memasang 39 akun beserta penandanya', function () {
     [$tenant] = makeTemplateTenant('maju-mundur');
 
     inTenant($tenant, function () {

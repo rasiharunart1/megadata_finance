@@ -70,7 +70,6 @@ class TenantController extends Controller
             'admin_name' => ['required', 'string', 'max:255'],
             'admin_email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'admin_password' => ['required', 'string', 'min:8'],
-            'coa_template' => ['nullable', 'boolean'],
         ]);
 
         $tenant = app(TenantOnboardingService::class)->createTenant($validated);
@@ -80,7 +79,7 @@ class TenantController extends Controller
             ->withProperties(['tenant_name' => $tenant->name, 'plan' => $tenant->plan?->name])
             ->log('Tenant dibuat: '.$tenant->name);
 
-        return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan admin, CoA, dan periode awal.");
+        return redirect()->route('platform.tenants.index')->with('success', "Tenant {$tenant->name} berhasil dibuat lengkap dengan admin dan periode awal. CoA diisi sendiri oleh perusahaan.");
     }
 
     public function show(Tenant $tenant): View
