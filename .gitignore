@@ -9,3 +9,8 @@ images.jfif
 # OS / editor
 Thumbs.db
 .DS_Store
+
+# Artefak alat lokal (review UI, log browser otomatis, setelan editor)
+.gemini/
+.impeccable/
+.playwright-mcp/
