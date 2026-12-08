@@ -50,7 +50,11 @@
                                         <span class="font-semibold text-foreground">{{ $plan->name }}</span>
                                         <x-icon name="circle-check" class="h-5 w-5 shrink-0 text-primary opacity-0 transition-opacity group-has-[:checked]:opacity-100" />
                                     </span>
-                                    <span class="mt-1 text-lg font-bold tabular-nums text-foreground">{{ \App\Support\Money::format($plan->price_monthly) }}<span class="text-xs font-medium text-muted-foreground"> / bulan</span></span>
+                                    @if ($plan->isDefault())
+                                        <span class="mt-1 text-lg font-bold text-foreground">Gratis<span class="text-xs font-medium text-muted-foreground"> {{ \App\Services\TenantRegistrationService::SELF_SIGNUP_TRIAL_DAYS }} hari</span></span>
+                                    @else
+                                        <span class="mt-1 text-lg font-bold tabular-nums text-foreground">{{ \App\Support\Money::format($plan->price_monthly) }}<span class="text-xs font-medium text-muted-foreground"> / bulan</span></span>
+                                    @endif
                                     <span class="mt-2 space-y-0.5 text-xs text-muted-foreground">
                                         <span class="block">{{ $plan->max_users === null ? 'Pengguna tanpa batas' : $plan->max_users.' pengguna' }}</span>
                                         <span class="block">{{ $plan->max_journals_per_month === null ? 'Jurnal tanpa batas' : number_format($plan->max_journals_per_month, 0, ',', '.').' jurnal / bulan' }}</span>
@@ -63,7 +67,7 @@
                         @endforeach
                     </div>
                     @error('plan_id') <p class="form-error mt-2">{{ $message }}</p> @enderror
-                    <p class="mt-2 text-xs text-muted-foreground">Tidak ada masa uji coba. Paket bisa disesuaikan administrator saat menyetujui pendaftaran.</p>
+                    <p class="mt-2 text-xs text-muted-foreground">Paket Trial gratis selama {{ \App\Services\TenantRegistrationService::SELF_SIGNUP_TRIAL_DAYS }} hari sejak disetujui; setelah itu fitur dikunci sampai paket di-upgrade. Paket bisa disesuaikan administrator saat menyetujui pendaftaran.</p>
                 </fieldset>
 
                 {{-- Akun admin --}}

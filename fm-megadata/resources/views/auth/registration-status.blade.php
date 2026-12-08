@@ -1,9 +1,10 @@
 {{--
-    Perusahaan yang belum disetujui super admin: tampilan aplikasi terlihat samar di belakang,
+    Perusahaan yang belum disetujui super admin, ditolak, atau masa trial-nya habis: tampilan aplikasi terlihat samar di belakang,
     tertutup pop-up yang tidak bisa ditutup. Semua elemen lain dibuat `inert` (tidak bisa diklik / di-Tab);
     middleware EnsureTenantActive tetap menolak semua route fitur di sisi server.
 --}}
-<x-app-layout :title="$tenant->isPendingApproval() ? 'Menunggu persetujuan' : 'Pendaftaran ditolak'">
+@php $trialExpired = $tenant->isApproved() && $tenant->isTrialExpired(); @endphp
+<x-app-layout :title="$tenant->isPendingApproval() ? 'Menunggu persetujuan' : ($trialExpired ? 'Masa trial berakhir' : 'Pendaftaran ditolak')">
     {{-- Pratinjau samar (dekoratif, tanpa data). --}}
     <div class="pointer-events-none select-none space-y-5 opacity-60 blur-[2px]" aria-hidden="true">
         <div>
@@ -48,6 +49,18 @@
                             Akun <strong class="text-foreground">{{ $tenant->name }}</strong> sudah terverifikasi, tetapi fitur aplikasi baru terbuka setelah
                             super admin menyetujui pendaftaran. Kami kirim email begitu disetujui ke
                             <strong class="block break-words text-foreground">{{ $user->email }}</strong>
+                        </p>
+                    </div>
+                @elseif ($trialExpired)
+                    <div class="text-center">
+                        <span class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-warning/10 text-warning">
+                            <x-icon name="circle-alert" class="h-7 w-7" />
+                        </span>
+                        <h1 id="approval-title" class="text-xl font-semibold tracking-tight">Masa trial berakhir</h1>
+                        <p id="approval-desc" class="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
+                            Masa trial <strong class="text-foreground">{{ $tenant->name }}</strong> berakhir pada
+                            <strong class="text-foreground">{{ \App\Support\IndoDate::format($tenant->trial_ends_at) }}</strong>.
+                            Data Anda tetap tersimpan. Hubungi administrator platform untuk upgrade paket agar fitur aplikasi terbuka kembali.
                         </p>
                     </div>
                 @else

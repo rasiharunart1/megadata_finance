@@ -6,6 +6,9 @@
         dengan paket <strong>{{ $tenant->plan?->name ?? '-' }}</strong>.
     </p>
     <p style="margin:0;">Sekarang Anda bisa memakai semua fitur: mencatat jurnal, invoice, dan membuat laporan keuangan.</p>
+    @if ($tenant->trial_ends_at && $tenant->plan?->isDefault())
+        <p style="margin:12px 0 0 0;">Masa trial berlaku sampai <strong>{{ \App\Support\IndoDate::format($tenant->trial_ends_at) }}</strong>. Setelah itu fitur dikunci (data tetap tersimpan) sampai paket di-upgrade; hubungi kami untuk upgrade.</p>
+    @endif
 
     @include('emails.partials.button', ['url' => route('login'), 'label' => 'Masuk sekarang'])
 

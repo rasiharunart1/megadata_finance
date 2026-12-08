@@ -48,6 +48,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($tenant && $tenant->isTrialExpired()) {
+            throw ValidationException::withMessages([
+                'email' => 'Masa trial perusahaan Anda sudah berakhir. Hubungi administrator platform untuk upgrade paket.',
+            ]);
+        }
+
         if ($user->requiresTwoFactor() && ! $user->hasTwoFactorEnabled()) {
             throw ValidationException::withMessages([
                 'otp' => 'Role Anda wajib 2FA. Aktifkan 2FA di aplikasi web terlebih dahulu.',

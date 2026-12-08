@@ -23,22 +23,27 @@ use Illuminate\Support\Facades\Mail;
  *        ──► Super Admin menyetujui (boleh mengganti paket) atau menolak (dengan alasan)
  *        ──► perusahaan disetujui baru bisa memakai fitur aplikasi.
  *
- * Tidak ada masa trial: paket yang dipilih pendaftar adalah paket berbayar yang aktif.
+ * Paket Trial (gratis) boleh dipilih bila aktif. Masa trial SELF_SIGNUP_TRIAL_DAYS hari dihitung
+ * sejak disetujui; setelah lewat, EnsureTenantActive mengunci fitur sampai paket diganti.
  */
 class TenantRegistrationService
 {
+    /** Lama masa trial (hari) untuk perusahaan daftar mandiri yang disetujui dengan paket Trial. */
+    public const SELF_SIGNUP_TRIAL_DAYS = 7;
+
     public function __construct(private readonly TenantOnboardingService $onboarding) {}
 
     /**
-     * Paket yang boleh dipilih saat mendaftar: aktif dan berbayar (paket gratis/trial tidak ditawarkan).
+     * Paket yang boleh dipilih saat mendaftar: semua paket aktif, dari yang termurah
+     * (Trial gratis lebih dulu, lalu paket berbayar).
      *
      * @return Collection<int, Plan>
      */
     public function selectablePlans()
     {
         return Plan::where('is_active', true)
-            ->where('price_monthly', '>', 0)
             ->orderBy('price_monthly')
+            ->orderBy('id')
             ->get();
     }
 
@@ -108,11 +113,17 @@ class TenantRegistrationService
         return $user;
     }
 
-    /** Setujui perusahaan. Paket boleh diganti Super Admin saat menyetujui. */
+    /**
+     * Setujui perusahaan. Paket boleh diganti Super Admin saat menyetujui.
+     * Paket Trial: masa trial mulai dihitung sekarang; paket berbayar: tanpa tanggal trial.
+     */
     public function approve(Tenant $tenant, User $approver, ?int $planId = null): void
     {
         DB::transaction(function () use ($tenant, $approver, $planId) {
+            $plan = Plan::find($planId ?? $tenant->plan_id);
+
             $tenant->forceFill([
+                'trial_ends_at' => $plan?->isDefault() ? now()->addDays(self::SELF_SIGNUP_TRIAL_DAYS) : null,
                 'approval_status' => Tenant::APPROVAL_APPROVED,
                 'approved_at' => now(),
                 'approved_by' => $approver->id,

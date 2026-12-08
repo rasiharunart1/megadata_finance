@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Halaman status untuk perusahaan yang mendaftar sendiri: menunggu persetujuan atau ditolak.
- * Perusahaan yang sudah disetujui langsung diarahkan ke dashboard.
+ * Halaman status untuk perusahaan yang belum/tidak boleh memakai fitur: menunggu persetujuan,
+ * ditolak, atau masa trial habis. Perusahaan yang boleh memakai aplikasi diarahkan ke dashboard.
  */
 class RegistrationStatusController extends Controller
 {
@@ -18,7 +18,7 @@ class RegistrationStatusController extends Controller
         $user = $request->user();
         $tenant = $user->tenant_id ? Tenant::with('plan')->find($user->tenant_id) : null;
 
-        if ($tenant === null || $tenant->isApproved()) {
+        if ($tenant === null || ($tenant->isApproved() && ! $tenant->isTrialExpired())) {
             return redirect()->route('dashboard');
         }
 

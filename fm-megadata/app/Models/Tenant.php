@@ -92,6 +92,17 @@ class Tenant extends Model
         return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
     }
 
+    /**
+     * Masa trial paket gratis sudah lewat: fitur aplikasi dikunci sampai Super Admin
+     * mengganti paket. Paket berbayar dengan tanggal trial yang lewat tidak dikunci.
+     */
+    public function isTrialExpired(): bool
+    {
+        return $this->trial_ends_at !== null
+            && ! $this->trial_ends_at->isFuture()
+            && $this->plan?->isDefault() === true;
+    }
+
     public function isSuspended(): bool
     {
         return ! $this->is_active;
