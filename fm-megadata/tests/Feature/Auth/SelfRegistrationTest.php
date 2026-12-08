@@ -260,47 +260,65 @@ test('registration can be disabled by config', function () {
     $this->get('/register')->assertNotFound();
 });
 
-/** Daftar dengan paket Trial, setujui sebagai Super Admin, kembalikan [tenant, admin]. */
-function registerAndApproveTrial(): array
+/** Daftar (paket Business), setujui sebagai Super Admin, kembalikan [tenant, admin, superAdmin]. */
+function registerAndApprove(array $overrides = []): array
 {
-    test()->post('/register', registrationData(['plan_id' => test()->trial->id]));
+    test()->post('/register', registrationData($overrides));
     test()->post('/register/verify', ['code' => lastOtpCode('budi.maju@gmail.com')]);
     auth()->logout();
 
     $tenant = Tenant::where('name', 'Toko Maju Jaya')->firstOrFail();
-    test()->actingAs(User::factory()->superAdmin()->create())
-        ->post(route('platform.tenants.approve', $tenant))
+    $master = User::factory()->superAdmin()->create();
+    test()->actingAs($master)
+        ->post(route('platform.tenants.approve', $tenant), ['plan_id' => $tenant->plan_id])
         ->assertRedirect();
 
-    return [$tenant->refresh(), User::where('email', 'budi.maju@gmail.com')->firstOrFail()];
+    return [$tenant->refresh(), User::where('email', 'budi.maju@gmail.com')->firstOrFail(), $master];
 }
 
-test('approving trial registration starts a 7 day trial', function () {
+test('registration form offers free trial checked by default', function () {
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee('name="free_trial" value="1"', false)
+        ->assertSee('Coba gratis 7 hari');
+});
+
+test('free trial request is kept while pending and shown to super admin', function () {
+    $this->post('/register', registrationData(['free_trial' => '1']));
+    $this->post('/register/verify', ['code' => lastOtpCode('budi.maju@gmail.com')]);
+    auth()->logout();
+
+    $tenant = Tenant::where('name', 'Toko Maju Jaya')->firstOrFail();
+    expect($tenant->trial_ends_at)->not->toBeNull()
+        ->and($tenant->plan_id)->toBe($this->business->id);
+
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->get(route('platform.tenants.show', $tenant))
+        ->assertOk()
+        ->assertSee('Minta coba gratis 7 hari');
+});
+
+test('approving free trial registration starts 7 day trial on chosen plan', function () {
     $this->freezeTime();
 
-    [$tenant, $admin] = registerAndApproveTrial();
+    [$tenant, $admin] = registerAndApprove(['free_trial' => '1']);
 
-    expect($tenant->plan_id)->toBe($this->trial->id)
+    expect($tenant->plan_id)->toBe($this->business->id)
         ->and($tenant->trial_ends_at->equalTo(now()->addDays(7)))->toBeTrue()
         ->and($tenant->isTrialExpired())->toBeFalse();
     $this->actingAs($admin)->get('/dashboard')->assertOk();
 });
 
-test('approving with paid plan clears trial date', function () {
-    $this->post('/register', registrationData(['plan_id' => $this->trial->id]));
-    $this->post('/register/verify', ['code' => lastOtpCode('budi.maju@gmail.com')]);
-    auth()->logout();
-    $tenant = Tenant::where('name', 'Toko Maju Jaya')->firstOrFail();
+test('registration without free trial is fully active after approval', function () {
+    [$tenant, $admin] = registerAndApprove(['free_trial' => '0']);
 
-    $this->actingAs(User::factory()->superAdmin()->create())
-        ->post(route('platform.tenants.approve', $tenant), ['plan_id' => $this->business->id]);
-
-    expect($tenant->refresh()->trial_ends_at)->toBeNull()
-        ->and($tenant->plan_id)->toBe($this->business->id);
+    expect($tenant->trial_ends_at)->toBeNull();
+    $this->travel(30)->days();
+    $this->actingAs($admin)->get('/dashboard')->assertOk();
 });
 
-test('expired trial locks features until plan is upgraded', function () {
-    [$tenant, $admin] = registerAndApproveTrial();
+test('expired free trial locks features until payment is confirmed', function () {
+    [$tenant, $admin, $master] = registerAndApprove(['free_trial' => '1']);
 
     $this->travel(8)->days();
 
@@ -311,24 +329,38 @@ test('expired trial locks features until plan is upgraded', function () {
     $this->actingAs($admin)->getJson('/dashboard/data')->assertForbidden();
     $this->actingAs($admin)->get(route('registration.status'))
         ->assertOk()
-        ->assertSee('Masa trial berakhir');
+        ->assertSee('Masa coba gratis berakhir');
 
     $this->postJson('/api/v1/auth/token', ['email' => 'budi.maju@gmail.com', 'password' => 'rahasia123'])
         ->assertStatus(422);
 
-    // Super Admin meng-upgrade paket: fitur terbuka lagi, data tidak hilang.
-    $tenant->forceFill(['plan_id' => $this->business->id])->save();
+    // Admin perusahaan tidak bisa membuka kunci sendiri.
+    $this->actingAs($admin)->post(route('platform.tenants.confirm-payment', $tenant))->assertRedirect(route('registration.status'));
+    expect($tenant->refresh()->trial_ends_at)->not->toBeNull();
+
+    $this->actingAs($master)
+        ->get(route('platform.tenants.show', $tenant))
+        ->assertSee('Tandai sudah bayar');
+    $this->actingAs($master)
+        ->post(route('platform.tenants.confirm-payment', $tenant))
+        ->assertRedirect(route('platform.tenants.show', $tenant));
+
+    expect($tenant->refresh()->trial_ends_at)->toBeNull();
     $this->actingAs($admin)->get('/dashboard')->assertOk();
     $this->actingAs($admin)->get(route('registration.status'))->assertRedirect(route('dashboard'));
 });
 
-test('paid plan with past trial date is not locked', function () {
-    $tenant = Tenant::create([
-        'name' => 'Berbayar', 'slug' => 'berbayar', 'is_active' => true,
-        'plan_id' => $this->business->id, 'trial_ends_at' => now()->subDay(),
-    ]);
-    $admin = User::factory()->forTenant($tenant->id)->admin()->create();
+test('trial starts from approval date even when approval is late', function () {
+    $this->freezeTime();
+    $this->post('/register', registrationData(['free_trial' => '1']));
+    $this->post('/register/verify', ['code' => lastOtpCode('budi.maju@gmail.com')]);
+    auth()->logout();
+    $tenant = Tenant::where('name', 'Toko Maju Jaya')->firstOrFail();
 
-    expect($tenant->refresh()->isTrialExpired())->toBeFalse();
-    $this->actingAs($admin)->get('/dashboard')->assertOk();
+    $this->travel(10)->days();
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->post(route('platform.tenants.approve', $tenant), ['plan_id' => $tenant->plan_id]);
+
+    expect($tenant->refresh()->trial_ends_at->equalTo(now()->addDays(7)))->toBeTrue()
+        ->and($tenant->isTrialExpired())->toBeFalse();
 });

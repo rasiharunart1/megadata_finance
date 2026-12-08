@@ -48,6 +48,7 @@ class TenantRegistrationController extends Controller
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'plan_id' => ['required', 'integer', Rule::in($this->registration->selectablePlans()->pluck('id')->all())],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'free_trial' => ['nullable', 'boolean'],
             'terms' => ['accepted'],
         ], [
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk atau gunakan Lupa password.',

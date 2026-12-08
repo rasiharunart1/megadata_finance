@@ -23,12 +23,14 @@ use Illuminate\Support\Facades\Mail;
  *        ──► Super Admin menyetujui (boleh mengganti paket) atau menolak (dengan alasan)
  *        ──► perusahaan disetujui baru bisa memakai fitur aplikasi.
  *
- * Paket Trial (gratis) boleh dipilih bila aktif. Masa trial SELF_SIGNUP_TRIAL_DAYS hari dihitung
- * sejak disetujui; setelah lewat, EnsureTenantActive mengunci fitur sampai paket diganti.
+ * Coba gratis: pendaftar boleh mencentang "coba gratis" untuk paket pilihannya. Masa coba
+ * SELF_SIGNUP_TRIAL_DAYS hari dihitung sejak disetujui; setelah lewat, EnsureTenantActive mengunci
+ * fitur sampai pembayaran dikonfirmasi (confirmPayment: sekarang manual oleh Super Admin,
+ * nanti dari callback payment gateway).
  */
 class TenantRegistrationService
 {
-    /** Lama masa trial (hari) untuk perusahaan daftar mandiri yang disetujui dengan paket Trial. */
+    /** Lama masa coba gratis (hari) untuk perusahaan daftar mandiri. */
     public const SELF_SIGNUP_TRIAL_DAYS = 7;
 
     public function __construct(private readonly TenantOnboardingService $onboarding) {}
@@ -61,6 +63,7 @@ class TenantRegistrationService
             'admin_name' => $data['admin_name'],
             'phone' => $data['phone'] ?? null,
             'plan_id' => (int) $data['plan_id'],
+            'free_trial' => (bool) ($data['free_trial'] ?? false),
             'password_hash' => Hash::make($data['password']),
         ];
     }
@@ -85,9 +88,11 @@ class TenantRegistrationService
                 'admin_password_hash' => $payload['password_hash'],
             ]);
 
+            // trial_ends_at terisi = pendaftar minta coba gratis; tanggal pastinya dihitung ulang saat disetujui.
             $tenant->forceFill([
                 'approval_status' => Tenant::APPROVAL_PENDING,
                 'self_registered' => true,
+                'trial_ends_at' => ! empty($payload['free_trial']) ? now()->addDays(self::SELF_SIGNUP_TRIAL_DAYS) : null,
             ])->save();
 
             $user = User::where('tenant_id', $tenant->id)->where('email', $email)->firstOrFail();
@@ -115,15 +120,17 @@ class TenantRegistrationService
 
     /**
      * Setujui perusahaan. Paket boleh diganti Super Admin saat menyetujui.
-     * Paket Trial: masa trial mulai dihitung sekarang; paket berbayar: tanpa tanggal trial.
+     * Pendaftar yang minta coba gratis (atau paket Trial): masa coba mulai dihitung sekarang.
+     * Tanpa coba gratis: langsung aktif penuh (pembayaran diurus di luar aplikasi).
      */
     public function approve(Tenant $tenant, User $approver, ?int $planId = null): void
     {
         DB::transaction(function () use ($tenant, $approver, $planId) {
             $plan = Plan::find($planId ?? $tenant->plan_id);
+            $wantsTrial = $tenant->trial_ends_at !== null || $plan?->isDefault() === true;
 
             $tenant->forceFill([
-                'trial_ends_at' => $plan?->isDefault() ? now()->addDays(self::SELF_SIGNUP_TRIAL_DAYS) : null,
+                'trial_ends_at' => $wantsTrial ? now()->addDays(self::SELF_SIGNUP_TRIAL_DAYS) : null,
                 'approval_status' => Tenant::APPROVAL_APPROVED,
                 'approved_at' => now(),
                 'approved_by' => $approver->id,
@@ -143,6 +150,21 @@ class TenantRegistrationService
         foreach ($this->adminEmails($tenant) as $email) {
             Mail::to($email)->queue(new TenantApprovedMail($tenant));
         }
+    }
+
+    /**
+     * Pembayaran paket dikonfirmasi: masa coba selesai dan fitur terbuka penuh.
+     * Saat ini dipanggil Super Admin ("Tandai sudah bayar"); nanti juga dari callback payment gateway.
+     */
+    public function confirmPayment(Tenant $tenant, ?User $confirmedBy = null, array $meta = []): void
+    {
+        $tenant->forceFill(['trial_ends_at' => null])->save();
+
+        $log = activity('platform')->performedOn($tenant)->withProperties($meta + ['plan' => $tenant->plan?->name]);
+        if ($confirmedBy) {
+            $log->causedBy($confirmedBy);
+        }
+        $log->log('Pembayaran dikonfirmasi: '.$tenant->name);
     }
 
     /** Tolak pendaftaran perusahaan dengan alasan yang dikirim ke pendaftar. */

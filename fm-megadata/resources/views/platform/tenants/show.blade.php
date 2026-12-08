@@ -26,6 +26,13 @@
                         Didaftarkan sendiri {{ \App\Support\IndoDate::format($tenant->created_at) }}. Email admin sudah terverifikasi lewat kode OTP.
                         Admin perusahaan belum bisa memakai fitur apa pun sampai Anda menyetujui.
                     </p>
+                    <p class="mt-1 text-[13px] text-foreground">
+                        @if ($tenant->trial_ends_at)
+                            <span class="font-semibold">Minta coba gratis {{ \App\Services\TenantRegistrationService::SELF_SIGNUP_TRIAL_DAYS }} hari.</span> Masa coba mulai dihitung saat disetujui.
+                        @else
+                            <span class="font-semibold">Tanpa coba gratis:</span> langsung aktif penuh saat disetujui. Pastikan pembayaran sudah diterima.
+                        @endif
+                    </p>
                 </div>
             </div>
 
@@ -82,9 +89,21 @@
             </div>
         </div>
 
-        @if ($tenant->trial_ends_at)
-        <div class="card p-4">
-            <div class="text-[13px]"><span class="font-semibold">Masa trial berakhir:</span> {{ $tenant->trial_ends_at->format('d F Y') }}</div>
+        @if ($tenant->trial_ends_at && ! $tenant->isPendingApproval())
+        <div @class(['card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between', 'border-warning/40' => $tenant->isTrialExpired()])>
+            <div class="text-[13px]">
+                @if ($tenant->isTrialExpired())
+                    <span class="font-semibold text-warning">Masa coba gratis berakhir {{ \App\Support\IndoDate::format($tenant->trial_ends_at) }}.</span>
+                    Fitur perusahaan dikunci sampai pembayaran dikonfirmasi.
+                @else
+                    <span class="font-semibold">Masa coba gratis sampai:</span> {{ \App\Support\IndoDate::format($tenant->trial_ends_at) }}
+                @endif
+            </div>
+            <form method="POST" action="{{ route('platform.tenants.confirm-payment', $tenant) }}"
+                  onsubmit="return confirm('Tandai pembayaran {{ e($tenant->name) }} sudah diterima? Masa coba selesai dan fitur terbuka penuh.')">
+                @csrf
+                <button type="submit" class="btn-success !py-2 !px-4 text-[13px]"><x-icon name="circle-check" /> Tandai sudah bayar</button>
+            </form>
         </div>
         @endif
 

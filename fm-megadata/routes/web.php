@@ -211,6 +211,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('platform')->name('platf
     Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
     Route::post('/tenants/{tenant}/approve', [TenantController::class, 'approve'])->name('tenants.approve');
     Route::post('/tenants/{tenant}/reject', [TenantController::class, 'reject'])->name('tenants.reject');
+    Route::post('/tenants/{tenant}/confirm-payment', [TenantController::class, 'confirmPayment'])->name('tenants.confirm-payment');
     Route::post('/tenants/bulk-update', [TenantController::class, 'bulkUpdate'])->name('tenants.bulk-update');
     Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
     Route::post('/tenants/{tenant}/reset', [TenantController::class, 'reset'])->name('tenants.reset');

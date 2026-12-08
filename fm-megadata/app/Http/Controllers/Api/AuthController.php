@@ -50,7 +50,7 @@ class AuthController extends Controller
 
         if ($tenant && $tenant->isTrialExpired()) {
             throw ValidationException::withMessages([
-                'email' => 'Masa trial perusahaan Anda sudah berakhir. Hubungi administrator platform untuk upgrade paket.',
+                'email' => 'Masa coba gratis perusahaan Anda sudah berakhir. Hubungi administrator platform untuk pembayaran paket.',
             ]);
         }
 

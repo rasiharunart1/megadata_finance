@@ -67,7 +67,16 @@
                         @endforeach
                     </div>
                     @error('plan_id') <p class="form-error mt-2">{{ $message }}</p> @enderror
-                    <p class="mt-2 text-xs text-muted-foreground">Paket Trial gratis selama {{ \App\Services\TenantRegistrationService::SELF_SIGNUP_TRIAL_DAYS }} hari sejak disetujui; setelah itu fitur dikunci sampai paket di-upgrade. Paket bisa disesuaikan administrator saat menyetujui pendaftaran.</p>
+                    <label class="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3 text-sm">
+                        <input type="hidden" name="free_trial" value="0">
+                        <input type="checkbox" name="free_trial" value="1" class="mt-0.5" @checked(old('free_trial', ! session()->hasOldInput()))>
+                        <span>
+                            <span class="font-semibold text-foreground">Coba gratis {{ \App\Services\TenantRegistrationService::SELF_SIGNUP_TRIAL_DAYS }} hari</span>
+                            <span class="block text-xs text-muted-foreground">Pakai semua fitur paket pilihan Anda tanpa bayar selama {{ \App\Services\TenantRegistrationService::SELF_SIGNUP_TRIAL_DAYS }} hari sejak disetujui. Setelah itu fitur dikunci (data tetap aman) sampai pembayaran paket diterima.</span>
+                        </span>
+                    </label>
+                    @error('free_trial') <p class="form-error mt-2">{{ $message }}</p> @enderror
+                    <p class="mt-2 text-xs text-muted-foreground">Paket bisa disesuaikan administrator saat menyetujui pendaftaran.</p>
                 </fieldset>
 
                 {{-- Akun admin --}}

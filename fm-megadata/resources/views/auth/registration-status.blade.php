@@ -4,7 +4,7 @@
     middleware EnsureTenantActive tetap menolak semua route fitur di sisi server.
 --}}
 @php $trialExpired = $tenant->isApproved() && $tenant->isTrialExpired(); @endphp
-<x-app-layout :title="$tenant->isPendingApproval() ? 'Menunggu persetujuan' : ($trialExpired ? 'Masa trial berakhir' : 'Pendaftaran ditolak')">
+<x-app-layout :title="$tenant->isPendingApproval() ? 'Menunggu persetujuan' : ($trialExpired ? 'Masa coba gratis berakhir' : 'Pendaftaran ditolak')">
     {{-- Pratinjau samar (dekoratif, tanpa data). --}}
     <div class="pointer-events-none select-none space-y-5 opacity-60 blur-[2px]" aria-hidden="true">
         <div>
@@ -56,11 +56,11 @@
                         <span class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-warning/10 text-warning">
                             <x-icon name="circle-alert" class="h-7 w-7" />
                         </span>
-                        <h1 id="approval-title" class="text-xl font-semibold tracking-tight">Masa trial berakhir</h1>
+                        <h1 id="approval-title" class="text-xl font-semibold tracking-tight">Masa coba gratis berakhir</h1>
                         <p id="approval-desc" class="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
-                            Masa trial <strong class="text-foreground">{{ $tenant->name }}</strong> berakhir pada
+                            Masa coba gratis <strong class="text-foreground">{{ $tenant->name }}</strong> berakhir pada
                             <strong class="text-foreground">{{ \App\Support\IndoDate::format($tenant->trial_ends_at) }}</strong>.
-                            Data Anda tetap tersimpan. Hubungi administrator platform untuk upgrade paket agar fitur aplikasi terbuka kembali.
+                            Data Anda tetap tersimpan. Selesaikan pembayaran paket <strong class="text-foreground">{{ $tenant->plan?->name }}</strong> ke administrator platform agar fitur aplikasi terbuka kembali.
                         </p>
                     </div>
                 @else

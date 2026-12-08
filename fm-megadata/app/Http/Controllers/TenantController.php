@@ -192,6 +192,19 @@ class TenantController extends Controller
             ->with('success', "{$tenant->name} disetujui. Admin perusahaan sudah diberi tahu lewat email.");
     }
 
+    /** Tandai pembayaran paket diterima: masa coba gratis selesai, fitur terbuka penuh. */
+    public function confirmPayment(Request $request, Tenant $tenant, TenantRegistrationService $registration): RedirectResponse
+    {
+        if ($tenant->trial_ends_at === null) {
+            return back()->with('error', "{$tenant->name} tidak sedang dalam masa coba gratis.");
+        }
+
+        $registration->confirmPayment($tenant, $request->user(), ['via' => 'manual']);
+
+        return redirect()->route('platform.tenants.show', $tenant)
+            ->with('success', "Pembayaran {$tenant->name} dikonfirmasi. Fitur aplikasi terbuka penuh.");
+    }
+
     /** Tolak pendaftaran perusahaan; alasan dikirim ke email pendaftar. */
     public function reject(Request $request, Tenant $tenant, TenantRegistrationService $registration): RedirectResponse
     {

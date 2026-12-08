@@ -93,14 +93,12 @@ class Tenant extends Model
     }
 
     /**
-     * Masa trial paket gratis sudah lewat: fitur aplikasi dikunci sampai Super Admin
-     * mengganti paket. Paket berbayar dengan tanggal trial yang lewat tidak dikunci.
+     * Masa coba gratis sudah lewat dan pembayaran belum dikonfirmasi: fitur aplikasi dikunci
+     * (data tetap ada) sampai pembayaran dikonfirmasi, yang mengosongkan trial_ends_at.
      */
     public function isTrialExpired(): bool
     {
-        return $this->trial_ends_at !== null
-            && ! $this->trial_ends_at->isFuture()
-            && $this->plan?->isDefault() === true;
+        return $this->trial_ends_at !== null && ! $this->trial_ends_at->isFuture();
     }
 
     public function isSuspended(): bool

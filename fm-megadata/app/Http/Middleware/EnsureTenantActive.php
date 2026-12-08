@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Blokir pengguna perusahaan yang belum boleh memakai aplikasi:
  * - perusahaan disuspend (is_active = false): 403;
  * - perusahaan daftar mandiri yang menunggu persetujuan atau ditolak: diarahkan ke halaman status;
- * - perusahaan paket Trial yang masa trial-nya habis: diarahkan ke halaman status sampai paket diganti.
+ * - perusahaan yang masa coba gratisnya habis: diarahkan ke halaman status sampai pembayaran dikonfirmasi.
  * Super Admin SaaS selalu lolos (butuh akses untuk menyetujui/reaktivasi).
  */
 class EnsureTenantActive
@@ -40,7 +40,7 @@ class EnsureTenantActive
 
             if ($tenant && $tenant->isTrialExpired() && ! $request->routeIs(...self::PENDING_ALLOWED_ROUTES)) {
                 if ($request->expectsJson() || $request->is('api/*')) {
-                    abort(403, 'Masa trial perusahaan Anda sudah berakhir. Hubungi administrator platform untuk upgrade paket.');
+                    abort(403, 'Masa coba gratis perusahaan Anda sudah berakhir. Hubungi administrator platform untuk pembayaran paket.');
                 }
 
                 return redirect()->route('registration.status');
