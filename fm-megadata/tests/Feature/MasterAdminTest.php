@@ -99,3 +99,24 @@ test('onboarding service creates complete tenant', function () {
     // Periode berjalan terisi
     expect(\App\Models\Period::where('tenant_id', $tenant->id)->count())->toBe(1);
 });
+
+test('super admin without company context sees only platform menu on shared pages', function (string $route) {
+    $response = $this->actingAs($this->superAdmin)->get(route($route));
+
+    $response->assertOk()
+        ->assertSee(route('platform.tenants.index'), false)
+        ->assertSee(route('users.index'), false)
+        ->assertSee(route('settings.platform-branding'), false)
+        ->assertDontSee(route('journals.index'), false)
+        ->assertDontSee(route('reports.index'), false)
+        ->assertDontSee(route('accounts.index'), false);
+})->with(['profile.edit', 'users.index', 'settings.platform-branding']);
+
+test('super admin managing a company still sees company menu on profile', function () {
+    enterCompanyAsSuperAdmin();
+
+    $this->actingAs($this->superAdmin)->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSee(route('journals.index'), false)
+        ->assertSee(route('reports.index'), false);
+});

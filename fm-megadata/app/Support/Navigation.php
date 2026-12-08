@@ -15,6 +15,19 @@ class Navigation
     /**
      * @return list<array{title: string, key: string, default: bool, items: list<array{label: string, href: string, icon: string, active: bool, badge: int|null}>}>
      */
+    /**
+     * Super Admin SaaS yang tidak sedang mengelola satu perusahaan: halaman bersama (profil, 2FA,
+     * manajemen user, branding platform) memakai navigasi platform, bukan menu fitur perusahaan.
+     * Sama dengan syarat DashboardController mengarahkan super admin ke dashboard platform.
+     */
+    public static function isPlatformMode(?User $user): bool
+    {
+        return $user !== null
+            && $user->isSuperAdmin()
+            && $user->tenant_id === null
+            && ! session('tenant_context_id');
+    }
+
     public static function groups(User $user, bool $platform = false): array
     {
         $groups = [];
@@ -27,6 +40,8 @@ class Navigation
                 self::item('Paket Langganan', 'platform.plans.index', 'credit-card', ['platform.plans.*']),
                 self::item('Log Aktivitas', 'platform.activity-logs.index', 'history', ['platform.activity-logs.*']),
                 self::item('Permintaan Reset Password', 'platform.password-requests.index', 'key-round', ['platform.password-requests.*'], $pending),
+                self::item('Manajemen User', 'users.index', 'users', ['users.*']),
+                self::item('Branding Platform', 'settings.platform-branding', 'palette', ['settings.platform-branding*']),
             ]);
         }
 
