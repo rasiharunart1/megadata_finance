@@ -31,9 +31,7 @@ class PlanLimitService
             return true;
         }
 
-        $current = User::where('tenant_id', $tenant->id)
-            ->where('role', '!=', 'super_admin')
-            ->count();
+        $current = $this->usersOf($tenant);
 
         return $current < $max;
     }
@@ -70,21 +68,31 @@ class PlanLimitService
         return $this->journalsThisMonth($tenant) < $max;
     }
 
+    /**
+     * Hitungan selalu dijalankan di konteks perusahaan yang dihitung. Tanpa ini, Super Admin yang sedang
+     * membuka perusahaan A dan menambah user untuk perusahaan B akan menghitung B lewat scope A (hasil 0),
+     * sehingga batas paket B terlewati.
+     */
+    private function usersOf(Tenant $tenant): int
+    {
+        return TenantContext::runForTenant($tenant->id, fn () => User::where('tenant_id', $tenant->id)
+            ->where('role', '!=', 'super_admin')
+            ->count());
+    }
+
     private function journalsThisMonth(Tenant $tenant): int
     {
-        return Journal::where('tenant_id', $tenant->id)
+        return TenantContext::runForTenant($tenant->id, fn () => Journal::where('tenant_id', $tenant->id)
             ->where('created_at', '>=', Carbon::now()->startOfMonth())
             ->whereIn('type', self::QUOTA_TYPES)
             ->whereNull('reversed_journal_id')
-            ->count();
+            ->count());
     }
 
     public function userUsage(Tenant $tenant): array
     {
         $max = $tenant->plan?->max_users;
-        $current = User::where('tenant_id', $tenant->id)
-            ->where('role', '!=', 'super_admin')
-            ->count();
+        $current = $this->usersOf($tenant);
 
         return [
             'current' => $current,

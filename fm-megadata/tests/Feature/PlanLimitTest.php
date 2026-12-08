@@ -110,6 +110,94 @@ test('null plan limit means unlimited', function () {
     TenantContext::forget();
 });
 
+test('super admin di mode platform tidak bisa menambah user melewati batas paket perusahaan tujuan', function () {
+    User::factory()->forTenant($this->tenant->id)->owner()->create(); // 2 dari maks 2
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $response = $this->actingAs($superAdmin)->post('/users', [
+        'name' => 'Kelebihan',
+        'email' => 'kelebihan@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+        'role' => 'owner',
+        'is_active' => true,
+        'tenant_id' => $this->tenant->id,
+    ]);
+
+    $response->assertRedirect(route('users.create', absolute: false));
+    $response->assertSessionHas('error');
+    $this->assertDatabaseMissing('users', ['email' => 'kelebihan@example.com']);
+});
+
+test('batas paket dicek ke perusahaan tujuan, bukan perusahaan yang sedang dibuka super admin', function () {
+    User::factory()->forTenant($this->tenant->id)->owner()->create(); // tujuan penuh
+    $other = Tenant::create(['name' => 'Lega Co', 'slug' => 'lega-co', 'is_active' => true]);
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $response = $this->actingAs($superAdmin)
+        ->withSession(['tenant_context_id' => $other->id])
+        ->post('/users', [
+            'name' => 'Kelebihan',
+            'email' => 'kelebihan@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'owner',
+            'is_active' => true,
+            'tenant_id' => $this->tenant->id,
+        ]);
+
+    $response->assertSessionHas('error');
+    $this->assertDatabaseMissing('users', ['email' => 'kelebihan@example.com']);
+});
+
+test('tambah user massal dicek ke perusahaan tujuan walau super admin sedang membuka perusahaan lain', function () {
+    User::factory()->forTenant($this->tenant->id)->owner()->create(); // tujuan penuh
+    $other = Tenant::create(['name' => 'Lega Co', 'slug' => 'lega-co', 'is_active' => true]);
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($superAdmin)
+        ->withSession(['tenant_context_id' => $other->id])
+        ->postJson('/users/bulk', ['data' => "Kelebihan\tkelebihan@example.com\towner", 'tenant_id' => $this->tenant->id])
+        ->assertStatus(422);
+
+    $this->assertDatabaseMissing('users', ['email' => 'kelebihan@example.com']);
+});
+
+test('memindahkan user ke perusahaan yang batas penggunanya penuh ditolak', function () {
+    User::factory()->forTenant($this->tenant->id)->owner()->create(); // tujuan penuh
+    $other = Tenant::create(['name' => 'Asal Co', 'slug' => 'asal-co', 'is_active' => true]);
+    User::factory()->forTenant($other->id)->admin()->create();
+    $moving = User::factory()->forTenant($other->id)->owner()->create();
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $response = $this->actingAs($superAdmin)->put("/users/{$moving->id}", [
+        'name' => $moving->name,
+        'email' => $moving->email,
+        'role' => 'owner',
+        'is_active' => true,
+        'tenant_id' => $this->tenant->id,
+    ]);
+
+    $response->assertSessionHas('error');
+    expect($moving->fresh()->tenant_id)->toBe($other->id);
+});
+
+test('mengubah user di perusahaannya sendiri tetap boleh walau batas paket penuh', function () {
+    $owner = User::factory()->forTenant($this->tenant->id)->owner()->create(); // 2 dari maks 2
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $response = $this->actingAs($superAdmin)->put("/users/{$owner->id}", [
+        'name' => 'Nama Baru',
+        'email' => $owner->email,
+        'role' => 'owner',
+        'is_active' => true,
+        'tenant_id' => $this->tenant->id,
+    ]);
+
+    $response->assertRedirect(route('users.index', absolute: false));
+    expect($owner->fresh()->name)->toBe('Nama Baru');
+});
+
 test('null context means unlimited (platform mode)', function () {
     TenantContext::forget();
 

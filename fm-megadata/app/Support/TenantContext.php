@@ -109,6 +109,25 @@ class TenantContext
     }
 
     /**
+     * Jalankan $callback dengan perusahaan $tenantId sebagai konteks aktif (izin platform tidak diubah),
+     * lalu kembalikan konteks sebelumnya. Dipakai saat Super Admin perlu membaca data milik perusahaan
+     * lain daripada yang sedang dibuka, mis. menghitung kuota paket perusahaan tujuan. Aman dengan RLS
+     * karena database ikut dikunci ke perusahaan tersebut.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public static function runForTenant(int $tenantId, callable $callback): mixed
+    {
+        return static::runWith(function () use ($tenantId) {
+            static::$tenantId = $tenantId;
+            static::syncDatabase();
+        }, $callback);
+    }
+
+    /**
      * @template T
      *
      * @param  callable(): void  $apply

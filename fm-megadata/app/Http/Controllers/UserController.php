@@ -65,7 +65,8 @@ class UserController extends Controller
             return redirect()->route('users.create')->with('error', $message);
         }
 
-        if (! app(PlanLimitService::class)->canAddUser()) {
+        // Batas paket dicek ke perusahaan TUJUAN, bukan konteks perusahaan yang sedang dibuka super admin.
+        if (! app(PlanLimitService::class)->canAddUser(Tenant::find($validated['tenant_id']))) {
             $message = 'Limit pengguna paket sudah tercapai. Upgrade paket untuk menambah user.';
             if ($request->expectsJson()) {
                 return response()->json(['ok' => false, 'message' => $message], 422);
@@ -257,6 +258,12 @@ class UserController extends Controller
         }
 
         $data['tenant_id'] = $validated['tenant_id'];
+
+        // Guard: memindahkan user ke perusahaan lain tunduk pada batas pengguna paket perusahaan tujuan
+        if ((int) $data['tenant_id'] !== (int) $user->tenant_id
+            && ! app(PlanLimitService::class)->canAddUser(Tenant::find($data['tenant_id']))) {
+            return redirect()->route('users.edit', $user)->with('error', 'Limit pengguna paket perusahaan tujuan sudah tercapai. Upgrade paket untuk menambah user.');
+        }
 
         // Guard: cannot deactivate self
         if ($user->id === $request->user()->id && ! $data['is_active']) {

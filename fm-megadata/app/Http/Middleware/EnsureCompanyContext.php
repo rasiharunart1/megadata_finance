@@ -21,7 +21,7 @@ class EnsureCompanyContext
         $user = $request->user();
 
         if ($user !== null && $user->isSuperAdmin() && TenantContext::id() === null) {
-            $message = 'Pilih perusahaan dulu (tombol "Masuk" di daftar perusahaan) sebelum membuka data keuangan.';
+            $message = 'Pilih perusahaan dulu (buka perusahaannya di daftar, lalu klik "Kelola Perusahaan Ini") sebelum membuka data keuangan.';
 
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => $message], 409);

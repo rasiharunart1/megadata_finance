@@ -78,23 +78,23 @@
             </div>
 
             <div class="p-3 bg-muted rounded-md border border-border space-y-3">
-                <p class="text-xs text-muted-foreground">Tentukan kredensial <span class="font-semibold text-foreground">Super Admin Baru</span> untuk login pasca-reset:</p>
+                <p class="text-xs text-muted-foreground">Tentukan kredensial <span class="font-semibold text-foreground">Admin Perusahaan Baru</span> untuk login pasca-reset:</p>
 
                 <div>
-                    <label for="reset-admin-name" class="label">Nama Super Admin Baru</label>
+                    <label for="reset-admin-name" class="label">Nama Admin Baru</label>
                     <input id="reset-admin-name" name="admin_name" type="text" value="{{ old('admin_name') }}" class="input @error('admin_name') border-rose-500 @enderror" required placeholder="Administrator Baru">
                     @error('admin_name')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="reset-admin-email" class="label">Email Super Admin</label>
+                        <label for="reset-admin-email" class="label">Email Admin Baru</label>
                         <input id="reset-admin-email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="input font-mono @error('admin_email') border-rose-500 @enderror" required autocomplete="off" placeholder="admin@perusahaan.id">
                         @error('admin_email')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label for="reset-admin-password" class="label">Password Super Admin</label>
+                        <label for="reset-admin-password" class="label">Password Admin Baru</label>
                         <input id="reset-admin-password" name="admin_password" type="password" class="input @error('admin_password') border-rose-500 @enderror" required autocomplete="new-password">
                         @error('admin_password')<p class="mt-1 text-xs text-destructive">{{ $message }}</p>@enderror
                     </div>

@@ -164,19 +164,19 @@
             <p class="text-[13px] text-muted-foreground">Karena semua user perusahaan ikut terhapus, tentukan kredensial <span class="font-semibold">super admin baru</span> untuk login setelah reset:</p>
 
             <div>
-                <label for="reset-admin-name" class="form-label">Nama Super Admin Baru</label>
+                <label for="reset-admin-name" class="form-label">Nama Admin Perusahaan Baru</label>
                 <input id="reset-admin-name" name="admin_name" type="text" value="{{ old('admin_name') }}" class="form-input @error('admin_name') input-error @enderror" required>
                 @error('admin_name')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label for="reset-admin-email" class="form-label">Email Super Admin Baru</label>
+                <label for="reset-admin-email" class="form-label">Email Admin Perusahaan Baru</label>
                 <input id="reset-admin-email" name="admin_email" type="email" value="{{ old('admin_email') }}" class="form-input @error('admin_email') input-error @enderror" required autocomplete="off">
                 @error('admin_email')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label for="reset-admin-password" class="form-label">Password Super Admin Baru</label>
+                <label for="reset-admin-password" class="form-label">Password Admin Perusahaan Baru</label>
                 <input id="reset-admin-password" name="admin_password" type="password" class="form-input @error('admin_password') input-error @enderror" required autocomplete="new-password">
                 @error('admin_password')<p class="form-error">{{ $message }}</p>@enderror
             </div>

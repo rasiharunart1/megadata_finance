@@ -39,6 +39,9 @@ Selesai dan sudah di `main` (`a8139fb`). Keputusan pemilik: hanya @gmail.com; ki
 ## Gerbang persetujuan + dashboard analitik (branch `feat/pending-gate-dashboard-analytics`, 2026-12-08)
 Selesai. Perusahaan yang belum disetujui melihat pop-up "Menunggu persetujuan administrator" yang tidak bisa ditutup (semua route fitur tetap ditolak middleware). Dashboard: 4 KPI + perbandingan bulan lalu + sparkline, ringkasan otomatis, tren 12 bulan + tabel, rasio kunci (ambang umum UMKM, bisa disesuaikan pemilik), laba per bulan, posisi kas, komposisi pendapatan/beban, arus kas per aktivitas, struktur pendanaan, aktivitas pembukuan. Tanpa migration; di server cukup `npm run build`.
 
+## Audit paritas template + dokumentasi + perbaikan bug (2026-12-08)
+Paritas aplikasi vs template "Suhajji Suryo": 15/15 sheet tergantikan (`docs/AUDIT-PARITAS-TEMPLATE.md`). Dibuat `PANDUAN-DEVELOPER.md` dan `PANDUAN-SUPER-ADMIN.md`. Bug batas user paket (T1) dan dua teks UI diperbaiki. Terbuka: **G1** import jurnal historis dari Excel, **T2** restore backup dari aplikasi (keduanya fitur baru, menunggu keputusan pemilik), **G2** pastikan migrasi template + `finance:backfill-cash-flow-codes` sudah dijalankan di produksi. Berikutnya: manual book untuk admin/owner perusahaan (`docs/MANUAL_BOOK.md` lama sudah usang).
+
 ## Sudah ada sebelumnya (jangan diulang)
 Audit lama `docs/finance-audit/01–13` dengan temuan ACC-01..07, CTL-01..03, DATA-01, PERF-01, SEC-01/02, DEP-01 (hampir semua Fixed; lihat `11-BUG-AND-ISSUE-REGISTER.md`). Audit baru memverifikasi ulang secara independen, bukan menimpa.
 
